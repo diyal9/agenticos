@@ -3,9 +3,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import messages from "../../../../messages/en.json";
+import chineseMessages from "../../../../messages/zh.json";
 import { SummaryWidget } from "./summary";
 import type { Period } from "@/lib/dashboard/period";
 import type { UsageStats } from "@/types/stats";
+
+vi.unmock("next-intl");
 
 /**
  * The strip is a reading of the same window the cards below it read, so the
@@ -48,6 +51,20 @@ function renderWidget(node: React.ReactNode) {
 beforeEach(() => useUsageStatsMock.mockReset());
 
 describe("the summary strip", () => {
+  it("labels the completed share as a rate and identifies its denominator in Chinese", () => {
+    withUsage();
+    const summary = chineseMessages.dashboard.widgets.summary;
+    render(
+      <NextIntlClientProvider locale="zh" messages={chineseMessages}>
+        <SummaryWidget title={summary.title} hint="" period={PERIOD} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText("完成率")).toBeVisible();
+    expect(screen.getByText("75%")).toBeVisible();
+    expect(screen.getByText("共 40 次运行")).toBeVisible();
+  });
+
   it("counts a cancelled run in the denominator, as the Outcomes donut does", () => {
     withUsage();
     renderWidget(<SummaryWidget title="At a glance" hint="" period={PERIOD} />);

@@ -26,6 +26,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Chinese dashboard titles, descriptions and empty states now explain the
+  metrics and actions shown. Console copy also distinguishes viewing costs
+  from incurring them.
 - The Simplified Chinese console now distinguishes queued jobs from their
   enqueue times, labels workers and task pools correctly, and uses consistent
   terminology across monitoring, Eval grading, credentials and workflow nodes.
