@@ -19,6 +19,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- The Simplified Chinese console keeps the Eval and Evals names in tabs,
+  actions and help text, and uses Token for model pricing.
+
 ## [1.103.0] - 2026-12-02
 
 ### Added

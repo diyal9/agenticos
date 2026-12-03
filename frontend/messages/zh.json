@@ -193,7 +193,7 @@
     "backendStateDetail": "文件但没有外壳，存储在这里。适用于每个部署。",
     "backendStateLabel": "文件",
     "behindBy": "{count, plural, =1 {落后1个版本} other {# 版本落后}}",
-    "botToken": "机器人代币",
+    "botToken": "机器人令牌",
     "botTokenHintMattermost": "机器人帐户的访问令牌",
     "botTokenHintSlack": "来自 Slack 应用程序的机器人用户 OAuth 令牌 (xoxb-...)",
     "botTokenHintTelegram": "当您创建机器人时，令牌@BotFather会给您",
@@ -388,7 +388,7 @@
     "mattermostServerUrlHint": "您在浏览器中打开 Mattermost 的地址，没有路径",
     "mattermostWebhookToken": "Webhook 令牌（可选）",
     "mattermostWebhookTokenHint": "Mattermost 为传出 Webhook 显示的令牌",
-    "maxTokens": "最大代币数",
+    "maxTokens": "最大 Token 数",
     "mentionableOnBoundBots": "Slack、Microsoft Teams、Telegram、Mattermost、Discord 和 Matrix 机器人作为智能体进行应答。@handle 只能在其绑定的机器人上提及它。",
     "modeAsync": "异步",
     "modeAuto": "汽车",
@@ -627,7 +627,7 @@
     "startsAsDraftNothing": "它从草稿开始。在您发布之前什么都不会运行。",
     "statusArchived": "已归档",
     "statusDraft": "草稿",
-    "statusPublished": "发表",
+    "statusPublished": "已发布",
     "storeInVaultHint": "<link> 将一个存储在库 </link> 中，它会出现在此处 - 该形状有多个字段，因此会填充在那里。价值保留在凭据库中；智能体会记录要使用的秘密，而不是秘密。",
     "storedVaultNeverShown": "存放在凭据库中，再也没有出现过。您的后端用它为每个访问者签署一个 HS256 令牌。",
     "storedVaultUnderTracing": "存储在“追踪”下的保管库中。规范保留引用，而不是令牌。",
@@ -1072,10 +1072,10 @@
       "coverage": "来源覆盖范围"
     },
     "productionOn": "v {version} 上的生产",
-    "productionWaiting": "v {version} 上的生产（等待评估）",
+    "productionWaiting": "生产环境使用 v{version}（等待 Evals）",
     "productionHint": "通道、小部件和 API 用 v {version} 回答：生产运行它直到升级新版本。",
     "testConnectionsFor": "{name} 的测试连接",
-    "testConnectionsHint": "在此环境中的执行（包括评估）用其测试系统回答下面的每个绑定。此处关闭的绑定不会执行任何操作 - 它永远不会回退到生产环境。",
+    "testConnectionsHint": "此环境中的运行（包括 Evals）会使用下方绑定的测试系统。在此关闭的绑定会跳过，也不会回退到生产系统。",
     "testConnectionKindLabel": "更换什么",
     "testConnectionKindMcp": "MCP服务器",
     "testConnectionKindSecret": "凭据库钥匙",
@@ -1105,7 +1105,7 @@
     },
     "guardsSaved": "守卫得救",
     "failedGuards": "未能拯救守卫",
-    "guardsStarted": "{count, plural, =0 {没什么可跑的——每个警卫都已经通过或已经在检查} =1 {启动 1 个评估套件} other {开始 # 评估套房}}",
+    "guardsStarted": "{count, plural, =0 {无需运行：所有检查都已通过或正在进行} =1 {已启动 1 个 Eval 套件} other {已启动 # 个 Eval 套件}}",
     "failedGuardsRun": "未能运行守卫",
     "publishGuardedFollower": "{name} 由 {guards} 守卫：只有在所有守卫都通过后，它才会移动到 v {version}。",
     "publishGuardedChecks": "{count, plural, one {# 警卫套房} other {# 警卫套房}}",
@@ -1128,7 +1128,7 @@
     "systemAgentSharedOnly": "只提供与整个组织共享的内容：该平台为每个人运行这个智能体。",
     "systemAgentSkillsUnused": "分类器不读取任何技能，因此不能在此处添加任何技能。取下它仍然保留的那些，或者使用它的开关将它们全部取下。",
     "systemAgentRouteTitle": "{name}是系统智能体",
-    "systemAgentRouteBody": "该平台为整个组织运行它，没有人与它聊天，因此它从未在此处进行评估或改进。改变它在自己的页面上的工作方式。",
+    "systemAgentRouteBody": "平台为整个组织运行此智能体。它没有聊天入口，也不参与此处的 Eval 测试或改进。请前往它的专属页面更改配置。",
     "systemAgentRouteBack": "打开其页面",
     "systemAgentKnowledge": "知识库",
     "systemAgentKnowledgeHelp": "{kind, select, judge {根据其评分的智能体的知识库检查答案中的事实，其中没有参考答案说明这些事实。} generator {搜索您起草案例的知识库，因此问题遵循他们的真实内容。} classifier {在将其称为差距之前检查知识库是否已经回答了问题。} drafter {搜索差距的知识库，因此草稿不会重复文档已经说过的内容。} improver {阅读其改进的智能体的知识库，因此其更改符合他们所掌握的内容。} other {搜索平台为每次运行选择的知识库。}}",
@@ -1995,7 +1995,7 @@
     "thoughtAboutIt": "想了一下",
     "title": "聊天",
     "tokensDetail": "{input, number} 输入 · {output, number} 输出令牌",
-    "tokensDetailPartial": "{input, number} 输入 · {output, number} 输出代币 - 下限：本次运行中的某些模型没有价格",
+    "tokensDetailPartial": "输入 {input, number} · 输出 {output, number} Token。本次运行有模型缺少价格，因此这里只能给出费用下限。",
     "tokensWithCache": "{detail} - 输入的 {read, number} 从缓存中读取，{write, number} 写入其中",
     "toolApprovalRequired": "需要工具批准",
     "draftProposalTitle": "新的智能体草案",
@@ -3471,7 +3471,7 @@
         "title": "花费",
         "unit": "在此期间",
         "description": "该期间的费用是多少，以及本日历月迄今为止的费用。月份数字与发票一致，因此它故意忽略期间过滤器。",
-        "split": "{models} 在模型上{evals, select, none {} other { · {evals} 评估}}{improving, select, none {} other { · {improving} 关于改进}}{ingestion, select, none {} other { · {ingestion} 关于索引}}",
+        "split": "模型 {models}{evals, select, none {} other { · Evals {evals}}}{improving, select, none {} other { · 改进 {improving}}}{ingestion, select, none {} other { · 索引 {ingestion}}}",
         "spentLabel": "已花费 {amount}"
       },
       "surfaces": {
@@ -3483,7 +3483,7 @@
           "api": "HTTP API 软件",
           "follow_ups": "后续行动",
           "embed": "Widget",
-          "eval": "埃瓦尔斯",
+          "eval": "Evals",
           "mattermost": "Mattermost",
           "playground": "Playground",
           "schedule": "时间表",
@@ -3665,7 +3665,7 @@
         "waiting": "{count, plural, =1 {1 个结果等待} other {# 结果等待}} 为了做出决定",
         "empty": {
           "title": "没什么可评论的",
-          "description": "通过评估运行或数据集评分发送供审核的答案显示在此处。"
+          "description": "Eval 运行或数据集评分过程中送审的回答会显示在这里。"
         },
         "outcome": {
           "failed": "{count}没有通过",
@@ -3679,7 +3679,7 @@
         "cases": "{count, plural, =1 {1 例} other {# 案例}} · v{version}",
         "empty": {
           "title": "还没有数据集",
-          "description": "您收集的用于评估的测试用例显示在此处。"
+          "description": "为 Evals 收集的测试用例会显示在这里。"
         },
         "toAccept": "{count, plural, =1 {1 稿接受} other {# 接受的草稿}}",
         "stat": {
@@ -3742,11 +3742,11 @@
         }
       },
       "eval-runs": {
-        "title": "评估运行",
+        "title": "Eval 运行",
         "description": "智能体对其数据集的最新运行情况以及通过率。",
         "empty": {
-          "title": "尚未运行评估",
-          "description": "从智能体的“评估”选项卡开始的执行将显示在此处。"
+          "title": "暂无 Eval 运行",
+          "description": "从智能体的 Evals 标签页发起的运行会显示在这里。"
         },
         "count": {
           "running": "{count}运行",
@@ -3840,9 +3840,9 @@
         "errors": "错误"
       },
       "eval-suites": {
-        "title": "评估套房",
+        "title": "Eval 套件",
         "description": "智能体所持有的数据集，以及每个数据集是如何产生的。",
-        "empty": "还没有套房。在智能体的“评估”选项卡上进行设置。",
+        "empty": "暂无套件。可在智能体的 Evals 标签页中创建。",
         "never": "还没有结果",
         "row": "{suite} · {agent}",
         "count": {
@@ -3870,7 +3870,7 @@
       },
       "needs-attention": {
         "title": "需要关注的智能体",
-        "description": "其发布版本的智能体在该时期内的答案被评分较低或执行失败，或者评估套件失败，每次单击即可对其进行改进。",
+        "description": "这里列出已发布版本在所选时段内收到差评、运行失败，或有 Eval 套件未通过的智能体。点击即可开始改进。",
         "empty": {
           "title": "没有什么需要注意的",
           "description": "在此期间，没有发布的版本有答案被降级或运行失败，并且每个套件都通过了。"
@@ -3882,7 +3882,7 @@
         "description": "创作助手为您的智能体建议的内容、技能和上下文文件，等待您的决定。",
         "empty": {
           "title": "暂无待办事项",
-          "description": "开放评估以根据实际结果改进智能体。"
+          "description": "打开 Evals，根据实际运行结果改进智能体。"
         },
         "counts": "{instructions, plural, =0 {} =1 {1 指令变更} other {# 指令变更}}{tools, plural, =0 {} other { · {tools, plural, =1 {1 次换刀} other {# 工具变化}}}}{fields, plural, =0 {} other { · {fields, plural, =1 {1 次设置更改} other {# 设置更改}}}}",
         "skillChanges": "技能· {count, plural, =1 {1 变化} other {# 变化}}",
@@ -4229,7 +4229,7 @@
     "invitationNotFound": "此邀请不再可用",
     "loginFailed": "登录失败",
     "missingAuthorizationCode": "缺少授权码",
-    "missingTokens": "缺少代币",
+    "missingTokens": "缺少令牌",
     "noRefreshToken": "没有刷新令牌",
     "notAuthenticated": "未经过验证",
     "registrationFailed": "注册失败",
@@ -4611,7 +4611,7 @@
     "parsedSnapshotOnly": "导入的解析文本。原始文件未包含在内。",
     "apiStyle": "API款式",
     "apiStyleOllama": "Ollama",
-    "apiStyleOpenAICompatible": "OpenAI-兼容",
+    "apiStyleOpenAICompatible": "OpenAI-compatible",
     "apiStyleLiteparse": "LiteParse",
     "apiStyleDocling": "Docling Serve",
     "doclingAddressExample": "http://docling:5001",
@@ -4649,7 +4649,7 @@
     "editServer": "编辑服务器",
     "testSettings": "测试",
     "testingSettings": "测试...",
-    "testCost": "{count, plural, =0 {没有嵌入调用} one {最多 # 嵌入调用} other {最多 # 嵌入调用}}。可以使用提供商代币；键控呼叫计入组织的每月预算。",
+    "testCost": "{count, plural, =0 {不调用嵌入模型} one {最多调用 # 次嵌入模型} other {最多调用 # 次嵌入模型}}。调用可能消耗服务商的 Token，使用密钥的调用计入组织月度预算。",
     "probePassed": "{count, plural, =0 {尚未存储任何内容，因此不会破坏任何内容} one {# 知识库保留其向量} other {# 知识库保留其向量}}",
     "probeOutcome": {
       "passed": "通过",
@@ -4921,7 +4921,7 @@
     "mainAccount": "智能体主账号",
     "allCategories": "所有类别",
     "anyState": "任何州",
-    "authApiToken": "API代币",
+    "authApiToken": "API 令牌",
     "authChoiceNone": "无",
     "authNoCredentials": "没有凭据",
     "authNoneHint": "服务器是开放的，或者位于只有您可以访问的网络上。",
@@ -5080,8 +5080,8 @@
     "cardYoursAndOrganizations": "您和组织的",
     "accountActions": "{name} 的更多内容",
     "watch": "手表",
-    "trustReadOnlyHints": "让 evals 调用该服务器标记为只读和封闭世界的工具",
-    "trustReadOnlyHintsHint": "除非您信任生产服务器，否则评估会保留对生产服务器的每次调用，然后仅运行它标记为只读和封闭世界的工具 - 除了该服务器之外什么都不会到达。这两个标记都是服务器自己的声明。 {count, plural, =0 {这里没有工具声称是只读的。} =1 {这里有 1 个工具声称是只读的。} other {# 这里的工具声称是只读的。}}",
+    "trustReadOnlyHints": "允许 Evals 调用此服务器标记为只读且仅访问服务器内部的工具",
+    "trustReadOnlyHintsHint": "默认情况下，Evals 会拦截发往生产服务器的所有调用。信任此服务器后，仅放行它同时标记为只读且仅访问服务器内部的工具。这两个标记都由服务器自行声明。{count, plural, =0 {此处没有工具声明为只读。} =1 {此处有 1 个工具声明为只读。} other {此处有 # 个工具声明为只读。}}",
     "googleOAuthClientRequired": "Google 需要客户端 ID 和来自 Google 云的客户端密钥才能连接。",
     "googleOAuthSetupGuide": "打开Google设置指南",
     "oauthRequiredClient": "Google云OAuth客户端",
@@ -5333,7 +5333,7 @@
       },
       "agent-test-connections": {
         "title": "测试连接",
-        "body": "命名环境可以使用测试环境（沙箱 CRM、测试邮箱）来响应智能体的 MCP 服务器和保管库密钥。评估在那里运行，并且在没有测试连接的情况下进行写入的工具被保存并记录而不是运行。"
+        "body": "可以为指定环境配置测试用的 MCP 服务器和凭据，例如沙箱 CRM 或测试邮箱。Evals 在该环境中运行。写入工具如果没有测试连接，系统会拦截并记录这次调用。"
       },
       "agent-chat-profile": {
         "title": "与这位智能体聊天",
@@ -5841,7 +5841,7 @@
       },
       "datasets-list": {
         "title": "您的数据集",
-        "body": "对数据集案例的每次更改都会产生一个新版本，因此评估运行始终指向不变的问题。"
+        "body": "每次修改数据集中的用例都会生成新版本，所以每次 Eval 运行引用的问题始终固定。"
       },
       "datasets-add-case": {
         "title": "写一个案例",
@@ -5849,7 +5849,7 @@
       },
       "datasets-generate": {
         "title": "已起草案件",
-        "body": "生成器从四个来源起草案例：智能体的指令和工具、其知识库、真实聊天（仅限生产，从不评估运行）和红队。您可以在花费任何费用之前查看预估成本。"
+        "body": "生成器可根据智能体指令和工具、知识库、真实的生产对话以及红队测试起草用例。生产对话不含 Eval 运行。开始计费前可先查看预估费用。"
       },
       "datasets-proposals": {
         "title": "决定草稿",
@@ -5920,7 +5920,7 @@
         "body": "选择一个智能体和来源——智能体本身、它的知识库、真实的聊天或红队——然后生成器起草案例供您审查。在您接受数据集之前，没有任何内容到达数据集。"
       },
       "agent-evals": {
-        "title": "埃瓦尔斯",
+        "title": "Evals",
         "body": "在数据集上运行智能体，看看它通过了哪些案例、成本是多少，以及更改是否使其比之前的版本更好或更差。"
       },
       "agent-test-draft": {
@@ -5949,7 +5949,7 @@
         "body": "双方完成后，就可以看出草案的效果是好是坏，以及确诊病例的数量。从这里打开损坏的案例，查看发生了什么变化，或发布。"
       },
       "flow-dataset-next": {
-        "title": "下一步：评分，然后评估",
+        "title": "接下来：评分，然后运行 Eval",
         "body": "在“设置”中，选择答案的评分方式。然后在此数据集上运行智能体并在结果中检查其答案。"
       },
       "dataset-grading": {
@@ -5962,7 +5962,7 @@
       },
       "agents-system": {
         "title": "系统智能体",
-        "body": "智能体帮助平台自行运行，按其职责分组：对评估答案进行评分的评委、案例生成器、差距起草者和分类器以及创作助手。打开一个即可更改其说明、模型或预算；数据集在其“评分”选项卡上选择评委，新的智能体会添加另一名评委。"
+        "body": "这里按用途列出平台运行的智能体，包括给 Eval 回答评分的评审智能体、用例生成器、知识缺口起草与分类工具，以及编写助手。打开智能体可修改指令、模型或预算。可在数据集的评分标签页选择评审智能体，也可通过「新建智能体」添加一个。"
       },
       "dataset-judge": {
         "title": "法官",
@@ -6194,15 +6194,15 @@
       },
       "agent-assistant-strip": {
         "title": "建议",
-        "body": "在 Evals 中审查建议的更改，根据数据集检查它们，并将每一项接受到草稿中。从评估工具栏开始改进。"
+        "body": "在 Evals 中审阅修改建议，用数据集验证，再逐项采纳到草稿中。点击 Evals 工具栏上的「改进」即可开始。"
       },
       "agent-environment-guards": {
         "title": "卫兵",
-        "body": "命名环境在接受版本之前需要传递版本的评估套件。未通过它们的版本将被保留，并且覆盖需要一个理由和给予许可的权限。"
+        "body": "选择版本进入此环境前必须通过的 Eval 套件。未通过的版本会被拦截；有相应权限的人可以填写理由后放行。"
       },
       "evals-all": {
-        "title": "每次评估运行",
-        "body": "您可能看到的每个智能体的运行情况，最新的在前。每个人都会做出自己的裁决；智能体的“评估”选项卡仅针对该智能体进行相同的运行。"
+        "title": "所有 Eval 运行",
+        "body": "这里按时间从新到旧列出你有权查看的所有智能体的 Eval 运行。点击一条可查看结论。只想看某个智能体时，请打开它的 Evals 标签页。"
       },
       "routines-watches": {
         "title": "什么会监视您的帐户",
@@ -6522,7 +6522,7 @@
       },
       "skill-usage": {
         "title": "使用量是多少",
-        "body": "每个智能体在过去30天内打开该技能的频率以及它读取的文件。评估和测试面板运行被省略。"
+        "body": "查看过去 30 天内各智能体打开此技能的次数和读取的文件。统计中排除了 Eval 运行和测试面板中的运行。"
       },
       "skill-catch-up": {
         "title": "抓住叉子",
@@ -7755,7 +7755,7 @@
       "categoriesHint": "广泛的群体——支持、财务、内部。目录按这些进行过滤。",
       "tagsHint": "您稍后想要搜索的任何更窄的内容。",
       "labelCount": "{max}的{used}",
-      "evals": "埃瓦尔斯",
+      "evals": "Evals",
       "thisPlatformMcp": "AgenticOS（本平台）",
       "testPanelOpen": "测试",
       "testPanelShortcut": "在建造者（T）旁边测试",
@@ -7842,7 +7842,7 @@
       "botDeactivated": "{bot} 已停用",
       "botRegistered": "{bot} 已注册 - 现在可以在其上暴露智能体",
       "botRemoved": "机器人已删除",
-      "botToken": "机器人代币",
+      "botToken": "机器人令牌",
       "botTokenHintMattermost": "机器人帐户的访问令牌",
       "botTokenHintSlack": "来自 Slack 应用程序的机器人用户 OAuth 令牌 (xoxb-...)",
       "botTokenHintTeams": "Azure Bot 应用程序注册的客户端密钥（Entra 中的证书和密钥）。",
@@ -7900,7 +7900,7 @@
       "signingSecret": "签名秘笈",
       "signingSecretHint": "来自 Slack 应用程序的基本信息，位于应用程序凭据下。入站事件通过它进行验证。",
       "supportBot": "支持机器人",
-      "tokenTooShort": "这么短的代币不是平台发行的",
+      "tokenTooShort": "此令牌过短，与平台签发的令牌格式不符",
       "transcriptionModel": "转录模型",
       "transcriptionModelHint": "使用该提供商的哪个模型。",
       "transcriptionOff": "关闭",
@@ -8527,24 +8527,24 @@
       "surfaceProactive": "积极主动",
       "standaloneRequest": "模型要求",
       "standaloneResponse": "模型响应",
-      "surfaceEval": "评估",
-      "evalCase": "评估案例：{dataset}·{input}",
-      "evalCaseTitle": "评估运行的案例",
-      "evalCaseBody": "此运行回答了 eval 运行的一种情况，它不保留任何对话。它的答案和评分方式正在评估中。",
-      "evalCaseOpen": "打开评估运行",
+      "surfaceEval": "Eval",
+      "evalCase": "Eval 用例：{dataset} · {input}",
+      "evalCaseTitle": "一次 Eval 运行中的用例",
+      "evalCaseBody": "本次运行回答了 Eval 中的一条用例。Eval 不保留对话，可在对应的 Eval 运行中查看回答和评分。",
+      "evalCaseOpen": "打开 Eval 运行",
       "moreRunActions": "本次运行的更多操作",
-      "evalCaseGraded": "对评估案例进行评分：{dataset} · {input}",
-      "evalCaseGradedTitle": "法官对评估运行案件进行评分",
-      "evalCaseGradedBody": "此运行是法官对评估运行的一个答案进行评分，不保留任何对话。答案、等级和评委的理由正在评估中。",
+      "evalCaseGraded": "正在为 Eval 用例评分：{dataset} · {input}",
+      "evalCaseGradedTitle": "为 Eval 运行中的用例评分的评审智能体",
+      "evalCaseGradedBody": "本次运行由评审智能体执行，为 Eval 中的一条回答评分。Eval 不保留对话，可在对应的 Eval 运行中查看回答、分数和评分理由。",
       "grading": "等级：{input}",
       "sourceFilter": "按来源过滤",
       "anySource": "任何来源",
       "sourceConversations": "对话",
-      "sourceEvaluation": "改进和评估",
+      "sourceEvaluation": "改进与 Evals",
       "sourceSystem": "系统智能体",
       "source": {
         "kind": {
-          "eval": "评估",
+          "eval": "Eval",
           "grader": "平地机",
           "improve": "改善",
           "knowledge_gaps": "知识差距",
@@ -8553,7 +8553,7 @@
           "key_coverage": "重点覆盖范围"
         },
         "open": {
-          "openEvalRun": "打开评估运行",
+          "openEvalRun": "打开 Eval 运行",
           "openSession": "打开改进会话",
           "openAgent": "打开智能体",
           "openTopic": "打开话题",
@@ -8605,7 +8605,7 @@
       "inputRequestHint": "在提供者解析工具搜索后，记录每个模型请求的可见性。",
       "inputNoVisibleNames": "此记录中不保留可见的工具名称。",
       "inputTokenInput": "输入令牌",
-      "inputTokenOutput": "输出代币",
+      "inputTokenOutput": "输出 Token",
       "inputTokenCacheRead": "缓存读取",
       "inputTokenCacheWrite": "缓存写入",
       "inputTokenHint": "记录的模型请求的总计。缓存令牌包含在输入中，而不是添加在顶部。",
@@ -8820,12 +8820,12 @@
         }
       },
       "whoReceivesThis": "谁收到这个？",
-      "prefEvalSuiteFailed": "评估套件失败",
+      "prefEvalSuiteFailed": "Eval 套件未通过",
       "prefEvalSuiteFailedTrigger": "您拥有的套件低于其阈值或无法运行。每次版本运行失败时都会发送一次，并命名发生故障的案例。",
-      "prefPromotionOverridden": "促销活动超出了其评估范围",
-      "prefPromotionOverriddenTrigger": "版本进入的环境超过了您拥有的尚未传递的评估套件。列出套房的名称并给出原因。",
+      "prefPromotionOverridden": "版本跳过 Evals 检查后已部署",
+      "prefPromotionOverriddenTrigger": "某个版本未通过你负责的 Eval 套件，但已被放行进入目标环境。通知列出套件名称和放行理由。",
       "prefSharedChangeApplied": "您的智能体发生了变化",
-      "prefSharedChangeAppliedTrigger": "有人对 AI 助理读取的上下文文件或技能进行了更改。其在此类更改上运行的评估套件已排队。仅当您可以看到文件或技能时才命名它，而不是其内容。",
+      "prefSharedChangeAppliedTrigger": "有人修改了智能体读取的上下文文件或技能。由此触发的 Eval 套件已加入队列。通知仅在你有查看权限时显示文件或技能名称，不包含其内容。",
       "prefEvalRunFinished": "测试完成",
       "prefEvalRunFinishedTrigger": "您开始的测试已完成或停止。",
       "prefCaseGenerationFinished": "测试题已准备好",
@@ -8997,7 +8997,7 @@
       },
       "pools": {
         "agent": "智能体运行",
-        "eval": "评估运行",
+        "eval": "Eval 运行",
         "ingest": "食入",
         "system": "系统",
         "workflow": "工作流"
@@ -9525,7 +9525,7 @@
     "policy": {
       "builtHost": "在此主机上构建",
       "ceilingsHeading": "对该连接上的每个智能体均有效",
-      "cpus": "中央处理器",
+      "cpus": "CPUs",
       "default": "默认",
       "errorUntilItAnswers": "{error} 在它应答之前，此连接上的每个智能体都会在第一次工具调用时失败。",
       "idleTimeout": "空闲超时",
@@ -9749,7 +9749,7 @@
     "levelReadConfiguration": "可以查看配置",
     "levelReadConfigurationOnly": "只能查看配置",
     "levelUse": "可以使用",
-    "levelUseNoEffect": "可以使用 - 没有效果：运行 evals 需要读取运行的权限",
+    "levelUseNoEffect": "「可使用」权限在此不生效：运行 Evals 还需具备查看运行记录的权限。",
     "notSharedWithAnyone": "尚未与任何人分享。",
     "secretRuntimeNote": "共享控制谁可以将此密钥绑定到智能体以及谁可以轮换它，而不是谁从中受益。一旦智能体使用此密钥，它就会为每个可以运行该智能体的人运行，包括在这里看不到该密钥的人。",
     "share": "共享",
@@ -10078,7 +10078,7 @@
       "usage": {
         "title": "最近 {days} 天内使用",
         "loads": "{count, plural, =0 {未打开} =1 {打开一次} other {已开通 # 次}}",
-        "none": "最近{days}的日子里还没有智能体开启这个技能。评估运行和测试面板不计算在内。",
+        "none": "过去 {days} 天没有智能体打开过此技能。统计中排除了 Evals 和测试面板中的运行。",
         "hidden": "{count, plural, =1 {1个你看不见的智能体} other {# 你看不到的智能体}} 打开它 {loads, plural, =1 {一次} other {# 次}}.",
         "chart": "每天负载，每个智能体一行",
         "table": {
@@ -10539,7 +10539,7 @@
       "description": "这不在您的组织中，或者您无权访问。",
       "switchOrganization": "如果您属于另一个组织，请在组织菜单中切换到该组织。",
       "runsTitle": "需要许可",
-      "runsPermission": "读取评估结果需要 runs:view。向组织所有者请求访问权限。"
+      "runsPermission": "查看 Eval 结果需要 runs:view 权限。请联系组织所有者申请访问。"
     }
   },
   "vault": {
@@ -10620,7 +10620,7 @@
     "whichOne": "哪一个",
     "whoCanUse": "谁可以使用它",
     "yoursAloneYouCan": "就你一个人。之后您可以与指定的人分享。",
-    "zendeskApiToken": "Zendesk API 代币",
+    "zendeskApiToken": "Zendesk API 令牌",
     "moreOptions": "更多选择",
     "speechKey": {
       "label": "钥匙",
@@ -11327,7 +11327,7 @@
         },
         "sprig": {
           "0": "成长。",
-          "1": "用代币给我浇水。",
+          "1": "用 Token 给我浇水吧。",
           "2": "光合作用。",
           "3": "春天快到了。"
         },
@@ -12614,7 +12614,7 @@
     "curlCredential": "该命令携带凭据（{kind}）。它没有保存在步骤中：将其存储在保管库中，步骤从那里发送它。",
     "curlCredentialNoRight": "该命令携带凭据（{kind}）。它没有保留在步骤中。请可能存储机密的人员将其添加到保管库中。",
     "curlStore": "存放在凭据库中",
-    "curlSecretName": "{host}代币",
+    "curlSecretName": "{host} 令牌",
     "curlProblem": {
       "notCurl": "这不是从curl开始的。",
       "noUrl": "该命令没有 http 或 https URL。",
@@ -12803,7 +12803,7 @@
       },
       "openVault": "打开凭据库"
     },
-    "stepTabEvals": "埃瓦尔斯",
+    "stepTabEvals": "Evals",
     "evals": {
       "intro": "这一步应该处理的情况，以及它的答案应该是什么。更改提示、模型或说明后尝试：每个都是此步骤的测试运行，与其他任何操作一样计费。",
       "summary": "{total}的{passed}通过",
@@ -14878,7 +14878,7 @@
         "description": "达到或超过该尺寸，回报就会减少。默认字符；设置“over tokens”时的估计令牌数，默认为 15,000"
       },
       "over_tokens": {
-        "title": "以代币衡量",
+        "title": "按 Token 数计量",
         "description": "用估计的标记而不是字符来测量阈值"
       },
       "max_chars": {
@@ -15873,7 +15873,7 @@
       "scores": "评论",
       "scoreCount": "{count, plural, =1 {1 个结果} other {# 结果}}",
       "noScores": "还没有结果",
-      "noScoresBody": "根据此数据集的案例评分的答案显示在此处 - 来自评估运行，或根据活动中的案例评分的运行。",
+      "noScoresBody": "这里显示按此数据集用例评分的回答，来源包括 Eval 运行，以及在「活动」中选择用例评分的其他运行。",
       "passed": "通过",
       "failed": "失败",
       "unscored": "未评分",
@@ -15899,12 +15899,12 @@
       "newerWaits": "此案例的新答案已等待审核，因此未发送此答案。",
       "reason": {
         "aiAssistanceOff": "AI对该组织的援助已关闭，因此法官没有运行。",
-        "judgeUnpublished": "评估法官没有发布版本。选择其模型并发布。",
-        "judgeArchived": "评估法官已存档。再次将其恢复到等级。",
-        "judgeNoAccess": "您不能运行 eval 法官。请求访问它。",
-        "judgeNotSeeded": "该组织中不能设置评审员。",
-        "judgeBudget": "eval法官的预算用完了，所以没有运行。",
-        "judgeNoModel": "评估法官的模型消失或没有密钥。为其选择另一个模型。",
+        "judgeUnpublished": "Eval 评审智能体还没有已发布版本。请选择模型并发布。",
+        "judgeArchived": "Eval 评审智能体已归档。恢复后即可继续评分。",
+        "judgeNoAccess": "你没有运行此 Eval 评审智能体的权限。请申请访问。",
+        "judgeNotSeeded": "无法为此组织配置 Eval 评审智能体。",
+        "judgeBudget": "Eval 评审智能体的预算已用尽，本次未运行。",
+        "judgeNoModel": "Eval 评审智能体的模型已移除或缺少密钥。请重新选择模型。",
         "judgeMissing": "该数据集选择的判断不再存在。在其“评分”选项卡上选择另一个。",
         "judgeRunFailed": "法官的审判并未结束。",
         "judgeOutputInvalid": "法官以一种无法阅读的形式回答。",
@@ -15926,7 +15926,7 @@
         "noCriterion": "给评委至少一个标准，或者关闭它——它没有什么可评分的。"
       },
       "willRun": "运行 {scorers}。",
-      "judgeSpends": "评委的评分是评估评委的一次运行，计入其预算。",
+      "judgeSpends": "每次评分都会运行 Eval 评审智能体，费用计入该智能体的预算。",
       "aiOff": {
         "body": "在该组织中，AI 辅助已关闭，因此跳过了裁判和参考比较，只有基于规则的评分员进行评分。",
         "enable": "启用 AI 帮助",
@@ -15974,7 +15974,7 @@
       "anyAgent": "每个智能体",
       "filterTag": "标签",
       "anyTag": "每个标签",
-      "evalRunLink": "评估运行 ↗",
+      "evalRunLink": "Eval 运行 ↗",
       "withdrawGroup": "{count, plural, =1 {从队列中删除 1} other {移除 # 从队列中}}",
       "withdrawn": "{count, plural, =1 {从队列中取出 1 个结果} other {# 从队列中取出的结果}}",
       "undo": "撤消",
@@ -16052,13 +16052,13 @@
       "passHelp": "通过标准所需的最低分数。",
       "origin": {
         "check": "技能考核· {arm, select, proposed {{known, select, yes {提议的v{version}} other {拟议案文}}} other {{known, select, yes {当前电压{version}} other {当前文本}}}}",
-        "eval": "评估运行",
+        "eval": "Eval 运行",
         "hand": "手工评分",
         "rerun": "{source}·再问{attempt}"
       }
     },
     "title": "数据集",
-    "pageDescription": "您的智能体接受测试的问题。对数据集案例的每次更改都会产生一个新版本，因此在一个版本上运行的两次评估会看到相同的问题。",
+    "pageDescription": "用于测试智能体的问题。每次修改用例都会生成新版本，同一版本上的两次 Eval 运行会使用相同的问题。",
     "newDataset": "新数据集",
     "newDatasetBody": "创建一组案例来测试您的智能体。",
     "noAccess": "您看不到该组织的数据集",
@@ -16068,8 +16068,8 @@
     "noMatches": "没有数据集匹配",
     "noMatchesBody": "搜索名称和描述。",
     "empty": "还没有数据集",
-    "emptyBody": "保存示例问题和预期答案，然后运行评估来检查智能体。重复使用相同的案例来比较模型或捕获新版本中的回归。",
-    "deleteBody": "该数据集的每个版本和案例都被删除。使用它的评估运行丢失了他们回答的问题。",
+    "emptyBody": "保存示例问题和预期回答，再运行 Evals 检查智能体。重复使用同一批用例，可以对比模型或发现新版本的回归问题。",
+    "deleteBody": "将删除此数据集的所有版本和用例。使用过它的 Eval 运行也将无法再查看当时回答的问题。",
     "created": "创建{name}",
     "deleted": "数据集已删除",
     "name": "名称",
@@ -16227,7 +16227,7 @@
     "checkCount": "{count, plural, =1 {1 次检查} other {# 检查}}",
     "hasNote": "注意事项",
     "anonymised": "删除后匿名",
-    "anonymisedHint": "此案例的发件人已被删除，因此其文本也被删除。Eval 运行时将其保留，直到您重写或删除它。",
+    "anonymisedHint": "此用例的来源用户已被删除，原文也已移除。Eval 运行会跳过此用例，直至你重写或删除它。",
     "anonymisedInput": "已删除：此案例的发件人已被删除。",
     "editDetails": "编辑详细信息",
     "editDetailsBody": "数据集的名称和用途。更改它们不会产生新版本：不会更改大小写。",
@@ -16281,7 +16281,7 @@
     "notNumber": "此项检查需要一个数字。",
     "checkEmpty": "说出每项检查检查的内容，或将其删除。",
     "editCase": "编辑",
-    "evals": "埃瓦尔斯",
+    "evals": "Evals",
     "linkedCaseGone": "此链接命名的案例不在数据集的最新版本中。",
     "linkedCaseUnread": "无法读取此链接名称的情况。{reason}",
     "argKey": "调用 {number}，参数 {arg}：名称",
@@ -16457,7 +16457,7 @@
     "journey": {
       "next": {
         "grading": "设置评分",
-        "evals": "开放评估"
+        "evals": "打开 Evals"
       },
       "guidance": {
         "evals": "分级已配置。选择智能体并在运行前预览成本。"
@@ -16513,7 +16513,7 @@
     "regroupStarted": "分组开始了。新主题在一两分钟内就会出现。",
     "checkAnswers": "{count, plural, =1 {检查 1 个答案} other {检查 # 答案}}",
     "checkAnswersHint": "对于该知识库无法回答的问题，模型会读取最近的答案以及对否定评级的评论。",
-    "checkStarted": "检查答案。完成后会出现新主题。它的运行在“活动”中，包括评估。",
+    "checkStarted": "正在检查回答，完成后会显示新主题。可在「活动」中查看运行记录，记得将 Evals 纳入筛选范围。",
     "ungrouped": "{count, plural, =1 {1 个问题是} other {# 问题是}} 等待分组。分组每 15 分钟运行一次。",
     "questionCount": "{count, plural, =1 {问过一次} other {问 # 次}}",
     "lastAsked": "最后询问{ago}",
@@ -16613,10 +16613,10 @@
     "draftCreated": "创建草稿 {time}"
   },
   "evals": {
-    "title": "埃瓦尔斯",
+    "title": "Evals",
     "description": "智能体的通过率如何变化，一个又一个版本，以及每次运行都有其结论。",
-    "start": "运行评估",
-    "startTitle": "运行评估",
+    "start": "运行 Evals",
+    "startTitle": "运行 Evals",
     "needsRunsView": "需要读取运行的权限",
     "startBody": "选择要测试的内容和数据集。成本在任何运行之前就显示出来。",
     "cancel": "取消",
@@ -16627,7 +16627,7 @@
         "cached": "从最近的运行中重复使用",
         "cachedAt": "{date}运行的答案，同一模型-再次询问双方的情况发生变化"
       },
-      "judge": "评审法官",
+      "judge": "Eval 评审智能体",
       "total": "{count, plural, =1 {1 例} other {# 案例}}, 最有可能的是",
       "reruns": "这统计了通常翻转并被要求再次确认的案例。如果每个案例都翻转，则运行成本最多为 {amount}。",
       "budgetAgentAfter": "本次运行后的智能体预算",
@@ -16650,7 +16650,7 @@
     "runFor": "为{amount}而跑",
     "runTitle": "{dataset} v{version} · {candidate}",
     "runMeta": "{date} · 花费 {cost} 一个预期的 {estimate}{ceiling, select, none {} other {, 至多 {ceiling}}}",
-    "back": "回到智能体的评估",
+    "back": "返回此智能体的 Evals",
     "cancelRun": "停止",
     "progress": "已答复的案例",
     "comparisonFailed": "判决书无法宣读。",
@@ -16686,9 +16686,9 @@
     },
     "empty": {
       "noDatasetTitle": "首先创建一个数据集",
-      "noDatasetBody": "评估对数据集的案例运行智能体。添加它应该很好回答的问题，然后回来运行它们。",
+      "noDatasetBody": "Eval 会使用数据集中的用例测试智能体。先添加希望智能体答好的问题，再返回此处运行。",
       "createDataset": "转到数据集",
-      "title": "还没有评估",
+      "title": "暂无 Evals",
       "body": "在数据集上运行智能体，看看它通过了哪些案例、成本以及与早期版本的比较。"
     },
     "fields": {
@@ -16722,7 +16722,7 @@
       "noChanges": "没有变化——草稿与发布的版本一致。",
       "loadingDatasets": "正在加载数据集...",
       "noDatasets": "没有可以运行的数据集。",
-      "emptyDataset": "该数据集还没有案例。在运行评估之前至少添加一种情况。",
+      "emptyDataset": "此数据集还没有用例。请至少添加一条，再运行 Evals。",
       "openCases": "开案"
     },
     "comparison": {
@@ -16971,8 +16971,8 @@
       "side": "{count, plural, =1 {1 例 {side} 未评分} other {# 案例 {side} 没有评分}}: “{question}”{others, plural, =0 {} other { 和 # 更多}}。再做决定之前先打分。"
     },
     "noAccess": {
-      "title": "您无法打开此评估运行",
-      "body": "读取评估运行需要查看运行以及访问智能体和数据集的权限。询问组织的管理员。"
+      "title": "你无权打开这次 Eval 运行",
+      "body": "查看 Eval 运行需要查看运行记录的权限，以及相应智能体和数据集的访问权限。请联系组织管理员。"
     },
     "startedBySuite": "从套房开始 {name} {trigger, select, schedule {按其日程安排} publish {版本发布时} promotion {当版本升级时} dependency {技能、知识库或上下文文件更改后} other {用手}}.",
     "suites": {
@@ -17041,7 +17041,7 @@
       "resume": "简历",
       "delete": "删除",
       "deleteTitle": "删除这个套件？",
-      "deleteConfirm": "{name} 及其结果已被删除。评估运行它开始停留。",
+      "deleteConfirm": "将移除 {name} 及其结果，保留由它发起的 Eval 运行记录。",
       "resultsCouldNotBeRead": "无法读取结果。",
       "noResults": "还没有结果。当套件下次运行时会出现结果。",
       "resultCount": "{count, plural, =1 {1 个结果} other {# 结果}}",
@@ -17078,13 +17078,13 @@
         "version_gone": "它要检查的版本已经消失了。",
         "owner_inactive": "它的所有者不再是会员。",
         "owner_lacks_access": "它的所有者不能再运行它。",
-        "not_runnable": "评估运行被拒绝。",
-        "run_gone": "它的评估运行消失了。",
-        "cancelled": "其评估运行已停止。",
-        "failed": "其评估运行失败。",
-        "budget_exceeded": "它的评估运行超出了预算。",
-        "start_failed": "该套件无法启动其评估运行。",
-        "settle_failed": "该套件无法读取其评估运行的结果。"
+        "not_runnable": "此次 Eval 运行请求已被拒绝。",
+        "run_gone": "找不到对应的 Eval 运行。",
+        "cancelled": "对应的 Eval 运行已停止。",
+        "failed": "对应的 Eval 运行失败。",
+        "budget_exceeded": "对应的 Eval 运行已用尽预算。",
+        "start_failed": "套件未能启动 Eval 运行。",
+        "settle_failed": "套件未能读取 Eval 运行结果。"
       },
       "form": {
         "newTitle": "新套房",
@@ -17133,7 +17133,7 @@
         "costRise": "每件通过案件的成本可能会上升 (%)",
         "p95Rise": "p95 潜伏期可能增加 (%)",
         "maxRunUsd": "跳过完整估计值高于 ( {currency} ) 的运行",
-        "maxRunUsdHint": "包括重播和以前的版本。实际成本可能有所不同；正在运行的评估不会因该上限而停止。",
+        "maxRunUsdHint": "包含重跑和上一版本的费用。实际费用可能不同，正在进行的 Eval 不会因达到此上限而停止。",
         "description": "注意事项",
         "estimateRun": "一趟：约 {amount} 用于 {count, plural, =1 {1 例} other {# 案例}}.",
         "estimatePaired": "在发布或推广时，之前的版本会在其旁边运行：about {amount}。",
@@ -17159,13 +17159,13 @@
     "backToSkillChange": "回到技能改动",
     "backToContextChange": "返回上下文文件更改",
     "all": {
-      "title": "评估运行",
-      "description": "您可能会在智能体中看到的每次评估运行都是最新的在前。",
-      "noAccess": "您看不到 eval 运行",
-      "noAccessBody": "读取 eval 运行需要查看运行的权限。询问组织的管理员。",
+      "title": "Eval 运行",
+      "description": "按时间从新到旧列出你有权查看的所有智能体的 Eval 运行。",
+      "noAccess": "你无权查看 Eval 运行",
+      "noAccessBody": "查看 Eval 运行需要查看运行记录的权限。请联系组织管理员。",
       "empty": {
-        "title": "尚未运行评估",
-        "body": "评估会在数据集的案例上运行智能体，并说明更改对它们造成的影响 - 哪些损坏了，哪些已修复。从智能体的“评估”选项卡或数据集启动一个。",
+        "title": "暂无 Eval 运行",
+        "body": "Eval 使用数据集中的用例测试智能体，指出改动后哪些用例通过了、哪些出现了回归。可从智能体的 Evals 标签页或数据集发起运行。",
         "cta": "开放数据集"
       }
     },
@@ -17263,7 +17263,7 @@
     "strip": {
       "title": "建议",
       "chip": "{count, plural, =1 {1 条建议} other {# 建议}} · 来自 {ratedDown, plural, =1 {1 个评分较低的答案} other {# 降级答案}} 跨越 {runs, plural, =1 {1 次运行} other {# 次运行}}",
-      "check": "检查评估",
+      "check": "使用 Evals 验证",
       "dismissAll": "全部驳回",
       "verifyReport": "助理对您的编辑做了什么",
       "skillCreated": "创建技能 {name} 并添加到草稿中",
@@ -17322,10 +17322,10 @@
       "cost": "一次运行费用约为${before} 现在和${after} 在拟议的模型上，定价为 {runs, plural, =1 {最近运行 1 次} other {# 最近的运行}}.",
       "unpriced": "这些模型中的任何一款都无法定价运行一次的成本。",
       "rough": "粗略估计，从 {runs, plural, =0 {没有运行} =1 {1 次运行} other {# 次运行}}.",
-      "writes": "达到改变事物的工具：{tools}。评估会阻碍他们，因此检查无法衡量他们做了什么。",
+      "writes": "可调用会修改数据的工具：{tools}。Eval 会拦截这些工具，因此检查结果不涵盖它们的实际效果。",
       "expects": "预计：{effect}",
       "blocked": {
-        "check_first": "一旦获得回报，模型的改变就会被接受。首先对这些建议运行 Check with evals。",
+        "check_first": "模型更改需要验证效果后才能采纳。请先对这些建议执行「使用 Evals 验证」。",
         "inconclusive": "该模型的最后一次检查尚未确定案件。对开放答案进行评分或再次运行检查。",
         "regression": "该模型的最后一次检查打破了它曾经通过的案例。修正建议或驳回这一建议。",
         "crashed": "在该模型的最后一次检查中，智能体的运行失败了。修复失败的问题，然后再次运行检查。",
@@ -17357,7 +17357,7 @@
         "published": "这些建议已被确定为现已发布的版本。"
       },
       "expected": "预期效果：",
-      "checks": "通过评估检查：",
+      "checks": "已使用 Evals 验证：",
       "fromEvidence": "建议解决以下问题 {count, plural, one {# 来源答案} other {# 来源答案}}。请参阅下面的链接证据。"
     },
     "checkResult": {
@@ -17385,7 +17385,7 @@
     "improve": {
       "improve": {
         "title": "改进这个智能体",
-        "body": "助理会读取过去 30 天的评分和失败的聊天运行以及训练部分评估失败、判断推理和审核笔记。提供的答案和成绩仍然隐藏。你决定每一个建议。"
+        "body": "助手会读取过去 30 天内已获评分或失败的对话运行、训练集上的 Eval 失败记录、评分理由与审阅备注。留出集的回答和分数保持隐藏。每项建议都由你决定是否采纳。"
       },
       "verify": {
         "title": "验证您的编辑",
@@ -17401,7 +17401,7 @@
       "start": "开始"
     },
     "check": {
-      "title": "检查评估",
+      "title": "使用 Evals 验证",
       "body": "除了已发布的版本之外，还针对草稿执行数据集，就像每个等待建议一样。从建议背后的对话中获取的案例被忽略了。经检查不予受理。",
       "skillBody": "在使用该技能的智能体上执行数据集，双方都有发布的版本，只有技能主体不同。从变革背后的对话中获取的案例被遗漏了。通过检查没有应用任何内容。",
       "contextBody": "在使用该文件的智能体上执行数据集，双方都有已发布的版本，只有文件正文不同。从变革背后的对话中获取的案例被遗漏了。通过检查没有应用任何内容。",
@@ -17421,13 +17421,13 @@
       "askAdmin": "请求组织管理员启用 AI 帮助。"
     },
     "skill": {
-      "check": "检查评估"
+      "check": "使用 Evals 验证"
     },
     "context": {
       "improve": "与助手一起改进",
       "working": "阅读运行...",
       "aiOff": "该组织的 AI 援助已关闭",
-      "check": "检查评估",
+      "check": "使用 Evals 验证",
       "saveFirst": "首先保存您的更改：助手会在存储时读取文件。"
     },
     "contextChanges": {
@@ -17518,7 +17518,7 @@
       "hidden": "{count, plural, =1 {1个你看不见的智能体} other {# 你看不见的智能体}}",
       "runsNow": "现在运行：{suites}。",
       "atPromotion": "{suites} {count, plural, =1 {检查} other {检查}} 下次促销时。",
-      "suites": "{count, plural, =1 {1 套评估套件} other {# 评估套房}}",
+      "suites": "{count, plural, =1 {1 个 Eval 套件} other {# 个 Eval 套件}}",
       "nowhere": "目前还没有已发布的智能体阅读它，因此应用它今天不会改变任何答案。",
       "afterCheck": "一旦检查允许，{agents} 就会上线。"
     },
@@ -17589,7 +17589,7 @@
   },
   "promotionGate": {
     "title": "将 v {version} 升级为 {name}",
-    "body": "{name} 仅当保护该版本的评估套件传递该版本时，才会采用该版本。",
+    "body": "只有当版本通过此环境要求的全部 Eval 套件后，{name} 才会采用该版本。",
     "state": {
       "passed": "通过",
       "failed": "失败",
@@ -17617,21 +17617,21 @@
     "overrideTitle": "无论如何都要推广",
     "overrideBody": "您的原因将进入审核日志和版本，并告知套件的所有者。",
     "overrideReason": "为什么",
-    "overridePlaceholder": "是什么让这个版本在不通过评估的情况下可以安全地推广",
-    "overrideSubmit": "提升通过评估",
-    "run": "在 v {version} 上运行评估",
+    "overridePlaceholder": "说明此版本即使未通过 Evals 也可以安全部署的理由",
+    "overrideSubmit": "跳过 Evals 并部署",
+    "run": "对 v{version} 运行 Evals",
     "promote": "推广",
-    "noSuites": "该智能体还没有评估套件。在“评估”选项卡上设置一个以使用它来保护环境。",
+    "noSuites": "此智能体还没有 Eval 套件。可在 Evals 标签页创建套件，作为环境的部署检查。",
     "guardsHelp": "Suites {name} 需要在接受之前传递一个版本。",
     "noCasesYet": "该套件的数据集还没有案例。在保护环境之前添加案例。",
     "storeGuards": "拯救守卫",
     "guardsReadOnly": "更改这些需要获得权限才能覆盖促销。",
     "guardedBy": "{count, plural, =1 {由 1 间套房守护} other {守护者 # 套房}}",
-    "guardsFor": "评估套件守卫{name}",
+    "guardsFor": "{name} 的部署检查所用的 Eval 套件",
     "overriddenOn": "在 {name} 上被覆盖",
     "overrideDetail": "{who} 将其提升到 {suites} : {reason}",
     "someoneWhoLeft": "一个已经离开的人",
-    "readFailed": "无法读取保护此环境的评估。",
+    "readFailed": "无法读取此环境部署检查所用的 Evals。",
     "retry": "重试",
     "openRun": "打开支票",
     "staysOn": "留在 v {version}",
@@ -22745,14 +22745,14 @@
   },
   "modelPricing": {
     "title": "定价",
-    "automaticAvailable": "每百万代币的指示性自动利率为 USD。实际费率可能取决于使用级别或提供商报告的账单。",
-    "automaticUnavailable": "自动代币价格不可用。提出请求后仍可以记录提供商报告的费用。",
-    "input": "输入令牌",
-    "output": "输出代币",
-    "cache_read": "缓存读取令牌",
-    "cache_write": "缓存写入令牌",
+    "automaticAvailable": "自动报价以每百万 Token 的美元价格为单位，仅供参考。实际费率取决于用量阶梯或服务商账单。",
+    "automaticUnavailable": "暂无自动 Token 报价。请求完成后仍可记录服务商返回的费用。",
+    "input": "输入 Token",
+    "output": "输出 Token",
+    "cache_read": "缓存读取 Token",
+    "cache_write": "缓存写入 Token",
     "cacheDefault": "留空以使用输入价格。",
-    "overrideCurrency": "使用自定义价格（每百万代币）",
+    "overrideCurrency": "使用自定义价格（每百万 Token）",
     "currency": "计价货币"
   },
   "currencies": {

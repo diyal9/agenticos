@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import de from "./de.json";
+import en from "./en.json";
 import terms from "./eval-terms.json";
 import pl from "./pl.json";
+import zh from "./zh.json";
 
 /**
  * That the eval screens say one word for one thing in Polish and German.
@@ -57,6 +59,17 @@ function flatten(catalog: Catalog, prefix = ""): [string, string][] {
     typeof value === "string" ? [[prefix + key, value]] : flatten(value, `${prefix}${key}.`),
   );
 }
+
+it("keeps Eval and Evals as product names in the Chinese labels and tab references", () => {
+  const chinese = new Map(flatten(zh));
+  for (const [key, source] of flatten(en)) {
+    if (source === "Eval" || source === "Evals") {
+      expect(chinese.get(key), key).toBe(source);
+    } else if (/\bEvals (tab|toolbar)\b/.test(source)) {
+      expect(chinese.get(key), key).toContain("Evals");
+    }
+  }
+});
 
 /**
  * The words a person reads in an ICU message: its text and the text of every
