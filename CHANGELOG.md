@@ -19,6 +19,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- The local Windows web preview can publish Chinese translation suggestions
+  from the review workbook and refresh the same workbook after deployment.
+
 ### Fixed
 
 - Simplified Chinese now identifies credential redaction, estimated Eval costs
