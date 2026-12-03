@@ -3111,7 +3111,7 @@
     "unknownDevice": "未知设备",
     "widgets": {
       "summary": {
-        "title": "这一时期一目了然",
+        "title": "本期概览",
         "description": "运行的情况，如何结束，花费多少，以及有多少人使用它。",
         "runs": "运行记录",
         "completed": "已完成",
