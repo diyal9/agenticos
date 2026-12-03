@@ -13,6 +13,7 @@ import nl from "./nl.json";
 import pt from "./pt.json";
 import uk from "./uk.json";
 import vi from "./vi.json";
+import zh from "./zh.json";
 
 /**
  * That the catalog holds copy, and only copy.
@@ -168,6 +169,7 @@ describe.each([
   ["pt.json", pt],
   ["uk.json", uk],
   ["vi.json", vi],
+  ["zh.json", zh],
 ])("%s", (_name, catalog) => {
   const all = entries(catalog);
 
@@ -384,6 +386,7 @@ it.each([
   ["Dutch", nl],
   ["Portuguese", pt],
   ["Ukrainian", uk],
+  ["Simplified Chinese", zh],
 ])(
   "%s preserves the arguments, rich-text links and selector values supplied by callers",
   (_language, catalog) => {
@@ -402,6 +405,7 @@ it.each([
 describe.each([
   ["Dutch", nl],
   ["Portuguese", pt],
+  ["Simplified Chinese", zh],
 ])("%s catalog completeness", (_language, catalog) => {
   it("covers every current console message without obsolete keys", () => {
     const expected = entries(en)

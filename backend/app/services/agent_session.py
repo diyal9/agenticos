@@ -904,6 +904,11 @@ class AgentSession:
                 "запитання. За потреби додайте ключ свого provider. Налаштуймо це разом."  # noqa: RUF001 - Ukrainian Cyrillic
             ),
             "tr": "Merhaba, ben {name}. Planlama, belgeler ve görevlerde yardımcı olurum. Yanıt verebilmem için AI modelimi yapılandır ve beni yayımla. Model gerektiriyorsa sağlayıcı anahtarı ekle. İlk adımı birlikte atalım.",
+            "zh": (
+                "你好，我是{name}。我可以协助你规划任务、处理文档和完成工作。"
+                "请先为我连接 AI 模型并发布，这样我就可以回答你的问题。"
+                "如果所选模型需要密钥，请添加提供商密钥。我们一起来设置吧。"
+            ),
             "vi": "Chào bạn, tôi là {name}. Tôi sẵn sàng giúp bạn lên kế hoạch, làm việc với tài liệu và hoàn thành công việc. Trước khi tôi trả lời được, hãy hoàn tất kết nối mô hình AI của tôi và phát hành tôi. Thêm khoá của provider nếu mô hình bạn chọn cần. Cùng chuẩn bị nhé.",
         }
         text = replies.get(self.user.locale or "en", replies["en"]).format(name=name)

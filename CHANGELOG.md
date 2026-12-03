@@ -23,6 +23,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Switch the web console to Simplified Chinese from the language menu.
+
 - Agents that read original documents with their own tools can skip extracted text files for attachments, including in Project chats.
 - The chat approval card names the delegate that asks for a call, as the Approvals tab does.
 
