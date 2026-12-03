@@ -15,6 +15,12 @@ import uk from "./uk.json";
 import vi from "./vi.json";
 import zh from "./zh.json";
 
+it("keeps the cost and access state explicit in the reviewed Chinese messages", () => {
+  const t = createTranslator({ locale: "zh", messages: zh });
+  expect(t("evals.runFor", { amount: "$1.25" })).toBe("开始运行（预计 $1.25）");
+  expect(t("admin.noMemberships")).toBe("尚未加入任何组织。");
+});
+
 /**
  * That the catalog holds copy, and only copy.
  *

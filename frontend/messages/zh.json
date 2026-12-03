@@ -74,7 +74,7 @@
     "lastSeen": "最后一次见到",
     "neverSignedIn": "从未登录过",
     "memberships": "访问",
-    "noMemberships": "在任何组织中。",
+    "noMemberships": "尚未加入任何组织。",
     "membershipsCouldNotBeRead": "无法读取组织。",
     "openSessions": "{count, plural, =0 {没有开放的会话} =1 {1 场会议开放} other {# 会议开放}}",
     "newestSession": "最新{when}",
@@ -233,7 +233,7 @@
     "connectionNoLongerAllows": "此连接不再允许 <code>{runtime}</code>。选择一个它能做到的，否则智能体在第一次工具调用时就会失败。",
     "connectionSDefault": "连接的默认值",
     "connectionSDefaultIs": "连接的默认值 - {alias}",
-    "considerOnlyMostLikely": "仅考虑构成如此大概率质量的最有可能的标记。设置此值或温度，而不是两者都设置。",
+    "considerOnlyMostLikely": "仅考虑累计概率达到此阈值的高概率 Token。此参数与采样温度任选其一。",
     "contextCount": "{count, plural, =1 {1 个上下文文件} other {# 上下文文件}}",
     "contextFilesHeading": "上下文文件",
     "contextInjectOnlyNoTools": "注入的上下文包含在提示中。当至少链接一个启用的文件时，会出现上下文读取工具。",
@@ -284,7 +284,7 @@
     "deploymentSProject": "部署的项目",
     "description": "描述",
     "descriptionModelReads": "模型读取的描述",
-    "devStagingClientS": "开发、分期、客户名称……",
+    "devStagingClientS": "开发环境、预发布环境、客户名称……",
     "diffTooLong": "太长，无法逐行比较。",
     "disabled": "残疾人",
     "documentCount": "{count, plural, =1 {1 个文件} other {# 文件}}",
@@ -483,7 +483,7 @@
     "pickProviderFirst": "首先选择供应商",
     "pickTwoVersionsCompare": "选择两个版本进行比较。",
     "pinBehind": "{by, plural, =1 {落后1} other {# 后面}}",
-    "pinCurrent": "v {version}，电流",
+    "pinCurrent": "v{version}，当前版本",
     "pinGone": "版本消失了",
     "pinUnknown": "未读历史",
     "pinVersionFor": "固定 {name} 的版本",
@@ -492,7 +492,7 @@
     "polling": "Polling",
     "production": "production",
     "promote": "推广",
-    "promoteSpecialist": "晋升为选秀AI助理",
+    "promoteSpecialist": "转为智能体草稿",
     "promoteSpecialistDetail": "从这位专家那里创建一个智能体草稿。它不会被发布，也不会被固定为代表，并且该专家会留在原处。",
     "promoteVersionTo": "将 v {version} 推广至...",
     "promoted": "晋升",
@@ -570,7 +570,7 @@
     "secretUnchanged": "留空以保守存储的秘密",
     "separateWithCommas": "用逗号分隔",
     "separatesStagingTrafficFrom": "将同一项目中的暂存流量与真实流量分开。",
-    "traceContent": "微量内容",
+    "traceContent": "调用链路内容",
     "traceContentFull": "完整 - 消息、输出和工具调用",
     "traceContentNone": "无 - 仅时间和成本",
     "traceContentHint": "“无”保留时间、令牌、成本和工具名称，但不发送消息文本或工具参数 - 对于健康、法律或 HR 数据的项目。",
@@ -618,7 +618,7 @@
     "specialistNameClash": "这里的其他东西也称为 {name}，因此永远不会到达两者之一。",
     "specialistNamePattern": "仅限字母、数字、下划线和破折号。该模型逐字发出此信息。",
     "specialistNameTooLong": "最多 64 个字符 - 它成为一个工具参数。",
-    "specialistPromoted": "将{name}提升为选秀AI助理",
+    "specialistPromoted": "已将 {name} 转为智能体草稿",
     "specialistSameAsParent": "和父母一样",
     "specialistSkills": "可以阅读的技能",
     "specialistUnnamed": "新专家",
@@ -644,7 +644,7 @@
     "surfaceSocketBody": "小部件所使用的协议，用于您自己构建的界面：移动应用程序、信息亭、您自己的设计系统中的组件。",
     "surfaceWidget": "网站小部件",
     "surfaceWidgetBody": "您无法控制的网站上的聊天气泡。一个脚本标签，无需构建步骤。允许的站点列表是保护它的东西，因为标签中的密钥是公开的。",
-    "temperature": "温度",
+    "temperature": "采样温度（Temperature）",
     "theAgentItself": "智能体{name}",
     "timeoutSeconds": "超时（秒）",
     "toolCalls": "工具调用",
@@ -863,7 +863,7 @@
     "a2aOff": "关闭。打开它即可为该智能体提供一张其他系统可以找到它的智能体卡。",
     "a2aCardUrl": "智能体卡",
     "a2aEndpoint": "任务端点",
-    "a2aAuthHint": "调用者从此部署发送组织 API 密钥或 OAuth 访问令牌作为不记名令牌，并且必须允许其运行此智能体。",
+    "a2aAuthHint": "调用者从此部署发送组织 API 密钥或 OAuth 访问令牌作为Bearer 令牌，并且必须允许其运行此智能体。",
     "remoteDelegatesHeading": "远程智能体",
     "remoteDelegatesDetail": "其他供应商的智能体可能会将工作交给A2A。每次通话都在这位智能体的预算之内。",
     "addRemoteDelegate": "添加远程智能体",
@@ -1063,12 +1063,12 @@
     "newKindLabel": "创造什么",
     "systemKindLabel": "系统智能体种类",
     "systemKind": {
-      "judge": "法官",
+      "judge": "评审智能体",
       "drafter": "间隙牵伸员",
       "generator": "案例生成器",
       "classifier": "间隙分类器",
       "improver": "创作助理",
-      "extractor": "钥匙提取器",
+      "extractor": "要点提取器",
       "coverage": "来源覆盖范围"
     },
     "productionOn": "v {version} 上的生产",
@@ -1088,7 +1088,7 @@
     "failedTestConnections": "无法保存测试连接",
     "testDraft": "测试稿",
     "defaultBadge": {
-      "judge": "默认法官",
+      "judge": "默认评审智能体",
       "judgeHint": "对没有自己判断的每个数据集进行评分。",
       "drafter": "默认间隙起草者",
       "drafterHint": "起草每个知识库所缺少的内容。",
@@ -1108,7 +1108,7 @@
     "guardsStarted": "{count, plural, =0 {无需运行：所有检查都已通过或正在进行} =1 {已启动 1 个 Eval 套件} other {已启动 # 个 Eval 套件}}",
     "failedGuardsRun": "未能运行守卫",
     "publishGuardedFollower": "{name} 由 {guards} 守卫：只有在所有守卫都通过后，它才会移动到 v {version}。",
-    "publishGuardedChecks": "{count, plural, one {# 警卫套房} other {# 警卫套房}}",
+    "publishGuardedChecks": "{count, plural, one {# 个部署检查套件} other {# 个部署检查套件}}",
     "publishAnyway": "无论如何都要发布",
     "publishTestDraft": "测试稿",
     "systemChoice": {
@@ -1657,9 +1657,9 @@
       "failed": "失败",
       "finished": "完成",
       "openInRunHistory": "在运行历史记录中打开",
-      "promoteSpecialist": "晋升为选秀AI助理",
+      "promoteSpecialist": "转为智能体草稿",
       "promoteSpecialistDetail": "该专家是由模型编写的，并且没有保存在任何地方。当屏幕上出现此运行时，将其提升为草稿智能体。",
-      "specialistPromoted": "将{name}提升为选秀AI助理",
+      "specialistPromoted": "已将 {name} 转为智能体草稿",
       "stopped": "停止了",
       "tokens": "{input, number} 输入 · {output, number} 输出令牌",
       "working": "工作…",
@@ -2593,7 +2593,7 @@
           "body": "在其语音卡上选择另一个模型。"
         },
         "noKey": {
-          "title": "这个智能体的语音没有按键",
+          "title": "此智能体的语音服务尚未配置密钥",
           "body": "选择语音卡上的一个键。"
         },
         "unchecked": {
@@ -2756,7 +2756,7 @@
       "setup": {
         "agentAsk": "为我构建一个可以执行此操作的智能体：{request}",
         "take": {
-          "agent": "与建筑师一起构建它",
+          "agent": "与 Architect 一起构建它",
           "routine": "设置一下",
           "connection": "连接它",
           "watch": "设置手表"
@@ -2775,7 +2775,7 @@
       "notNow": "现在不行",
       "take": {
         "routine": "设置一下",
-        "agent": "与建筑师一起构建它",
+        "agent": "与 Architect 一起构建它",
         "profile": "保存到我的个人资料",
         "role_pack": "添加这些例程",
         "finding": "完成",
@@ -2848,7 +2848,7 @@
       "record": "表记录",
       "agent": "智能体",
       "workflow": "工作流",
-      "skill": "Skill",
+      "skill": "技能",
       "context": "上下文文件"
     },
     "drafts": {
@@ -2875,9 +2875,9 @@
       "agentUnavailable": "无法加载所选的智能体。再试一次。",
       "failed": "无法在此计算机上设置访问权限"
     },
-    "fork": "分叉进入新对话",
-    "forkedToast": "对话分叉",
-    "failedForkConversation": "分叉对话失败",
+    "fork": "以此开始新对话",
+    "forkedToast": "已从此处创建新对话",
+    "failedForkConversation": "未能从此处创建新对话",
     "forkedFrom": "从 <link> {title} </link> 分叉",
     "untitledFork": "未命名对话",
     "leaveShared": "从我的聊天记录中删除",
@@ -2890,7 +2890,7 @@
     "accessChecking": "正在检查对话访问...",
     "accessFailed": "无法验证对此对话的访问权限",
     "accessRetry": "重试",
-    "forking": "分叉对话...",
+    "forking": "正在从此处创建新对话……",
     "modelSetup": {
       "eyebrow": "距离您的第一个答案又近了一步",
       "title": "给我一个可以使用的模型",
@@ -3480,7 +3480,7 @@
           "title": "在此期间没有运行"
         },
         "names": {
-          "api": "HTTP API 软件",
+          "api": "HTTP API",
           "follow_ups": "后续行动",
           "embed": "Widget",
           "eval": "Evals",
@@ -3534,7 +3534,7 @@
         "metric": {
           "completed": "成功率",
           "cost": "每次运行成本",
-          "p95": "p95潜伏期",
+          "p95": "P95 延迟",
           "ratings": "正面评价",
           "runs": "运行记录"
         },
@@ -3557,7 +3557,7 @@
         "nextFire": "下一个 {at} ( {zone} )",
         "paused": "暂停",
         "neverRun": "还没有运行",
-        "fired": "被解雇",
+        "fired": "已触发",
         "succeeded": "确定",
         "ratedDown": "评级下调",
         "status": {
@@ -3697,7 +3697,7 @@
         "waiting": "{count, plural, =1 {1 条评论} other {# 审查}}"
       },
       "knowledge-gaps": {
-        "title": "知识差距",
+        "title": "知识缺口",
         "description": "智能体最常在其知识库中找不到答案的问题。",
         "asked": "{count, plural, =1 {问过一次} other {问 # 次}}",
         "empty": {
@@ -3824,7 +3824,7 @@
         "unchanged": "按建议批准",
         "edited": "已编辑",
         "editedCaption": "中值变化 {ratio}",
-        "decideTime": "是时候做出决定了",
+        "decideTime": "审批耗时",
         "notMeasured": "未测量变化",
         "rowRequests": "{requests, plural, one {# 请求} other {# 要求}}",
         "row": "{requests, plural, one {# 请求} other {# 要求}}, {rate} 按建议批准"
@@ -4032,7 +4032,7 @@
       "tiles": "瓷砖"
     },
     "options": {
-      "window": "窗户",
+      "window": "统计时间范围",
       "style": "风格",
       "agent": "智能体",
       "person": "人",
@@ -4066,7 +4066,7 @@
         "chat": "向 AgenticOS 询问有关您工作的任何问题。",
         "routine": "让智能体按计划完成任务。",
         "connection": "您的邮件、日历或文件，以及您自己的帐户。",
-        "agent": "建筑师与您一起构建一个。",
+        "agent": "Architect 与您一起构建一个。",
         "publish": "因此人们可以在聊天和频道中使用它。",
         "knowledge": "它回答的文档。",
         "channel": "Slack、Teams、Telegram、Mattermost、Discord 或 Matrix。"
@@ -4157,7 +4157,7 @@
         },
         "routines": {
           "title": "按计划运行智能体",
-          "body": "每天早上，例程都会通过网络挂钩或电子邮件到达时启动智能体，并将其找到的内容发送到您的团队阅读的地方。",
+          "body": "例行任务可在每天早晨、收到 Webhook 或邮件时启动智能体，并将结果发送到团队查看消息的地方。",
           "cta": "创建例程"
         },
         "channels": {
@@ -4441,8 +4441,8 @@
     "dimensions": "{count, plural, =1 {1 维} other {# 尺寸}}",
     "edit": "编辑",
     "embeddingDimensions": "· {count, plural, =1 {1 维} other {# 尺寸}}",
-    "embeddingProvider": "嵌入提供商",
-    "embeddings": "嵌入",
+    "embeddingProvider": "Embedding 服务商",
+    "embeddings": "Embedding（向量嵌入）",
     "embeddingsKeyName": "{provider}（嵌入）",
     "eng": "eng",
     "everyMinutes": "每{minutes}米",
@@ -4472,7 +4472,7 @@
     "itsCredentialsAreCopied": "其凭据被复制到独立来源。原件留在这里，供下一个需要它的知识库使用。",
     "json": "JSON",
     "key": "钥匙",
-    "keyRequiredHere": "嵌入对这一密钥进行计费，并且它必须是所选提供商的密钥。没有可回退的部署范围的密钥。",
+    "keyRequiredHere": "向量嵌入调用将通过此密钥计费。请选择对应服务商的密钥，此处没有可回退使用的部署级密钥。",
     "keylessProvider": "{provider} 不需要密钥：它是部署自己网络上的服务器，并且不会为这些嵌入收取任何费用。",
     "knowledgeBase": "知识库",
     "knowledgeBasesAlreadyUsing": "已经使用它的知识库保留自己的副本 - 这只会删除没有同步的内容。",
@@ -4553,7 +4553,7 @@
     "sendPicturesInsideDocument": "将文档中的图片发送给模型并为其内容建立索引。需要一个带有工作密钥的模型配置文件，保存时会检查该密钥。",
     "servedBy": "由 {provider} 提供服务",
     "strategy": "策略",
-    "temperature": "温度",
+    "temperature": "采样温度（Temperature）",
     "tierAgentic": "Agentic",
     "tierAgenticHint": "以人的方式阅读结构。",
     "tierAgenticPlus": "Agentic plus",
@@ -4581,7 +4581,7 @@
     "addServer": "添加服务器",
     "failedLoadServiceConnections": "加载服务连接失败",
     "serviceConnectionKind": "种类",
-    "embeddingServer": "嵌入服务器",
+    "embeddingServer": "Embedding 服务器",
     "ocrServer": "OCR服务器（LiteParse）",
     "address": "地址",
     "addressHint": "服务应答的根。Ollama 的 OpenAI 兼容根以 /v1 结尾；OCR 服务器是其基础。",
@@ -5612,7 +5612,7 @@
         "body": "选择新组织，为其命名并创建它。一旦它存在，我们就会继续前进。"
       },
       "flow-routine-run-now": {
-        "title": "现在就开火一次",
+        "title": "立即触发一次",
         "body": "现在运行立即运行例程 - 相同的智能体、相同的提示、相同的运行日志 - 无需等待其时间表。通过它，您可以在时钟显示之前确定提示是否说出了您的意思。"
       },
       "flow-skill-create": {
@@ -5688,7 +5688,7 @@
         "body": "运行失败、等待批准、预算即将用完、来自部署管理员的消息 - 一切都在这里，并带有应用程序内和电子邮件切换开关，您可以在“设置”中关闭这些类型。"
       },
       "org-assistant": {
-        "title": "AI 建筑师",
+        "title": "认识 Architect（智能体搭建助手）",
         "body": "打开或关闭组织的 AI Architect。像任何其他智能体一样，通过智能体编辑其模型、指令和知识。"
       },
       "org-members": {
@@ -5848,7 +5848,7 @@
         "body": "案例是智能体回答的一个问题以及一个好的答案是什么样的。您添加的每个案例都会生成数据集的新版本。"
       },
       "datasets-generate": {
-        "title": "已起草案件",
+        "title": "生成用例草稿",
         "body": "生成器可根据智能体指令和工具、知识库、真实的生产对话以及红队测试起草用例。生产对话不含 Eval 运行。开始计费前可先查看预估费用。"
       },
       "datasets-proposals": {
@@ -5945,7 +5945,7 @@
         "body": "成本是根据您的选择计算出来的，并说明之后的预算。在您按下此按钮之前，不会运行任何内容。"
       },
       "flow-test-verdict": {
-        "title": "宣读判决书",
+        "title": "查看测试结论",
         "body": "双方完成后，就可以看出草案的效果是好是坏，以及确诊病例的数量。从这里打开损坏的案例，查看发生了什么变化，或发布。"
       },
       "flow-dataset-next": {
@@ -5977,7 +5977,7 @@
         "body": "您使用此帐户登录的应用程序，例如 Claude Code。每个人都在您允许的范围内充当您的角色 - 断开其中一个即可立即结束其访问。"
       },
       "assistant-widget": {
-        "title": "你的建筑师",
+        "title": "你的 Architect",
         "body": "你可以向助手询问平台的用法。它能与你一起构建智能体、解释错误、查找设置。每个页面上的气泡会提示接下来可以做什么，你可以在「设置 → 助手」里关闭这些提示。"
       },
       "groups-new": {
@@ -6189,7 +6189,7 @@
         "body": "此页面显示的数据已更改，因此其公共链接在再次确认之前不会显示任何数据。确认数据显示链接将共享什么内容以及与谁共享。"
       },
       "agent-eval-suites": {
-        "title": "套房",
+        "title": "评测套件",
         "body": "将智能体放在数据集上，而无需记住：每天晚上、每次发布或促销时运行它，或者当它读取的技能、知识库或上下文文件发生变化时运行它。当案件破案时，您会被告知。"
       },
       "agent-assistant-strip": {
@@ -6474,7 +6474,7 @@
       },
       "skill-lines": {
         "title": "一次一行",
-        "body": "在主、固定的或一个叉子上显示智能体。选择一个叉子也会将历史记录和编辑指向它。"
+        "body": "按 main 主线、锁定版本或指定分支查看智能体。选中分支后，「历史」和「编辑」也会切换到该分支。"
       },
       "skill-change-version": {
         "title": "将智能体移至其他版本",
@@ -6525,8 +6525,8 @@
         "body": "查看过去 30 天内各智能体打开此技能的次数和读取的文件。统计中排除了 Eval 运行和测试面板中的运行。"
       },
       "skill-catch-up": {
-        "title": "抓住叉子",
-        "body": "将自分叉开始以来发生的主要更改合并到分叉中。分叉的智能体会在发生任何变化之前检查合并情况。"
+        "title": "将主线更新同步到分支",
+        "body": "将分支创建以来 main 上的更新合入该分支。更改生效前，使用该分支的智能体会先检查合并结果。"
       },
       "skill-merge-start": {
         "title": "将 fork 与 main 合并",
@@ -6885,7 +6885,7 @@
         "days": "天数"
       },
       "exposureTime": "时间",
-      "exposureCron": "克朗表达式",
+      "exposureCron": "cron 表达式",
       "exposureCadenceInvalid": "选择至少一分钟的节奏，时间为 HH : MM，或具有五个字段的 cron 表达式。",
       "exposureUtcNote": "时间为UTC。",
       "exposureInput": "输入",
@@ -6893,9 +6893,9 @@
       "exposureVersion": "运行 v {version}",
       "exposureNextFire": "下一个{when}",
       "exposureLastRun": "最后一次运行",
-      "webhookReadyTitle": "您的网络钩子已准备就绪",
+      "webhookReadyTitle": "Webhook 已就绪",
       "webhookReadyDescription": "将发件人指向该地址，并使用该密钥在每份递送上签名。",
-      "webhookUrl": "网络钩子 URL",
+      "webhookUrl": "Webhook URL",
       "webhookSecret": "签名秘笈",
       "webhookSecretNote": "这个已经展示过一次了立即复制；您可以稍后再制作一个新的，这会停止此操作。",
       "webhookSigningTitle": "如何签署交货",
@@ -6910,7 +6910,7 @@
       "triggerPaused": "触发已暂停",
       "triggerNone": "无触发器 - 手动启动",
       "triggerNeedsPublish": "发布工作流以打开其触发器。在此之前，它仅作为编辑器的测试运行。",
-      "triggerDraftDiffers": "选秀从{draft}开始。发布它以打开该触发器。",
+      "triggerDraftDiffers": "草稿以 {draft} 为触发器。发布后将改用该触发器。",
       "triggerLive": "开始于",
       "triggerChatLive": "成员在聊天的回答者列表中选择此工作流。每条消息都会启动一次运行，其答案会写回对话中。",
       "triggerTableLive": "添加到表中的与触发器的过滤器匹配的每条记录都会使用该记录开始一次运行。暂停它，或者从表的触发器中读取它决定的内容。",
@@ -7122,7 +7122,7 @@
       "alertCondition": "{count, plural, one {至少 # 发生} other {至少 # 事件}} 有结果 {outcomes}{hasStep, select, yes { 在 {step}} other {}}{hasText, select, yes { 包含“{text}”} other {}} 之内 {window}",
       "alertOutcomesGone": "不是现场版本的结果：{outcomes}",
       "alertTells": "通知：{who}",
-      "alertNeverFired": "还没有开除",
+      "alertNeverFired": "尚未触发",
       "alertLastFired": "{count, plural, one {最后被解雇 {when}, 于 # 发生} other {最后被解雇 {when}, 于 # 事件}}",
       "alertToggle": "{name} 警报已开启",
       "alertEditNamed": "编辑警报 {name}",
@@ -7220,22 +7220,22 @@
       "settingsLimits": "限制",
       "settingsLimitsHint": "它的运行可以立即执行并花费什么。每个步骤都有自己的限制——其中人工智能助理步骤的成本上限——并且这些限制都高于它们。",
       "settingsConcurrent": "立即执行运行",
-      "settingsConcurrentHint": "超过它的开始将被拒绝，直到结束：网络钩子的发送者被告知重试，时间表等待其下一个刻度，并且表或邮箱再次尝试。",
+      "settingsConcurrentHint": "达到并发上限后，须等已有运行结束才能启动新运行。系统会通知 Webhook 发送方重试；定时任务会等到下个触发时间，数据表或邮箱则会再次尝试。",
       "settingsRunBudget": "最多一次运行可能花费（{currency}）",
       "settingsRunBudgetHint": "达到该值的运行会在下一步之前停止，因为超出了预算。",
       "settingsMonthlyBudget": "大多数运行可能需要一个月（{currency}）",
       "settingsMonthlyBudgetHint": "以 UTC 的日历月计算，包括测试运行。一旦达到，在月份结束或预算提高之前不会开始运行。",
       "settingsNoLimit": "无限制",
       "stats": {
-        "heading": "现场表演",
-        "window": "窗户",
+        "heading": "正式运行表现",
+        "window": "统计时间范围",
         "days": "{days, plural, other {# 天}}",
-        "runs": "实时运行",
+        "runs": "正式运行次数",
         "runsCaption": "{failed, plural, =0 {没有失败} =1 {1 失败} other {# 失败}}",
         "succeeded": "成功了",
         "succeededCaption": "{succeeded} 的 {ended, plural, =1 {1 次运行已结束} other {# 结束的运行}}",
         "duration": "典型时间",
-        "durationCaption": "{p95} 内 100 中 95",
+        "durationCaption": "95% 的运行在 {p95} 内完成",
         "cost": "成本",
         "monthSpent": "本月 {amount}，包括测试运行",
         "monthOfBudget": "本月{budget}的{amount}，包括测试运行",
@@ -7259,9 +7259,9 @@
         "approvalsRejected": "被拒绝",
         "approvalsExpired": "已过期",
         "approvalsExpiredCaption": "{count, plural, one {# 过期了} other {# 过期了}}",
-        "approvalsDecideTime": "是时候做出决定了",
+        "approvalsDecideTime": "审批耗时",
         "approvalsDecideCaption": "{p95}内95%",
-        "approvalsRequests": "要求",
+        "approvalsRequests": "审批请求数",
         "approvalsMedianEdit": "中值变化"
       },
       "alertThresholdHint": "需要发生多少次",
@@ -7590,7 +7590,7 @@
       "adminAccessHint": "当管理员充当某人的帐户时会发生什么。",
       "impersonationNoticeToggle": "当管理员充当人员时向人员发送电子邮件",
       "impersonationNoticeToggleHint": "当模拟开始时发送一次，指定管理员。关闭后，审计跟踪是唯一的记录。",
-      "searchOrganizations": "按名称、蛞蝓或所有者搜索...",
+      "searchOrganizations": "按名称、URL 标识（Slug）或所有者搜索……",
       "filterByKind": "按种类过滤",
       "kindAll": "所有组织",
       "kindPersonal": "个人",
@@ -7910,7 +7910,7 @@
       "unbindAgentConfirm": "解绑",
       "unbindAgentDescription": "{bot} 停止接听，直到绑定另一个智能体。绑定自身的指令、查找和环境将随之删除。",
       "webhook": "Webhook",
-      "webhookToken": "没有网络钩子令牌",
+      "webhookToken": "未配置 Webhook 令牌",
       "slackManifestWhy": "从其清单创建 Slack 应用程序：在 Slack 中，创建新应用程序，从清单创建，然后粘贴。按钮、/智能体、助手窗格和应用程序主页都随之而来。",
       "slackManifestCopy": "复制 Slack 应用清单",
       "slackManifestCopied": "已复制清单。将其粘贴到“从清单创建新应用程序”下的 Slack 中。",
@@ -8293,7 +8293,7 @@
       "askedUserBy": "由 {name} 提问",
       "attachedFiles": "{count, plural, =1 {附 1 个文件} other {# 附加文件}}",
       "byAgent": "通过智能体",
-      "byKey": "通过按键",
+      "byKey": "按 API 密钥",
       "byPerson": "按人",
       "byProvider": "按提供商",
       "calendarAligned": "日历月，因此它可以根据发票进行调节。",
@@ -8312,13 +8312,13 @@
       "delegated": "委托",
       "delegatedCostIsAlreadyIn": "委托运行的成本已经包含在其委托的运行中，因此这些成本不会在列中相加。",
       "delegatedTask": "委托·{taskId}",
-      "delegations": "代表团",
+      "delegations": "委派记录",
       "delegationsAlreadyCounted": "{count, plural, =1 {一个委托，其成本已在上述运行范围内} other {# 代表团，其成本已在上述范围内}}",
       "deletedAgent": "删除了智能体",
       "deletedKey": "已删除的密钥",
       "deletedVersion": "删除版本",
       "earlierInThread": "在此线程中运行 {position}",
-      "exportCsv": "出口CSV",
+      "exportCsv": "导出 CSV",
       "exportFailed": "出口无法生产。",
       "fromDateToDate": "{from} 至 {to}。",
       "fromDateToNow": "{from}到现在。",
@@ -8495,13 +8495,13 @@
       "approvalNoArguments": "不需要任何东西。",
       "approvalQuotedPrice": "报价估价：{price}",
       "cache": {
-        "title": "提示缓存",
+        "title": "提示词缓存",
         "description": "未读回缓存提示的请求。半身像是移动的前缀 - 工具重新排序，说明中的时间戳 - 并按完整输入费率计费；提供者的缓存已过期。",
         "agentAndModel": "智能体和模型",
         "noModel": "模型未记录",
         "busts": "半身像",
         "expiries": "到期日",
-        "missedTokens": "缓存令牌丢失"
+        "missedTokens": "缓存未命中的 Token 数"
       },
       "modalityVoice": "语音通话",
       "modalityFilter": "按种类过滤",
@@ -8547,7 +8547,7 @@
           "eval": "Eval",
           "grader": "平地机",
           "improve": "改善",
-          "knowledge_gaps": "知识差距",
+          "knowledge_gaps": "知识缺口",
           "test_questions": "测试题",
           "key_drafts": "主要草案",
           "key_coverage": "重点覆盖范围"
@@ -8577,7 +8577,7 @@
       "anonymousRequester": "匿名参与者",
       "inputPrompt": "Prompt",
       "inputTools": "工具",
-      "inputRequests": "要求",
+      "inputRequests": "模型请求",
       "inputCatalog": "工具目录",
       "inputCatalogHint": "运行时在上次请求时可用的定义。只有可见工具直接暴露给模型。",
       "inputVisibilityUnknown": "此较旧的记录不包括工具可见性。目录大小不是发送到模型的模型数量。",
@@ -8604,7 +8604,7 @@
       "inputRequest": "请求{index}",
       "inputRequestHint": "在提供者解析工具搜索后，记录每个模型请求的可见性。",
       "inputNoVisibleNames": "此记录中不保留可见的工具名称。",
-      "inputTokenInput": "输入令牌",
+      "inputTokenInput": "输入 Token",
       "inputTokenOutput": "输出 Token",
       "inputTokenCacheRead": "缓存读取",
       "inputTokenCacheWrite": "缓存写入",
@@ -9036,7 +9036,7 @@
       "couldNotRead": "无法读取队列",
       "couldNotReadBody": "无法获取后台作业。数据库可能无法访问。",
       "activity": "活动",
-      "windowLabel": "窗户",
+      "windowLabel": "统计时间范围",
       "window": {
         "day": "24小时",
         "week": "7天"
@@ -9583,7 +9583,7 @@
       "duration": "持续时间",
       "failed": "失败",
       "failedOnly": "仅失败",
-      "host": "主持人",
+      "host": "主机",
       "idle": "空闲",
       "memory": "记忆",
       "noContainerConnection": "没有注册容器连接",
@@ -9870,9 +9870,9 @@
     "page": {
       "skills": "技能",
       "mainVersion": "v 主电源上的 {number}",
-      "forkCount": "{count, plural, =1 {1 个叉子} other {# 叉子}}",
+      "forkCount": "{count, plural, =1 {1 个分支} other {# 个分支}}",
       "editSkill": "编辑",
-      "editFork": "编辑分叉“{name}”",
+      "editFork": "编辑分支“{name}”",
       "open": "打开",
       "tabs": {
         "agents": "智能体",
@@ -9882,16 +9882,16 @@
       "agentCount": "{count, plural, =0 {没有智能体} =1 {人工智能助理1名} other {# 智能体}}",
       "state": {
         "main": "v {number} · 主",
-        "pinned": "v{number} · 固定{behind, plural, =0 {} other { · # 后面主要}}",
-        "fork": "叉“{name}”·来自 v{base}{changes, plural, =0 { · 还没有变化} =1 { · 1 项变更} other { · # 变化}}{behind, plural, =0 {} other { · # 后面主要}}"
+        "pinned": "v{number} · 已锁定{behind, plural, =0 {} other { · 落后 main # 个版本}}",
+        "fork": "分支“{name}” · 基于 v{base}{changes, plural, =0 { · 暂无更改} =1 { · 1 项更改} other { · # 项更改}}{behind, plural, =0 {} other { · 落后 main # 个版本}}"
       },
       "show": {
         "label": "显示哪些智能体",
         "all": "全部 ({count})",
-        "main": "主要 ({count})",
+        "main": "main 主线（{count}）",
         "pinned": "固定 ({count})",
-        "fork": "货叉“{name}”({count})",
-        "draft": "仅在选秀中（{count}）"
+        "fork": "分支“{name}”（{count}）",
+        "draft": "仅存在于草稿中（{count}）"
       },
       "agentsTable": {
         "agent": "智能体",
@@ -9915,11 +9915,11 @@
         "title": "将{skill}的版本更改为{name}",
         "now": "现在：{binding}",
         "legend": "使用版本",
-        "followMain": "主要、最新：遵循每个新版本",
-        "pin": "固定主要版本：主要移动时保留在其上",
+        "followMain": "跟随 main：始终使用最新版本",
+        "pin": "锁定 main 的一个版本，主线更新时仍使用该版本",
         "pinVersion": "固定版本",
         "versionOption": "v{number}",
-        "fork": "前叉“{name}”，最新",
+        "fork": "分支“{name}”，最新",
         "unchecked": "{version} 尚未在 {name} 上进行检查。它的答案可能会改变。",
         "understood": "明白了，还是改吧",
         "publishes": "这将发布 {name} 的新版本，仅进行此更改。草案中未完成的更改保留在草案中。",
@@ -9933,8 +9933,8 @@
         "versionWhen": "v{number} · {when}",
         "forkVersion": "{name} v{number}",
         "pinDetail": "{source} · {who} · {when}",
-        "leavesMain": "{name} 保留此版本并停止获取新的主要版本。",
-        "leavesMainFork": "{name} 停止获取新的主要版本。{behind, plural, =0 {} =1 { 叉“{fork}” 是 main 之后的 1 个版本，因此它缺少这种更改。} other { 叉“{fork}” 是 # main 后面的版本，因此缺少它们的更改。}}",
+        "leavesMain": "{name} 将停留在此版本，不再跟随 main 更新。",
+        "leavesMainFork": "{name} 将不再跟随 main 更新。{behind, plural, =0 {} =1 {分支“{fork}”落后 main 1 个版本，尚未包含该次更改。} other {分支“{fork}”落后 main # 个版本，尚未包含这些更改。}}",
         "checkedOn": "{version} 在 {name} {when}: {state} 上进行了检查。",
         "checksUnseen": "不会向您显示是否在 {name} 上检查了 {version}。它的答案可能会改变。",
         "answeredBefore": "{name}之前曾回复过{version}。",
@@ -9946,15 +9946,15 @@
         "title": "{line}的历史",
         "versionCount": "{count, plural, =1 {1 个版本} other {# 版本}}",
         "main": "main",
-        "fork": "货叉“{name}”",
+        "fork": "分支“{name}”",
         "lines": "要显示的行",
         "showChanges": "显示更改",
         "hideChanges": "隐藏更改",
         "restore": "恢复",
         "restoreVersion": "恢复{version}",
         "restoreTitle": "恢复{version}？",
-        "restoreMain": "{version} 作为 main 上的最新版本回归。跟随主线的智能体立即获取；固定的智能体和分叉保留他们的版本。",
-        "restoreFork": "{version}作为前叉“{name}”的最新版本回归。叉子的智能体立即得到它。",
+        "restoreMain": "{version} 作为 main 上的最新版本回归。跟随主线的智能体立即获取；固定的智能体和分支保留他们的版本。",
+        "restoreFork": "将 {version} 恢复为分支“{name}”的最新版本。使用此分支的智能体会立即获取该版本。",
         "restored": "{version} 又以 {made} 的形式回归。",
         "restoredFrom": "从 {version} 恢复",
         "source": {
@@ -9966,8 +9966,8 @@
           "workspace": "由智能体回写",
           "improve": "改善",
           "restore": "已恢复",
-          "catch_up": "赶上了主要",
-          "from_fork": "从叉子搬进来"
+          "catch_up": "已同步 main 的更新",
+          "from_fork": "从分支移入"
         },
         "madeBy": "{who} · {when}{agents, plural, =0 {} =1 { · 由1个智能体使用} other { · 使用者 # 智能体}}",
         "unknownAuthor": "未知",
@@ -9982,8 +9982,8 @@
           "changed": "改变了"
         },
         "versionLabel": "{fork, select, yes {{name} v{number}} other {v{number}}}",
-        "forkEmpty": "还没有自己的版本：fork 在 main 上读取 v {number}。编辑叉子以进行第一个更改。",
-        "forkStarts": "叉子“{name}”从这里开始",
+        "forkEmpty": "此分支还没有自己的版本，当前使用 main 的 v{number}。编辑分支即可提交首次更改。",
+        "forkStarts": "分支“{name}”从这里开始",
         "fromSession": "来自其改进会议",
         "sessions": {
           "title": "改进会话",
@@ -9997,9 +9997,9 @@
           "result": {
             "open": "打开",
             "applied": "应用",
-            "forked": "做了一个叉子",
+            "forked": "已创建分支",
             "discarded": "废弃",
-            "caught_up": "赶上了主要",
+            "caught_up": "已同步 main 的更新",
             "returned_to_main": "移至主线",
             "expired": "已过期",
             "failed": "失败",
@@ -10016,14 +10016,14 @@
       },
       "edit": {
         "saved": "另存为 v {number}。",
-        "forkTitle": "{skill}·货叉“{name}”",
+        "forkTitle": "{skill}·分支“{name}”",
         "nameHowModelRefers": "该名称是模型对这项技能的称呼。",
-        "warnMain": "储蓄使v{number} 在主要。 {count, plural, =0 {目前还没有智能体跟随主线。} =1 {1 个跟随 main 的智能体立即获取。} other {# 跟随main的智能体立刻就可以得到它。}} 固定的智能体和分叉保留其版本。",
-        "warnFork": "储蓄使v{number} 叉子“{name}”. {count, plural, =0 {目前还没有智能体使用叉子。} =1 {它的 1 个智能体立即获取它。} other {其 # 智能体立刻就能得到它。}}",
+        "warnMain": "保存后将在 main 上创建 v{number}。{count, plural, =0 {目前没有智能体跟随 main。} =1 {跟随 main 的 1 个智能体将立即使用新版本。} other {跟随 main 的 # 个智能体将立即使用新版本。}}已锁定版本的智能体和分支会保留原版本。",
+        "warnFork": "保存后将在分支“{name}”上创建 v{number}。{count, plural, =0 {目前没有智能体使用此分支。} =1 {使用此分支的 1 个智能体将立即使用新版本。} other {使用此分支的 # 个智能体将立即使用新版本。}}",
         "lineMoved": "自从您打开此后，有人保存了较新的版本。您的文本仍然在这里：复制它，关闭并打开最新版本以将其应用到那里。",
-        "forkFiles": "只有描述和说明属于前叉。它的文件来自它启动的主版本，并且文件是在主版本上编辑的。",
+        "forkFiles": "只有描述和说明属于分支。它的文件来自它启动的主版本，并且文件是在主版本上编辑的。",
         "noBase": "该技能还没有可供重写的保存版本。重新加载页面并重试。",
-        "retryFork": "再次装载叉子",
+        "retryFork": "重新加载分支",
         "savedFork": "另存为 {name} v {number}。",
         "version": "v{number}",
         "forkVersion": "{name} v{number}",
@@ -10038,22 +10038,22 @@
         }
       },
       "improve": "改善",
-      "improveFork": "改进货叉“{name}”",
+      "improveFork": "改进分支“{name}”",
       "newFork": {
-        "button": "新前叉",
-        "title": "{name}新前叉",
-        "description": "分叉是一系列具有自身变化的版本，供需要它们的智能体使用。它从 main 的最新版本 v {number} 开始，并读取相同的内容直到被编辑。",
+        "button": "新建分支",
+        "title": "{name}新分支",
+        "description": "分支是一系列具有自身变化的版本，供需要它们的智能体使用。它从 main 的最新版本 v {number} 开始，并读取相同的内容直到被编辑。",
         "name": "名称",
         "agents": "智能体移动到它（可选）",
-        "agentsHint": "每个移动的智能体都会获得一个读取分叉的新发布版本，或者更改会在草稿中等待，您可能无法发布它。",
+        "agentsHint": "每个移动的智能体都会获得一个读取分支的新发布版本，或者更改会在草稿中等待，您可能无法发布它。",
         "noAgents": "任何智能体都不能从这里转移到它上面。稍后通过更改版本移动智能体。",
         "agentNow": "{name}·现在{binding}",
         "cancel": "取消",
-        "create": "创建分叉",
-        "created": "叉“{name}”创建。{moved, plural, =0 {} =1 { 1 个智能体移至其上。} other { # 智能体开始使用它。}}",
-        "moveFailed": "{name} 未移至前叉上：{reason}",
+        "create": "创建分支",
+        "created": "分支“{name}”创建。{moved, plural, =0 {} =1 { 1 个智能体移至其上。} other { # 智能体开始使用它。}}",
+        "moveFailed": "{name} 未移至分支上：{reason}",
         "changesContent": "{count, plural, =1 {{names} 读} other {{names} 读}} 现在有另一个版本，并且在 fork 上 {count, plural, =1 {得到} other {得到}} v{number}的内容，未经检查 {count, plural, =1 {它} other {他们}}。移动 {count, plural, =1 {它} other {他们}} 无论如何。",
-        "mainMoved": "自打开以来，Main 有一个较新的版本 v {number}。叉子将从它开始：再次按“创建叉子”。"
+        "mainMoved": "打开此页面后，main 已更新至 v{number}。新分支将基于该版本创建，请再次点击「创建分支」。"
       },
       "deleteSkill": {
         "title": "删除“{name}”？",
@@ -10065,7 +10065,7 @@
         "checking": "检查哪些智能体使用它......",
         "unread": "无法读取哪些智能体使用它。智能体使用的一项技能仍然被拒绝。",
         "removeAndDelete": "{count, plural, =1 {从1个智能体中移除并删除} other {删除自 # 智能体和删除}}",
-        "removeBody": "{count, plural, =1 {该技能是从这个智能体的草稿中取出的。如果已发布的版本仍然使用它，则会发布没有它的新版本。然后该技能连同其版本和分叉一起被删除；它的测试问题（如果有）将作为普通数据集保留在数据集中。此操作无法撤消。} other {技能是从这些中取出来的 # AI助理的草稿。如果已发布的版本仍然使用它，则会发布没有它的新版本。然后该技能连同其版本和分叉一起被删除；它的测试问题（如果有）将作为普通数据集保留在数据集中。此操作无法撤消。}}",
+        "removeBody": "{count, plural, =1 {该技能是从这个智能体的草稿中取出的。如果已发布的版本仍然使用它，则会发布没有它的新版本。然后该技能连同其版本和分支一起被删除；它的测试问题（如果有）将作为普通数据集保留在数据集中。此操作无法撤消。} other {技能是从这些中取出来的 # AI助理的草稿。如果已发布的版本仍然使用它，则会发布没有它的新版本。然后该技能连同其版本和分支一起被删除；它的测试问题（如果有）将作为普通数据集保留在数据集中。此操作无法撤消。}}",
         "removeConfirm": "移除并删除",
         "back": "返回",
         "locked": "{count, plural, =1 {你可能不会改变 {names}，所以这里不能取下来。询问其所有者，或在生成器中将其删除。} other {你可能不会改变 {names}，所以这里不能取下来。询问其所有者，或在生成器中将其删除。}}",
@@ -10096,11 +10096,11 @@
       },
       "catchUp": "赶上“{name}”与主",
       "toMain": "将“{name}”移至主目录",
-      "nothingToMerge": "首先对前叉进行更改；还没有什么可以合并的。",
+      "nothingToMerge": "首先对分支进行更改；还没有什么可以合并的。",
       "returnFork": {
         "button": "返回“{name}”到主程序",
         "title": "将“{name}”的智能体返回到主界面",
-        "body": "{count, plural, =0 {没有人读这个分支，所以它被存档了。} =1 {阅读此分支的 1 个智能体将移动到 main 的最新版本，在您可以发布它的地方发布，否则在其草稿中发布。一旦没有人阅读，叉子就会被存档。} other {的 # 阅读此分支的智能体将移动到 main 的最新版本，每个版本都发布在您可以发布的地方以及其他草稿中。一旦没有人阅读，叉子就会被存档。}}",
+        "body": "{count, plural, =0 {没有智能体使用此分支，分支将归档。} =1 {使用此分支的 1 个智能体将切换到 main 的最新版本。有发布权限时直接发布，否则保存到草稿。分支无人使用后将归档。} other {使用此分支的 # 个智能体将切换到 main 的最新版本。有发布权限的智能体会直接发布，其余保存到草稿。分支无人使用后将归档。}}",
         "confirm": "返回主界面",
         "done": "完成"
       },
@@ -10144,7 +10144,7 @@
           "done": "等待决定",
           "cancelled": "已停止",
           "applied": "应用",
-          "forked": "做了一个叉子",
+          "forked": "做了一个分支",
           "discarded": "废弃"
         }
       },
@@ -10212,8 +10212,8 @@
     },
     "savedMainVersion": "保存为新的主版本。主要的智能体会从下一次运行中读取它；固定的智能体和叉子保留他们的。",
     "instructions": "指令",
-    "architect": "建筑师",
-    "architectHint": "为 AI Architect 安装并读取它。编辑它会改变架构师的工作方式。",
+    "architect": "Architect",
+    "architectHint": "为 AI Architect 安装并读取它。编辑它会改变 Architect 的工作方式。",
     "reviewUpdates": {
       "title": "技能更新",
       "summary": "{count, plural, =1 {1 个更新可供审核} other {# 更新已准备好审核}}",
@@ -10255,7 +10255,7 @@
   },
   "teams": {
     "organizationLabel": "组织",
-    "organizationSwitcher": "开关机构，电流：{name}",
+    "organizationSwitcher": "切换组织，当前为 {name}",
     "selectOrganization": "选择组织",
     "acmeCom": "acme.com",
     "approvalWaiver": "放弃聊天中的批准",
@@ -10571,12 +10571,12 @@
     "encryptedBoundOrganizationAgent": "已加密并绑定到该组织。智能体通过 id 来命名它，而不是通过值来命名 - 因此它可以在不接触单个智能体的情况下进行旋转，并且无法读回。",
     "everyoneOrganization": "这个组织中的每个人",
     "for": "对于",
-    "hideKey": "隐藏键",
+    "hideKey": "隐藏密钥",
     "key": "钥匙",
     "kind": "种类",
     "manageAccessTo": "管理对 {name} 的访问",
     "name": "名称",
-    "nameCurrentlyEnds": "{name} · 目前已结束",
+    "nameCurrentlyEnds": "{name} · 当前密钥末尾",
     "namingServiceWhatLets": "命名服务可以让模型选择器提供服务，并且功能可以要求正确的密钥。",
     "newValueReplacesOld": "保存后，新值就会取代旧值，然后旧值就会消失。每个与这个秘密绑定的智能体都会继续工作——它们通过 id 命名，并且 id 不会改变。",
     "noLongerHere": "不再在这里",
@@ -10596,11 +10596,11 @@
     "purposeOtherHint": "任何其他服务",
     "purposeSearch": "网页搜索",
     "purposeSearchHint": "Tavily, Brave, Exa",
-    "rotate": "旋转",
-    "rotateNamed": "旋转{name}",
+    "rotate": "轮换密钥",
+    "rotateNamed": "轮换密钥 {name}",
     "saveKey": "保存密钥",
     "secretDeleted": "秘密已删除。任何使用它的智能体在下次运行时都会失败。",
-    "secretRotated": "旋转{name}。现在{hint}结束了；旧的值消失了。",
+    "secretRotated": "已轮换 {name}。新密钥以 {hint} 结尾，旧值已移除。",
     "secretStored": "存储 {name} (… {hint} )",
     "service": "服务",
     "sharedAccountAnyoneHere": "一个共享帐户。这里任何人都可以将它绑定到智能体。",
@@ -10770,7 +10770,7 @@
       "github": "关于新的GitHub问题",
       "gmail": "在新电子邮件中",
       "hubspot": "在 HubSpot webhook 上",
-      "linear": "在线性 webhook 上",
+      "linear": "收到 Linear Webhook 时",
       "outlook": "在新的 Outlook 电子邮件上",
       "webhook": "API 交货时",
       "zendesk": "在 Zendesk Webhook 上",
@@ -10825,7 +10825,7 @@
     "unitMinutes": "分钟",
     "unitHours": "小时",
     "unitDays": "天",
-    "cronExpression": "克朗表达式",
+    "cronExpression": "cron 表达式",
     "cronHelp": "一个 crontab 表达式，在下面的时区中读取。0 9 * * * 是每天的 09:00。",
     "repeat": "重复",
     "freqDaily": "每天",
@@ -10848,7 +10848,7 @@
     "weekdayFri": "周五",
     "weekdaySat": "星期六",
     "weekdaySun": "太阳",
-    "eventSource": "开火",
+    "eventSource": "触发条件",
     "sourceGithub": "GitHub问题",
     "webhookUrlPreview": "发货URL",
     "webhookUrlPreviewValue": "…/api/v1/webhooks/triggers/ {source} /<保存时分配的 ID>",
@@ -10870,19 +10870,19 @@
     "senderContains": "Sender contains",
     "senderVouchedHint": "仅在发件人域签名（ DMARC 或 DKIM）的邮件上触发，因此伪造的发件人地址无法将其触发。",
     "filterOptional": "可选 - 留空以匹配任何",
-    "webhookUrl": "网络钩子 URL",
+    "webhookUrl": "Webhook URL",
     "webhookHelp": "在此处交付签名活动。签名秘密对它们进行身份验证。",
     "environment": "环境",
     "defaultEnvironment": "默认",
     "environmentFollows": "关注发布",
     "environmentBehind": "{count, plural, =1 {落后1个版本} other {# 版本落后}}",
     "teamsPost": "还将答案发布到 Teams",
-    "teamsPostHint": "每个火灾的答案都会作为新消息发送到此频道或群聊。",
+    "teamsPostHint": "每次触发后，回答都会作为新消息发送到此频道或群聊。",
     "teamsPostNowhere": "不要发帖",
     "teamsPostUnnamedChannel": "团队频道",
     "teamsPostUnnamedGroup": "Teams 群聊",
-    "environmentCaptionDefault": "无论火灾发生时默认环境指向什么，火灾都会运行。",
-    "environmentCaptionPinned": "下一场火灾是 v {version}。",
+    "environmentCaptionDefault": "每次触发时，使用默认环境当时指向的版本。",
+    "environmentCaptionPinned": "下次触发将运行 v{version}。",
     "environmentCaptionTracking": "下一次火灾运行 v {version} - 此环境遵循发布，因此下一次发布会更改运行的内容。",
     "cancel": "取消",
     "save": "保存",
@@ -10925,7 +10925,7 @@
     "chooseAgent": "选择智能体",
     "sourceWebhook": "API（您自己的代码）",
     "sourceHubspot": "HubSpot Webhook",
-    "sourceLinear": "线性 webhook",
+    "sourceLinear": "Linear Webhook",
     "sourceZendesk": "Zendesk Webhook",
     "sourceHelpGithub": "将此 Webhook 添加到存储库的设置中；它会根据您选择的问题操作触发。",
     "sourceHelpGmail": "Gmail 是从您连接的邮箱中读取的，因此没有什么可指出的，也没有什么可保守的秘密。从 Gmail 卡创建一张。",
@@ -10933,7 +10933,7 @@
     "sourceHelpWebhook": "使用 POST 从您自己的代码触发 - 任何可以发送签名 JSON 的服务都会触发它；过滤是发件人的工作。",
     "sourceHelpHubspot": "将此 URL 添加为 HubSpot 应用程序的 Webhook 订阅的目标，然后将应用程序的客户端密钥粘贴到下面 - HubSpot 用它来签署每个交付。",
     "sourceHelpLinear": "此处和 Linear 中使用相同的签名密钥。创建触发器后，Linear 的 API 可以使用此 URL 和密钥创建 Webhook。",
-    "linearSecretHelp": "输入强共享秘密。保留它以使用相同的秘密创建线性 webhook。",
+    "linearSecretHelp": "输入强度足够的共享密钥并保存，在 Linear 中创建 Webhook 时使用同一密钥。",
     "sourceHelpZendesk": "创建一个指向此 URL 的 Zendesk Webhook，然后将其签名密钥（在管理中心中显示密钥）粘贴到下面。",
     "sourceHelpPolled": "从连接的帐户读取 - 在新事件触发器下选择其卡。",
     "copy": "复制",
@@ -11022,8 +11022,8 @@
     "versionPolicy": "版本政策",
     "followPublishedVersion": "关注已发布版本",
     "pinPublishedVersion": "固定已发布的版本",
-    "versionFollowHelp": "每次火灾都遵循默认发布的版本。源和操作权限仍然适用。",
-    "versionPinHelp": "每次火灾都使用相同的选定版本，直到您更改它。",
+    "versionFollowHelp": "每次触发都使用默认的已发布版本；来源和操作的权限限制仍然生效。",
+    "versionPinHelp": "每次触发都使用选定的同一版本，直到你更改设置。",
     "pinnedVersion": "固定版本",
     "chooseVersion": "选择已发布的版本",
     "selectedVersionUnavailable": "所选版本不可用",
@@ -11184,7 +11184,7 @@
     "redirecting": "正在重定向...",
     "advancedWebhook": "Webhook 或 API 触发器",
     "ambiguousOAuthApp": "存储了两个组织可见的 {credential} 秘密，因此连接无法判断您指的是哪一个。从凭据库中取出一个。",
-    "apiCategory": "签名网络钩子",
+    "apiCategory": "已签名的 Webhook",
     "apiProviders": "也适用于 Linear、HubSpot 和 Zendesk webhooks。",
     "addCredentials": "添加凭据",
     "needsOAuthApp": "连接需要您组织的 {credential} 凭据。将它们添加到此处或库中。",
@@ -11348,13 +11348,13 @@
     },
     "settings": {
       "onlyInApp": "这些设置属于 AgenticOS 桌面应用程序。",
-      "onlyInAppHint": "打开桌面应用程序中的控制台以配置 blobobby、窗口和全局快捷方式。",
+      "onlyInAppHint": "请打开桌面应用中的控制台，配置 Blobby、窗口和全局快捷键。",
       "aboutTheApp": "关于桌面应用程序",
       "unreadable": "桌面应用程序没有说明其设置是什么。重新启动它，或者更新它（如果它比此控制台旧）。",
       "blobby": {
         "title": "在您的桌面上",
         "description": "将其拖到任何地方。单击它进行挥手，双击打开控制台，右键单击其菜单。",
-        "shown": "显示斑点",
+        "shown": "显示 Blobby",
         "shownHint": "它位于每个窗口和每个桌面的顶部。",
         "who": "它是谁",
         "whoHint": "演员之一、您的智能体之一的面孔，或者您自己的面孔。",
@@ -11383,7 +11383,7 @@
         "sizeHint": "或者在桌面上捏住它，或者按住 ⌘ 滚动它。"
       },
       "window": {
-        "title": "窗户",
+        "title": "窗口",
         "description": "控制台的样式和主题位于“配置文件”、“外观”下。",
         "launch_at_login": {
           "label": "登录时打开",
@@ -11621,7 +11621,7 @@
       "next": "继续",
       "open": "打开AgenticOS",
       "blobby": {
-        "title": "认识斑点",
+        "title": "认识 Blobby",
         "body": "它位于您的桌面上，并在智能体需要您时告诉您。选择是谁；稍后你可以让它成为你的智能体之一。"
       },
       "shortcuts": {
@@ -11673,7 +11673,7 @@
         "account": "已登录帐户",
         "device": "连接电脑",
         "agent": "您可以使用的智能体",
-        "model": "AI 建筑师模型",
+        "model": "Architect 模型",
         "screen_capture": "屏幕录制",
         "accessibility": "无障碍",
         "microphone": "麦克风",
@@ -12027,7 +12027,7 @@
         "regressions": "{count, plural, one {# 案例可重复破裂} other {# 案例可重复破裂}}",
         "costRise": "每件通过案例的成本上升 {value, number, percent}",
         "costRiseFromZero": "每个通过案件的成本从零上升，超过每个百分比上限",
-        "latencyRise": "p95潜伏期上升{value, number, percent}",
+        "latencyRise": "P95 延迟上升了 {value, number, percent}",
         "latencyRiseFromZero": "p95 延迟从零上升，超过每个百分比上限",
         "ungraded": "{count, plural, one {# 情况没有成绩} other {# 案例没有成绩}}",
         "incomplete": "{count, plural, one {# 提供者或记分员失败的情况} other {# 提供者或记分员失败的案例}}",
@@ -12587,7 +12587,7 @@
     "waitFor": "等待",
     "waitForOne": "运行的分支",
     "waitForAll": "所有分行",
-    "branchKey": "分行名称",
+    "branchKey": "分支名称",
     "nodeSummarySplitBranches": "{count, plural, one {# 分行} other {# 分支机构}}",
     "webhookTestListen": "监听测试事件",
     "webhookSourceAudience": "任何可以查看此工作流运行的人都可以看到事件源传递的数据。如果您稍后共享工作流，这包括过去的运行。查看运行并不授予对源的访问权限。",
@@ -12602,10 +12602,10 @@
     "nodeFormMapNamePlaceholder": "名称",
     "nodeFormMapValuePlaceholder": "价值",
     "pickerSecretNew": "新秘密",
-    "curlImport": "导入卷曲",
+    "curlImport": "导入 cURL",
     "curlTitle": "导入 cURL 命令",
     "curlDescription": "粘贴 API 文档中的命令。它的方法、URL、headers 和 JSON body 填充此步骤。",
-    "curlCommand": "卷曲命令",
+    "curlCommand": "cURL 命令",
     "curlImportAction": "导入",
     "curlCancel": "取消",
     "curlNotNow": "现在不行",
@@ -12670,7 +12670,7 @@
     "chatPanelSend": "发送",
     "chatPanelRunning": "运行",
     "chatPanelNoAnswer": "运行结束时没有答案：将输出步骤的文本绑定到答案。",
-    "dataDeclared": "还没跑。它动手：",
+    "dataDeclared": "尚未运行。此步骤声明会输出以下数据：",
     "dataFewerRows": "只显示前 50 条",
     "edgeItems": "{count, plural, one {# 项目} other {# 项}}",
     "nodeSummaryFirst": "第一个{count}",
@@ -12893,10 +12893,10 @@
     "httpAuthMethod": "认证方式",
     "httpAuthModes": {
       "none": "没有认证",
-      "bearer": "不记名令牌",
+      "bearer": "Bearer 令牌",
       "header": "标头中的 API 关键字",
-      "query": "URL 中的 API 钥匙",
-      "basic": "基本认证"
+      "query": "通过 URL 传递 API 密钥",
+      "basic": "Basic Auth（HTTP 基本认证）"
     },
     "httpAuthCredential": "API凭据",
     "httpAuthNewCredential": "新的 API 凭据",
@@ -13011,7 +13011,7 @@
     "openTable": "打开桌子",
     "openWorkflow": "打开工作流",
     "liveOnlyCurrent": "仅当前版本的实时数据。",
-    "openCurrent": "开路电流",
+    "openCurrent": "打开当前版本",
     "filterByAgent": "通过智能体筛选",
     "everyAgent": "每个智能体",
     "environmentBadge": "从此环境发布",
@@ -13061,7 +13061,7 @@
     "archiveTitle": "存档 {title}？",
     "archiveWhy": "没有人可以打开它，智能体也无法再次发布它，并且其公共链接将关闭。一切都被保留，以便您以后可以恢复。",
     "archived": "工件已存档",
-    "unarchived": "神器已恢复",
+    "unarchived": "制品已恢复",
     "archivedOn": "存档于 {when}",
     "archivedWhy": "任何人都无法打开该页面，智能体也无法再次发布。恢复后，其公共链接将保持关闭状态，直到您将其打开。",
     "unarchive": "恢复",
@@ -13903,14 +13903,14 @@
   },
   "apiKeys": {
     "personalMcpWhy": "每个预设均排除个人 MCP 委派。在“自定义”下选择“mcp:personal：使用”和“agents:run”，让此按键或应用程序在外部智能体运行时使用您自己的 MCP 连接。持有该凭据的任何人都可以像您一样使用这些连接。它不会打开个人内存、聊天历史记录或登录的浏览器会话。",
-    "title": "API按键",
+    "title": "API 密钥",
     "why": "密钥让脚本、HTTP 客户端或 MCP 客户端像您一样调用该组织的 API，范围缩小到您选择的范围。一把钥匙的作用永远不会比今天更大。",
     "createTitle": "创建密钥",
     "createWhy": "以使用它的用途命名，这样您就知道要撤销哪一个。",
     "createdTitle": "复制您的密钥",
     "createdWhy": "这是它唯一一次被展示。仅存储其指纹。",
     "shownOnce": "立即复制并将其保存在安全的地方。如果丢失，请撤销它并创建另一个。",
-    "useItLikeThis": "将其作为不记名令牌发送：",
+    "useItLikeThis": "将其作为Bearer 令牌发送：",
     "name": "名称",
     "namePlaceholder": "每晚导入",
     "access": "访问",
@@ -13994,8 +13994,8 @@
     "surface": {
       "console": "在控制台中",
       "api_key": "使用 API 钥匙",
-      "mcp": "超过MCP",
-      "assistant": "通过建筑师"
+      "mcp": "通过 MCP",
+      "assistant": "通过 Architect"
     }
   },
   "assistantWidget": {
@@ -14006,7 +14006,7 @@
     "noHistory": "还没有对话。",
     "historySearch": "搜索对话",
     "historyNoMatch": "没有对话匹配。",
-    "noHistoryLead": "您向架构师询问的内容都保存在这里，因此您可以从上次中断的地方继续。",
+    "noHistoryLead": "您向 Architect 询问的内容都保存在这里，因此您可以从上次中断的地方继续。",
     "untitled": "未命名对话",
     "newConversation": "新建对话",
     "tipsOn": "重新打开提示",
@@ -14114,7 +14114,7 @@
     },
     "screenshot": "显示此页面",
     "screenshotFailed": "无法截图。将其中一个粘贴到对话中。",
-    "defaultName": "建筑师"
+    "defaultName": "Architect"
   },
   "assistantSettings": {
     "yours": "您的建议",
@@ -14141,7 +14141,7 @@
     }
   },
   "orgAssistant": {
-    "title": "AI建筑师",
+    "title": "Architect",
     "description": "每个页面一角的助手，适合所有可能运行智能体的人。它是一个像其他智能体一样的智能体：它的名称、模型和知识都在智能体生成器中编辑，而且它的成本与任何智能体一样。",
     "openBuilder": "在智能体Builder中打开",
     "enabled": "已开启",
@@ -14655,11 +14655,11 @@
     "guardrails": {
       "redact_secrets_in": {
         "title": "在问题中隐藏秘密",
-        "description": "根据用户提示编辑 API 密钥和令牌"
+        "description": "遮盖用户提示词中的 API 密钥和令牌。"
       },
       "redact_pii_in": {
         "title": "在问题中隐藏个人数据",
-        "description": "根据提示编辑电子邮件、电话号码、IBAN、银行卡和 SSN"
+        "description": "遮盖提示词中的电子邮箱、电话号码、IBAN、银行卡号和美国社会保障号码。"
       },
       "blocked_keywords_in": {
         "title": "问题中被屏蔽的单词",
@@ -14667,11 +14667,11 @@
       },
       "redact_secrets_out": {
         "title": "在答案中隐藏秘密",
-        "description": "从智能体的答案中编辑 API 密钥和令牌"
+        "description": "遮盖智能体回答中的 API 密钥和令牌。"
       },
       "redact_pii_out": {
         "title": "在答案中隐藏个人数据",
-        "description": "编辑答案中的电子邮件、电话号码、IBAN、银行卡和 SSN"
+        "description": "遮盖回答中的电子邮箱、电话号码、IBAN、银行卡号和美国社会保障号码。"
       },
       "blocked_keywords_out": {
         "title": "答案中被屏蔽的单词",
@@ -14679,11 +14679,11 @@
       },
       "redact_secrets_tool": {
         "title": "在工具结果中隐藏秘密",
-        "description": "在模型读取工具结果之前编辑 API 密钥和令牌"
+        "description": "在模型读取工具结果前，遮盖其中的 API 密钥和令牌。"
       },
       "redact_pii_tool": {
         "title": "在工具结果中隐藏个人数据",
-        "description": "从工具结果中编辑电子邮件、电话号码、IBAN、银行卡和 SSN"
+        "description": "遮盖工具结果中的电子邮箱、电话号码、IBAN、银行卡号和美国社会保障号码。"
       },
       "blocked_keywords_tool": {
         "title": "工具结果中的屏蔽词",
@@ -14691,11 +14691,11 @@
       },
       "redact_secrets_args": {
         "title": "在工具参数中隐藏秘密",
-        "description": "从智能体传递工具的参数中编辑 API 密钥和令牌"
+        "description": "遮盖智能体传给工具的参数中的 API 密钥和令牌。"
       },
       "redact_pii_args": {
         "title": "在工具参数中隐藏个人数据",
-        "description": "从工具参数中编辑电子邮件、电话号码、IBAN、银行卡和 SSN"
+        "description": "遮盖工具参数中的电子邮箱、电话号码、IBAN、银行卡号和美国社会保障号码。"
       },
       "blocked_keywords_args": {
         "title": "工具参数中的阻止词",
@@ -14780,7 +14780,7 @@
         "description": "添加子任务和依赖项：步骤会阻塞等待，直到其之前的步骤完成。默认情况下关闭，因为简单的清单足以完成大多数工作。"
       },
       "cache_ttl": {
-        "title": "旧版提示缓存生命周期",
+        "title": "旧版提示词缓存生命周期",
         "description": "保持现有的智能体规格仍然加载。Planning 不再使用该值；通过模型设置中的缓存配置提示缓存。"
       }
     },
@@ -14855,10 +14855,10 @@
       },
       "llm_reminder": {
         "title": "模型书写提醒",
-        "description": "按节奏编写的模型提醒。每次发生火灾需要额外拨打一次电话"
+        "description": "由模型按设定频率生成提醒。每次触发会额外调用模型一次。"
       },
       "cache_ttl": {
-        "title": "提示缓存生命周期",
+        "title": "提示词缓存生命周期",
         "description": "尾部提醒之前放置的断点的缓存寿命"
       }
     },
@@ -15178,7 +15178,7 @@
   "apiReference": {
     "title": "API参考",
     "description": "每个端点的 API 密钥都可以调用此部署（版本 {version}），从其自己的 OpenAPI 文档中读取。打开其参数、主体、响应和就绪的curl 调用的端点。",
-    "back": "API按键",
+    "back": "API 密钥",
     "baseUrl": "底座URL",
     "authTitle": "认证",
     "authBody": "发送 <code>Authorization: Bearer aos_…</code> 标头中的密钥。它在发行它的组织中发挥作用，具有发行它的权限，并且永远不会超过其发行者现在拥有的权限，并且它本身受到速率限制。",
@@ -15235,7 +15235,7 @@
   },
   "apiUsage": {
     "title": "使用API",
-    "why": "使用 API 密钥通过 HTTP 运行智能体、读取运行、搜索知识库和管理资源。复制基础 URL 并将密钥作为不记名令牌发送。",
+    "why": "使用 API 密钥通过 HTTP 运行智能体、读取运行、搜索知识库和管理资源。复制基础 URL 并将密钥作为Bearer 令牌发送。",
     "baseUrl": "底座URL",
     "auth": "发送 <code>Authorization: Bearer aos_…</code> 标头中的密钥。",
     "reference": "API 参考：每个端点",
@@ -15300,7 +15300,7 @@
     "handle": "手柄",
     "handleHint": "你的智能体是这么称呼它的。留空，它是由智能体的名字组成的。",
     "key": "发送的密钥",
-    "keyHint": "当智能体需要时，来自凭据库的 API 密钥作为不记名令牌发送。",
+    "keyHint": "当智能体需要时，来自凭据库的 API 密钥作为Bearer 令牌发送。",
     "noKey": "没有钥匙",
     "suggestedKeyName": "远程智能体键",
     "cancel": "取消",
@@ -15508,7 +15508,7 @@
       "app": "应用程序",
       "table": "数据表",
       "main": "主要工作流",
-      "unsetMain": "主要工作流清晰",
+      "unsetMain": "取消设为主工作流",
       "setMain": "设置为主要工作流",
       "remove": "从项目中删除 {name}",
       "kind": "资源类型",
@@ -15851,7 +15851,7 @@
       "scorer": {
         "check": "支票",
         "trajectory": "预期的工具调用",
-        "judge": "法官",
+        "judge": "评审智能体",
         "criteria": "您的标准",
         "reference": "参考答案"
       },
@@ -15906,7 +15906,7 @@
         "judgeBudget": "Eval 评审智能体的预算已用尽，本次未运行。",
         "judgeNoModel": "Eval 评审智能体的模型已移除或缺少密钥。请重新选择模型。",
         "judgeMissing": "该数据集选择的判断不再存在。在其“评分”选项卡上选择另一个。",
-        "judgeRunFailed": "法官的审判并未结束。",
+        "judgeRunFailed": "评审智能体未完成本次运行。",
         "judgeOutputInvalid": "法官以一种无法阅读的形式回答。",
         "judgeGradedTwice": "法官多次对该标准进行评分，因此这两个评分均无效。",
         "judgeUngraded": "法官没有对该标准的等级进行评分。",
@@ -15944,7 +15944,7 @@
         "description": "检查每个答案的规则，以及案例期望智能体调用的工具。两者都不花费任何费用。"
       },
       "judgeCard": {
-        "title": "法官",
+        "title": "评审智能体",
         "description": "使用以下说明和标准，通过模型评估答案质量。模型调用是付费的并记录在“活动”中。"
       },
       "reviewCard": {
@@ -16100,8 +16100,8 @@
     "downloadTemplate": "下载模板",
     "chooseFile": "选择文件",
     "import": "导入",
-    "exportCsv": "出口CSV",
-    "exportJsonl": "出口JSONL",
+    "exportCsv": "导出 CSV",
+    "exportJsonl": "导出 JSONL",
     "imported": "{count, plural, =1 {1 例} other {# 案例}} 导入为版本 {version}",
     "caseAdded": "{version, plural, =0 {案例已添加} other {添加为 v#}}",
     "caseSaved": "{version, plural, =0 {案例已保存} other {另存为 v#}}",
@@ -16205,7 +16205,7 @@
     "proposalsHidden": "{count, plural, =1 {聊天中的 1 份草稿需要查看运行的权限} other {# 聊天中的草稿需要获得查看运行的权限}}",
     "editProposalBody": "接受会将您留在此处的案例添加到数据集的新版本中。",
     "proposalsAccepted": "{count, plural, =1 {1 例} other {# 案例}} 添加为版本 {version}",
-    "proposalsDismissed": "{count, plural, =1 {1 个建议案例} other {# 提议的案例}} 被解雇",
+    "proposalsDismissed": "{count, plural, =1 {已忽略 1 条建议用例} other {已忽略 # 条建议用例}}",
     "estimate": "{count, plural, =1 {1 例} other {# 案例}}, 估计 {cost, number, ::currency/USD}",
     "estimateUnderCent": "{count, plural, =1 {1 例} other {# 案例}}估计数 $0.01",
     "estimateUnpriced": "{count, plural, =1 {1 例} other {# 案例}}。无法估算发电机模型的成本。",
@@ -16269,7 +16269,7 @@
       "max_latency_ms": "在（毫秒）内给出答案",
       "judge": "评判标准",
       "length": "有长度",
-      "keys": "按键已覆盖"
+      "keys": "要点覆盖情况"
     },
     "checkPlaceholder": {
       "contains": "30天",
@@ -16351,7 +16351,7 @@
       "dismiss": "关闭",
       "failed": "无法列出密钥：{error}",
       "noReference": "保存参考答案以列出其键。",
-      "saveFirst": "首先保存参考答案：从保存的答案中列出按键。",
+      "saveFirst": "请先保存参考答案。系统会从已保存的答案中提取要点。",
       "failedToStart": "无法索要钥匙",
       "failedToDismiss": "起草的密钥无法被驳回",
       "loading": "检查起草的密钥...",
@@ -16499,15 +16499,15 @@
     "skillTestSet": "技能测试题"
   },
   "knowledgeGaps": {
-    "tab": "知识差距",
-    "title": "知识差距",
+    "tab": "知识缺口",
+    "title": "知识缺口",
     "topicCount": "{count, plural, =0 {没有主题} =1 {1 个主题} other {# 主题}}",
     "descriptionCollection": "智能体在这个知识库中搜索的问题，没有发现任何与主题相关的问题，或者在不知情的情况下回答的问题，按主题分组。",
     "descriptionAgent": "该智能体在其知识库中搜索了一些问题，但没有发现任何与主题相关的问题，或者在不知情的情况下回答了这些问题，并按主题分组。",
     "nothingAutomatic": "知识库中不会自动添加任何内容。当某个主题需要文档时，有人会添加它。",
     "statusFilter": "显示主题",
     "statusOpen": "打开",
-    "statusDismissed": "被解雇",
+    "statusDismissed": "已忽略",
     "moreActions": "针对此主题的更多操作",
     "regroup": "立即组团",
     "regroupStarted": "分组开始了。新主题在一两分钟内就会出现。",
@@ -16647,13 +16647,13 @@
       "judgeSameModel": "法官对正在测试的模型 {model} 进行评分，并且可能会倾向于像它自己的答案一样的答案。在其页面上向法官提供另一个模型。",
       "ungraded": "{count, plural, =1 {1 个案例没有任何评分。} other {# 案件没有什么可以评分的。}} 结果将是不确定的。"
     },
-    "runFor": "为{amount}而跑",
+    "runFor": "开始运行（预计 {amount}）",
     "runTitle": "{dataset} v{version} · {candidate}",
     "runMeta": "{date} · 花费 {cost} 一个预期的 {estimate}{ceiling, select, none {} other {, 至多 {ceiling}}}",
     "back": "返回此智能体的 Evals",
     "cancelRun": "停止",
     "progress": "已答复的案例",
-    "comparisonFailed": "判决书无法宣读。",
+    "comparisonFailed": "无法读取对比结果。",
     "invalidReason": {
       "knowledge_not_retrieved": "搜索并没有为每一项已确认的改进返回草稿。",
       "too_few_held_out": "{missing, plural, =1 {再添加 1 个保留的测试问题来衡量变化。} other {添加 # 更多保留的测试问题来衡量变化。}}",
@@ -16704,7 +16704,7 @@
       "agentPlaceholder": "选择智能体",
       "target": "你在测试什么",
       "targetOption": {
-        "compare": "针对 v {version} 的选秀",
+        "compare": "比较草稿与 v{version}",
         "version": "v 单独 {version}",
         "draft": "草案"
       },
@@ -16734,7 +16734,7 @@
       "unfinished": "未完成",
       "verdict": {
         "better": "修复案例",
-        "worse": "破案",
+        "worse": "出现用例回归",
         "no_difference": "没有可重现的变化",
         "invalid": "没有可比性",
         "mixed": "混合",
@@ -16751,7 +16751,7 @@
         "cost_per_pass": "每个通过案例的成本",
         "avg_tokens": "Token",
         "p50_ms": "中位延迟",
-        "p95_ms": "p95潜伏期"
+        "p95_ms": "P95 延迟"
       },
       "trend": {
         "better": "更好",
@@ -16914,7 +16914,7 @@
       "rate": "通过率{rate}",
       "verdict": "{verdict, select, better {修复案例} worse {破案} mixed {打破一些情况，修复其他情况} no_difference {没有可重现的变化} invalid {没有可比性} other {第一个结果}}",
       "key": {
-        "worse": "破案",
+        "worse": "出现用例回归",
         "better": "修复案例",
         "mixed": "混合",
         "draft": "草稿"
@@ -16976,17 +16976,17 @@
     },
     "startedBySuite": "从套房开始 {name} {trigger, select, schedule {按其日程安排} publish {版本发布时} promotion {当版本升级时} dependency {技能、知识库或上下文文件更改后} other {用手}}.",
     "suites": {
-      "title": "套房",
+      "title": "评测套件",
       "description": "该智能体所持有的数据集自行运行：按计划运行，当版本发布或升级时，或者当它读取的技能、知识库或上下文文件发生变化时。",
-      "new": "新套房",
+      "new": "新建评测套件",
       "empty": {
         "line": "目前还没有套件，因此仅当有人开始运行时才会检查此智能体。"
       },
       "created": "套件已创建",
-      "saved": "套房已保存",
-      "resumedToast": "套房恢复",
+      "saved": "评测套件已保存",
+      "resumedToast": "已恢复评测套件",
       "pausedToast": "套件已暂停",
-      "runningToast": "套房开始",
+      "runningToast": "评测套件已启动",
       "pinMoved": "警卫现在按原样检查数据集",
       "pin": {
         "badge": "固定到 v {version}",
@@ -16997,7 +16997,7 @@
         "behind": "固定到数据集 v {pinned}。数据集现在位于 v {latest}。",
         "scoringChanged": "此后其分级发生了变化。",
         "move": "将引脚移至 v {latest}",
-        "needsOverride": "移动图钉需要获得权限才能覆盖促销活动。",
+        "needsOverride": "更改锁定的版本需要具备跳过部署检查的权限。",
         "judgeChanged": "法官有一本较新的出版物。该护罩会以其固定版本持续分级，直到您移动销钉为止。"
       },
       "removed": "套件已移除",
@@ -17006,7 +17006,7 @@
       "hiddenDataset": "你看不到的数据集",
       "when": {
         "publish": "发布时",
-        "promotion": "关于促销",
+        "promotion": "部署版本到目标环境时",
         "dependency": "当技能、知识库或上下文文件发生变化时",
         "manualOnly": "仅当手动运行时"
       },
@@ -17070,7 +17070,7 @@
       },
       "skip": {
         "budget": "这将超过本月预算所剩的费用。",
-        "over_cost_cap": "它的估计高于套房的天花板。",
+        "over_cost_cap": "预计费用超过了该套件的费用上限。",
         "ai_assistance_off": "只有法官才能对这些案件进行评分，并且 AI 援助已关闭。",
         "no_scorer": "数据集中的评分中没有任何内容可以决定案件。",
         "only_anonymised": "数据集中留下的每个案例在删除后都被匿名化。首先重写或删除它们。",
@@ -17087,7 +17087,7 @@
         "settle_failed": "套件未能读取 Eval 运行结果。"
       },
       "form": {
-        "newTitle": "新套房",
+        "newTitle": "新建评测套件",
         "editTitle": "编辑套件",
         "intro": "套件自行针对该智能体运行数据集，并将每个结果保持在阈值范围内。它会像您一样运行：保存它就同意下面显示的支出。",
         "name": "名称",
@@ -17102,7 +17102,7 @@
         "when": "当它运行时",
         "onPublish": "每次发布时",
         "onPublishHint": "每个新版本都与之前的版本并排运行，因此在任何人升级之前都会发现回归。",
-        "onPromotion": "关于促销",
+        "onPromotion": "部署版本到目标环境时",
         "onPromotionHint": "当版本升级到上述环境时，根据其替换的版本进行衡量。",
         "onDependency": "当技能、知识库或上下文文件发生变化时",
         "onDependencyHint": "技能、文档和上下文文件发生更改但未发布。突发变化是一次运行，第一次运行后十分钟。",
@@ -17117,7 +17117,7 @@
         },
         "time": "在",
         "weekday": "开启",
-        "cron": "克朗表达式",
+        "cron": "cron 表达式",
         "cronHint": "五个字段：分钟、小时、月份、月份、星期几。",
         "timezone": "时区",
         "timezoneHint": "IANA 区域，例如欧洲/华沙。",
@@ -17131,7 +17131,7 @@
         "advanced": "效率和支出",
         "efficiencyHint": "相对于基线的可选天花板。留空，不检查任何内容。",
         "costRise": "每件通过案件的成本可能会上升 (%)",
-        "p95Rise": "p95 潜伏期可能增加 (%)",
+        "p95Rise": "P95 延迟可上升的百分比（%）",
         "maxRunUsd": "跳过完整估计值高于 ( {currency} ) 的运行",
         "maxRunUsdHint": "包含重跑和上一版本的费用。实际费用可能不同，正在进行的 Eval 不会因达到此上限而停止。",
         "description": "注意事项",
@@ -17202,7 +17202,7 @@
     "executionFailure": {
       "title": "设置需要注意",
       "body": "每个案例都因相同的错误而停止。这些结果并不衡量答案质量。修复设置，然后再次运行评估。",
-      "attempts": "{count, plural, =1 {1 起案件已尝试} other {# 未遂案件}}"
+      "attempts": "{count, plural, =1 {已尝试运行 1 条用例} other {已尝试运行 # 条用例}}"
     },
     "checkStage": {
       "title": "{skill} 对 {agent} 的检查阶段。<check> 开支票 </check>",
@@ -17277,7 +17277,7 @@
       "reworded": "在“更改”步骤中重新措辞",
       "status": {
         "accepted": "已被纳入草案",
-        "dismissed": "被解雇"
+        "dismissed": "已忽略"
       },
       "stale": "不再适合草案",
       "editLabel": "您的建议措辞",
@@ -17299,9 +17299,9 @@
       "model": "模型",
       "maxSteps": "步数限制",
       "setting": {
-        "temperature": "温度",
+        "temperature": "采样温度（Temperature）",
         "top_p": "Top p",
-        "max_tokens": "大多数输出令牌",
+        "max_tokens": "最大输出 Token 数",
         "timeout": "超时",
         "parallel_tool_calls": "并行工具调用"
       },
@@ -17410,7 +17410,7 @@
       "agentPlaceholder": "选择智能体",
       "target": "检查对照",
       "targetPlaceholder": "选择一个套件或数据集",
-      "suites": "套房",
+      "suites": "评测套件",
       "datasets": "数据集",
       "cancel": "取消",
       "start": "开始检查"
@@ -17581,7 +17581,7 @@
       "state": {
         "accepted": "已接受",
         "edited": "已编辑并接受",
-        "dismissed": "被解雇",
+        "dismissed": "已忽略",
         "created": "创建时间",
         "notDecided": "未决定"
       }
@@ -17625,7 +17625,7 @@
     "guardsHelp": "Suites {name} 需要在接受之前传递一个版本。",
     "noCasesYet": "该套件的数据集还没有案例。在保护环境之前添加案例。",
     "storeGuards": "拯救守卫",
-    "guardsReadOnly": "更改这些需要获得权限才能覆盖促销。",
+    "guardsReadOnly": "更改这些检查项需要具备跳过部署检查的权限。",
     "guardedBy": "{count, plural, =1 {由 1 间套房守护} other {守护者 # 套房}}",
     "guardsFor": "{name} 的部署检查所用的 Eval 套件",
     "overriddenOn": "在 {name} 上被覆盖",
@@ -17638,7 +17638,7 @@
     "readyToPromote": "v {version} 已准备好一个人来推广",
     "readStatus": "读取守卫结果",
     "guardStatus": "{name}: {status}",
-    "reviewPromotion": "审核促销",
+    "reviewPromotion": "审核版本部署",
     "loading": "读取守卫结果..."
   },
   "attention": {
@@ -18290,7 +18290,7 @@
       "askEditor": "请可以编辑 {name} 的人来改进它。",
       "behind": "这个智能体是 {count, plural, =1 {1 个版本} other {# 版本}} 后面主要。",
       "updatePinned": "更新至 v {version}",
-      "catchUp": "抓住叉子"
+      "catchUp": "将主线更新同步到分支"
     },
     "usedSkill": "使用技能{name}",
     "evidenceOnly": {
@@ -18671,7 +18671,7 @@
     "proactivityOff": "每晚建议已关闭。如果您希望助手为您的团队准备建议，请在 AI 和服务 → 助手建议和监控中启用它们。",
     "proactivityModel": "每晚建议已开启，但未选择任何模型。在 Proactivity 中选择一个模型。",
     "memoryModel": "内存维护没有选择模型。在AI & 服务→后台服务中选择一项即可使用自动内存维护。",
-    "architectModel": "建筑师需要一个模型。在 AI 和服务的 AI Assistant Builder 中打开它并选择一个。",
+    "architectModel": "Architect 需要一个模型。在 AI 和服务的 AI Assistant Builder 中打开它并选择一个。",
     "mobilePush": "iPhone 推送通知未配置 Apple 键。如果您使用自己的 iOS 应用程序版本，请在此处添加您的 APNs 密钥。"
   },
   "codingAccounts": {
@@ -18991,14 +18991,14 @@
       "document": {
         "title": "询问有关文档的问题",
         "description": "根据简短的虚构政策寻找答案。",
-        "prompt": "仅使用这个虚构的政策来回答并引用支持句子. Northwind demo policy: Travel over €500 在预订前需要管理人员批准。支出报告必须在内部提交。 14 保险单上没有提及家用办公室设备。在预订设备前，我是否需要批准? €650 外出旅行，上面写着家用办公室监视器吗?",
-        "result": "的 €650 旅行在预订前需得到批准:“旅行结束” €500 这一政策没有关于家庭办公室监测员的规则。"
+        "prompt": "只依据下面的虚构政策回答，并引用支持答案的原句。\n\nNorthwind 演示政策：金额超过 500 欧元的差旅行程须在预订前获经理批准。费用报销单须在 14 天内提交。政策未提及居家办公设备。\n\n预订 650 欧元的差旅行程前需要批准吗？政策对居家办公显示器有何规定？",
+        "result": "这次 650 欧元的差旅行程在预订前需要批准：“金额超过 500 欧元的差旅行程须在预订前获经理批准。”\n该政策没有关于居家办公显示器的规定。"
       },
       "compare": {
         "title": "比较三个报价",
         "description": "制作表格并解释所提供事实中的选择。",
-        "prompt": "比较表中的这些虚构报价和建议。 €100/至少一个月 5 座位，支持 24 小时。A: €80月/月，( 月/月，月/月) 5 座位， 48- 小时支持。 €95月/月，( 月/月，月/月) 8 座位， 12- 小时支持。 €120月/月，( 月/月，月/月) 15 座位， 4- 小时支持，不要浏览或假设缺失的事实。",
-        "result": "B满足所有三项要求: €95月/月，( 月/月，月/月) 8 座位， 12C. 超过预算。"
+        "prompt": "请用表格比较以下虚构方案，并推荐一个。要求：月费不超过 100 欧元，至少 5 个席位，支持响应时间少于 24 小时。\n\nA：每月 80 欧元，5 个席位，48 小时响应。\nB：每月 95 欧元，8 个席位，12 小时响应。\nC：每月 120 欧元，15 个席位，4 小时响应。\n请勿浏览网页或自行补充缺失信息。",
+        "result": "B 满足全部三项要求：每月 95 欧元，8 个席位，12 小时响应。\nA 满足价格和席位要求，但响应时间不达标。\nC 超出预算。"
       }
     },
     "previewMember": "检查队友的访问权限",
@@ -19118,7 +19118,7 @@
         "studio": "打造一个按照您的方式运作的空间。",
         "launchpad": "带上你的模型。连接您的世界。做一些真实的事情。"
       },
-      "architectName": "建筑师",
+      "architectName": "Architect",
       "architectAside": "帮助您设计智能体和工作流。",
       "agenticosName": "AgenticOS",
       "modelsTitle": "选择您工作的动力",
@@ -19129,16 +19129,16 @@
       "toolsHint": "使用与应用程序相同的连接目录：登录服务或添加自定义服务器。这里的一切都是可选的。",
       "toolsScope": "连接帐户并不意味着每个智能体都可以访问该帐户。在Builder中绑定它的工具，或者请Architect帮忙。",
       "launchTitle": "认识你的第一批队友",
-      "launchGuide": "AgenticOS 帮助您完成工作。架构师可以帮助您构建适合您团队工作方式的智能体和工作流。",
+      "launchGuide": "AgenticOS 可以协助你完成工作。Architect 可以帮你搭建适合团队工作方式的智能体和工作流。",
       "dailyPartner": "你的日常智能体",
       "builderPartner": "您的 AI 建造助手",
       "agenticosBody": "研究、编写、处理文档和代码。从实际任务开始，然后添加所需的工具和知识。",
       "architectBody": "描述您想要改进的流程。Architect 通过说明、工具和连接帮助您塑造智能体或工作流。",
       "openAgent": "从AgenticOS开始",
       "setupAgent": "设置AgenticOS",
-      "openArchitect": "与建筑师一起构建",
+      "openArchitect": "与 Architect 一起构建",
       "agentUnavailable": "您的工作区尚未启用此智能体。请管理员进行设置。",
-      "architectUnavailable": "建筑师已被禁用、需要模型或无法用于您的帐户。您的管理员可以在工作区设置中对其进行配置。",
+      "architectUnavailable": "Architect 已被禁用、需要模型或无法用于您的帐户。您的管理员可以在工作区设置中对其进行配置。",
       "launchHint": "打开智能体不会启动模型请求。选择您的任务并在准备好后发送。",
       "agentsFailed": "无法加载此智能体",
       "retry": "重试",
@@ -19150,7 +19150,7 @@
         "team": "团队及设置",
         "launch": "认识你的智能体"
       },
-      "configureArchitect": "配置架构师",
+      "configureArchitect": "配置 Architect",
       "continue": "继续"
     },
     "preferences": {
@@ -19313,21 +19313,21 @@
       "warning": {
         "within_noise": "一些智能体在测试的噪音中发生了变化：差异可能是偶然的。"
       },
-      "forkLineOnly": "在分叉上，变得更糟的智能体无法再次被固定或分叉：进一步改进它或丢弃它。",
+      "forkLineOnly": "在分支上，变得更糟的智能体无法再次被固定或分支：进一步改进它或丢弃它。",
       "acknowledge": "{count, plural, =1 {我知道1个智能体无法被检查{named, select, yes { ({names})} other {}}，并且它仍然得到改变。} other {我知道 # 智能体无法查看{named, select, yes { ({names})} other {}}，他们仍然得到零钱。}}",
       "apply": "申请作为{line}的下一版本",
       "applyAndPin": "应用，并将 {names} 保留在其现有版本上",
-      "forkName": "新分叉的名称",
+      "forkName": "新分支的名称",
       "fork": {
-        "open": "另存为叉子...",
+        "open": "另存为分支...",
         "title": "将此更改保存为 fork",
-        "description": "主要保持原样。你选择的智能体会移动到叉子上；当没有人选择它时，它会等待，直到有人移动到它为止。",
-        "agents": "智能体将走向分叉",
+        "description": "main 保持原样。选中的智能体将切换到新分支；如果未选中智能体，可以稍后再将智能体移入。",
+        "agents": "智能体将走向分支",
         "stays": "您无法更改它：保留其版本",
         "defaultName": "尝试{attempt}",
         "throughSpecialist": "{count, plural, =1 {1 个智能体通过专家读取技能并在其构建器中移动。} other {# 智能体通过专家阅读该技能并在其构建器中移动。}}",
         "hidden": "{count, plural, =1 {1 个你看不到的智能体留在原地。} other {# 你看不到的智能体留在原地。}}",
-        "submit": "{count, plural, =0 {制作分叉，移动无需智能体} =1 {制作叉子并移动 1 个智能体} other {制作叉子并移动 # 智能体}}"
+        "submit": "{count, plural, =0 {仅创建分支} =1 {创建分支并移入 1 个智能体} other {创建分支并移入 # 个智能体}}"
       },
       "catchUpVerdict": {
         "passed": "合并后，没有任何智能体变得更糟，至少有一个智能体变得更好了。",
@@ -19381,7 +19381,7 @@
     },
     "staleChanges": "自从编写这些更改以来，该行获得了更新的版本。下一步检查它们是否为最新版本。",
     "mergeHint": {
-      "catch_up": "在成为前叉的下一个版本之前，请在前叉的智能体上检查合并的技能。",
+      "catch_up": "在成为分支的下一个版本之前，请在分支的智能体上检查合并的技能。",
       "to_main": "在成为 main 的下一个版本之前，检查 main 的智能体上的合并技能。"
     },
     "settleFirst": "{count, plural, =1 {首先解决1个开放部分。} other {解决 # 先打开零件。}}",
@@ -19389,7 +19389,7 @@
     "merge": {
       "sides": {
         "catch_up": "将主 v {main} 转换为“{line}”v {fork}。两者都从 main v {base} 开始。",
-        "to_main": "将叉子的 v {fork} 放入主 v {main} 中。分叉从主 v {base} 开始。"
+        "to_main": "将分支的 v{fork} 合并到 main 的 v{main}。此分支基于 main 的 v{base} 创建。"
       },
       "unresolved": "{count, plural, =1 {1部分等你来。一旦结算就开始检查。} other {# 零件等你。一旦结算就开始检查。}}",
       "leftForYou": "{count, plural, =1 {助理无法为 1 次冲突编写文本，因此留给您。} other {助理无法为其写短信 # 冲突，所以它们留给你了。}}",
@@ -19400,20 +19400,20 @@
       "unchangedLines": "{count, plural, =1 {1 行双方均未改变} other {# 双方均未改变线条}}",
       "files": "文件",
       "file": {
-        "side": "{side, select, base {两者开始的地方} fork {叉子} other {主要}}: {size}",
-        "absent": "{side, select, base {两者开始的地方} fork {叉子} other {主要}}: 没有这个文件",
+        "side": "{side, select, base {共同起始版本} fork {分支} other {main}}：{size}",
+        "absent": "{side, select, base {共同起始版本} fork {分支} other {main}}：无此文件",
         "show": "显示发生了什么变化",
         "hide": "隐藏更改的内容",
-        "compare": "{side, select, fork {分叉改变了什么} other {主要改变了什么}}",
+        "compare": "{side, select, fork {分支上的更改} other {main 上的更改}}",
         "tooLarge": "太大了，无法在这里比较。下载每一面来阅读。",
         "notText": "不是文字，所以不能在这里进行比较。下载每一面来阅读。",
-        "download": "{side, select, base {从两者开始的地方下载} fork {下载fork的} other {下载主要的}}",
+        "download": "{side, select, base {下载共同起始版本的文件} fork {下载分支上的文件} other {下载 main 上的文件}}",
         "readFailed": "无法读取该文件。{reason}"
       },
       "state": {
         "same": "不变",
-        "fork": "从叉子上",
-        "main": "从主要",
+        "fork": "来自分支",
+        "main": "来自 main 主线",
         "both": "两者的变化相同",
         "conflict": "冲突"
       },
@@ -19423,7 +19423,7 @@
         "edited": "您的文字"
       },
       "forkSide": "Fork",
-      "mainSide": "主要",
+      "mainSide": "main（主线）",
       "resultSide": "合并",
       "resultOf": "{label} 的合并文本",
       "save": "保存",
@@ -19431,26 +19431,26 @@
       "fileOpen": "双方都改变了。保留一侧。",
       "kept": {
         "fork": "保留 fork 的版本",
-        "forkDropped": "掉落，如在叉子上",
-        "main": "保留主要版本",
+        "forkDropped": "已按分支的处理方式删除",
+        "main": "已保留 main 的版本",
         "mainDropped": "已删除，与主程序相同"
       },
       "take": {
-        "fork": "保留叉子",
-        "forkDropped": "放下它，就像叉子一样",
+        "fork": "采用分支版本",
+        "forkDropped": "按分支的处理方式删除",
         "main": "保留主线",
         "mainDropped": "删除它，就像 main 所做的那样"
       }
     },
     "mainAlone": {
-      "title": "主要单独",
+      "title": "仅 main 主线",
       "choice": "还可以在 fork 的智能体上单独检查 main 的最新版本",
       "choicePriced": "还可以在 fork 的智能体上单独检查 main 的最新版本（+ {cost}）",
-      "choiceWhy": "只有这个检查才能表明不再需要叉子。如果没有它，结果不会将 fork 的智能体返回到 main。",
+      "choiceWhy": "只有这项检查能确认该分支是否仍有必要。跳过检查后，将无法从结果页把分支上的智能体移回 main。",
       "none": {
         "off": "未单独检查 Main，因此不提供将 fork 的智能体返回到 main。",
         "same": "合并是main的最新版本，所以检查了一次。",
-        "checked": "仅主要内容正在被检查。"
+        "checked": "正在单独检查 main 主线。"
       },
       "acknowledge": "{count, plural, =1 {我知道无法在 1 个智能体上单独检查 main{named, select, yes { ({names})} other {}}，并且它仍然返回到 main。} other {我知道无法单独检查 main # 智能体{named, select, yes { ({names})} other {}}，并且它们仍然返回到 main。}}"
     },
@@ -19462,7 +19462,7 @@
         "to_main": "将“{fork}”移至主目录"
       },
       "what": {
-        "catch_up": "自 fork 所基于的版本以来 Main 的更改已合并到 fork 中，并且 fork 保留其自己的版本。然后叉子的智能体会检查结果。",
+        "catch_up": "将分支创建后 main 上的新更改合入分支，同时保留分支自己的更改，再由使用分支的智能体检查结果。",
         "to_main": "fork 的更改被合并到 main v {version} 中，并且 main 保留自己的更改。然后main的智能体检查结果。"
       },
       "conflicts": "{count, plural, =0 {没有任何冲突：每个部分都站在改变它的一边。} =1 {两边各改变了1个部分。助手会为其建议一个文本，您可以更改它。} other {# 两边的零件都改变了。助理会为每个内容建议一个文本，您可以更改它们。}}",
@@ -19485,12 +19485,12 @@
     "returned": {
       "title": "返回主干了什么",
       "live": "移至主目录并发布：{names}。",
-      "drafts": "{count, plural, =1 {已移至草稿的 main 部分，等待发布： {names}.} other {移至主要草稿，等待发布： {names}.}}",
-      "refused": "{name} 留在前叉上：{reason}",
+      "drafts": "{count, plural, =1 {已在智能体草稿中切换到 main，等待发布：{names}。} other {已在这些智能体的草稿中切换到 main，等待发布：{names}。}}",
+      "refused": "{name} 留在分支上：{reason}",
       "refusal": {
         "agent_not_found": "你不能改变它，否则它就消失了",
         "workflow_agent": "它是在其工作流步骤中设置的",
-        "architect_admin_only": "只有管理员可以更改 AI 架构师",
+        "architect_admin_only": "只有管理员可以更改 Architect",
         "system_agent_admin_only": "系统智能体，只有管理员可以更改",
         "via_specialist": "它只能通过专家使用该技能，这在智能体的生成器中进行了更改",
         "not_bound": "它不使用该技能",
@@ -19499,12 +19499,12 @@
         "does_not_publish": "目前还不能发布"
       },
       "hidden": "{count, plural, =1 {1个看不见的智能体被原样留下。} other {# 你看不到的智能体保持原样。}}",
-      "archived": "没有人再阅读该分叉，因此它被存档了。",
-      "remaining": "{count, plural, =0 {叉子保持原样。} =1 {1 智能体仍然读取fork，所以它没有被存档。} other {# 智能体仍然会阅读该叉子，因此它没有被存档。}}"
+      "archived": "没有人再阅读该分支，因此它被存档了。",
+      "remaining": "{count, plural, =0 {此分支保持原样。} =1 {还有 1 个智能体使用此分支，因此分支尚未归档。} other {还有 # 个智能体使用此分支，因此分支尚未归档。}}"
     },
     "forked": {
       "title": "分叉做了什么",
-      "made": "现在的变化是前叉“{name}”。",
+      "made": "现在的变化是分支“{name}”。",
       "live": "移动到它并发布：{names}。",
       "drafts": "{count, plural, =1 {在等待发布的草稿中移至此： {names}.} other {在他们的草稿中转移到这个问题上，等待发布： {names}.}}",
       "nobody": "没有智能体被移到上面；将智能体从技能页面移出。"
@@ -19512,11 +19512,11 @@
     "understandWorking": "阅读加载此技能并被降级或失败的答案，以及它们指向的技能内容......",
     "mergeTitle": {
       "named": {
-        "catch_up": "赶上 {fork} 的主要内容",
+        "catch_up": "将 main 的更新同步到 {fork}",
         "to_main": "将 {fork} 移至主目录"
       },
       "plain": {
-        "catch_up": "赶上主要",
+        "catch_up": "同步 main 主线的更新",
         "to_main": "移至主程序"
       }
     },
@@ -19922,7 +19922,7 @@
         "description": "将此工作流命名为其错误工作流的工作流运行失败。"
       },
       "webhook_respond": {
-        "name": "响应网络钩子",
+        "name": "响应 Webhook",
         "description": "应答启动运行的 Webhook 调用：状态、标头和正文。"
       },
       "workflow_run": {
@@ -19988,7 +19988,7 @@
             "description": "该组织的典范之一。"
           },
           "temperature": {
-            "title": "温度",
+            "title": "采样温度（Temperature）",
             "description": "答案变化。对于不支持温度的模型，请保留未设置。"
           },
           "effort": {
@@ -20032,7 +20032,7 @@
             "description": "该组织的典范之一。"
           },
           "temperature": {
-            "title": "温度",
+            "title": "采样温度（Temperature）",
             "description": "答案变化。对于不支持温度的模型，请保留未设置。"
           },
           "effort": {
@@ -20065,7 +20065,7 @@
             "description": "该组织的典范之一。"
           },
           "temperature": {
-            "title": "温度",
+            "title": "采样温度（Temperature）",
             "description": "答案变化。对于不支持温度的模型，请保留未设置。"
           },
           "effort": {
@@ -20098,7 +20098,7 @@
             "description": "该组织的典范之一。"
           },
           "temperature": {
-            "title": "温度",
+            "title": "采样温度（Temperature）",
             "description": "答案变化。对于不支持温度的模型，请保留未设置。"
           },
           "effort": {
@@ -20393,7 +20393,7 @@
             "title": "来源"
           },
           "artifacts": {
-            "title": "文物"
+            "title": "制品"
           },
           "structured": {
             "title": "结构化"
@@ -21179,11 +21179,11 @@
           },
           "branch_keys__items__source_port": {
             "title": "源端口",
-            "description": "离开的港口"
+            "description": "该分支的输出端口"
           },
           "branch_keys__items__key": {
             "title": "钥匙",
-            "description": "`branches`中的分行名称"
+            "description": "该分支在 `branches` 中的名称"
           }
         }
       },
@@ -22258,7 +22258,7 @@
             "description": "运行之间间隔几秒，至少一分钟"
           },
           "cron_expression": {
-            "title": "克朗表达式",
+            "title": "cron 表达式",
             "description": "五个字段，位于工作流的时区中（UTC，除非其设置另命名），例如 0 9 * * 1-5"
           },
           "input": {
@@ -22438,7 +22438,7 @@
     "name": "名称",
     "provider": "提供商",
     "providers": {
-      "webhook": "自定义网络钩子",
+      "webhook": "自定义 Webhook",
       "github": "GitHub",
       "linear": "Linear",
       "hubspot": "HubSpot",
@@ -22447,7 +22447,7 @@
     "authentication": "认证",
     "auth": {
       "hmac": "定制HMAC（SHA-256）",
-      "basic": "基本认证",
+      "basic": "Basic Auth（HTTP 基本认证）",
       "api_key": "API钥匙",
       "standard_webhooks": "Standard Webhooks"
     },
@@ -22485,7 +22485,7 @@
     "caught": "捕获事件。样品即可使用。",
     "listen": "监听事件",
     "listenTo": "听{name}",
-    "sourceUnavailable": "电流源（不可用）",
+    "sourceUnavailable": "当前事件源（不可用）",
     "listening": "正在等待经过身份验证的事件...",
     "pasteExample": "或者粘贴示例JSON",
     "exampleJson": "示例 JSON 对象",

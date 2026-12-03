@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Simplified Chinese now identifies credential redaction, estimated Eval costs
+  and deployment checks correctly, and uses consistent integration names.
 - The Simplified Chinese console keeps the Eval and Evals names in tabs,
   actions and help text, and uses Token for model pricing.
 
