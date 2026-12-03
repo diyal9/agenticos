@@ -21,6 +21,22 @@ it("keeps the cost and access state explicit in the reviewed Chinese messages", 
   expect(t("admin.noMemberships")).toBe("尚未加入任何组织。");
 });
 
+it("distinguishes queue states from timestamps and preserves the order of attempt counts in Chinese", () => {
+  const t = createTranslator({ locale: "zh", messages: zh.pages.backgroundJobs });
+  expect(t("status.queued")).toBe("排队中");
+  expect(t("queued")).toBe("入队时间");
+  expect(t("attemptsOf", { attempts: 2, max: 5 })).toBe("2 / 5");
+  expect(t("workersAlive", { count: 0 })).toBe("无在线 Worker");
+  expect(t("columns.wait")).toContain("p95");
+});
+
+it("uses the same Chinese service names on the dashboard and in deployment administration", () => {
+  const widget = zh.dashboard.widgets.health.services;
+  expect(widget.vector_store).toBe(zh.pages.admin.serviceVectorStore);
+  expect(widget.scheduler).toBe(zh.pages.admin.serviceScheduler);
+  expect(widget.model_access).toBe(zh.pages.admin.serviceModelAccess);
+});
+
 /**
  * That the catalog holds copy, and only copy.
  *

@@ -26,6 +26,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- The Simplified Chinese console now distinguishes queued jobs from their
+  enqueue times, labels workers and task pools correctly, and uses consistent
+  terminology across monitoring, Eval grading, credentials and workflow nodes.
 - Simplified Chinese now identifies credential redaction, estimated Eval costs
   and deployment checks correctly, and uses consistent integration names.
 - The Simplified Chinese console keeps the Eval and Evals names in tabs,
