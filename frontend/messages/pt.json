@@ -7611,7 +7611,21 @@
       "passwordSignInTitle": "Métodos de acesso",
       "passwordSignInHint": "O acesso local inclui senhas, cadastro, recuperação de senha e links de acesso por e-mail. Configure um provedor de identidade antes de desativá-lo.",
       "passwordSignInEnabled": "Permitir acesso local",
-      "passwordSignInForced": "A configuração de recuperação do operador está habilitando o acesso local."
+      "passwordSignInForced": "A configuração de recuperação do operador está habilitando o acesso local.",
+      "healthDetails": {
+        "queryOk": "O banco de dados respondeu à consulta SELECT 1.",
+        "pingOk": "O Redis respondeu ao PING.",
+        "pingMissing": "O Redis não respondeu ao PING.",
+        "vectorInstalled": "O pgvector {version} está instalado. Tabelas de coleções com colunas vetoriais: {tables}.",
+        "vectorCanCreate": "O pgvector {version} está disponível e será ativado na primeira importação de documentos.",
+        "vectorNoPermission": "O pgvector {version} está disponível. Um superusuário precisa ativar a extensão antes da importação de documentos.",
+        "modelsConfigured": "Há {profiles} perfis de modelo com chave ativa em {organizations} organizações. Nenhum provedor foi consultado.",
+        "modelsMissing": "Nenhuma organização tem um perfil de modelo com chave ativa. O agente não conseguirá selecionar um modelo.",
+        "schedulerOk": "Workers online: {workers}. Todas as tarefas agendadas por minuto foram acionadas nos últimos {intervals} intervalos.",
+        "tilesMissing": "VISUAL_MAP_TILES não foi definido. Os mapas exibem apenas os contornos.",
+        "tilesOk": "O servidor {server} forneceu o primeiro bloco do mapa. O navegador carrega os demais diretamente.",
+        "skippedDatabase": "Verificação ignorada porque a verificação do banco de dados falhou."
+      }
     },
     "agentDetail": {
       "perMonth": "${amount} por mês"

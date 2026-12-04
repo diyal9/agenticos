@@ -16,6 +16,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { getErrorMessage } from "@/lib/api-error";
+import { healthDetail } from "@/components/admin/health-detail";
 import { ErrorState } from "@/components/states";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button, CardDescription, ListCard } from "@/components/ui";
@@ -23,7 +24,7 @@ import { apiClient } from "@/lib/api-client";
 import { qk } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import type { CheckStatus, SystemHealth } from "@/types/admin";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 const REFRESH_INTERVAL_MS = 30_000;
 
@@ -63,6 +64,8 @@ export default function SystemHealthPage() {
   const tErrors = useTranslations("errors");
   const ts = useTranslations("states");
   const t = useTranslations("pages.admin");
+  const tDetail = useTranslations("pages.admin.healthDetails");
+  const locale = useLocale();
   const tc = useTranslations("common");
   const [auto, setAuto] = useState(true);
 
@@ -93,7 +96,12 @@ export default function SystemHealthPage() {
       const names = failing.map((check) =>
         META[check.key] ? t(META[check.key]!.words) : check.key,
       );
-      return { tone: "bad" as const, label: t("failingServices", { names: names.join(", ") }) };
+      return {
+        tone: "bad" as const,
+        label: t("failingServices", {
+          names: names.join(locale === "zh" ? "、" : ", "),
+        }),
+      };
     }
     const unconfigured = checks.filter((check) => check.status !== "healthy");
     if (unconfigured.length) {
@@ -103,7 +111,7 @@ export default function SystemHealthPage() {
       };
     }
     return { tone: "good" as const, label: t("everyCheckPassed") };
-  }, [checks]);
+  }, [checks, locale, t]);
 
   return (
     <div className="flex flex-1 flex-col gap-4" aria-busy={loading && !health}>
@@ -236,7 +244,9 @@ export default function SystemHealthPage() {
                         </span>
                       )}
                     </p>
-                    <CardDescription className="mt-0.5 text-xs">{check.detail}</CardDescription>
+                    <CardDescription className="mt-0.5 text-xs">
+                      {healthDetail(check, tDetail)}
+                    </CardDescription>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1 pl-1">
                     <div className="flex items-center gap-2">

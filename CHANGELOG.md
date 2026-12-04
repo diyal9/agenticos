@@ -26,6 +26,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- The Chinese deployment console explains live health checks and queue statistics,
+  and the agent Evals tab clarifies how to run and automate evaluations.
 - Chinese dashboard titles, descriptions and empty states now explain the
   metrics and actions shown. Console copy also distinguishes viewing costs
   from incurring them.
