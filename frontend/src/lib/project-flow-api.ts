@@ -6,10 +6,14 @@ export interface ReviewDecision {
   verdict: "accepted" | "returned";
   note: string;
   reviewer_user_id: string;
+  reviewer_name?: string | null;
   created_at: string;
 }
 
 export interface DeliverableVersion {
+  summary: string | null;
+  source_message_id: string | null;
+  legacy_whole_node: boolean;
   id: string;
   kind: string;
   version: string;
@@ -24,6 +28,8 @@ export interface FlowNode {
   id: string;
   key: string;
   required_inputs: string[];
+  required_outputs: string[];
+  conversation_id: string | null;
   revision: number;
   deliverables: DeliverableVersion[];
 }
@@ -37,6 +43,8 @@ export interface ProjectFlow {
 }
 
 export interface DeliverableCreate {
+  summary?: string | null;
+  source_message_id?: string | null;
   kind: string;
   version: string;
   reference_url: string | null;
@@ -56,6 +64,8 @@ const path = (projectId: string) => `/projects/${projectId}/flow`;
 
 export const projectFlowApi = {
   get: (projectId: string) => apiClient.get<ProjectFlow | null>(path(projectId)),
+  openDiscussion: (projectId: string, nodeKey: string, title: string) =>
+    apiClient.post<ProjectFlow>(`${path(projectId)}/nodes/${nodeKey}/discussion`, { title }),
   initialize: (projectId: string) =>
     apiClient.post<ProjectFlow>(path(projectId), { template_key: "mobile-game" }),
   addDeliverable: (projectId: string, nodeKey: string, data: DeliverableCreate) =>

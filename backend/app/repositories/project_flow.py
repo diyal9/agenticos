@@ -106,13 +106,17 @@ async def create_deliverable(
     external_task_id: str | None,
     input_versions: dict[str, str],
     created_by_user_id: UUID,
+    source_message_id: UUID | None,
+    summary: str | None,
 ) -> DeliverableVersion:
     row = DeliverableVersion(
         organization_id=organization_id,
         node_id=node.id,
         kind=kind,
         version=version,
-        source="manual",
+        source="discussion" if source_message_id else "manual",
+        source_message_id=source_message_id,
+        summary=summary,
         reference_url=reference_url,
         external_task_id=external_task_id,
         input_versions=input_versions,
@@ -123,6 +127,11 @@ async def create_deliverable(
     await db.flush()
     await db.refresh(row)
     return row
+
+
+async def bind_discussion(db: AsyncSession, *, node: FlowNode, conversation_id: UUID) -> None:
+    node.conversation_id = conversation_id
+    await db.flush()
 
 
 async def create_decision(

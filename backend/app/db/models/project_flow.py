@@ -62,6 +62,9 @@ class FlowNode(Base, TimestampMixin):
     key: Mapped[str] = mapped_column(String(64), nullable=False)
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     required_inputs: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    conversation_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="SET NULL"), unique=True
+    )
     owner_user_id: Mapped[uuid.UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
@@ -98,6 +101,11 @@ class DeliverableVersion(Base, TimestampMixin):
     )
     kind: Mapped[str] = mapped_column(String(64), nullable=False)
     version: Mapped[str] = mapped_column(String(80), nullable=False)
+    summary: Mapped[str | None] = mapped_column(Text)
+    legacy_whole_node: Mapped[bool] = mapped_column(default=False, server_default="false")
+    source_message_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("messages.id", ondelete="SET NULL")
+    )
     source: Mapped[str] = mapped_column(String(32), nullable=False)
     reference_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
     external_task_id: Mapped[str | None] = mapped_column(String(200), nullable=True)

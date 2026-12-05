@@ -1,0 +1,92 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it, vi } from "vitest";
+import { trackingProject } from "@/test-utils/project-tracking";
+import type { DeliverableVersion, FlowNode } from "@/lib/project-flow-api";
+import { complete, inputFields, statusFor } from "@/lib/project-flow-items";
+import { ProductionWorkbench } from "./production-workbench";
+
+const controls = vi.hoisted(() => ({ open: vi.fn(), decide: vi.fn(), add: vi.fn() }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("node=review") }));
+vi.mock("./flow-node-chat", () => ({ FlowNodeChat: () => null }));
+vi.mock("@/hooks/use-project-flow", () => ({
+  useProjectFlow: () => ({
+    data: { nodes: [review] },
+    openDiscussion: { mutate: controls.open },
+    decide: { mutate: controls.decide },
+    addDeliverable: { mutate: controls.add },
+  }),
+}));
+
+const art: DeliverableVersion = {
+  id: "v1",
+  kind: "art_review",
+  version: "v1",
+  summary: "Palette change",
+  legacy_whole_node: false,
+  source_message_id: null,
+  reference_url: null,
+  external_task_id: null,
+  input_versions: {},
+  created_at: "2026-12-05T00:00:00Z",
+  decisions: [],
+};
+const review: FlowNode = {
+  id: "n",
+  key: "review",
+  revision: 3,
+  required_inputs: [],
+  conversation_id: null,
+  required_outputs: ["gameplay_review", "art_review"],
+  deliverables: [art],
+};
+beforeEach(() => vi.clearAllMocks());
+
+it("keeps the checklist readable and all write actions hidden for a project viewer", () => {
+  render(<ProductionWorkbench project={{ ...trackingProject, can_use: false, can_edit: false }} />);
+  expect(screen.getByText("Palette change")).toBeVisible();
+  expect(screen.getByText("Gameplay review")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Start node discussion" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Register candidate version" })).toBeNull();
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+it("starts the selected node discussion and signs the art item on its own revision", async () => {
+  const user = userEvent.setup();
+  render(<ProductionWorkbench project={{ ...trackingProject, can_use: true, can_edit: true }} />);
+  await user.click(screen.getByRole("button", { name: "Start node discussion" }));
+  expect(controls.open).toHaveBeenCalledWith(expect.objectContaining({ nodeKey: "review" }));
+  await user.click(screen.getByRole("button", { name: "Accept this aspect" }));
+  expect(controls.decide.mock.calls.at(0)?.[0]).toEqual({
+    nodeKey: "review",
+    deliverableId: "v1",
+    data: { dimension: "art", verdict: "accepted", note: "", expected_node_revision: 3 },
+  });
+});
+
+it("requires all current item types and preserves a signed historical milestone as a selectable input", () => {
+  const decision = {
+    id: "d",
+    dimension: "art" as const,
+    verdict: "accepted" as const,
+    note: "",
+    reviewer_user_id: "u",
+    created_at: art.created_at,
+  };
+  const partial = { ...review, deliverables: [{ ...art, decisions: [decision] }] };
+  const next = { ...review, key: "production", required_inputs: ["review"], deliverables: [] };
+  expect(complete(partial)).toBe(false);
+  expect(statusFor(next, [partial, next])).toBe("blocked");
+  const whole = {
+    ...art,
+    id: "old",
+    kind: "deliverable",
+    legacy_whole_node: true,
+    decisions: [{ ...decision, dimension: "overall" as const }],
+  };
+  const upgraded = { ...partial, deliverables: [whole, ...partial.deliverables] };
+  expect(complete(upgraded)).toBe(true);
+  expect(inputFields(next, [upgraded, next], new Set())).toEqual([
+    { key: "review", stage: "review", kind: "", versions: [whole] },
+  ]);
+});

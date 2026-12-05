@@ -1,5 +1,6 @@
 "use client";
 
+import { useEmbeddedChat } from "./embedded-chat-context";
 import {
   useState,
   useRef,
@@ -302,7 +303,11 @@ export function ChatInput({
   const tCommands = useTranslations("chat.commands");
   const tDictation = useTranslations("chat.dictation");
   const { chatMaxUploadSizeMb } = usePublicConfig();
-  const [message, setMessage] = useState("");
+  const draft = useEmbeddedChat()?.draft;
+  const [message, setMessage] = useState(() => draft?.read() ?? "");
+  useEffect(() => {
+    draft?.write(message);
+  }, [draft, message]);
   const [lastComposerDraft, setLastComposerDraft] = useState<string>();
   if (composerDraft?.text !== lastComposerDraft) {
     setLastComposerDraft(composerDraft?.text);

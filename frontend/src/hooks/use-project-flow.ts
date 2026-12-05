@@ -16,7 +16,11 @@ export function useProjectFlow(projectId: string) {
   const client = useQueryClient();
   const t = useTranslations("errors");
   const key = qk.projects.flow(projectId);
-  const query = useQuery({ queryKey: key, queryFn: () => projectFlowApi.get(projectId) });
+  const query = useQuery({
+    queryKey: key,
+    queryFn: () => projectFlowApi.get(projectId),
+    refetchInterval: 15000,
+  });
   const save = (value: ProjectFlow) => client.setQueryData(key, value);
   const onError = (error: Error) => {
     toast.error(getErrorMessage(error, t));
@@ -25,6 +29,16 @@ export function useProjectFlow(projectId: string) {
   const initialize = useMutation({
     mutationFn: () => projectFlowApi.initialize(projectId),
     onSuccess: save,
+    onError,
+  });
+  const openDiscussion = useMutation({
+    mutationFn: ({ nodeKey, title }: { nodeKey: string; title: string }) =>
+      projectFlowApi.openDiscussion(projectId, nodeKey, title),
+    onSuccess: (flow) => {
+      save(flow);
+      void client.invalidateQueries({ queryKey: qk.conversations.list() });
+      void client.invalidateQueries({ queryKey: qk.conversations.inProject(projectId) });
+    },
     onError,
   });
   const addDeliverable = useMutation({
@@ -46,5 +60,5 @@ export function useProjectFlow(projectId: string) {
     onSuccess: save,
     onError,
   });
-  return { ...query, initialize, addDeliverable, decide };
+  return { ...query, initialize, openDiscussion, addDeliverable, decide };
 }

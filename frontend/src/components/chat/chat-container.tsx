@@ -33,6 +33,7 @@ import { ChatRoomBar } from "./chat-room-bar";
 import { TypingIndicator } from "./typing-indicator";
 import { useProjectMentions } from "@/hooks/use-project-mentions";
 import type { PageComment } from "./browser-comment";
+import { useEmbeddedChat } from "./embedded-chat-context";
 import { ChatInput, type ComposerDraft, type IncomingFiles } from "./chat-input";
 import { ComposerStatus } from "./composer-status";
 import { OutcomeCards } from "./outcome-cards";
@@ -108,6 +109,7 @@ import { useFocusAfterCall } from "@/hooks/use-focus-after-call";
 import { useAgentDictation } from "@/hooks/use-agent-dictation";
 import { usePermissions, useVoiceReadiness, useVoiceSession, type VoiceSession } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
+import { FlowConversationRoute } from "@/components/projects/flow-conversation-route";
 import { ROUTES } from "@/lib/constants";
 import { qk } from "@/lib/query-keys";
 import { Perm } from "@/types/permissions";
@@ -286,7 +288,8 @@ export function ChatContainer({
   const sharedConversation = useSharedConversation(currentConversationId);
   const isArchived = listed?.is_archived ?? access.archived;
   const viewOnly = access.viewOnly;
-  const readOnly = isArchived || viewOnly || !access.known;
+  const host = useEmbeddedChat();
+  const readOnly = host?.canWrite === false || isArchived || viewOnly || !access.known;
 
   // The one agent a conversation used, when it used exactly one. Recovered from the
   // conversation rather than the message, which is the only source history has left.
@@ -327,6 +330,7 @@ export function ChatContainer({
   const openConversation = conversations.find(
     (conversation) => conversation.id === currentConversationId,
   );
+  const boundProjectId = openConversation?.project_id ?? access.conversation?.project_id;
   const openIsUnread = openConversation?.unread === true || sharedConversation?.unread === true;
   const readOnOpen = useRef<string | null>(null);
   useEffect(() => {
@@ -852,6 +856,16 @@ export function ChatContainer({
 
   return (
     <>
+      {mainChat &&
+        !requestedQuestionRunId &&
+        !composerDraft &&
+        currentConversationId &&
+        boundProjectId && (
+          <FlowConversationRoute
+            projectId={boundProjectId}
+            conversationId={currentConversationId}
+          />
+        )}
       <LocalAccessDialog />
       <ChatUI
         composerDraft={composerDraft}

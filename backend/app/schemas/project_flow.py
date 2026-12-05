@@ -9,6 +9,10 @@ from pydantic import Field, HttpUrl
 from app.schemas.base import BaseSchema
 
 
+class NodeDiscussionCreate(BaseSchema):
+    title: str = Field(min_length=1, max_length=255)
+
+
 class ProjectFlowCreate(BaseSchema):
     template_key: Literal["mobile-game"] = "mobile-game"
 
@@ -27,6 +31,7 @@ class ReviewDecisionRead(BaseSchema):
     verdict: str
     note: str
     reviewer_user_id: UUID
+    reviewer_name: str | None = None
     created_at: datetime
 
 
@@ -36,6 +41,8 @@ class DeliverableVersionCreate(BaseSchema):
     reference_url: HttpUrl | None = Field(default=None, max_length=2048)
     external_task_id: str | None = Field(default=None, max_length=200)
     input_versions: dict[str, str] = Field(default_factory=dict, max_length=20)
+    summary: str | None = Field(default=None, max_length=5000)
+    source_message_id: UUID | None = None
     expected_node_revision: int = Field(ge=0)
 
 
@@ -44,6 +51,9 @@ class DeliverableVersionRead(BaseSchema):
     node_id: UUID
     kind: str
     version: str
+    summary: str | None = Field(default=None, max_length=5000)
+    source_message_id: UUID | None = None
+    legacy_whole_node: bool = False
     source: str
     reference_url: str | None
     external_task_id: str | None
@@ -58,6 +68,8 @@ class FlowNodeRead(BaseSchema):
     key: str
     position: int
     required_inputs: list[str]
+    conversation_id: UUID | None = None
+    required_outputs: tuple[str, ...] = ()
     owner_user_id: UUID | None
     revision: int
     deliverables: list[DeliverableVersionRead] = Field(default_factory=list)

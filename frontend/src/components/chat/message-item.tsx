@@ -1,5 +1,6 @@
 "use client";
 
+import { useEmbeddedChat } from "./embedded-chat-context";
 import type { Delegation } from "@/types";
 
 import { memo, useId, useState } from "react";
@@ -170,6 +171,7 @@ export const MessageItem = memo(function MessageItem({
   // The Architect's window and the Builder's test panel: a narrow column beside
   // the page, where the full chat's spacing spent most of the width on air.
   const compact = useInChatScope();
+  const embedded = useEmbeddedChat();
 
   // The turn's cost, which a grouped turn recorded on the segment that parked
   // rather than on the one the footer is drawn under.
@@ -423,6 +425,7 @@ export const MessageItem = memo(function MessageItem({
           </div>
         )}
 
+        {embedded && !message.isStreaming && embedded.messageActions(message.id)}
         {!isUser && <PlatformObjects calls={toolCallsOf(message)} />}
 
         {!isUser && routines.length > 0 && (

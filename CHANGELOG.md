@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Game project milestones now open a shared conversation beside a required-output checklist. Members can register a message as the source of a version and reviewers can sign or return individual deliveries. Existing whole-milestone approvals remain available as pinned inputs.
+
 - Projects can opt into a shared mobile-game business flow with versioned
   deliverables, pinned inputs and per-aspect human review decisions. The flow
   links external prototype and development tasks while their execution stays

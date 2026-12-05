@@ -13,7 +13,10 @@ from app.core.exceptions import (
 )
 from app.core.permissions import AuthContext, Perm
 from app.db.models.project_flow import DeliverableVersion, FlowNode, ProjectFlow
+from app.repositories import conversation as conversation_repo
 from app.repositories import project_flow as flow_repo
+from app.repositories import user as user_repo
+from app.schemas.conversation import ConversationCreate
 from app.schemas.project_flow import (
     DeliverableVersionCreate,
     DeliverableVersionRead,
@@ -22,6 +25,7 @@ from app.schemas.project_flow import (
     ReviewDecisionCreate,
     ReviewDecisionRead,
 )
+from app.services.conversation import ConversationService
 from app.services.project import ProjectService
 
 MOBILE_GAME_TEMPLATE: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -33,6 +37,24 @@ MOBILE_GAME_TEMPLATE: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("production", ("review",)),
     ("device", ("production",)),
 )
+
+
+# Stable item keys are part of the mobile-game template and travel with frozen inputs.
+REQUIRED_OUTPUTS = {
+    "idea": ("concept", "questions"),
+    "brief": ("prd", "structure", "whitepaper"),
+    "style": ("visual_reference", "art_standard"),
+    "prototype": ("playable", "prototype_limits"),
+    "review": ("gameplay_review", "art_review", "limitations"),
+    "production": ("handoff", "work_order", "build"),
+    "device": ("install_package", "device_report"),
+}
+
+
+def signoff_dimension(kind: str, *, legacy: bool) -> str:
+    if not legacy and kind in {"gameplay_review", "art_review"}:
+        return kind.removesuffix("_review")
+    return "overall"
 
 
 class ProjectFlowService:
@@ -59,8 +81,16 @@ class ProjectFlowService:
             deliverable_ids=[version.id for version in versions],
         )
         by_version: dict[UUID, list[ReviewDecisionRead]] = defaultdict(list)
+        reviewers = await user_repo.get_by_ids(
+            self.db, list({d.reviewer_user_id for d in decisions})
+        )
+        names = {user.id: user.full_name for user in reviewers}
         for decision in decisions:
-            by_version[decision.deliverable_id].append(ReviewDecisionRead.model_validate(decision))
+            by_version[decision.deliverable_id].append(
+                ReviewDecisionRead.model_validate(decision).model_copy(
+                    update={"reviewer_name": names.get(decision.reviewer_user_id)}
+                )
+            )
         by_node: dict[UUID, list[DeliverableVersionRead]] = defaultdict(list)
         for version in versions:
             by_node[version.node_id].append(
@@ -75,7 +105,10 @@ class ProjectFlowService:
             template_version=flow.template_version,
             nodes=[
                 FlowNodeRead.model_validate(node).model_copy(
-                    update={"deliverables": by_node[node.id]}
+                    update={
+                        "deliverables": by_node[node.id],
+                        "required_outputs": REQUIRED_OUTPUTS[node.key],
+                    }
                 )
                 for node in nodes
             ],
@@ -109,6 +142,27 @@ class ProjectFlowService:
         assert result is not None
         return result
 
+    async def open_discussion(
+        self, ctx: AuthContext, project_id: UUID, node_key: str, title: str
+    ) -> ProjectFlowRead:
+        # The work permission check locks the project until DBSession commits. Two
+        # members opening the first discussion must receive the same conversation.
+        await self.projects.check_can_start(ctx, project_id)
+        _, node = await self._node(ctx, project_id, node_key)
+        if node.conversation_id is None:
+            conversation = await ConversationService(self.db).create_conversation(
+                ConversationCreate(
+                    organization_id=ctx.organization_id,
+                    user_id=self._actor(ctx),
+                    project_id=project_id,
+                    title=title,
+                )
+            )
+            await flow_repo.bind_discussion(self.db, node=node, conversation_id=conversation.id)
+        result = await self.read(ctx, project_id)
+        assert result is not None
+        return result
+
     async def add_deliverable(
         self, ctx: AuthContext, project_id: UUID, node_key: str, data: DeliverableVersionCreate
     ) -> ProjectFlowRead:
@@ -119,12 +173,27 @@ class ProjectFlowService:
         existing = await flow_repo.deliverables(
             self.db, organization_id=ctx.organization_id, node_ids=[node.id]
         )
-        if any(item.kind == data.kind and item.version == data.version for item in existing):
+        kind = data.kind
+        if kind not in REQUIRED_OUTPUTS[node.key] and kind in {"deliverable", "prototype", "build"}:
+            kind = REQUIRED_OUTPUTS[node.key][0]
+        if data.source_message_id is not None:
+            message = await conversation_repo.get_message_by_id(self.db, data.source_message_id)
+            if (
+                node.conversation_id is None
+                or message is None
+                or message.role not in {"user", "assistant"}
+                or message.conversation_id != node.conversation_id
+            ):
+                raise BadRequestError(
+                    message="Choose a message from this milestone discussion",
+                    details={"node_key": node_key},
+                )
+        if any(item.kind == kind and item.version == data.version for item in existing):
             raise AlreadyExistsError(
                 message="This deliverable version already exists",
                 details={"node_key": node_key, "kind": data.kind, "version": data.version},
             )
-        if set(data.input_versions) - set(node.required_inputs):
+        if any(key.split("/", 1)[0] not in node.required_inputs for key in data.input_versions):
             raise BadRequestError(
                 message="An input version names a node outside this milestone's dependencies",
                 details={"node_key": node_key},
@@ -133,7 +202,9 @@ class ProjectFlowService:
             self.db,
             organization_id=ctx.organization_id,
             node=node,
-            kind=data.kind,
+            kind=kind,
+            source_message_id=data.source_message_id,
+            summary=data.summary,
             version=data.version,
             reference_url=str(data.reference_url) if data.reference_url is not None else None,
             external_task_id=data.external_task_id,
@@ -167,7 +238,12 @@ class ProjectFlowService:
         previous = await flow_repo.decisions(
             self.db, organization_id=ctx.organization_id, deliverable_ids=[deliverable_id]
         )
-        if any(item.dimension == data.dimension for item in previous):
+        terminal = signoff_dimension(version.kind, legacy=version.legacy_whole_node)
+        if any(
+            item.dimension == data.dimension
+            or (item.dimension == terminal and item.verdict == "accepted")
+            for item in previous
+        ):
             raise AlreadyExistsError(
                 message="This aspect was already decided for this version; register a new candidate",
                 details={"deliverable_id": deliverable_id, "dimension": data.dimension},
@@ -176,13 +252,18 @@ class ProjectFlowService:
             raise BadRequestError(
                 message="Explain what must change before resubmission", details={}
             )
-        if data.verdict == "accepted" and data.dimension == "overall":
+        if data.dimension == "overall" and terminal != "overall":
+            raise BadRequestError(
+                message="Sign the designated review dimension for this item",
+                details={"dimension": terminal},
+            )
+        if data.verdict == "accepted" and data.dimension == terminal:
             if any(item.verdict == "returned" for item in previous):
                 raise BadRequestError(
                     message="A returned candidate cannot be approved; register a new version",
                     details={"deliverable_id": deliverable_id},
                 )
-            if node.key == "review":
+            if node.key == "review" and version.legacy_whole_node:
                 accepted_aspects = {
                     item.dimension for item in previous if item.verdict == "accepted"
                 }
@@ -225,7 +306,7 @@ class ProjectFlowService:
     async def _validate_inputs(
         self, ctx: AuthContext, flow_id: UUID, node: FlowNode, version: DeliverableVersion
     ) -> None:
-        if set(version.input_versions) != set(node.required_inputs):
+        if {key.split("/", 1)[0] for key in version.input_versions} != set(node.required_inputs):
             raise BadRequestError(
                 message="Select every required input version before approval",
                 details={"node_key": node.key},
@@ -237,25 +318,59 @@ class ProjectFlowService:
         )
         by_id = {str(item.id): item for item in versions}
         selected: list[DeliverableVersion] = []
-        for key, version_id in version.input_versions.items():
-            item = by_id.get(version_id)
-            if item is None or item.node_id != by_key[key].id:
+        for key in node.required_inputs:
+            if key in version.input_versions:
+                parts = {key: version.input_versions[key]}
+                item = by_id.get(parts[key])
+                if (
+                    item is None
+                    or item.node_id != by_key[key].id
+                    or any(name.startswith(key + "/") for name in version.input_versions)
+                    or not (item.legacy_whole_node or REQUIRED_OUTPUTS[key] == (item.kind,))
+                ):
+                    raise BadRequestError(
+                        message="Select all required items from this upstream milestone",
+                        details={"node_key": key},
+                    )
+                selected.append(item)
+                continue
+            slots = REQUIRED_OUTPUTS[key]
+            refs = {
+                name: value
+                for name, value in version.input_versions.items()
+                if name.startswith(key + "/")
+            }
+            if set(refs) != {f"{key}/{slot}" for slot in slots}:
                 raise BadRequestError(
-                    message="An input version does not belong to its required node",
-                    details={"node_key": key},
+                    message="Select each required upstream item", details={"node_key": key}
                 )
-            selected.append(item)
+            for slot in slots:
+                item = by_id.get(refs[f"{key}/{slot}"])
+                if (
+                    item is None
+                    or item.node_id != by_key[key].id
+                    or item.kind != slot
+                    or item.legacy_whole_node
+                ):
+                    raise BadRequestError(
+                        message="An input version does not belong to its required item",
+                        details={"node_key": key, "kind": slot},
+                    )
+                selected.append(item)
         decisions = await flow_repo.decisions(
             self.db,
             organization_id=ctx.organization_id,
             deliverable_ids=[item.id for item in selected],
         )
         accepted = {
-            item.deliverable_id
+            (item.deliverable_id, item.dimension)
             for item in decisions
-            if item.dimension == "overall" and item.verdict == "accepted"
+            if item.verdict == "accepted"
         }
-        if any(item.id not in accepted for item in selected):
+        if any(
+            (item.id, signoff_dimension(item.kind, legacy=item.legacy_whole_node)) not in accepted
+            for item in selected
+        ):
             raise BadRequestError(
                 message="Every required input version must be approved",
                 details={"node_key": node.key},

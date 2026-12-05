@@ -7,12 +7,14 @@ Workbench retain ownership of their execution graphs and technical approvals.
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
-from app.api.deps import Auth, ProjectFlowSvc
+from app.api.deps import Auth, ProjectFlowSvc, key_needs
 from app.api.public_api import PUBLIC
+from app.core.permissions import Perm
 from app.schemas.project_flow import (
     DeliverableVersionCreate,
+    NodeDiscussionCreate,
     ProjectFlowCreate,
     ProjectFlowRead,
     ReviewDecisionCreate,
@@ -35,6 +37,18 @@ async def initialize_project_flow(
 ) -> Any:
     """Enable a pinned mobile-game template once; repeated calls return the same flow."""
     return await service.initialize(ctx, project_id, data.template_key)
+
+
+@router.post(
+    "/{project_id}/flow/nodes/{node_key}/discussion",
+    response_model=ProjectFlowRead,
+    dependencies=[Depends(key_needs(Perm.AGENTS_RUN))],
+)
+async def open_node_discussion(
+    project_id: UUID, node_key: str, data: NodeDiscussionCreate, service: ProjectFlowSvc, ctx: Auth
+) -> Any:
+    """Open the same project conversation on every visit to this milestone."""
+    return await service.open_discussion(ctx, project_id, node_key, data.title)
 
 
 @router.post(

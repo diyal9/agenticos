@@ -5,9 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
-from app.core.exceptions import BadRequestError, ConcurrentChangeError
+from app.core.exceptions import AuthorizationError, BadRequestError, ConcurrentChangeError
 from app.core.permissions import AuthContext
-from app.schemas.project_flow import ReviewDecisionCreate
+from app.schemas.project_flow import DeliverableVersionCreate, ReviewDecisionCreate
 from app.services.project_flow import ProjectFlowService
 
 
@@ -32,7 +32,9 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
     async def test_approval_rejects_wrong_node_and_unapproved_version(self) -> None:
         style = SimpleNamespace(id=uuid4(), key="style")
         prototype = SimpleNamespace(id=uuid4(), key="prototype")
-        style_version = SimpleNamespace(id=uuid4(), node_id=style.id)
+        style_version = SimpleNamespace(
+            id=uuid4(), node_id=style.id, kind="deliverable", legacy_whole_node=True
+        )
         candidate = SimpleNamespace(input_versions={"style": str(style_version.id)})
         node = SimpleNamespace(key="review", required_inputs=["style"])
         with (
@@ -59,6 +61,108 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(BadRequestError):
                 await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
 
+    async def test_upstream_requires_all_items_and_their_signed_versions(self) -> None:
+        source = SimpleNamespace(key="review", id=uuid4())
+        node = SimpleNamespace(key="production", required_inputs=["review"])
+        versions = [
+            SimpleNamespace(id=uuid4(), kind=kind, node_id=source.id, legacy_whole_node=False)
+            for kind in ("gameplay_review", "art_review", "limitations")
+        ]
+        candidate = SimpleNamespace(
+            input_versions={f"review/{v.kind}": str(v.id) for v in versions}
+        )
+        accepted = [
+            SimpleNamespace(deliverable_id=v.id, dimension=dimension, verdict="accepted")
+            for v, dimension in zip(versions, ["gameplay", "art", "overall"], strict=True)
+        ]
+        with (
+            patch(
+                "app.services.project_flow.flow_repo.nodes", new=AsyncMock(return_value=[source])
+            ),
+            patch(
+                "app.services.project_flow.flow_repo.deliverables",
+                new=AsyncMock(return_value=versions),
+            ),
+            patch(
+                "app.services.project_flow.flow_repo.decisions",
+                new=AsyncMock(return_value=accepted),
+            ),
+        ):
+            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+            accepted[1].verdict = "returned"
+            with self.assertRaises(BadRequestError):
+                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+            candidate.input_versions = {"review": str(versions[0].id)}
+            with self.assertRaises(BadRequestError):
+                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+
+    async def test_existing_discussion_is_reused_after_project_access_check(self) -> None:
+        project_id = uuid4()
+        self.service.projects.check_can_start = AsyncMock()
+        node = SimpleNamespace(conversation_id=uuid4())
+        with (
+            patch.object(self.service, "_node", new=AsyncMock(return_value=(None, node))),
+            patch.object(self.service, "read", new=AsyncMock(return_value=object())),
+            patch("app.services.project_flow.ConversationService") as conversations,
+        ):
+            await self.service.open_discussion(self.ctx, project_id, "idea", "Idea")
+            self.service.projects.check_can_start.assert_awaited_once_with(self.ctx, project_id)
+            conversations.assert_not_called()
+
+    async def test_first_discussion_creates_a_chat_owned_by_the_member_in_the_project(self) -> None:
+        pid = uuid4()
+        node = SimpleNamespace(conversation_id=None)
+        cid = uuid4()
+        self.service.projects.check_can_start = AsyncMock()
+        with (
+            patch.object(self.service, "_node", new=AsyncMock(return_value=(None, node))),
+            patch.object(self.service, "read", new=AsyncMock(return_value=object())),
+            patch(
+                "app.services.project_flow.ConversationService.create_conversation",
+                new=AsyncMock(return_value=SimpleNamespace(id=cid)),
+            ) as create,
+            patch("app.services.project_flow.flow_repo.bind_discussion", new=AsyncMock()) as bind,
+        ):
+            await self.service.open_discussion(self.ctx, pid, "review", "Discussion")
+            data = create.await_args.args[0]
+            self.assertEqual(
+                (data.project_id, data.user_id, data.organization_id),
+                (pid, self.ctx.subject_id, self.org_id),
+            )
+            bind.assert_awaited_once_with(self.service.db, node=node, conversation_id=cid)
+
+    async def test_open_requires_use_access_before_creating_a_discussion(self) -> None:
+        self.service.projects.check_can_start = AsyncMock(
+            side_effect=AuthorizationError(message="View only", details={})
+        )
+        with patch.object(self.service, "_node", new=AsyncMock()) as lookup:
+            with self.assertRaises(AuthorizationError):
+                await self.service.open_discussion(self.ctx, uuid4(), "review", "Discussion")
+            lookup.assert_not_awaited()
+
+    async def test_output_can_only_cite_its_own_node_discussion(self) -> None:
+        node = SimpleNamespace(id=uuid4(), key="review", revision=1, conversation_id=uuid4())
+        self.service.projects.get = AsyncMock()
+        data = DeliverableVersionCreate(
+            kind="art_review", version="v2", source_message_id=uuid4(), expected_node_revision=1
+        )
+        with (
+            patch.object(self.service, "_node", new=AsyncMock(return_value=(None, node))),
+            patch(
+                "app.services.project_flow.flow_repo.deliverables", new=AsyncMock(return_value=[])
+            ),
+            patch(
+                "app.services.project_flow.conversation_repo.get_message_by_id",
+                new=AsyncMock(return_value=SimpleNamespace(role="user", conversation_id=uuid4())),
+            ),
+            patch(
+                "app.services.project_flow.flow_repo.create_deliverable", new=AsyncMock()
+            ) as write,
+        ):
+            with self.assertRaises(BadRequestError):
+                await self.service.add_deliverable(self.ctx, uuid4(), "review", data)
+            write.assert_not_awaited()
+
     async def test_returned_candidate_cannot_be_accepted_overall(self) -> None:
         project_id = uuid4()
         deliverable_id = uuid4()
@@ -70,7 +174,9 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             patch("app.services.project_flow.flow_repo.deliverables", new=AsyncMock()) as versions,
             patch("app.services.project_flow.flow_repo.decisions", new=AsyncMock()) as decisions,
         ):
-            versions.return_value = [SimpleNamespace(id=deliverable_id)]
+            versions.return_value = [
+                SimpleNamespace(id=deliverable_id, kind="deliverable", legacy_whole_node=True)
+            ]
             decisions.return_value = [SimpleNamespace(dimension="art", verdict="returned")]
             with self.assertRaises(BadRequestError):
                 await self.service.decide(
