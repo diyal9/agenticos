@@ -67,7 +67,7 @@ beforeEach(() => {
 });
 
 describe("project loading layout", () => {
-  it.each(["files", "chats", "apps", "instructions"])(
+  it.each(["files", "chats", "production", "apps", "instructions"])(
     "keeps the selected %s tab while the project loads",
     async (selected) => {
       tab = selected;
@@ -75,7 +75,7 @@ describe("project loading layout", () => {
       const active = await screen.findByRole("tab", { selected: true });
       expect(active).toBeDisabled();
       expect(active).toHaveAttribute("data-state", "active");
-      expect(screen.getAllByRole("tab")).toHaveLength(5);
+      expect(screen.getAllByRole("tab")).toHaveLength(6);
     },
   );
 
@@ -125,6 +125,36 @@ it("opens a project on Chats while keeping explicit Files links", async () => {
   tab = "files";
   view.rerender(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
   expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Files");
+});
+
+it("shows the project flow with discussion and output links", async () => {
+  tab = "production";
+  project = {
+    id: "p-1",
+    name: "Launch",
+    description: null,
+    instructions: "",
+    default_agent_id: null,
+    default_agent_name: null,
+    owner_user_id: "me",
+    visibility: "private",
+    backend: "state",
+    runtime: null,
+    chat_count: 0,
+    last_active_at: null,
+    shared_groups: [],
+    can_use: false,
+    can_edit: false,
+    created_at: null,
+    updated_at: null,
+  };
+  await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
+  expect(screen.getByRole("navigation", { name: "Project flow" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Open project files" })).toHaveAttribute(
+    "href",
+    "/projects/p-1?tab=files",
+  );
+  expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
 });
 
 it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", async (count) => {

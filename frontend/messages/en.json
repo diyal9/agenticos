@@ -15448,6 +15448,43 @@
     "failedToLoad": "The remote agents could not be loaded."
   },
   "projects": {
+    "production": {
+      "title": "Production map",
+      "flow": "Project flow",
+      "discussion": "Project discussion",
+      "deliverables": "Outputs to review",
+      "previewNote": "This flow is a preview. Project files and apps are listed across the whole project.",
+      "discuss": "New project chat",
+      "openFiles": "Open project files",
+      "openApps": "Open project apps",
+      "stages": {
+        "idea": "Game idea",
+        "brief": "Product brief",
+        "style": "Art direction",
+        "prototype": "Playable prototype",
+        "review": "Prototype review",
+        "production": "Game development",
+        "device": "Device build and test"
+      },
+      "guidance": {
+        "idea": "Agree on the player and the game promise.",
+        "brief": "Confirm rules, open questions and the source of each decision.",
+        "style": "Choose a visual direction and reference version.",
+        "prototype": "Build a playable candidate from the approved brief and art direction.",
+        "review": "Play, record feedback and choose the version to carry forward.",
+        "production": "Hand approved inputs to client, server, art and QA.",
+        "device": "Verify the build and gameplay on a real device."
+      },
+      "outputs": {
+        "idea": { "first": "Game concept", "second": "Questions to validate" },
+        "brief": { "first": "Product structure", "second": "Approved product brief" },
+        "style": { "first": "Visual references", "second": "Art standards" },
+        "prototype": { "first": "Playable build", "second": "Known limitations" },
+        "review": { "first": "Playtest feedback", "second": "Selected prototype version" },
+        "production": { "first": "Engineering handoff", "second": "Development tasks" },
+        "device": { "first": "Device build", "second": "Test evidence" }
+      }
+    },
     "title": "Projects",
     "pageDescription": "Instructions and files shared by every chat started in a project, whichever agent answers.",
     "newProject": "New project",

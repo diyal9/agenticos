@@ -4,7 +4,7 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { use, useId } from "react";
 import Link from "next/link";
-import { Plus, AppWindow, FileText, Layers } from "lucide-react";
+import { Plus, AppWindow, FileText, Layers, Network } from "lucide-react";
 import { DocumentIcon as Files, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
@@ -14,6 +14,7 @@ import { ProjectTrackingControl } from "@/components/projects/project-tracking-c
 import { ProjectResources } from "@/components/projects/project-resources";
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
+import { ProductionWorkbench } from "@/components/projects/production-workbench";
 import { FileExplorer } from "@/components/sandboxes/workspace-explorer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectFiles } from "@/components/projects/project-files";
@@ -28,7 +29,7 @@ import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 
-const TABS = ["chats", "resources", "files", "apps", "instructions"] as const;
+const TABS = ["chats", "production", "resources", "files", "apps", "instructions"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -152,6 +153,10 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
               </>
             )}
           </TabsTrigger>
+          <TabsTrigger disabled={isLoading} value="production">
+            <Network className="size-4 shrink-0" aria-hidden />
+            {t("production.title")}
+          </TabsTrigger>
           <TabsTrigger disabled={isLoading} value="resources" data-tour="project-tab-resources">
             <Layers className="size-4 shrink-0" aria-hidden />
             {t("resources.title")}
@@ -169,6 +174,13 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             {t("instructions")}
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="production" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {project ? (
+            <ProductionWorkbench project={project} />
+          ) : (
+            <LoadingState variant="skeleton-list" rows={3} />
+          )}
+        </TabsContent>
         <TabsContent value="resources" className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {project && <ProjectResources project={project} />}
         </TabsContent>

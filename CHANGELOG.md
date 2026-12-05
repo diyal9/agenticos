@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Project pages offer a production-flow preview for game teams, with a full
+  concept-to-device path beside project discussions and output links.
 - The local Windows web preview can publish Chinese translation suggestions
   from the review workbook and refresh the same workbook after deployment.
 

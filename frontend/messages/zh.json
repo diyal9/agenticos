@@ -15332,6 +15332,43 @@
     "failedToLoad": "远程智能体无法加载。"
   },
   "projects": {
+    "production": {
+      "title": "生产全景",
+      "flow": "项目流程",
+      "discussion": "项目讨论",
+      "deliverables": "待核验交付物",
+      "previewNote": "当前为流程预览。文件和应用展示的是整个项目的内容。",
+      "discuss": "发起项目讨论",
+      "openFiles": "查看项目文件",
+      "openApps": "查看项目应用",
+      "stages": {
+        "idea": "游戏想法",
+        "brief": "产品方案",
+        "style": "画风探索",
+        "prototype": "试玩原型",
+        "review": "原型验收",
+        "production": "正式研发",
+        "device": "真机编译与测试"
+      },
+      "guidance": {
+        "idea": "确定目标玩家和核心体验。",
+        "brief": "确认玩法规则、待解问题和决策来源。",
+        "style": "选定视觉方向和参考版本。",
+        "prototype": "依据已确认的方案与画风制作可玩候选。",
+        "review": "试玩、记录意见并选定进入下一环节的版本。",
+        "production": "向客户端、服务端、美术和测试交接已确认的输入。",
+        "device": "在真机上验证构建和玩法。"
+      },
+      "outputs": {
+        "idea": { "first": "游戏概念", "second": "待验证问题" },
+        "brief": { "first": "产品结构", "second": "确认后的产品方案" },
+        "style": { "first": "视觉参考", "second": "美术制作标准" },
+        "prototype": { "first": "可试玩版本", "second": "已知限制" },
+        "review": { "first": "试玩反馈", "second": "选定的原型版本" },
+        "production": { "first": "研发交接包", "second": "开发任务" },
+        "device": { "first": "真机安装包", "second": "测试证据" }
+      }
+    },
     "title": "项目",
     "pageDescription": "项目中每次聊天所共享的指令和文件，以实际回答的智能体为准。",
     "newProject": "新建项目",
