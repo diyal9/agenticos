@@ -135,6 +135,17 @@ export function MilestoneExecution({
             {run.objective} · {statusLabel(run.status)}
           </summary>
           <p className="mt-1 break-all">{run.external_id}</p>
+          {run.build_receipt && (
+            <div className="mt-2 space-y-1 rounded border p-2">
+              <p className="font-medium">{t("execution.buildReceipt")}</p>
+              <p className="break-all">
+                {t("execution.prototypeDigest", { hash: run.build_receipt.prototype_sha256 })}
+              </p>
+              <p className="break-all">
+                {t("execution.buildDigest", { hash: run.build_receipt.build_sha256 })}
+              </p>
+            </div>
+          )}
           {run.checked_at && (
             <p className="text-muted-foreground">
               {t("execution.checked", {

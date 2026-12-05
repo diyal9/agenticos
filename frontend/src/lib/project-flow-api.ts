@@ -75,6 +75,11 @@ export interface ExecutionView extends ExecutionStart {
   url: string | null;
   status: string;
   checked_at: string | null;
+  build_receipt: {
+    target: "web";
+    prototype_sha256: string;
+    build_sha256: string;
+  } | null;
   steps: { id: string; title: string; status: string; dependencies: string[] }[];
 }
 

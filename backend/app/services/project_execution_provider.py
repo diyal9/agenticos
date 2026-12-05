@@ -1,6 +1,7 @@
 """Native APIs for the two mobile-game execution surfaces."""
 
 import os
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal
 from urllib.parse import urlsplit
@@ -10,7 +11,7 @@ import httpx
 from pydantic import BaseModel, Field, HttpUrl, ValidationError
 
 from app.core.exceptions import ExternalServiceError
-from app.schemas.project_flow import ExecutionRecord, ExecutionStep, ExecutionView
+from app.schemas.project_flow import ExecutionRecord, ExecutionStep, ExecutionView, WebBuildReceipt
 
 ProviderKey = Literal["prototype", "production"]
 
@@ -20,15 +21,25 @@ class ProviderSettings(BaseModel):
     browser_url: HttpUrl | None = None
     token_secret_id: UUID | None = None
     workflow: str | None = None
+    require_signed_package: bool = False
+
+
+@dataclass(frozen=True)
+class SignedPackage:
+    sha256: str
+    data: bytes
 
 
 class ExecutionSettings(BaseModel):
     organization_id: UUID
     prototype: ProviderSettings | None = None
     production: ProviderSettings | None = None
+    production_projects: dict[UUID, ProviderSettings] = Field(default_factory=dict)
 
 
-def provider_for(organization: UUID, key: str) -> ProviderSettings | None:
+def provider_for(
+    organization: UUID, key: str, project_id: UUID | None = None
+) -> ProviderSettings | None:
     raw = os.environ.get("AGENTICOS_GAME_EXECUTION")
     if not raw or key not in {"prototype", "production"}:
         return None
@@ -40,7 +51,11 @@ def provider_for(organization: UUID, key: str) -> ProviderSettings | None:
         ) from exc
     if settings.organization_id != organization:
         return None
-    return settings.prototype if key == "prototype" else settings.production
+    if key == "prototype":
+        return settings.prototype
+    if project_id is not None:
+        return settings.production_projects.get(project_id)
+    return settings.production
 
 
 class ForgeProject(BaseModel):
@@ -108,12 +123,14 @@ class ExecutionProvider:
             follow_redirects=False,
         )
 
-    async def start(self, key: str, execution_id: str, brief: str) -> str:
+    async def start(
+        self, key: str, execution_id: str, brief: str, package: SignedPackage | None = None
+    ) -> str:
         try:
             async with self._client() as client:
                 if key == "prototype":
                     return await self._forge(client, execution_id, brief)
-                return await self._workbench(client, execution_id, brief)
+                return await self._workbench(client, execution_id, brief, package)
         except (httpx.HTTPError, ValidationError, ValueError) as exc:
             raise ExternalServiceError(
                 message="The specialist workbench could not confirm this request",
@@ -158,14 +175,23 @@ class ExecutionProvider:
             ).raise_for_status()
         return str(project.id)
 
-    async def _workbench(self, client: httpx.AsyncClient, slug: str, brief: str) -> str:
+    async def _workbench(
+        self, client: httpx.AsyncClient, slug: str, brief: str, package: SignedPackage | None
+    ) -> str:
         path = f"api/tasks/{slug}"
         before = await client.get(path)
         if before.status_code == 404:
+            files = {"handoff": ("agenticos-handoff.md", brief.encode(), "text/markdown")}
+            if package is not None:
+                files["prototype"] = (
+                    f"prototype-{package.sha256}.zip",
+                    package.data,
+                    "application/zip",
+                )
             response = await client.post(
                 "api/tasks",
                 data={"slug": slug, "workflow": self.settings.workflow or "", "intent": brief},
-                files={"handoff": ("agenticos-handoff.md", brief.encode(), "text/markdown")},
+                files=files,
             )
             if response.status_code != 409:
                 response.raise_for_status()
@@ -200,10 +226,30 @@ class ExecutionProvider:
                 detail = WorkbenchDetail.model_validate(payload)
                 view.status = workbench_state(detail)
                 view.steps = workbench_steps(detail)
+                if self.settings.require_signed_package and view.status in {
+                    "finished",
+                    "completed",
+                }:
+                    view.build_receipt = await self._build_receipt(path, receipt)
             view.checked_at = datetime.now(UTC)
         except httpx.HTTPError, ValidationError, ValueError:
             return view
         return view
+
+    async def _build_receipt(self, path: str, execution: ExecutionRecord) -> WebBuildReceipt | None:
+        try:
+            async with self._client() as client:
+                response = await client.get(f"{path}/artifacts/artifacts/web-release.json")
+                receipt = WebBuildReceipt.model_validate_json(response.raise_for_status().content)
+        except httpx.HTTPError, ValidationError:
+            return None
+        if (
+            receipt.task == execution.external_id
+            and receipt.signed_versions == execution.input_versions
+            and receipt.prototype_sha256 == execution.prototype_sha256
+        ):
+            return receipt
+        return None
 
 
 def workbench_state(detail: WorkbenchDetail) -> str:

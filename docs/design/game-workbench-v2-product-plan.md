@@ -174,3 +174,11 @@ API 按现有 Routes → Services → Repositories 分层。首次接口覆盖�
 中栏查询专业系统当前返回的执行图和步骤状态，在节点打开时每十秒刷新。Workbench 返回新增步骤或分支时，它们在所关联任务下出现。Workbench 的暂停、等待和失败由原系统处理，项目交付和签收仍由项目页记录。当前对接不自动登记试玩包和构建包。
 
 部署配置 `AGENTICOS_GAME_EXECUTION` 为 JSON。顶层 `organization_id` 限定启用范围，`prototype` 与 `production` 各指定 `endpoint`、可选的 `browser_url` 和 Vault 中限定目标地址的 `token_secret_id`。正式研发另需配置有效的 `workflow`。凭据由 Vault 管理，配置仅保存引用。先执行 `0403_milestone_executions.py` 迁移，再启用应用和前端。
+
+## 11. Web 试玩包的签收和构建回执
+
+启用 `require_signed_package` 的研发流程会随交接文件向 Workbench 上传试玩 ZIP。将炼丹炉导出的 ZIP 按 `prototype-<SHA-256>.zip` 命名并上传到项目文件，在「可试玩原型」登记该文件的下载地址。项目工作台只读取当前项目自己的文件。签收记录引用同一试玩版本后才能交接，服务会核对 ZIP 内容与签收文件名中的指纹。
+
+部署可以在 `production_projects` 按项目 ID 配置专用 Workbench，组织默认 Workbench 和已有任务继续使用原配置。将 `scripts/workbench_web_release.workflow.json` 安装到 Workbench 的自定义工作流目录，登记为 `agenticos-web-release`。将 `scripts/workbench_web_release.py` 放到 Workbench 的 `scripts/`，从工作区根目录运行 `python scripts/workbench_web_release.py {task_slug} <动作>`。脚本注册表中 `agenticos-web-verify`、`agenticos-web-syntax`、`agenticos-web-build` 依次对应 `verify`、`syntax`、`build`。
+
+构建产物为 `artifacts/web-release.zip`，原生回执为 `artifacts/web-release.json`。任务完成时，节点仅显示匹配当前任务、已签收版本及试玩包指纹的回执。

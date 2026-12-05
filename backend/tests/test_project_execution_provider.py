@@ -5,12 +5,53 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
+import httpx
+
+from app.schemas.project_flow import ExecutionRecord
 from app.services.project_execution_provider import (
+    ExecutionProvider,
+    ProviderSettings,
     WorkbenchDetail,
     provider_for,
     workbench_state,
     workbench_steps,
 )
+
+
+class ProjectBuildReceiptTest(unittest.IsolatedAsyncioTestCase):
+    async def test_receipt_must_match_the_signed_archive(self) -> None:
+        ids = {"review/gameplay_review": uuid4()}
+        execution = ExecutionRecord(
+            id="agenticos-release",
+            external_id="agenticos-release",
+            objective="Web acceptance",
+            input_versions=ids,
+            prototype_sha256="a" * 64,
+        )
+        content = {
+            "target": "web",
+            "task": execution.external_id,
+            "prototype_sha256": "a" * 64,
+            "build_sha256": "b" * 64,
+            "signed_versions": {key: str(value) for key, value in ids.items()},
+        }
+        endpoint = "https://workbench.example"
+        provider = ExecutionProvider(ProviderSettings.model_validate({"endpoint": endpoint}), None)
+
+        def respond(request: httpx.Request) -> httpx.Response:
+            self.assertTrue(request.url.path.endswith("/artifacts/artifacts/web-release.json"))
+            return httpx.Response(200, json=content)
+
+        def client() -> httpx.AsyncClient:
+            return httpx.AsyncClient(base_url=endpoint, transport=httpx.MockTransport(respond))
+
+        with patch.object(provider, "_client", new=client):
+            actual = await provider._build_receipt("api/tasks/agenticos-release", execution)
+            self.assertIsNotNone(actual)
+            content["prototype_sha256"] = "c" * 64
+            self.assertIsNone(
+                await provider._build_receipt("api/tasks/agenticos-release", execution)
+            )
 
 
 class ProjectExecutionProviderTest(unittest.TestCase):

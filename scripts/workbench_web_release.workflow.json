@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "id": "agenticos-web-release",
+  "name": "手游 Web 交付构建",
+  "entry_node": "verify-signed-package",
+  "nodes": [
+    {
+      "id": "verify-signed-package",
+      "type": "script",
+      "script": "agenticos-web-verify",
+      "intent": "核对签收试玩包的 SHA-256 和入口",
+      "input": {
+        "from": "ingest"
+      },
+      "output": {
+        "kind": "review",
+        "path": "artifacts/input-verification.md"
+      },
+      "next": "release-gate"
+    },
+    {
+      "id": "release-gate",
+      "type": "gate",
+      "gate_id": "web-release-review",
+      "intent": "确认构建范围和试玩包指纹",
+      "on_approve": "verify-release-scripts",
+      "on_reject": "closed",
+      "on_revise": "verify-signed-package"
+    },
+    {
+      "id": "verify-release-scripts",
+      "type": "script",
+      "script": "agenticos-web-syntax",
+      "intent": "新增 JavaScript 发布语法检查",
+      "output": {
+        "kind": "review",
+        "path": "artifacts/web-release-syntax.md"
+      },
+      "next": "web-build"
+    },
+    {
+      "id": "web-build",
+      "type": "script",
+      "script": "agenticos-web-build",
+      "intent": "构建 Web 交付包并生成回执",
+      "output": {
+        "kind": "build",
+        "path": "artifacts/web-build.log.md"
+      },
+      "next": "done"
+    },
+    {
+      "id": "done",
+      "type": "terminal",
+      "status": "completed"
+    },
+    {
+      "id": "closed",
+      "type": "terminal",
+      "status": "failed"
+    }
+  ]
+}

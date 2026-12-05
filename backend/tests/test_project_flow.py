@@ -1,6 +1,7 @@
 """Focused refusal and dependency checks for the project business flow."""
 
 import unittest
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
@@ -16,6 +17,26 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         self.org_id = uuid4()
         self.ctx = AuthContext(user_id=uuid4(), organization_id=self.org_id, role="owner")
         self.service = ProjectFlowService(AsyncMock())
+
+    async def test_signed_package_uses_project_bytes_and_rejects_replacement(self) -> None:
+        project_id = uuid4()
+        data = b"signed archive"
+        digest = sha256(data).hexdigest()
+        path = f"prototype-{digest}.zip"
+        item = SimpleNamespace(
+            kind="playable",
+            reference_url=f"https://console.example/api/v1/projects/{project_id}/files/raw?path={path}",
+        )
+        with patch.object(self.service.projects, "file_bytes", new_callable=AsyncMock) as read:
+            read.return_value = data
+            matched = await self.service._signed_package(self.ctx, project_id, {"version": item})
+            self.assertEqual((matched.sha256, matched.data), (digest, data))
+            read.assert_awaited_once_with(self.ctx, project_id, path=path)
+            read.return_value = b"replacement"
+            with self.assertRaises(BadRequestError):
+                await self.service._signed_package(self.ctx, project_id, {"version": item})
+            with self.assertRaises(BadRequestError):
+                await self.service._signed_package(self.ctx, uuid4(), {"version": item})
 
     def test_stale_node_revision_is_refused(self) -> None:
         node = SimpleNamespace(key="style", revision=3)
@@ -50,7 +71,9 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             versions.return_value = [style_version]
             decisions.return_value = []
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
+                await self.service._validate_inputs(
+                    self.ctx, uuid4(), node, candidate.input_versions
+                )
             decisions.return_value = [
                 SimpleNamespace(
                     deliverable_id=style_version.id, dimension="overall", verdict="accepted"
@@ -59,7 +82,9 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
             style_version.node_id = prototype.id
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
+                await self.service._validate_inputs(
+                    self.ctx, uuid4(), node, candidate.input_versions
+                )
 
     async def test_upstream_requires_all_items_and_their_signed_versions(self) -> None:
         source = SimpleNamespace(key="review", id=uuid4())
@@ -91,10 +116,14 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
             accepted[1].verdict = "returned"
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
+                await self.service._validate_inputs(
+                    self.ctx, uuid4(), node, candidate.input_versions
+                )
             candidate.input_versions = {"review": str(versions[0].id)}
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
+                await self.service._validate_inputs(
+                    self.ctx, uuid4(), node, candidate.input_versions
+                )
 
     async def test_existing_discussion_is_reused_after_project_access_check(self) -> None:
         project_id = uuid4()

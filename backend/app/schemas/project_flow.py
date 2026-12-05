@@ -93,6 +93,8 @@ class ExecutionRecord(BaseSchema):
     external_id: str
     objective: str
     input_versions: dict[str, UUID]
+    project_provider: bool = False
+    prototype_sha256: str | None = None
 
 
 class ExecutionStep(BaseSchema):
@@ -102,11 +104,20 @@ class ExecutionStep(BaseSchema):
     dependencies: list[str] = Field(default_factory=list)
 
 
+class WebBuildReceipt(BaseSchema):
+    target: Literal["web"]
+    task: str
+    prototype_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    build_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    signed_versions: dict[str, UUID]
+
+
 class ExecutionView(ExecutionRecord):
     url: HttpUrl | None = None
     status: str
     steps: list[ExecutionStep] = Field(default_factory=list)
     checked_at: datetime | None = None
+    build_receipt: WebBuildReceipt | None = None
 
 
 class ExecutionsRead(BaseSchema):
