@@ -46,9 +46,9 @@ import type { Agent, AgentStatus } from "@/types/agents";
 import { useTranslations } from "next-intl";
 import { MAX_AGENT_CATEGORIES, MAX_AGENT_TAGS } from "@/lib/agent-labels";
 
-type Filter = "all" | AgentStatus;
+type Filter = "active" | "all" | AgentStatus;
 
-const FILTERS: Filter[] = ["all", "published", "draft", "archived"];
+const FILTERS: Filter[] = ["active", "published", "draft", "archived", "all"];
 const STATUS_LABEL: Record<AgentStatus, string> = {
   published: "statusPublished",
   draft: "statusDraft",
@@ -97,7 +97,7 @@ export default function AgentsPage() {
   const tErrors = useTranslations("errors");
   const router = useRouter();
   const [projectId, setProjectId] = useUrlState("project");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("active");
   const [query, setQuery] = useState("");
   // The discovery facet is server-driven: it filters the whole set rather than
   // the fetched page, so it drives the request rather than the client `useMemo`
@@ -151,14 +151,14 @@ export default function AgentsPage() {
   // matched" from "no agents exist", and it gates the Clear-filters CTA.
   const filtersActive =
     projectId !== null ||
-    filter !== "all" ||
+    filter !== "active" ||
     query.trim() !== "" ||
     categories.length > 0 ||
     tags.length > 0;
 
   const clearFilters = () => {
     setProjectId(null);
-    setFilter("all");
+    setFilter("active");
     setQuery("");
     setCategories([]);
     setTags([]);
@@ -167,7 +167,11 @@ export default function AgentsPage() {
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return agents
-      .filter((agent) => filter === "all" || agent.status === filter)
+      .filter(
+        (agent) =>
+          filter === "all" ||
+          (filter === "active" ? agent.status !== "archived" : agent.status === filter),
+      )
       .filter(
         (agent) =>
           !needle ||
@@ -201,7 +205,7 @@ export default function AgentsPage() {
         <SelectContent>
           {FILTERS.map((entry) => (
             <SelectItem key={entry} value={entry}>
-              {entry === "all" ? tAdmin("all") : tStatus(STATUS_LABEL[entry])}
+              {entry === "active" || entry === "all" ? tAdmin(entry) : tStatus(STATUS_LABEL[entry])}
             </SelectItem>
           ))}
         </SelectContent>
