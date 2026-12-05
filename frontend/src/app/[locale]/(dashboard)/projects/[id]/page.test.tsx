@@ -3,7 +3,7 @@ vi.mock("@/components/projects/project-tracking-control", () => ({
 }));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { qk } from "@/lib/query-keys";
 import type { InfiniteData } from "@tanstack/react-query";
@@ -144,7 +144,7 @@ it("shows the project flow with discussion and output links", async () => {
     last_active_at: null,
     shared_groups: [],
     can_use: false,
-    can_edit: false,
+    can_edit: true,
     created_at: null,
     updated_at: null,
   };
@@ -155,6 +155,25 @@ it("shows the project flow with discussion and output links", async () => {
     "/projects/p-1?tab=files",
   );
   expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Game development/ }));
+  expect(screen.getByText("Waiting for: Prototype review")).toBeVisible();
+  expect(window.location.search).toContain("node=production");
+  fireEvent.click(
+    within(screen.getByRole("navigation", { name: "Project flow" })).getByRole("button", {
+      name: /Prototype review/,
+    }),
+  );
+  expect(screen.getByText("Waiting for: Art direction")).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox", { name: "Prototype candidate" }), {
+    target: { value: "v1" },
+  });
+  expect(screen.getByText("Art direction returned · sample")).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox", { name: "Prototype candidate" }), {
+    target: { value: "v2" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Accept art" }));
+  expect(screen.getByText("Art direction accepted · sample")).toBeVisible();
+  expect(screen.getByText("Required inputs are accepted")).toBeVisible();
 });
 
 it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", async (count) => {
