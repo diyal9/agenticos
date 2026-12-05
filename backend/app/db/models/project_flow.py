@@ -62,6 +62,9 @@ class FlowNode(Base, TimestampMixin):
     key: Mapped[str] = mapped_column(String(64), nullable=False)
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     required_inputs: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    executions: Mapped[list[dict[str, object]]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default="[]"
+    )
     conversation_id: Mapped[uuid.UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="SET NULL"), unique=True
     )

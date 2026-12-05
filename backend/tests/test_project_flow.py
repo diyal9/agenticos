@@ -27,7 +27,7 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         node = SimpleNamespace(key="review", required_inputs=["style", "prototype"])
         candidate = SimpleNamespace(input_versions={"style": str(uuid4())})
         with self.assertRaises(BadRequestError):
-            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
 
     async def test_approval_rejects_wrong_node_and_unapproved_version(self) -> None:
         style = SimpleNamespace(id=uuid4(), key="style")
@@ -50,16 +50,16 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             versions.return_value = [style_version]
             decisions.return_value = []
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
             decisions.return_value = [
                 SimpleNamespace(
                     deliverable_id=style_version.id, dimension="overall", verdict="accepted"
                 )
             ]
-            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
             style_version.node_id = prototype.id
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
 
     async def test_upstream_requires_all_items_and_their_signed_versions(self) -> None:
         source = SimpleNamespace(key="review", id=uuid4())
@@ -88,13 +88,13 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
                 new=AsyncMock(return_value=accepted),
             ),
         ):
-            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+            await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
             accepted[1].verdict = "returned"
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
             candidate.input_versions = {"review": str(versions[0].id)}
             with self.assertRaises(BadRequestError):
-                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate)
+                await self.service._validate_inputs(self.ctx, uuid4(), node, candidate.input_versions)
 
     async def test_existing_discussion_is_reused_after_project_access_check(self) -> None:
         project_id = uuid4()

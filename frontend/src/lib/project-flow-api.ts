@@ -61,8 +61,28 @@ export interface DecisionCreate {
 }
 
 const path = (projectId: string) => `/projects/${projectId}/flow`;
+const executionsPath = (projectId: string, node: string) =>
+  `${path(projectId)}/nodes/${node}/executions`;
+
+export interface ExecutionStart {
+  objective: string;
+  input_versions: Record<string, string>;
+}
+
+export interface ExecutionView extends ExecutionStart {
+  id: string;
+  external_id: string;
+  url: string | null;
+  status: string;
+  checked_at: string | null;
+  steps: { id: string; title: string; status: string; dependencies: string[] }[];
+}
 
 export const projectFlowApi = {
+  executions: (projectId: string, node: string) =>
+    apiClient.get<{ enabled: boolean; runs: ExecutionView[] }>(executionsPath(projectId, node)),
+  startExecution: (projectId: string, node: string, data: ExecutionStart) =>
+    apiClient.post<ExecutionView>(executionsPath(projectId, node), data),
   get: (projectId: string) => apiClient.get<ProjectFlow | null>(path(projectId)),
   openDiscussion: (projectId: string, nodeKey: string, title: string) =>
     apiClient.post<ProjectFlow>(`${path(projectId)}/nodes/${nodeKey}/discussion`, { title }),

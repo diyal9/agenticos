@@ -81,3 +81,34 @@ class ProjectFlowRead(BaseSchema):
     template_key: str
     template_version: int
     nodes: list[FlowNodeRead]
+
+
+class ExecutionStart(BaseSchema):
+    objective: str = Field(min_length=1, max_length=1000)
+    input_versions: dict[str, UUID] = Field(max_length=20)
+
+
+class ExecutionRecord(BaseSchema):
+    id: str
+    external_id: str
+    objective: str
+    input_versions: dict[str, UUID]
+
+
+class ExecutionStep(BaseSchema):
+    id: str
+    title: str
+    status: str
+    dependencies: list[str] = Field(default_factory=list)
+
+
+class ExecutionView(ExecutionRecord):
+    url: HttpUrl | None = None
+    status: str
+    steps: list[ExecutionStep] = Field(default_factory=list)
+    checked_at: datetime | None = None
+
+
+class ExecutionsRead(BaseSchema):
+    enabled: bool
+    runs: list[ExecutionView] = Field(default_factory=list)

@@ -14,6 +14,9 @@ from app.api.public_api import PUBLIC
 from app.core.permissions import Perm
 from app.schemas.project_flow import (
     DeliverableVersionCreate,
+    ExecutionsRead,
+    ExecutionStart,
+    ExecutionView,
     NodeDiscussionCreate,
     ProjectFlowCreate,
     ProjectFlowRead,
@@ -21,6 +24,26 @@ from app.schemas.project_flow import (
 )
 
 router = APIRouter(dependencies=[PUBLIC])
+
+
+@router.get("/{project_id}/flow/nodes/{node_key}/executions", response_model=ExecutionsRead)
+async def list_executions(
+    project_id: UUID, node_key: str, service: ProjectFlowSvc, ctx: Auth
+) -> Any:
+    """Read provider state for runs admitted by this project milestone."""
+    return await service.executions(ctx, project_id, node_key)
+
+
+@router.post(
+    "/{project_id}/flow/nodes/{node_key}/executions",
+    response_model=ExecutionView,
+    dependencies=[Depends(key_needs(Perm.AGENTS_RUN))],
+)
+async def start_execution(
+    project_id: UUID, node_key: str, data: ExecutionStart, service: ProjectFlowSvc, ctx: Auth
+) -> Any:
+    """Send one immutable, accepted version set to its configured provider."""
+    return await service.start_execution(ctx, project_id, node_key, data)
 
 
 @router.get("/{project_id}/flow", response_model=ProjectFlowRead | None)

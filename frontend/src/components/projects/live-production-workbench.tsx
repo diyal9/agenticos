@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { FlowNodeChat } from "./flow-node-chat";
+import { MilestoneExecution } from "./milestone-execution";
 import { DeliveryReview, RegisterDelivery } from "./flow-delivery";
 import type { useProjectFlow } from "@/hooks/use-project-flow";
 import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
@@ -240,6 +241,14 @@ function NodeWorkspace({
           <p className="bg-muted rounded-md px-3 py-2 text-xs">
             {t("blockedBy", { names: missing.map((k) => t(`stages.${k}`)).join("、") })}
           </p>
+        )}
+        {(node.key === "prototype" || node.key === "production") && (
+          <MilestoneExecution
+            node={node}
+            flow={flow}
+            canStart={node.key === "production" ? project.can_edit : project.can_use}
+            blocked={missing.length > 0}
+          />
         )}
         <h4 className="flex items-center gap-2 text-sm font-semibold">
           <MessageSquare className="size-4" />

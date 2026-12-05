@@ -134,6 +134,11 @@ async def bind_discussion(db: AsyncSession, *, node: FlowNode, conversation_id: 
     await db.flush()
 
 
+async def append_execution(db: AsyncSession, *, node: FlowNode, receipt: dict[str, object]) -> None:
+    node.executions = [*node.executions, receipt]
+    await db.flush()
+
+
 async def create_decision(
     db: AsyncSession,
     *,

@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Configured game projects can start a prototype task in AiCreateGame and hand signed input versions to Workbench. The project milestone shows the specialist task and its current execution steps.
+
 - Game project milestones now open a shared conversation beside a required-output checklist. Members can register a message as the source of a version and reviewers can sign or return individual deliveries. Existing whole-milestone approvals remain available as pinned inputs.
 
 - Projects can opt into a shared mobile-game business flow with versioned

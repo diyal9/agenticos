@@ -8,9 +8,26 @@ import {
   projectFlowApi,
   type DecisionCreate,
   type DeliverableCreate,
+  type ExecutionStart,
   type ProjectFlow,
 } from "@/lib/project-flow-api";
 import { qk } from "@/lib/query-keys";
+
+export function useProjectExecutions(projectId: string, node: string) {
+  const client = useQueryClient();
+  const key = qk.projects.executions(projectId, node);
+  const query = useQuery({
+    queryKey: key,
+    queryFn: () => projectFlowApi.executions(projectId, node),
+    retry: false,
+    refetchInterval: (q) => (q.state.data?.runs.length ? 10000 : false),
+  });
+  const start = useMutation({
+    mutationFn: (data: ExecutionStart) => projectFlowApi.startExecution(projectId, node, data),
+    onSuccess: () => client.invalidateQueries({ queryKey: key }),
+  });
+  return { query, start };
+}
 
 export function useProjectFlow(projectId: string) {
   const client = useQueryClient();

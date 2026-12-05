@@ -1,0 +1,231 @@
+"""Native APIs for the two mobile-game execution surfaces."""
+
+import os
+from datetime import UTC, datetime
+from typing import Literal
+from urllib.parse import urlsplit
+from uuid import UUID
+
+import httpx
+from pydantic import BaseModel, Field, HttpUrl, ValidationError
+
+from app.core.exceptions import ExternalServiceError
+from app.schemas.project_flow import ExecutionRecord, ExecutionStep, ExecutionView
+
+ProviderKey = Literal["prototype", "production"]
+
+
+class ProviderSettings(BaseModel):
+    endpoint: HttpUrl
+    browser_url: HttpUrl | None = None
+    token_secret_id: UUID | None = None
+    workflow: str | None = None
+
+
+class ExecutionSettings(BaseModel):
+    organization_id: UUID
+    prototype: ProviderSettings | None = None
+    production: ProviderSettings | None = None
+
+
+def provider_for(organization: UUID, key: str) -> ProviderSettings | None:
+    raw = os.environ.get("AGENTICOS_GAME_EXECUTION")
+    if not raw or key not in {"prototype", "production"}:
+        return None
+    try:
+        settings = ExecutionSettings.model_validate_json(raw)
+    except ValidationError as exc:
+        raise ExternalServiceError(
+            message="Invalid game workbench configuration", details={}
+        ) from exc
+    if settings.organization_id != organization:
+        return None
+    return settings.prototype if key == "prototype" else settings.production
+
+
+class ForgeProject(BaseModel):
+    id: UUID
+    name: str
+
+
+class ForgeFlow(BaseModel):
+    stage: str
+    status: str
+    revision: int
+
+
+class ForgeConversation(BaseModel):
+    id: UUID
+
+
+class WorkbenchTask(BaseModel):
+    slug: str
+    intent: str | None = None
+
+
+class WorkbenchNode(BaseModel):
+    label_zh: str | None = None
+
+
+class WorkbenchEdge(BaseModel):
+    source: str = Field(alias="from")
+    target: str = Field(alias="to")
+
+
+class WorkbenchGraph(BaseModel):
+    steps: dict[str, WorkbenchNode] = Field(default_factory=dict)
+    edges: list[WorkbenchEdge] = Field(default_factory=list)
+
+
+class WorkbenchStatus(BaseModel):
+    status: str = "idle"
+    steps: dict[str, str] = Field(default_factory=dict)
+
+
+class WorkbenchJob(BaseModel):
+    state: str
+    returncode: int | None = None
+
+
+class WorkbenchDetail(BaseModel):
+    task: WorkbenchTask
+    workflow_ui: WorkbenchGraph | None = None
+    status: WorkbenchStatus | None = None
+    job: WorkbenchJob | None = None
+
+
+class ExecutionProvider:
+    def __init__(self, settings: ProviderSettings, token: str | None) -> None:
+        self.settings = settings
+        self.headers = {"Authorization": f"Bearer {token}"} if token else {}
+
+    def _client(self) -> httpx.AsyncClient:
+        return httpx.AsyncClient(
+            base_url=str(self.settings.endpoint),
+            headers=self.headers,
+            timeout=10,
+            trust_env=False,
+            follow_redirects=False,
+        )
+
+    async def start(self, key: str, execution_id: str, brief: str) -> str:
+        try:
+            async with self._client() as client:
+                if key == "prototype":
+                    return await self._forge(client, execution_id, brief)
+                return await self._workbench(client, execution_id, brief)
+        except (httpx.HTTPError, ValidationError, ValueError) as exc:
+            raise ExternalServiceError(
+                message="The specialist workbench could not confirm this request",
+                details={"milestone": key},
+            ) from exc
+
+    async def _forge(self, client: httpx.AsyncClient, execution_id: str, brief: str) -> str:
+        projects = (await client.get("projects")).raise_for_status().json()
+        existing = [item for item in projects if item.get("name") == execution_id]
+        if not existing:
+            response = await client.post(
+                "projects",
+                json={
+                    "name": execution_id,
+                    "type": "web-game",
+                    "intent": "create",
+                    "creationRequest": {"mode": "guided", "prompt": brief},
+                },
+            )
+            existing = [response.raise_for_status().json()]
+        project = ForgeProject.model_validate(existing[0])
+        path = f"projects/{project.id}"
+        flow = ForgeFlow.model_validate(
+            (await client.get(f"{path}/creation-flow")).raise_for_status().json()
+        )
+        if flow.stage == "gameplay" and flow.status == "idle":
+            conversations = (await client.get(f"{path}/conversations")).raise_for_status().json()
+            if not conversations:
+                response = await client.post(f"{path}/conversations", json={})
+                conversations = [response.raise_for_status().json()]
+            conversation = ForgeConversation.model_validate(conversations[0])
+            (
+                await client.post(
+                    f"{path}/creation-flow/actions",
+                    json={
+                        "action": "initialize",
+                        "revision": flow.revision,
+                        "conversationId": str(conversation.id),
+                        "locale": "zh-CN",
+                    },
+                )
+            ).raise_for_status()
+        return str(project.id)
+
+    async def _workbench(self, client: httpx.AsyncClient, slug: str, brief: str) -> str:
+        path = f"api/tasks/{slug}"
+        before = await client.get(path)
+        if before.status_code == 404:
+            response = await client.post(
+                "api/tasks",
+                data={"slug": slug, "workflow": self.settings.workflow or "", "intent": brief},
+                files={"handoff": ("agenticos-handoff.md", brief.encode(), "text/markdown")},
+            )
+            if response.status_code != 409:
+                response.raise_for_status()
+            before = await client.get(path)
+        detail = WorkbenchDetail.model_validate(before.raise_for_status().json())
+        if detail.task.intent != brief:
+            raise ValueError("Workbench returned a task with a different handoff")
+        if detail.job is None and (detail.status is None or detail.status.status == "idle"):
+            (await client.post(f"{path}/run")).raise_for_status()
+        return slug
+
+    async def read(self, key: str, receipt: ExecutionRecord) -> ExecutionView:
+        base = self.settings.browser_url
+        if key == "prototype":
+            path = f"projects/{receipt.external_id}/creation-flow"
+            fragment = f"/projects/{receipt.external_id}"
+        else:
+            path = f"api/tasks/{receipt.external_id}"
+            fragment = ""
+        url = urlsplit(str(base))._replace(fragment=fragment).geturl() if base else None
+        view = ExecutionView.model_validate(
+            {**receipt.model_dump(), "status": "unavailable", "url": url}
+        )
+        try:
+            async with self._client() as client:
+                payload = (await client.get(path)).raise_for_status().json()
+            if key == "prototype":
+                flow = ForgeFlow.model_validate(payload)
+                view.status = flow.status
+                view.steps = [ExecutionStep(id=flow.stage, title=flow.stage, status=flow.status)]
+            else:
+                detail = WorkbenchDetail.model_validate(payload)
+                view.status = workbench_state(detail)
+                view.steps = workbench_steps(detail)
+            view.checked_at = datetime.now(UTC)
+        except httpx.HTTPError, ValidationError, ValueError:
+            return view
+        return view
+
+
+def workbench_state(detail: WorkbenchDetail) -> str:
+    if detail.job:
+        if detail.job.state == "finished" and detail.job.returncode == 2:
+            return "parked"
+        if detail.job.state == "finished" and detail.job.returncode:
+            return "failed"
+        return detail.job.state
+    return detail.status.status if detail.status else "idle"
+
+
+def workbench_steps(detail: WorkbenchDetail) -> list[ExecutionStep]:
+    states = detail.status.steps if detail.status else {}
+    graph = detail.workflow_ui or WorkbenchGraph()
+    nodes = graph.steps
+    return [
+        ExecutionStep(
+            id=key,
+            title=(nodes[key].label_zh or key) if key in nodes else key,
+            status=states.get(key, "pending"),
+            dependencies=[edge.source for edge in graph.edges if edge.target == key],
+        )
+        for key in dict.fromkeys([*nodes, *states])
+    ]

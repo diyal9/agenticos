@@ -978,6 +978,7 @@ export const qk = {
   },
   projects: {
     flow: (id: string) => ["projects", id, "flow"] as const,
+    executions: (id: string, node: string) => ["projects", id, "flow", node, "executions"] as const,
     executionReadiness: (
       projectId: string | null,
       agentId: string | null,
