@@ -6,7 +6,9 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, Circle, LockKeyhole, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui";
+import { useProjectFlow } from "@/hooks/use-project-flow";
 import { ROUTES } from "@/lib/constants";
+import { LiveProductionWorkbench } from "@/components/projects/live-production-workbench";
 import type { Project } from "@/types/projects";
 
 const STAGES = ["idea", "brief", "style", "prototype", "review", "production", "device"] as const;
@@ -27,8 +29,41 @@ function selectedFromUrl(): Stage {
   return STAGES.find((stage) => stage === value) ?? "review";
 }
 
-/** Interactive sample for product review; decisions do not write production data. */
 export function ProductionWorkbench({ project }: { project: Project }) {
+  const t = useTranslations("projects.production");
+  const flow = useProjectFlow(project.id);
+  if (flow.isLoading) return <p className="text-muted-foreground p-6 text-sm">{t("loading")}</p>;
+  if (flow.isError)
+    return (
+      <div className="p-6">
+        <p className="text-destructive text-sm">{t("loadFailed")}</p>
+        <Button className="mt-3" variant="outline" onClick={() => void flow.refetch()}>
+          {t("retry")}
+        </Button>
+      </div>
+    );
+  if (flow.data)
+    return <LiveProductionWorkbench project={project} flow={flow.data} actions={flow} />;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      {project.can_edit && (
+        <div className="bg-primary/5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+          <div>
+            <p className="font-medium">{t("enableTitle")}</p>
+            <p className="text-muted-foreground text-sm">{t("enableHint")}</p>
+          </div>
+          <Button disabled={flow.initialize.isPending} onClick={() => flow.initialize.mutate()}>
+            {t("enable")}
+          </Button>
+        </div>
+      )}
+      <SampleProductionWorkbench project={project} />
+    </div>
+  );
+}
+
+/** Interactive sample for product review; decisions do not write production data. */
+function SampleProductionWorkbench({ project }: { project: Project }) {
   const t = useTranslations("projects.production");
   const [selected, setSelected] = useState<Stage>(selectedFromUrl);
   const [filter, setFilter] = useState<Filter>("all");

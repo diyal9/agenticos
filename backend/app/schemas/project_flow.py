@@ -1,0 +1,71 @@
+"""API contracts for an opted-in project's business milestone flow."""
+
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import Field, HttpUrl
+
+from app.schemas.base import BaseSchema
+
+
+class ProjectFlowCreate(BaseSchema):
+    template_key: Literal["mobile-game"] = "mobile-game"
+
+
+class ReviewDecisionCreate(BaseSchema):
+    dimension: Literal["gameplay", "art", "performance", "overall"]
+    verdict: Literal["accepted", "returned"]
+    note: str = Field(default="", max_length=5000)
+    expected_node_revision: int = Field(ge=0)
+
+
+class ReviewDecisionRead(BaseSchema):
+    id: UUID
+    deliverable_id: UUID
+    dimension: str
+    verdict: str
+    note: str
+    reviewer_user_id: UUID
+    created_at: datetime
+
+
+class DeliverableVersionCreate(BaseSchema):
+    kind: str = Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_-]*$")
+    version: str = Field(min_length=1, max_length=80)
+    reference_url: HttpUrl | None = Field(default=None, max_length=2048)
+    external_task_id: str | None = Field(default=None, max_length=200)
+    input_versions: dict[str, str] = Field(default_factory=dict, max_length=20)
+    expected_node_revision: int = Field(ge=0)
+
+
+class DeliverableVersionRead(BaseSchema):
+    id: UUID
+    node_id: UUID
+    kind: str
+    version: str
+    source: str
+    reference_url: str | None
+    external_task_id: str | None
+    input_versions: dict[str, str]
+    created_by_user_id: UUID
+    created_at: datetime
+    decisions: list[ReviewDecisionRead] = Field(default_factory=list)
+
+
+class FlowNodeRead(BaseSchema):
+    id: UUID
+    key: str
+    position: int
+    required_inputs: list[str]
+    owner_user_id: UUID | None
+    revision: int
+    deliverables: list[DeliverableVersionRead] = Field(default_factory=list)
+
+
+class ProjectFlowRead(BaseSchema):
+    id: UUID
+    project_id: UUID
+    template_key: str
+    template_version: int
+    nodes: list[FlowNodeRead]

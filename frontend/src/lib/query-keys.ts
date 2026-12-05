@@ -977,6 +977,7 @@ export const qk = {
     source: (source: import("./workspace-files").FileSource) => ["wiki-graph", source] as const,
   },
   projects: {
+    flow: (id: string) => ["projects", id, "flow"] as const,
     executionReadiness: (
       projectId: string | null,
       agentId: string | null,

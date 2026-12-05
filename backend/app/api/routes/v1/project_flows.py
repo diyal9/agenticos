@@ -1,0 +1,70 @@
+"""Business milestone flow on an opted-in project.
+
+The flow tracks selected input and deliverable versions. Native Workflow and
+Workbench retain ownership of their execution graphs and technical approvals.
+"""
+
+from typing import Any
+from uuid import UUID
+
+from fastapi import APIRouter, status
+
+from app.api.deps import Auth, ProjectFlowSvc
+from app.api.public_api import PUBLIC
+from app.schemas.project_flow import (
+    DeliverableVersionCreate,
+    ProjectFlowCreate,
+    ProjectFlowRead,
+    ReviewDecisionCreate,
+)
+
+router = APIRouter(dependencies=[PUBLIC])
+
+
+@router.get("/{project_id}/flow", response_model=ProjectFlowRead | None)
+async def read_project_flow(project_id: UUID, service: ProjectFlowSvc, ctx: Auth) -> Any:
+    """Return the project's opted-in flow, or null if no template was chosen."""
+    return await service.read(ctx, project_id)
+
+
+@router.post(
+    "/{project_id}/flow", response_model=ProjectFlowRead, status_code=status.HTTP_201_CREATED
+)
+async def initialize_project_flow(
+    project_id: UUID, data: ProjectFlowCreate, service: ProjectFlowSvc, ctx: Auth
+) -> Any:
+    """Enable a pinned mobile-game template once; repeated calls return the same flow."""
+    return await service.initialize(ctx, project_id, data.template_key)
+
+
+@router.post(
+    "/{project_id}/flow/nodes/{node_key}/deliverables",
+    response_model=ProjectFlowRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def register_deliverable(
+    project_id: UUID,
+    node_key: str,
+    data: DeliverableVersionCreate,
+    service: ProjectFlowSvc,
+    ctx: Auth,
+) -> Any:
+    """Register a manual candidate with immutable input version references."""
+    return await service.add_deliverable(ctx, project_id, node_key, data)
+
+
+@router.post(
+    "/{project_id}/flow/nodes/{node_key}/deliverables/{deliverable_id}/decisions",
+    response_model=ProjectFlowRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def decide_deliverable(
+    project_id: UUID,
+    node_key: str,
+    deliverable_id: UUID,
+    data: ReviewDecisionCreate,
+    service: ProjectFlowSvc,
+    ctx: Auth,
+) -> Any:
+    """Sign one review dimension on one candidate; returned candidates require a new version."""
+    return await service.decide(ctx, project_id, node_key, deliverable_id, data)

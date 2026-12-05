@@ -21,6 +21,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Projects can opt into a shared mobile-game business flow with versioned
+  deliverables, pinned inputs and per-aspect human review decisions. The flow
+  links external prototype and development tasks while their execution stays
+  in the originating tool.
 - Project pages offer a production-flow preview for game teams, with a full
   concept-to-device path beside project discussions and output links.
 - The local Windows web preview can publish Chinese translation suggestions
