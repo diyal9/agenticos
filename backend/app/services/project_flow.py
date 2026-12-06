@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
     AlreadyExistsError,
+    AuthorizationError,
     BadRequestError,
     ConcurrentChangeError,
     ExternalServiceError,
@@ -25,6 +26,7 @@ from app.repositories import project_flow as flow_repo
 from app.repositories import user as user_repo
 from app.schemas.conversation import ConversationCreate
 from app.schemas.project_flow import (
+    BuildSignoffCreate,
     DeliverableVersionCreate,
     DeliverableVersionRead,
     ExecutionRecord,
@@ -32,10 +34,13 @@ from app.schemas.project_flow import (
     ExecutionStart,
     ExecutionView,
     FlowNodeRead,
+    PendingBuildRead,
     ProjectFlowRead,
     ReviewDecisionCreate,
     ReviewDecisionRead,
+    WebBuildReceipt,
 )
+from app.services.access import PROJECT, resolve_access
 from app.services.conversation import ConversationService
 from app.services.organization_secret import OrganizationSecretService
 from app.services.project import ProjectService
@@ -75,6 +80,21 @@ def signoff_dimension(kind: str, *, legacy: bool) -> str:
     return "overall"
 
 
+def _latest_web_build(node: FlowNode) -> ExecutionRecord | None:
+    return next(
+        (
+            ExecutionRecord.model_validate(run)
+            for run in reversed(node.executions)
+            if run.get("prototype_sha256")
+        ),
+        None,
+    )
+
+
+def _web_build_version(execution: ExecutionRecord, digest: str) -> str:
+    return f"Web-{digest[:12]}-{execution.id.removeprefix('agenticos-')[:8]}"
+
+
 class ProjectFlowService:
     """Owns the business graph; native and Workbench execution remain separate."""
 
@@ -82,8 +102,10 @@ class ProjectFlowService:
         self.db = db
         self.projects = ProjectService(db)
 
-    async def read(self, ctx: AuthContext, project_id: UUID) -> ProjectFlowRead | None:
-        await self.projects.get(ctx, project_id)
+    async def read(
+        self, ctx: AuthContext, project_id: UUID, *, include_pending_build: bool = False
+    ) -> ProjectFlowRead | None:
+        project = await self.projects.get(ctx, project_id)
         flow = await flow_repo.get_flow(
             self.db, organization_id=ctx.organization_id, project_id=project_id
         )
@@ -99,10 +121,16 @@ class ProjectFlowService:
             deliverable_ids=[version.id for version in versions],
         )
         by_version: dict[UUID, list[ReviewDecisionRead]] = defaultdict(list)
-        reviewers = await user_repo.get_by_ids(
-            self.db, list({d.reviewer_user_id for d in decisions})
-        )
-        names = {user.id: user.full_name for user in reviewers}
+        owners = {node.id: node.owner_user_id or project.owner_user_id for node in nodes}
+        people = {d.reviewer_user_id for d in decisions}
+        people.update(owner for owner in owners.values() if owner is not None)
+        names = {
+            user.id: user.full_name for user in await user_repo.get_by_ids(self.db, list(people))
+        }
+        owner_names = {
+            node_id: names.get(owner) if owner is not None else None
+            for node_id, owner in owners.items()
+        }
         for decision in decisions:
             by_version[decision.deliverable_id].append(
                 ReviewDecisionRead.model_validate(decision).model_copy(
@@ -116,6 +144,17 @@ class ProjectFlowService:
                     update={"decisions": by_version[version.id]}
                 )
             )
+        pending_build = None
+        production = next((node for node in nodes if node.key == "production"), None)
+        if (
+            include_pending_build
+            and production is not None
+            and owners[production.id] == ctx.subject_id
+            and await resolve_access(
+                self.db, ctx, project, Perm.PROJECTS_EDIT, resource_type=PROJECT
+            )
+        ):
+            pending_build = await self._pending_build(ctx, project_id, production, versions)
         return ProjectFlowRead(
             id=flow.id,
             project_id=project_id,
@@ -126,11 +165,140 @@ class ProjectFlowService:
                     update={
                         "deliverables": by_node[node.id],
                         "required_outputs": REQUIRED_OUTPUTS[node.key],
+                        "owner_name": owner_names[node.id],
+                        "pending_build": pending_build if node.key == "production" else None,
                     }
                 )
                 for node in nodes
             ],
         )
+
+    async def _pending_build(
+        self,
+        ctx: AuthContext,
+        project_id: UUID,
+        node: FlowNode,
+        versions: list[DeliverableVersion],
+    ) -> PendingBuildRead | None:
+        execution = _latest_web_build(node)
+        if execution is None or any(
+            item.node_id == node.id
+            and item.kind == "build"
+            and item.source == "workbench"
+            and item.external_task_id == execution.external_id
+            for item in versions
+        ):
+            return None
+        provider = await self._web_build_provider(ctx, project_id, execution)
+        if provider is None:
+            return None
+        run = await provider.read("production", execution)
+        if run.build_receipt is None:
+            return None
+        digest = run.build_receipt.build_sha256
+        return PendingBuildRead(
+            execution_id=execution.id,
+            version=_web_build_version(execution, digest),
+            build_sha256=digest,
+            created_at=node.updated_at or node.created_at,
+        )
+
+    async def _web_build_provider(
+        self, ctx: AuthContext, project_id: UUID, execution: ExecutionRecord
+    ) -> ExecutionProvider | None:
+        settings = provider_for(
+            ctx.organization_id, "production", project_id if execution.project_provider else None
+        )
+        if settings is None or not settings.require_signed_package:
+            return None
+        return await self._execution_provider(ctx, settings)
+
+    async def signoff_build(
+        self,
+        ctx: AuthContext,
+        project_id: UUID,
+        execution_id: str,
+        data: BuildSignoffCreate,
+    ) -> ProjectFlowRead:
+        # The project lock serializes this with new runs and other decisions.
+        project = await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_EDIT)
+        flow, node = await self._node(ctx, project_id, "production")
+        actor = self._actor(ctx)
+        if actor != (node.owner_user_id or project.owner_user_id):
+            raise AuthorizationError(
+                message="Only the milestone owner can sign off on this build",
+                details={"node_key": node.key},
+            )
+        existing = await flow_repo.deliverables(
+            self.db, organization_id=ctx.organization_id, node_ids=[node.id]
+        )
+        archive_path = f"workbench-builds/{execution_id}/{data.build_sha256}.zip"
+        archive_url = f"/api/projects/{project_id}/files/raw?path={archive_path}"
+        if not any(
+            item.kind == "build"
+            and item.source == "workbench"
+            and item.reference_url == archive_url
+            for item in existing
+        ):
+            self._revision(node, data.expected_node_revision)
+            execution = _latest_web_build(node)
+            if execution is None or execution.id != execution_id:
+                raise ConcurrentChangeError(
+                    message="The build awaiting sign-off changed; reopen the current version",
+                    details={"node_key": node.key},
+                )
+            provider = await self._web_build_provider(ctx, project_id, execution)
+            run = await provider.read("production", execution) if provider else None
+            receipt = run.build_receipt if run else None
+            if provider is None or receipt is None or receipt.build_sha256 != data.build_sha256:
+                raise ConcurrentChangeError(
+                    message="The build receipt could not be confirmed; refresh before signing off",
+                    details={"node_key": node.key},
+                )
+            inputs = {key: str(value) for key, value in receipt.signed_versions.items()}
+            await self._validate_inputs(ctx, flow.id, node, inputs)
+            package = await provider.web_build_bytes(receipt)
+            await self.projects.add_file(ctx, project_id, path=archive_path, data=package)
+            await self._record_build_signoff(ctx, node, execution, receipt, archive_url, inputs)
+        result = await self.read(ctx, project_id)
+        assert result is not None
+        return result
+
+    async def _record_build_signoff(
+        self,
+        ctx: AuthContext,
+        node: FlowNode,
+        execution: ExecutionRecord,
+        receipt: WebBuildReceipt,
+        archive_url: str,
+        inputs: dict[str, str],
+    ) -> None:
+        version = _web_build_version(execution, receipt.build_sha256)
+        for kind in REQUIRED_OUTPUTS[node.key]:
+            item = await flow_repo.create_deliverable(
+                self.db,
+                organization_id=ctx.organization_id,
+                node=node,
+                kind=kind,
+                version=version,
+                source="workbench",
+                reference_url=archive_url if kind == "build" else None,
+                external_task_id=receipt.task,
+                input_versions=inputs,
+                created_by_user_id=self._actor(ctx),
+                source_message_id=None,
+                summary=None,
+            )
+            await flow_repo.create_decision(
+                self.db,
+                organization_id=ctx.organization_id,
+                node=node,
+                deliverable_id=item.id,
+                dimension="overall",
+                verdict="accepted",
+                note="",
+                reviewer_user_id=self._actor(ctx),
+            )
 
     async def initialize(
         self, ctx: AuthContext, project_id: UUID, template_key: str

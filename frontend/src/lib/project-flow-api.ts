@@ -13,6 +13,7 @@ export interface ReviewDecision {
 export interface DeliverableVersion {
   summary: string | null;
   source_message_id: string | null;
+  source?: string;
   legacy_whole_node: boolean;
   id: string;
   kind: string;
@@ -31,6 +32,13 @@ export interface FlowNode {
   required_outputs: string[];
   conversation_id: string | null;
   owner_user_id?: string | null;
+  owner_name?: string | null;
+  pending_build?: {
+    execution_id: string;
+    version: string;
+    build_sha256: string;
+    created_at: string;
+  } | null;
   revision: number;
   deliverables: DeliverableVersion[];
 }
@@ -70,6 +78,11 @@ export interface ExecutionStart {
   input_versions: Record<string, string>;
 }
 
+export interface BuildSignoff {
+  build_sha256: string;
+  expected_node_revision: number;
+}
+
 export interface ExecutionView extends ExecutionStart {
   id: string;
   external_id: string;
@@ -91,6 +104,11 @@ export const projectFlowApi = {
     apiClient.get<{ enabled: boolean; runs: ExecutionView[] }>(executionsPath(projectId, node)),
   startExecution: (projectId: string, node: string, data: ExecutionStart) =>
     apiClient.post<ExecutionView>(executionsPath(projectId, node), data),
+  signoffBuild: (projectId: string, executionId: string, data: BuildSignoff) =>
+    apiClient.post<ProjectFlow>(
+      `${executionsPath(projectId, "production")}/${encodeURIComponent(executionId)}/sign-off`,
+      data,
+    ),
   get: (projectId: string) => apiClient.get<ProjectFlow | null>(path(projectId)),
   openDiscussion: (projectId: string, nodeKey: string, title: string) =>
     apiClient.post<ProjectFlow>(`${path(projectId)}/nodes/${nodeKey}/discussion`, { title }),

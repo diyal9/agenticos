@@ -5,7 +5,7 @@ import { ArrowRight, ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import type { useProjectSignoffs } from "@/hooks/use-project-flow";
-import { milestoneHref } from "@/lib/project-flow-items";
+import { signoffHref } from "@/lib/project-flow-items";
 import styles from "./inbox-row.module.css";
 
 export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProjectSignoffs> }) {
@@ -33,7 +33,7 @@ export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProject
         {queue.items.map(({ project, node, item }) => (
           <li key={item.id}>
             <Link
-              href={milestoneHref(project.id, node.key, item.id)}
+              href={signoffHref(project.id, node, item.id)}
               className={`${styles.row} focus-visible:bg-muted/40 outline-offset-[-2px]`}
             >
               <span className={`${styles.mark} bg-muted/50 grid place-items-center rounded-lg`}>

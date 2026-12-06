@@ -198,3 +198,5 @@ API 按现有 Routes → Services → Repositories 分层。首次接口覆盖�
 部署可以在 `production_projects` 按项目 ID 配置专用 Workbench。将 `scripts/workbench_web_release.workflow.json` 安装到 Workbench 的自定义工作流目录，登记为 `agenticos-web-release-v2`，再将试点项目的 `workflow` 切换到该 ID。旧任务引用的 `agenticos-web-release` 仍应保留，以供查看历史步骤。V2 先校验试玩包和 Web 脚本，再由审批人复核构建范围和预检结果，批准后执行构建。将 `scripts/workbench_web_release.py` 放到 Workbench 的 `scripts/`，从工作区根目录运行 `python scripts/workbench_web_release.py {task_slug} <动作>`。脚本注册表中 `agenticos-web-verify`、`agenticos-web-syntax`、`agenticos-web-build` 依次对应 `verify`、`syntax`、`build`。
 
 构建产物为 `artifacts/web-release.zip`，原生回执为 `artifacts/web-release.json`。任务完成时，节点仅显示匹配当前任务、已签收版本及试玩包指纹的回执。
+
+最新的已核验构建在正式研发负责人的「项目待签收」中出现，链接锁定该次运行。负责人签收时，服务重读回执、核对本次 Web ZIP 的 SHA-256，并将它存入项目文件。同一次签收记录研发交接包、Workbench 工单及构建版本，通过「正式研发」并打开「真机编译与测试」。真机节点显示负责人和本轮已签收的 Web 构建，登记测试产出时沿用同一套研发输入。真机安装包和测试报告由真机节点负责人提交。

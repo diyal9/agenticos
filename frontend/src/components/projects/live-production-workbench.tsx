@@ -43,15 +43,19 @@ const marks = {
   attention: Circle,
 };
 
-function locate(node: string, kind?: string, version?: string, playable?: string) {
+function locate(node: string, kind?: string, version?: string, playable?: string, build?: string) {
   const url = new URL(window.location.href);
-  if (url.searchParams.get("node") !== node) url.searchParams.delete("playable");
+  if (url.searchParams.get("node") !== node) {
+    url.searchParams.delete("playable");
+    url.searchParams.delete("build");
+  }
   url.searchParams.set("node", node);
   if (kind) url.searchParams.set("item", kind);
   else url.searchParams.delete("item");
   if (version) url.searchParams.set("version", version);
   else url.searchParams.delete("version");
   if (playable) url.searchParams.set("playable", playable);
+  if (build) url.searchParams.set("build", build);
   if (url.href !== location.href) history.pushState(null, "", url);
 }
 
@@ -156,6 +160,7 @@ export function LiveProductionWorkbench({
           selectedKind={params.get("item")}
           selectedVersion={params.get("version")}
           playableId={params.get("playable")}
+          buildId={params.get("build")}
         />
       </div>
     </div>
@@ -174,6 +179,7 @@ function NodeWorkspace({
   selectedKind,
   selectedVersion,
   playableId,
+  buildId,
 }: {
   node: FlowNode;
   flow: ProjectFlow;
@@ -186,6 +192,7 @@ function NodeWorkspace({
   selectedKind: string | null;
   selectedVersion: string | null;
   playableId: string | null;
+  buildId: string | null;
 }) {
   const t = useTranslations("projects.production");
   const [draft] = useState(() => ({
@@ -206,8 +213,15 @@ function NodeWorkspace({
     sidebar.current?.scrollIntoView({ block: "nearest" });
   }, [outputFocus]);
   const groupOf = (v: DeliverableVersion) => (v.legacy_whole_node ? "_legacy" : v.kind);
-  const candidates =
-    node.key === "review" && playableId
+  const pendingBuild = node.pending_build;
+  const focusedBuild = node.key === "production" && buildId;
+  const reviewingBuild =
+    focusedBuild && pendingBuild?.execution_id === buildId ? pendingBuild : null;
+  const candidates = focusedBuild
+    ? node.deliverables.filter(
+        (item) => item.source === "workbench" && item.external_task_id === buildId,
+      )
+    : node.key === "review" && playableId
       ? node.deliverables.filter((item) => item.input_versions["prototype/playable"] === playableId)
       : node.key === "production" && playableId
         ? node.deliverables.filter(
@@ -277,6 +291,26 @@ function NodeWorkspace({
     .sort((a, b) => b.d.created_at.localeCompare(a.d.created_at));
   const isExecutionNode = node.key === "prototype" || node.key === "production";
   const nodeStatus = statusFor(node, flow.nodes);
+  const deviceBuild =
+    node.key === "device"
+      ? flow.nodes
+          .find((entry) => entry.key === "production")
+          ?.deliverables.findLast(
+            (item) =>
+              item.kind === "build" &&
+              item.source === "workbench" &&
+              signed(item) &&
+              (!buildId || item.external_task_id === buildId),
+          )
+      : undefined;
+  const deviceOwner = assignedToMe
+    ? t("deviceOwnerYou")
+    : (node.owner_name ??
+      t(
+        node.owner_user_id || project.owner_user_id
+          ? "deviceOwnerMilestone"
+          : "deviceOwnerUnassigned",
+      ));
   const missingInput = missing[0];
   const releasable = [...new Map(candidates.map((item) => [groupOf(item), item])).values()].find(
     (item) =>
@@ -286,11 +320,14 @@ function NodeWorkspace({
   const next = nextMilestone(flow.nodes);
   const nextNode = next && !complete(next) ? next : null;
   const canRegister =
-    project.can_use && !missing.length && !(node.key === "production" && playableId);
+    project.can_use &&
+    !missing.length &&
+    !(node.key === "production" && (playableId || buildId)) &&
+    !(node.key === "device" && buildId && !deviceBuild);
   const registerIsPrimary =
-    nodeStatus !== "accepted" && !isExecutionNode && !releasable && canRegister;
+    nodeStatus !== "accepted" && !isExecutionNode && !deviceBuild && !releasable && canRegister;
   const nextAction =
-    selectedVersion || playableId
+    selectedVersion || playableId || buildId || deviceBuild
       ? null
       : missingInput
         ? {
@@ -350,6 +387,21 @@ function NodeWorkspace({
           <p>{t(`guidance.${node.key}`)}</p>
           {assignedToMe && <p className={styles.assigned}>{t("assignedToYou")}</p>}
         </header>
+        {deviceBuild && (
+          <div className={styles.next}>
+            <div>
+              <h4>{t(nodeStatus === "accepted" ? "deviceBuildSource" : "nextAction")}</h4>
+              {nodeStatus !== "accepted" && <p>{t("deviceNext", { owner: deviceOwner })}</p>}
+              <p>{t("deviceBuildVersion", { version: deviceBuild.version })}</p>
+              <CandidateReference projectId={project.id} version={deviceBuild} />
+            </div>
+          </div>
+        )}
+        {node.key === "device" && buildId && !deviceBuild && (
+          <p role="status" className="text-muted-foreground text-sm">
+            {t("execution.buildUnavailable")}
+          </p>
+        )}
         {nextAction && (
           <div className={styles.next} data-status={nodeStatus}>
             <div>
@@ -388,12 +440,43 @@ function NodeWorkspace({
                 canStart={node.key === "production" ? project.can_edit : project.can_use}
                 blocked={missing.length > 0}
                 playableId={node.key === "production" ? playableId : null}
+                buildId={node.key === "production" ? buildId : null}
                 milestoneOwner={nodeStatus === "accepted" ? null : assignedToMe ? "self" : "owner"}
+                signoffPending={actions.signoffBuild?.isPending}
+                onSignoff={
+                  pendingBuild && assignedToMe && project.can_edit
+                    ? () => {
+                        actions.signoffBuild.mutate(
+                          {
+                            executionId: pendingBuild.execution_id,
+                            data: {
+                              build_sha256: pendingBuild.build_sha256,
+                              expected_node_revision: node.revision,
+                            },
+                          },
+                          {
+                            onSuccess: () => {
+                              locate(
+                                "device",
+                                undefined,
+                                undefined,
+                                undefined,
+                                pendingBuild.execution_id,
+                              );
+                              setPanel("work");
+                            },
+                          },
+                        );
+                      }
+                    : undefined
+                }
                 readDiscussionDraft={draft.read}
                 onViewOutput={(taskId) => {
-                  const output = node.deliverables.findLast(
+                  const versions = node.deliverables.filter(
                     (item) => item.external_task_id === taskId,
                   );
+                  const output =
+                    versions.findLast((item) => item.kind === "build") ?? versions.at(-1);
                   if (output) openVersion(output);
                 }}
               />
@@ -476,6 +559,11 @@ function NodeWorkspace({
             {t("reviewingPlayable", { version: pinned.version })}
           </p>
         )}
+        {reviewingBuild && (
+          <p className="text-muted-foreground mb-2 text-xs">
+            {t("buildPendingVersion", { version: reviewingBuild.version })}
+          </p>
+        )}
         <div className={styles.outputList}>
           {kinds.map((k) => {
             const list = candidates.filter((v) => groupOf(v) === k);
@@ -486,7 +574,9 @@ function NodeWorkspace({
                 : latest.decisions.some((d) => d.verdict === "returned")
                   ? "returned"
                   : "attention"
-              : "missing";
+              : reviewingBuild
+                ? "attention"
+                : "missing";
             return (
               <button
                 key={k}
@@ -661,6 +751,7 @@ function NodeWorkspace({
               }}
               {...{ node, nodes: flow.nodes, kind, sourceId, actions }}
               playableId={node.key === "review" ? pinned?.id : undefined}
+              buildTaskId={deviceBuild?.external_task_id ?? undefined}
               onClose={() => setRegistering(false)}
             />
           ) : (

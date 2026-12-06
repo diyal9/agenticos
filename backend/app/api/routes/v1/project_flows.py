@@ -7,12 +7,13 @@ Workbench retain ownership of their execution graphs and technical approvals.
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Path, status
 
 from app.api.deps import Auth, ProjectFlowSvc, key_needs
 from app.api.public_api import PUBLIC
 from app.core.permissions import Perm
 from app.schemas.project_flow import (
+    BuildSignoffCreate,
     DeliverableVersionCreate,
     ExecutionsRead,
     ExecutionStart,
@@ -49,7 +50,22 @@ async def start_execution(
 @router.get("/{project_id}/flow", response_model=ProjectFlowRead | None)
 async def read_project_flow(project_id: UUID, service: ProjectFlowSvc, ctx: Auth) -> Any:
     """Return the project's opted-in flow, or null if no template was chosen."""
-    return await service.read(ctx, project_id)
+    return await service.read(ctx, project_id, include_pending_build=True)
+
+
+@router.post(
+    "/{project_id}/flow/nodes/production/executions/{execution_id}/sign-off",
+    response_model=ProjectFlowRead,
+)
+async def signoff_workbench_build(
+    project_id: UUID,
+    data: BuildSignoffCreate,
+    service: ProjectFlowSvc,
+    ctx: Auth,
+    execution_id: str = Path(pattern=r"^agenticos-[a-f0-9-]{32,36}$"),
+) -> Any:
+    """Sign a verified Workbench build and close the production milestone as one decision."""
+    return await service.signoff_build(ctx, project_id, execution_id, data)
 
 
 @router.post(

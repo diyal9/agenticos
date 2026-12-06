@@ -8,7 +8,13 @@ from uuid import uuid4
 
 from app.core.exceptions import AuthorizationError, BadRequestError, ConcurrentChangeError
 from app.core.permissions import AuthContext
-from app.schemas.project_flow import DeliverableVersionCreate, ReviewDecisionCreate
+from app.schemas.project_flow import (
+    BuildSignoffCreate,
+    DeliverableVersionCreate,
+    ProjectFlowRead,
+    ReviewDecisionCreate,
+    WebBuildReceipt,
+)
 from app.services.project_flow import ProjectFlowService
 
 
@@ -43,6 +49,112 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ConcurrentChangeError):
             self.service._revision(node, 2)
         self.service._revision(node, 3)
+
+    async def test_only_owner_can_sign_the_exact_current_workbench_build_once(self) -> None:
+        project_id = uuid4()
+        owner = SimpleNamespace(owner_user_id=self.ctx.subject_id)
+        other_user = uuid4()
+        task = "agenticos-" + "a" * 32
+        inputs = {"review/gameplay_review": uuid4()}
+        archive = b"Workbench output"
+        digest = sha256(archive).hexdigest()
+        receipt = WebBuildReceipt(
+            target="web",
+            task=task,
+            prototype_sha256="b" * 64,
+            build_sha256=digest,
+            signed_versions=inputs,
+        )
+        flow = SimpleNamespace(id=uuid4(), project_id=project_id)
+        node = SimpleNamespace(
+            id=uuid4(),
+            key="production",
+            owner_user_id=other_user,
+            revision=3,
+            executions=[
+                {
+                    "id": task,
+                    "external_id": task,
+                    "objective": "Build Web",
+                    "input_versions": inputs,
+                    "prototype_sha256": "b" * 64,
+                }
+            ],
+        )
+        provider = SimpleNamespace(
+            read=AsyncMock(return_value=SimpleNamespace(build_receipt=receipt)),
+            web_build_bytes=AsyncMock(return_value=archive),
+        )
+        signed_flow = ProjectFlowRead(
+            id=flow.id,
+            project_id=project_id,
+            template_key="mobile-game",
+            template_version=1,
+            nodes=[],
+        )
+        self.service.projects.get = AsyncMock(return_value=owner)
+        self.service.projects.add_file = AsyncMock()
+        versions = []
+        with (
+            patch.object(self.service, "_node", new=AsyncMock(return_value=(flow, node))),
+            patch.object(self.service, "_validate_inputs", new=AsyncMock()) as validate,
+            patch.object(self.service, "_web_build_provider", new=AsyncMock(return_value=provider)),
+            patch.object(self.service, "read", new=AsyncMock(return_value=signed_flow)),
+            patch(
+                "app.services.project_flow.flow_repo.deliverables",
+                new=AsyncMock(return_value=versions),
+            ),
+            patch(
+                "app.services.project_flow.flow_repo.create_deliverable",
+                new=AsyncMock(return_value=SimpleNamespace(id=uuid4())),
+            ) as save,
+            patch("app.services.project_flow.flow_repo.create_decision", new=AsyncMock()) as decide,
+        ):
+            data = BuildSignoffCreate(build_sha256=digest, expected_node_revision=3)
+            with self.assertRaises(AuthorizationError):
+                await self.service.signoff_build(self.ctx, project_id, task, data)
+            node.owner_user_id = None
+            with self.assertRaises(ConcurrentChangeError):
+                await self.service.signoff_build(
+                    self.ctx, project_id, task, data.model_copy(update={"build_sha256": "c" * 64})
+                )
+            save.assert_not_awaited()
+            result = await self.service.signoff_build(self.ctx, project_id, task, data)
+            self.assertIs(result, signed_flow)
+            self.assertEqual(
+                [entry.kwargs["kind"] for entry in save.await_args_list],
+                [
+                    "handoff",
+                    "work_order",
+                    "build",
+                ],
+            )
+            self.assertEqual(
+                [entry.kwargs["verdict"] for entry in decide.await_args_list],
+                [
+                    "accepted",
+                    "accepted",
+                    "accepted",
+                ],
+            )
+            validate.assert_awaited_once_with(
+                self.ctx, flow.id, node, {key: str(value) for key, value in inputs.items()}
+            )
+            archive_path = f"workbench-builds/{task}/{digest}.zip"
+            self.service.projects.add_file.assert_awaited_once_with(
+                self.ctx, project_id, path=archive_path, data=archive
+            )
+            versions.append(
+                SimpleNamespace(
+                    source="workbench",
+                    kind="build",
+                    reference_url=f"/api/projects/{project_id}/files/raw?path={archive_path}",
+                )
+            )
+            node.revision = 9
+            await self.service.signoff_build(self.ctx, project_id, task, data)
+            self.assertEqual(decide.await_count, 3)
+            provider.web_build_bytes.assert_awaited_once()
 
     async def test_approval_requires_every_frozen_input(self) -> None:
         node = SimpleNamespace(key="review", required_inputs=["style", "prototype"])

@@ -12,7 +12,13 @@ import { useTranslations } from "next-intl";
 import { usePermissions } from "@/hooks";
 import { useRecentProjectFlows } from "@/hooks/use-project-flow";
 import { useProjects } from "@/hooks/use-projects";
-import { milestoneHref, nextMilestone, pendingSignoffs, statusFor } from "@/lib/project-flow-items";
+import {
+  milestoneHref,
+  nextMilestone,
+  pendingSignoffs,
+  signoffHref,
+  statusFor,
+} from "@/lib/project-flow-items";
 import { ROUTES } from "@/lib/constants";
 import { useAuthStore } from "@/stores";
 import { Perm } from "@/types/permissions";
@@ -57,7 +63,7 @@ export function EmployeeWorkbench() {
           version: first.item.version,
         }),
         stage: first.node.key,
-        href: milestoneHref(first.project.id, first.node.key, first.item.id),
+        href: signoffHref(first.project.id, first.node, first.item.id),
         label: t("reviewPriority"),
       }
     : next?.node
@@ -131,7 +137,7 @@ export function EmployeeWorkbench() {
                 <Link
                   key={item.id}
                   className={styles.row}
-                  href={milestoneHref(project.id, node.key, item.id)}
+                  href={signoffHref(project.id, node, item.id)}
                 >
                   <span className={styles.rowCopy}>
                     <strong>{project.name}</strong>

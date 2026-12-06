@@ -20,7 +20,9 @@ export function CandidateReference({
 }) {
   const t = useTranslations("projects.production");
   if (!version.reference_url) return null;
-  const url = URL.canParse(version.reference_url) ? new URL(version.reference_url) : null;
+  const url = URL.canParse(version.reference_url, "https://project.invalid")
+    ? new URL(version.reference_url, "https://project.invalid")
+    : null;
   const path = url?.searchParams.get("path");
   if (
     version.kind === "playable" &&
@@ -28,7 +30,18 @@ export function CandidateReference({
     path &&
     /^prototype-[a-f0-9]{64}\.zip$/.test(path)
   ) {
-    return <PlayableDownload projectId={projectId} path={path} />;
+    return (
+      <ProjectArchiveDownload projectId={projectId} path={path} label={t("openPlayableZip")} />
+    );
+  }
+  if (
+    version.kind === "build" &&
+    version.source === "workbench" &&
+    url?.pathname === `/api/projects/${projectId}/files/raw` &&
+    path &&
+    /^workbench-builds\/agenticos-[a-f0-9-]{32,36}\/[a-f0-9]{64}\.zip$/.test(path)
+  ) {
+    return <ProjectArchiveDownload projectId={projectId} path={path} label={t("openBuildZip")} />;
   }
   return (
     <a
@@ -42,15 +55,22 @@ export function CandidateReference({
   );
 }
 
-function PlayableDownload({ projectId, path }: { projectId: string; path: string }) {
-  const t = useTranslations("projects.production");
+function ProjectArchiveDownload({
+  projectId,
+  path,
+  label,
+}: {
+  projectId: string;
+  path: string;
+  label: string;
+}) {
   const { download, error } = useFileActions(
     workspaceFileAccess({ kind: "project", id: projectId }, path),
   );
   return (
     <div>
       <Button variant="link" size="sm" className="h-auto p-0" onClick={download}>
-        {t("openPlayableZip")}
+        {label}
       </Button>
       {error && (
         <p className="text-destructive mt-1 text-xs" role="alert">
@@ -71,6 +91,7 @@ type Props = {
   onSelectKind: (kind: string) => void;
   sourceId: string | null;
   playableId?: string;
+  buildTaskId?: string;
 };
 
 export function RegisterDelivery({
@@ -83,6 +104,7 @@ export function RegisterDelivery({
   onSelectKind,
   onSaved,
   playableId,
+  buildTaskId,
 }: Props) {
   const t = useTranslations("projects.production");
   const [label, setLabel] = useState("");
@@ -94,7 +116,15 @@ export function RegisterDelivery({
   const fields = inputFields(node, nodes, legacy).map((field) =>
     playableId && field.key === "prototype/playable"
       ? { ...field, versions: field.versions.filter((version) => version.id === playableId) }
-      : field,
+      : buildTaskId && field.stage === "production"
+        ? {
+            ...field,
+            versions: field.versions.filter(
+              (version) =>
+                version.source === "workbench" && version.external_task_id === buildTaskId,
+            ),
+          }
+        : field,
   );
   const selectedInputs = Object.fromEntries(
     fields.map((field) => {
@@ -104,7 +134,9 @@ export function RegisterDelivery({
       }
       return [
         field.key,
-        playableId && field.versions.length === 1 ? (field.versions[0]?.id ?? "") : "",
+        (playableId || buildTaskId) && field.versions.length === 1
+          ? (field.versions[0]?.id ?? "")
+          : "",
       ];
     }),
   );
@@ -178,6 +210,7 @@ export function RegisterDelivery({
         const source = nodes.find((n) => n.key === key)!;
         if (
           (playableId && key === "prototype") ||
+          (buildTaskId && key === "production") ||
           !source.deliverables.some((v) => v.legacy_whole_node && signed(v)) ||
           !source.required_outputs.every((k) =>
             source.deliverables.some((v) => !v.legacy_whole_node && v.kind === k && signed(v)),
@@ -209,7 +242,10 @@ export function RegisterDelivery({
             className="bg-background mt-1 w-full rounded-md border p-2"
             required
             value={selectedInputs[f.key] ?? ""}
-            disabled={!!playableId && f.key === "prototype/playable"}
+            disabled={
+              (!!playableId && f.key === "prototype/playable") ||
+              (!!buildTaskId && f.stage === "production")
+            }
             onChange={(e) => setInputs({ ...inputs, [f.key]: e.target.value })}
           >
             <option value="">{t("chooseInput")}</option>

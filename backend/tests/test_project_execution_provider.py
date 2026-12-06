@@ -2,12 +2,14 @@
 
 import os
 import unittest
+from hashlib import sha256
 from unittest.mock import patch
 from uuid import uuid4
 
 import httpx
 
-from app.schemas.project_flow import ExecutionRecord
+from app.core.exceptions import ExternalServiceError
+from app.schemas.project_flow import ExecutionRecord, WebBuildReceipt
 from app.services.project_execution_provider import (
     ExecutionProvider,
     ProviderSettings,
@@ -20,6 +22,37 @@ from app.services.project_execution_provider import (
 
 
 class ProjectBuildReceiptTest(unittest.IsolatedAsyncioTestCase):
+    async def test_build_download_rejects_zip_that_differs_from_receipt(self) -> None:
+        archive = b"workbench build"
+        receipt = WebBuildReceipt(
+            target="web",
+            task="agenticos-test",
+            prototype_sha256="a" * 64,
+            build_sha256=sha256(archive).hexdigest(),
+            signed_versions={},
+        )
+        endpoint = "https://workbench.example"
+        provider = ExecutionProvider(ProviderSettings.model_validate({"endpoint": endpoint}), None)
+
+        def download(request: httpx.Request) -> httpx.Response:
+            self.assertEqual(
+                request.url.path, "/api/tasks/agenticos-test/artifacts/artifacts/web-release.zip"
+            )
+            return httpx.Response(200, content=archive)
+
+        with patch.object(
+            provider,
+            "_client",
+            new=lambda: httpx.AsyncClient(
+                base_url=endpoint, transport=httpx.MockTransport(download)
+            ),
+        ):
+            self.assertEqual(await provider.web_build_bytes(receipt), archive)
+            with self.assertRaises(ExternalServiceError):
+                await provider.web_build_bytes(
+                    receipt.model_copy(update={"build_sha256": "b" * 64})
+                )
+
     async def test_receipt_must_match_the_signed_archive(self) -> None:
         ids = {"review/gameplay_review": uuid4()}
         execution = ExecutionRecord(

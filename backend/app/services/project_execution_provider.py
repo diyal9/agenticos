@@ -3,6 +3,7 @@
 import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from hashlib import sha256
 from typing import Literal
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -10,6 +11,7 @@ from uuid import UUID
 import httpx
 from pydantic import BaseModel, Field, HttpUrl, ValidationError
 
+from app.core.config import settings
 from app.core.exceptions import ExternalServiceError
 from app.schemas.project_flow import (
     ExecutionAttention,
@@ -266,6 +268,30 @@ class ExecutionProvider:
         ):
             return receipt
         return None
+
+    async def web_build_bytes(self, receipt: WebBuildReceipt) -> bytes:
+        """Fetch the exact build verified by the receipt within the project's upload limit."""
+        path = f"api/tasks/{receipt.task}/artifacts/artifacts/web-release.zip"
+        limit = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+        data = bytearray()
+        try:
+            async with self._client() as client, client.stream("GET", path) as response:
+                response.raise_for_status()
+                async for chunk in response.aiter_bytes():
+                    if len(data) + len(chunk) > limit:
+                        raise ExternalServiceError(
+                            message="The Workbench build exceeds the project file limit", details={}
+                        )
+                    data.extend(chunk)
+        except httpx.HTTPError as exc:
+            raise ExternalServiceError(
+                message="Workbench could not deliver the build ZIP", details={}
+            ) from exc
+        if sha256(data).hexdigest() != receipt.build_sha256:
+            raise ExternalServiceError(
+                message="The Workbench build ZIP does not match its receipt", details={}
+            )
+        return bytes(data)
 
 
 def workbench_state(detail: WorkbenchDetail) -> str:

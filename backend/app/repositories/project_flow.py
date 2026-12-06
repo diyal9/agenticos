@@ -108,13 +108,14 @@ async def create_deliverable(
     created_by_user_id: UUID,
     source_message_id: UUID | None,
     summary: str | None,
+    source: str | None = None,
 ) -> DeliverableVersion:
     row = DeliverableVersion(
         organization_id=organization_id,
         node_id=node.id,
         kind=kind,
         version=version,
-        source="discussion" if source_message_id else "manual",
+        source=source or ("discussion" if source_message_id else "manual"),
         source_message_id=source_message_id,
         summary=summary,
         reference_url=reference_url,

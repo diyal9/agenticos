@@ -24,6 +24,11 @@ class ReviewDecisionCreate(BaseSchema):
     expected_node_revision: int = Field(ge=0)
 
 
+class BuildSignoffCreate(BaseSchema):
+    build_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_node_revision: int = Field(ge=0)
+
+
 class ReviewDecisionRead(BaseSchema):
     id: UUID
     deliverable_id: UUID
@@ -63,6 +68,13 @@ class DeliverableVersionRead(BaseSchema):
     decisions: list[ReviewDecisionRead] = Field(default_factory=list)
 
 
+class PendingBuildRead(BaseSchema):
+    execution_id: str
+    version: str
+    build_sha256: str
+    created_at: datetime
+
+
 class FlowNodeRead(BaseSchema):
     id: UUID
     key: str
@@ -71,8 +83,10 @@ class FlowNodeRead(BaseSchema):
     conversation_id: UUID | None = None
     required_outputs: tuple[str, ...] = ()
     owner_user_id: UUID | None
+    owner_name: str | None = None
     revision: int
     deliverables: list[DeliverableVersionRead] = Field(default_factory=list)
+    pending_build: PendingBuildRead | None = None
 
 
 class ProjectFlowRead(BaseSchema):

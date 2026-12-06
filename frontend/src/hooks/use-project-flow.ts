@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/api-error";
 import {
   projectFlowApi,
+  type BuildSignoff,
   type DecisionCreate,
   type DeliverableCreate,
   type ExecutionStart,
@@ -67,9 +68,7 @@ export function useProjectSignoffs(enabled: boolean) {
     enabled: enabled && !!userId,
   });
   const editable = enabled && userId ? (projects.data ?? []) : [];
-  const flows = useQueries({
-    queries: editable.map(({ id }) => ({ ...flowQuery(id), refetchInterval: false })),
-  });
+  const flows = useQueries({ queries: editable.map(({ id }) => flowQuery(id)) });
   const items = editable
     .flatMap((project, index) =>
       pendingSignoffs(flows[index]?.data?.nodes ?? [], userId, project.owner_user_id).map(
@@ -133,5 +132,11 @@ export function useProjectFlow(projectId: string) {
     onSuccess: save,
     onError,
   });
-  return { ...query, initialize, openDiscussion, addDeliverable, decide };
+  const signoffBuild = useMutation({
+    mutationFn: ({ executionId, data }: { executionId: string; data: BuildSignoff }) =>
+      projectFlowApi.signoffBuild(projectId, executionId, data),
+    onSuccess: save,
+    onError,
+  });
+  return { ...query, initialize, openDiscussion, addDeliverable, decide, signoffBuild };
 }

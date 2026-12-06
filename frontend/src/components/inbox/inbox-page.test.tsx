@@ -8,6 +8,7 @@ import type { ToolApproval } from "@/types/runs";
 import type { Suggestion } from "@/lib/suggestions-api";
 import type { WaitingChatQuestion } from "@/lib/chat-questions-api";
 import type { useProjectSignoffs } from "@/hooks/use-project-flow";
+import { pendingSignoffs } from "@/lib/project-flow-items";
 import { trackingProject } from "@/test-utils/project-tracking";
 import { Perm } from "@/types/permissions";
 
@@ -86,6 +87,41 @@ it("links an assigned project sign-off to the exact playable version", () => {
   expect(screen.getByRole("link", { name: /Ball Duel · V3/ })).toHaveAttribute(
     "href",
     "/projects/game-a?tab=production&node=prototype&version=playable-older",
+  );
+});
+
+it("opens the pending Workbench build directly rather than a generic milestone", () => {
+  const project = {
+    ...trackingProject,
+    id: "project-a",
+    name: "Ball Duel",
+    owner_user_id: "owner",
+  };
+  const node = {
+    id: "production",
+    key: "production",
+    revision: 1,
+    required_inputs: [],
+    conversation_id: null,
+    required_outputs: ["handoff", "work_order", "build"],
+    deliverables: [],
+    pending_build: {
+      execution_id: "agenticos-release-2",
+      version: "Web-abcd-1234",
+      build_sha256: "a".repeat(64),
+      created_at: "2026-12-07T01:00:00Z",
+    },
+  };
+  expect(pendingSignoffs([node], "another-user", "owner")).toEqual([]);
+  state.canViewProjects = true;
+  signoffs.items = pendingSignoffs([node], "owner", "owner").map((entry) => ({
+    ...entry,
+    project,
+  }));
+  render(<InboxPage />);
+  expect(screen.getByRole("link", { name: /Ball Duel · Web-abcd-1234/ })).toHaveAttribute(
+    "href",
+    "/projects/project-a?tab=production&node=production&build=agenticos-release-2",
   );
 });
 

@@ -22,7 +22,10 @@ export function MilestoneExecution({
   canStart,
   blocked,
   playableId = null,
+  buildId = null,
   milestoneOwner = null,
+  onSignoff,
+  signoffPending = false,
   readDiscussionDraft,
   onViewOutput,
 }: {
@@ -31,7 +34,10 @@ export function MilestoneExecution({
   canStart: boolean;
   blocked: boolean;
   playableId?: string | null;
+  buildId?: string | null;
   milestoneOwner?: "self" | "owner" | null;
+  onSignoff?: () => void;
+  signoffPending?: boolean;
   readDiscussionDraft?: () => string;
   onViewOutput?: (taskId: string) => void;
 }) {
@@ -46,12 +52,14 @@ export function MilestoneExecution({
   const locked = playableId !== null;
   const fields = playableId ? handoffFields(parsed, playableId) : parsed;
   const runs = (query.data?.runs ?? []).filter(
-    (run) => !locked || playableForRun(flow.nodes, run.input_versions)?.id === playableId,
+    (run) =>
+      (!buildId || run.id === buildId) &&
+      (!locked || playableForRun(flow.nodes, run.input_versions)?.id === playableId),
   );
   const missingHandoff = locked && (!pinned || fields.some((field) => !field.versions.length));
   const activeHandoff =
     node.key === "production" && activeWorkbenchStatuses.has(runs[0]?.status ?? "");
-  const ready = canStart && !blocked && !missingHandoff && !activeHandoff;
+  const ready = canStart && !blocked && !missingHandoff && !activeHandoff && !buildId;
   const editing = ready && (formOpen ?? (locked && runs.length === 0));
   const objective =
     draftObjective ?? (pinned ? t("execution.handoffObjective", { version: pinned.version }) : "");
@@ -102,6 +110,11 @@ export function MilestoneExecution({
       {pinned && (
         <p className="text-sm font-medium">
           {t("execution.handoffPlayable", { version: pinned.version })}
+        </p>
+      )}
+      {buildId && !runs.length && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {t("execution.buildUnavailable")}
         </p>
       )}
       {locked && runs.length === 0 && canStart && (blocked || missingHandoff) && (
@@ -214,23 +227,33 @@ export function MilestoneExecution({
           </div>
         </form>
       )}
-      {runs.map((run, index) => (
-        <MilestoneExecutionRun
-          key={run.id}
-          run={run}
-          workbench={node.key === "production"}
-          current={index === 0}
-          playableVersion={
-            pinned ? undefined : playableForRun(flow.nodes, run.input_versions)?.version
-          }
-          milestoneOwner={milestoneOwner}
-          onViewOutput={
-            node.deliverables.some((item) => item.external_task_id === run.external_id)
-              ? onViewOutput
-              : undefined
-          }
-        />
-      ))}
+      {runs.map((run, index) => {
+        const pending = node.pending_build;
+        const signoff =
+          onSignoff &&
+          pending?.execution_id === run.id &&
+          pending.build_sha256 === run.build_receipt?.build_sha256
+            ? { version: pending.version, onSignoff, pending: signoffPending }
+            : undefined;
+        return (
+          <MilestoneExecutionRun
+            key={run.id}
+            run={run}
+            workbench={node.key === "production"}
+            current={index === 0}
+            playableVersion={
+              pinned ? undefined : playableForRun(flow.nodes, run.input_versions)?.version
+            }
+            milestoneOwner={milestoneOwner}
+            signoff={signoff}
+            onViewOutput={
+              node.deliverables.some((item) => item.external_task_id === run.external_id)
+                ? onViewOutput
+                : undefined
+            }
+          />
+        );
+      })}
       {query.isError && (
         <p role="alert" className="text-sm">
           {t("execution.readFailed")}

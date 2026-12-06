@@ -7,6 +7,12 @@ export function milestoneHref(projectId: string, node: string, version?: string)
   return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
 }
 
+export function signoffHref(projectId: string, node: FlowNode, itemId: string) {
+  return node.pending_build?.execution_id === itemId
+    ? `${milestoneHref(projectId, node.key)}&build=${encodeURIComponent(itemId)}`
+    : milestoneHref(projectId, node.key, itemId);
+}
+
 export function signoffFor(item: DeliverableVersion): ReviewDecision["dimension"] {
   if (!item.legacy_whole_node) {
     if (item.kind === "gameplay_review") return "gameplay";
@@ -59,6 +65,27 @@ export function pendingSignoffs(
       (node.owner_user_id ?? projectOwner) !== userId ||
       node.required_inputs.some(
         (key) => !nodes.some((source) => source.key === key && complete(source)),
+      )
+    )
+      return [];
+    if (node.pending_build) {
+      return [
+        {
+          node,
+          item: {
+            id: node.pending_build.execution_id,
+            kind: "build",
+            version: node.pending_build.version,
+            created_at: node.pending_build.created_at,
+            legacy_whole_node: false,
+          },
+        },
+      ];
+    }
+    if (
+      node.key === "production" &&
+      node.deliverables.some(
+        (item) => item.kind === "build" && item.source === "workbench" && signed(item),
       )
     )
       return [];

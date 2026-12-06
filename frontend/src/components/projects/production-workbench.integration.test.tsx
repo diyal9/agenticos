@@ -26,12 +26,12 @@ const controls = vi.hoisted(() => ({
   initialize: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(`node=${activeNode.key}`),
+  useSearchParams: () => new URLSearchParams(`node=${activeNode.key}${buildQuery}`),
 }));
 vi.mock("./flow-node-chat", () => ({ FlowNodeChat: () => null }));
 vi.mock("@/hooks/use-project-flow", () => ({
   useProjectFlow: () => ({
-    data: configured ? { nodes: [activeNode] } : null,
+    data: configured ? { nodes: [...upstreamNodes, activeNode] } : null,
     initialize: { mutate: controls.initialize },
     openDiscussion: { mutate: controls.open },
     decide: { mutate: controls.decide },
@@ -66,11 +66,15 @@ const review: FlowNode = {
   deliverables: [art],
 };
 let activeNode = review;
+let upstreamNodes: FlowNode[] = [];
+let buildQuery = "";
 let configured = true;
 let runs: ExecutionView[] = [];
 beforeEach(() => {
   vi.clearAllMocks();
   activeNode = review;
+  upstreamNodes = [];
+  buildQuery = "";
   configured = true;
   runs = [];
 });
@@ -183,6 +187,121 @@ it("updates the next handler in place when Workbench completes the adjusted step
     "Review the development deliverables for this milestone.",
   );
   expect(screen.getByRole("heading", { name: "Web build receipt" })).toBeVisible();
+});
+
+it("shows a single sign-off for the exact build opened from the inbox", async () => {
+  const onSignoff = vi.fn();
+  const build_sha256 = "a".repeat(64);
+  const build: ExecutionView = {
+    id: "release-2",
+    external_id: "release-2",
+    objective: "Selected Workbench build",
+    input_versions: {},
+    status: "finished",
+    checked_at: null,
+    url: null,
+    build_receipt: { target: "web", build_sha256, prototype_sha256: "b".repeat(64) },
+    steps: [],
+  };
+  runs = [{ ...build, id: "release-1", objective: "Other build" }, build];
+  const node = {
+    ...review,
+    key: "production",
+    pending_build: {
+      execution_id: build.id,
+      version: "Web-latest",
+      build_sha256,
+      created_at: art.created_at,
+    },
+  };
+  render(
+    <MilestoneExecution
+      node={node}
+      flow={{
+        id: "flow",
+        project_id: "project",
+        nodes: [node],
+        template_key: "mobile-game",
+        template_version: 1,
+      }}
+      canStart
+      blocked={false}
+      buildId={build.id}
+      onSignoff={onSignoff}
+    />,
+  );
+  expect(screen.queryByText("Other build")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Hand off to Workbench" })).toBeNull();
+  expect(screen.getByText("Web-latest")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Sign off and open device testing" }));
+  expect(onSignoff).toHaveBeenCalledOnce();
+});
+
+it("keeps historical outputs out of the focused build's output panel", () => {
+  const build_sha256 = "a".repeat(64);
+  buildQuery = "&build=release-2";
+  activeNode = {
+    ...review,
+    key: "production",
+    required_outputs: ["build"],
+    deliverables: [{ ...art, kind: "build", summary: "Unrelated older build" }],
+    pending_build: {
+      execution_id: "release-2",
+      version: "Web-latest",
+      build_sha256,
+      created_at: art.created_at,
+    },
+  };
+  render(<ProductionWorkbench project={{ ...trackingProject, can_use: true }} />);
+  expect(screen.getByText("Pending sign-off · Web-latest")).toBeVisible();
+  expect(screen.queryByText("Unrelated older build")).toBeNull();
+});
+
+it("keeps device delivery registration available with the signed inputs pinned", async () => {
+  const outputs = ["handoff", "work_order", "build"];
+  upstreamNodes = [
+    {
+      ...review,
+      key: "production",
+      required_outputs: outputs,
+      deliverables: outputs.map((kind) => ({
+        ...art,
+        id: kind,
+        kind,
+        version: "Web-signed",
+        source: "workbench",
+        external_task_id: "run-a",
+        decisions: [
+          {
+            id: "decision-" + kind,
+            dimension: "overall",
+            verdict: "accepted",
+            note: "",
+            reviewer_user_id: "owner",
+            created_at: art.created_at,
+          },
+        ],
+      })),
+    },
+  ];
+  activeNode = {
+    ...review,
+    id: "device",
+    key: "device",
+    required_inputs: ["production"],
+    required_outputs: ["install_package", "device_report"],
+    owner_name: "Test Owner",
+    deliverables: [],
+  };
+  render(<ProductionWorkbench project={{ ...trackingProject, can_use: true }} />);
+  expect(screen.getByText(/Next handler: Test Owner/)).toBeVisible();
+  const register = screen.getByRole("button", { name: "Register candidate version" });
+  expect(register.className).not.toMatch(/mobileRegister/);
+  await userEvent.click(register);
+  const frozen = screen
+    .getAllByRole<HTMLSelectElement>("combobox")
+    .filter((field) => field.disabled);
+  expect(frozen.map((field) => field.value)).toEqual(outputs);
 });
 
 it("keeps the checklist readable and all write actions hidden for a project viewer", () => {

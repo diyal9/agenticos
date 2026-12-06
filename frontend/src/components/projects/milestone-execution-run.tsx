@@ -12,6 +12,7 @@ export function MilestoneExecutionRun({
   playableVersion,
   milestoneOwner,
   onViewOutput,
+  signoff,
 }: {
   run: ExecutionView;
   workbench: boolean;
@@ -19,6 +20,7 @@ export function MilestoneExecutionRun({
   playableVersion?: string;
   milestoneOwner: MilestoneOwner;
   onViewOutput?: (taskId: string) => void;
+  signoff?: { version: string; onSignoff: () => void; pending: boolean };
 }) {
   const t = useTranslations("projects.production.execution");
   const format = useFormatter();
@@ -39,7 +41,7 @@ export function MilestoneExecutionRun({
       next = attention.map(({ step_id, kind }) =>
         t(`next.${kind}`, { step: stepTitles.get(step_id) ?? step_id }),
       );
-    } else if (run.build_receipt && current && milestoneOwner) {
+    } else if (run.build_receipt && current && milestoneOwner && !signoff) {
       next = [t(`next.${milestoneOwner}`)];
     } else if (
       ["completed", "finished"].includes(run.status) &&
@@ -76,6 +78,32 @@ export function MilestoneExecutionRun({
           ))}
         </div>
       )}
+      {run.build_receipt && (
+        <div className="border-border mt-2 space-y-1 border-t pt-2 text-xs">
+          <h5 className="text-sm font-semibold">{t("buildReceipt")}</h5>
+          {signoff && <p className="text-sm font-medium">{signoff.version}</p>}
+          <p className="text-muted-foreground">{t("verifiedPlayable")}</p>
+          <details>
+            <summary className="cursor-pointer">{t("receiptDetails")}</summary>
+            <p className="mt-1 break-all">
+              {t("prototypeDigest", { hash: run.build_receipt.prototype_sha256 })}
+            </p>
+            <p className="break-all">
+              {t("buildDigest", { hash: run.build_receipt.build_sha256 })}
+            </p>
+          </details>
+          {signoff && (
+            <Button
+              size="sm"
+              className="mt-2"
+              disabled={signoff.pending}
+              onClick={signoff.onSignoff}
+            >
+              {t(signoff.pending ? "signingBuild" : "signBuild")}
+            </Button>
+          )}
+        </div>
+      )}
       {run.steps.length > 0 && (
         <ol aria-label={t("steps")} className="divide-border mt-2 divide-y text-sm">
           {run.steps.map((step) => {
@@ -96,21 +124,6 @@ export function MilestoneExecutionRun({
             );
           })}
         </ol>
-      )}
-      {run.build_receipt && (
-        <div className="border-border mt-2 space-y-1 border-t pt-2 text-xs">
-          <h5 className="text-sm font-semibold">{t("buildReceipt")}</h5>
-          <p className="text-muted-foreground">{t("verifiedPlayable")}</p>
-          <details>
-            <summary className="cursor-pointer">{t("receiptDetails")}</summary>
-            <p className="mt-1 break-all">
-              {t("prototypeDigest", { hash: run.build_receipt.prototype_sha256 })}
-            </p>
-            <p className="break-all">
-              {t("buildDigest", { hash: run.build_receipt.build_sha256 })}
-            </p>
-          </details>
-        </div>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
         {onViewOutput && (
