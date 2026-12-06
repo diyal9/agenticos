@@ -14,6 +14,7 @@ just another client" true rather than aspirational.
 import json
 import logging
 from collections.abc import Callable, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from functools import partial
@@ -929,7 +930,10 @@ def _output_type(schema: dict[str, Any] | None) -> OutputSpec[AgentOutput]:
         return [str, DeferredToolRequests]
     return [
         ToolOutput(
-            StructuredDict(schema, name="answer", description="The answer, in the shape asked for"),
+            # StructuredDict annotates its input. The admitted schema also binds approval replay.
+            StructuredDict(
+                deepcopy(schema), name="answer", description="The answer, in the shape asked for"
+            ),
             strict=None if _grammar_expresses(schema) else False,
         ),
         DeferredToolRequests,

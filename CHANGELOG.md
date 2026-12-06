@@ -45,6 +45,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Structured-output agents can resume after approval with their original output
+  schema and destination checks intact.
 - The Chinese deployment console explains live health checks and queue statistics,
   and the agent Evals tab clarifies how to run and automate evaluations.
 - Chinese dashboard titles, descriptions and empty states now explain the
