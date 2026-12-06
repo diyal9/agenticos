@@ -108,6 +108,15 @@ beforeEach(() => {
 });
 
 describe("the workflows list", () => {
+  it("offers a separate action only for manually runnable published workflows", async () => {
+    serve([...WORKFLOWS, { ...workflow("Chat only", "published"), live_trigger: "trigger.chat" }]);
+    render(<WorkflowsPage />, { wrapper });
+    const run = await screen.findByRole("link", { name: "Run the published version of Live" });
+    expect(run).toHaveAttribute("href", "/workflows/Live-id/runs?start=published");
+    expect(screen.getAllByRole("link", { name: /Run the published version/ })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Open Chat only" })).toBeInTheDocument();
+  });
+
   it("shows a load failure with retry instead of an empty catalog", async () => {
     vi.mocked(apiClient.get).mockRejectedValue(new Error("network unavailable"));
     render(<WorkflowsPage />, { wrapper });

@@ -40,8 +40,19 @@ export function MilestoneExecution({
   const statusLabel = (status: string) =>
     t.has(`execution.states.${status}`) ? t(`execution.states.${status}`) : status;
 
-  if (!query.data?.enabled)
-    return query.isError ? <p role="alert">{t("execution.readFailed")}</p> : null;
+  if (!query.data?.enabled) {
+    if (query.isError)
+      return (
+        <p role="alert" className="text-sm">
+          {t("execution.readFailed")}
+        </p>
+      );
+    return (
+      <p className="text-muted-foreground text-sm" role="status">
+        {t(query.isPending ? "execution.loading" : "execution.notConfigured")}
+      </p>
+    );
+  }
 
   return (
     <section className="space-y-3 rounded-lg border p-3" aria-label={t("execution.title")}>

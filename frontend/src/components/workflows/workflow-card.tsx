@@ -18,12 +18,14 @@ import {
   Copy,
   Lock,
   MoreHorizontal,
+  Play,
   Trash2,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
+  Button,
   ConfirmDialog,
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +49,7 @@ export function WorkflowCard({
   workflow,
   canCreate,
   canEdit,
+  canRunLive = false,
   busy,
   onDuplicate,
   onArchive,
@@ -57,6 +60,7 @@ export function WorkflowCard({
   canCreate: boolean;
   /** Whether the member's role edits workflows: the menu to archive, restore or delete. */
   canEdit: boolean;
+  canRunLive?: boolean;
   busy?: boolean;
   onDuplicate: () => void;
   onArchive: () => void;
@@ -104,6 +108,19 @@ export function WorkflowCard({
         <ResourceCardDescription className="pointer-events-none">
           {workflow.description || t("cardNoDescription")}
         </ResourceCardDescription>
+        {canRunLive && (
+          <div className="pointer-events-none relative z-10 flex pt-1">
+            <Button asChild size="sm" variant="secondary" className="pointer-events-auto gap-1.5">
+              <Link
+                href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
+                aria-label={t("runPublishedNamed", { name: workflow.name })}
+              >
+                <Play className="size-3.5" aria-hidden />
+                {t("runPublished")}
+              </Link>
+            </Button>
+          </div>
+        )}
         <ResourceCardFooter className="pointer-events-none justify-between">
           <span className="text-muted-foreground pointer-events-none inline-flex shrink-0 items-center gap-1.5 text-xs">
             <span

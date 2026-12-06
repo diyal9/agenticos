@@ -36,6 +36,21 @@ export function EmployeeWorkbench() {
   );
   const pendingFlows = flows.some((flow) => flow.isPending);
   const failedFlows = flows.filter((flow) => flow.isError);
+  const next = recent.flatMap((project, index) => {
+    const nodes = flows[index]?.data?.nodes ?? [];
+    const node = nextMilestone(nodes);
+    return node && !["blocked", "accepted"].includes(statusFor(node, nodes))
+      ? [{ project, node }]
+      : [];
+  })[0];
+  const primary = next
+    ? {
+        href: `${ROUTES.PROJECT_DETAIL(next.project.id)}?tab=production&node=${next.node.key}`,
+        label: t("resumeWorkflow"),
+      }
+    : can(Perm.workflowsView)
+      ? { href: ROUTES.WORKFLOWS, label: t("openWorkflows") }
+      : null;
 
   return (
     <section
@@ -47,11 +62,12 @@ export function EmployeeWorkbench() {
           <h2 className="text-xl font-semibold tracking-tight">{t("employeeTitle")}</h2>
           <p className="text-muted-foreground mt-1 text-sm">{t("employeeIntro")}</p>
         </div>
-        {can(Perm.agentsRun) && (
+        {primary && (
           <Button asChild>
-            <Link href="/chat?new=workspace">
-              <MessageSquarePlus aria-hidden />
-              {t("newChat")}
+            <Link href={primary.href}>
+              <Workflow aria-hidden />
+              {primary.label}
+              <ArrowRight aria-hidden />
             </Link>
           </Button>
         )}
@@ -140,11 +156,19 @@ export function EmployeeWorkbench() {
             </Link>
           </Button>
         )}
-        {can(Perm.workflowsView) && (
+        {can(Perm.workflowsView) && primary?.href !== ROUTES.WORKFLOWS && (
           <Button variant="outline" asChild>
             <Link href={ROUTES.WORKFLOWS}>
               <Workflow aria-hidden />
               {t("openWorkflows")}
+            </Link>
+          </Button>
+        )}
+        {can(Perm.agentsRun) && (
+          <Button variant={primary ? "ghost" : "default"} asChild>
+            <Link href={`${ROUTES.CHAT}?new=workspace`}>
+              <MessageSquarePlus aria-hidden />
+              {t("newChat")}
             </Link>
           </Button>
         )}

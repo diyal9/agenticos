@@ -19,6 +19,7 @@ import {
 } from "@/hooks";
 import type { ChatTesting, SteerDraft } from "@/hooks/use-chat";
 import { AgentPicker, isChattable } from "./agent-picker";
+import { ChatWorkflowPicker } from "./chat-workflow-picker";
 import { ChatApprovalSelector } from "./chat-approval-selector";
 import { useSavedChatControls } from "@/hooks/use-saved-chat-controls";
 import { ChatControls } from "./chat-controls";
@@ -2029,7 +2030,10 @@ function ChatUIContent({
                               // consequential choice in the composer.
                               controlsSlot={
                                 <>
-                                  {!agentFixed && <AgentPicker allowWorkflows={!isEmbedded} />}
+                                  {!agentFixed && (
+                                    <AgentPicker allowWorkflows={!mainChat && !isEmbedded} />
+                                  )}
+                                  {mainChat && !isEmbedded && <ChatWorkflowPicker />}
                                   {!mainChat && (
                                     <ChatApprovalSelector
                                       onChange={onApprovalModeChange}

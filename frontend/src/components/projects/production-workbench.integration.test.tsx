@@ -12,15 +12,26 @@ import {
 } from "@/lib/project-flow-items";
 import { ProductionWorkbench } from "./production-workbench";
 
-const controls = vi.hoisted(() => ({ open: vi.fn(), decide: vi.fn(), add: vi.fn() }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("node=review") }));
+const controls = vi.hoisted(() => ({
+  open: vi.fn(),
+  decide: vi.fn(),
+  add: vi.fn(),
+  start: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(`node=${activeNode.key}`),
+}));
 vi.mock("./flow-node-chat", () => ({ FlowNodeChat: () => null }));
 vi.mock("@/hooks/use-project-flow", () => ({
   useProjectFlow: () => ({
-    data: { nodes: [review] },
+    data: { nodes: [activeNode] },
     openDiscussion: { mutate: controls.open },
     decide: { mutate: controls.decide },
     addDeliverable: { mutate: controls.add },
+  }),
+  useProjectExecutions: () => ({
+    query: { data: { enabled: true, runs: [] } },
+    start: { mutate: controls.start },
   }),
 }));
 
@@ -46,7 +57,22 @@ const review: FlowNode = {
   required_outputs: ["gameplay_review", "art_review"],
   deliverables: [art],
 };
-beforeEach(() => vi.clearAllMocks());
+let activeNode = review;
+beforeEach(() => {
+  vi.clearAllMocks();
+  activeNode = review;
+});
+
+it("opens on discussion and asks for confirmation before starting an execution", async () => {
+  activeNode = { ...review, key: "prototype" };
+  const user = userEvent.setup();
+  render(<ProductionWorkbench project={{ ...trackingProject, can_use: true, can_edit: true }} />);
+  expect(screen.getByRole("tab", { name: "Discussion" })).toHaveAttribute("aria-selected", "true");
+  await user.click(screen.getByRole("tab", { name: "Execution" }));
+  expect(screen.getByRole("tab", { name: "Execution" })).toHaveAttribute("aria-selected", "true");
+  expect(controls.open).not.toHaveBeenCalled();
+  expect(controls.start).not.toHaveBeenCalled();
+});
 
 it("opens the first ready milestone and lists only eligible sign-offs for the responsible member", () => {
   const blocked = { ...review, key: "production", required_inputs: ["review"] };

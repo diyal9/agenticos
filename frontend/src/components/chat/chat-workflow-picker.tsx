@@ -1,0 +1,105 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Check, Workflow } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
+import { usePermissions, useWorkflows } from "@/hooks";
+import { ROUTES } from "@/lib/constants";
+import { useAgentSelectionStore } from "@/stores";
+import { Perm } from "@/types/permissions";
+import { isChattable } from "./agent-picker";
+
+export function ChatWorkflowPicker() {
+  const t = useTranslations("workspaceHome");
+  const { can } = usePermissions();
+  const enabled = can(Perm.workflowsRun);
+  const { workflows, isLoading, error, refetch } = useWorkflows({ enabled });
+  const selected = useAgentSelectionStore((state) => state.selectedWorkflowId);
+  const select = useAgentSelectionStore((state) => state.selectWorkflow);
+  const [open, setOpen] = useState(false);
+  if (!enabled) return null;
+
+  const choices = workflows.filter(isChattable);
+  const current = choices.find((workflow) => workflow.id === selected);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          size="sm"
+          variant={current ? "secondary" : "ghost"}
+          className="min-w-0 gap-1.5 px-2"
+          aria-label={t("chatWorkflowAction")}
+          title={current?.name ?? t("chatWorkflowAction")}
+        >
+          <Workflow className="size-4 shrink-0" aria-hidden />
+          <span className="max-w-28 truncate max-sm:hidden">
+            {current?.name ?? t("chatWorkflowShort")}
+          </span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-[min(21rem,calc(100vw-2rem))] space-y-3"
+        align="start"
+        side="top"
+      >
+        <div>
+          <h2 className="font-semibold">{t("chatWorkflowAction")}</h2>
+          <p className="text-muted-foreground mt-1 text-xs">{t("chatWorkflowHint")}</p>
+        </div>
+        {isLoading ? (
+          <p role="status" className="text-muted-foreground text-sm">
+            {t("chatWorkflowLoading")}
+          </p>
+        ) : error ? (
+          <Button size="sm" variant="outline" onClick={() => void refetch()}>
+            {t("chatWorkflowRetry")}
+          </Button>
+        ) : choices.length > 0 ? (
+          <div className="max-h-64 space-y-1 overflow-auto">
+            {choices.map((workflow) => (
+              <Button
+                key={workflow.id}
+                size="sm"
+                variant="ghost"
+                className="w-full justify-between"
+                onClick={() => {
+                  select(workflow.id);
+                  setOpen(false);
+                }}
+              >
+                <span className="truncate">{workflow.name}</span>
+                {current?.id === workflow.id && <Check aria-hidden />}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">{t("chatWorkflowEmpty")}</p>
+        )}
+        <div className="flex flex-wrap gap-2 border-t pt-2">
+          {current && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                select(null);
+                setOpen(false);
+              }}
+            >
+              {t("chatWorkflowClear")}
+            </Button>
+          )}
+          {can(Perm.workflowsView) && (
+            <Button asChild size="sm" variant="ghost">
+              <Link href={ROUTES.WORKFLOWS}>
+                {t("openWorkflows")}
+                <ArrowUpRight aria-hidden />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}

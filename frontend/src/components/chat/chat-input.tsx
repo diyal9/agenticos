@@ -1007,6 +1007,19 @@ export function ChatInput({
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
+      {workflowName && (
+        <div
+          className="border-primary/15 bg-primary/5 mb-2 rounded-lg border px-3 py-2 text-xs"
+          role="status"
+        >
+          <p className="text-foreground font-semibold">
+            {tWorkbench("workflowDestination", { name: workflowName })}
+          </p>
+          <p className="text-muted-foreground mt-0.5">
+            {tWorkbench(attachedFiles.length ? "chatWorkflowRemoveFiles" : "chatWorkflowNext")}
+          </p>
+        </div>
+      )}
       <FileDropOverlay
         active={isDragging}
         title={t("dropFilesAttach")}

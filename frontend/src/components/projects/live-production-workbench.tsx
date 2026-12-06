@@ -10,8 +10,9 @@ import {
   RotateCcw,
   MessageSquare,
   PackageCheck,
+  Play,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { FlowNodeChat } from "./flow-node-chat";
 import { MilestoneExecution } from "./milestone-execution";
 import { DeliveryReview, RegisterDelivery } from "./flow-delivery";
@@ -82,7 +83,7 @@ export function LiveProductionWorkbench({
   if (!node) return null;
   const done = flow.nodes.filter(complete).length;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pb-3">
       <header className="bg-card rounded-xl border p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">{t("workspaceTitle")}</h2>
@@ -113,7 +114,10 @@ export function LiveProductionWorkbench({
       <div className="grid min-h-0 items-start gap-3 lg:grid-cols-[minmax(10rem,.65fr)_minmax(0,1.8fr)_minmax(14rem,1fr)]">
         <nav
           aria-label={t("flow")}
-          className={cn("bg-card rounded-xl border p-3 lg:block", panel !== "flow" && "hidden")}
+          className={cn(
+            "bg-card rounded-xl border p-3 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-19rem)] lg:overflow-y-auto",
+            panel !== "flow" && "hidden",
+          )}
         >
           <h3 className="px-2 text-sm font-semibold">{t("flow")}</h3>
           <div className="my-3 flex flex-wrap gap-1">
@@ -150,11 +154,21 @@ export function LiveProductionWorkbench({
                   setPanel("work");
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-left text-sm",
-                  n.id === node.id ? "bg-primary/10 font-medium" : "hover:bg-muted",
+                  "flex w-full items-center gap-2 rounded-md border-s-2 border-transparent px-2 py-2.5 text-left text-sm transition-colors",
+                  n.id === node.id
+                    ? "border-s-primary bg-primary/8 font-semibold"
+                    : "hover:bg-muted",
                 )}
               >
-                <Icon aria-hidden className="size-4 shrink-0" />
+                <Icon
+                  aria-hidden
+                  className={cn(
+                    "size-4 shrink-0",
+                    status === "accepted" && "text-success",
+                    status === "blocked" && "text-muted-foreground",
+                    status === "returned" && "text-destructive",
+                  )}
+                />
                 <span className="flex-1">{t(`stages.${n.key}`)}</span>
                 <small className="text-muted-foreground">{t(`status.${status}`)}</small>
               </button>
@@ -203,6 +217,7 @@ function NodeWorkspace({
   const [registering, setRegistering] = useState(false);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
+  const [workTab, setWorkTab] = useState("discussion");
   const sidebar = useRef<HTMLElement>(null);
   const groupOf = (v: DeliverableVersion) => (v.legacy_whole_node ? "_legacy" : v.kind);
   const kinds = Array.from(new Set([...node.required_outputs, ...node.deliverables.map(groupOf)]));
@@ -245,6 +260,54 @@ function NodeWorkspace({
   const activity = node.deliverables
     .flatMap((v) => v.decisions.map((d) => ({ v, d })))
     .sort((a, b) => b.d.created_at.localeCompare(a.d.created_at));
+  const isExecutionNode = node.key === "prototype" || node.key === "production";
+  const nodeStatus = statusFor(node, flow.nodes);
+  const missingInput = missing[0];
+  const releasable = [
+    ...new Map(node.deliverables.map((item) => [groupOf(item), item])).values(),
+  ].find(
+    (item) =>
+      (item.legacy_whole_node || node.required_outputs.includes(item.kind)) &&
+      !node.deliverables.some((version) => groupOf(version) === groupOf(item) && signed(version)),
+  );
+  const nextNode = nextMilestone(flow.nodes.filter((entry) => !complete(entry)));
+  const nextAction = missingInput
+    ? {
+        label: t("viewRequiredInputs"),
+        detail: t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") }),
+        open: () => {
+          locate(missingInput);
+          setPanel("outputs");
+        },
+      }
+    : nodeStatus === "accepted" && nextNode
+      ? {
+          label: t("advanceMilestone"),
+          detail: t(`stages.${nextNode.key}`),
+          open: () => {
+            locate(nextNode.key);
+            setPanel("work");
+          },
+        }
+      : nodeStatus !== "accepted" && releasable
+        ? {
+            label: t("inspectCandidate"),
+            detail: `${label(groupOf(releasable))} · ${releasable.version}`,
+            open: () => openVersion(releasable),
+          }
+        : nodeStatus !== "accepted" && isExecutionNode
+          ? {
+              label: t("openMilestoneExecution"),
+              detail: t(`execution.${node.key}`),
+              open: () => setWorkTab("execution"),
+            }
+          : nodeStatus !== "accepted" && project.can_use
+            ? {
+                label: t("registerCandidate"),
+                detail: t("prepareDelivery"),
+                open: () => openForm(null),
+              }
+            : null;
   return (
     <>
       <section
@@ -256,116 +319,145 @@ function NodeWorkspace({
       >
         <div>
           <div className="text-muted-foreground text-xs">{project.name}</div>
-          <h3 className="mt-1 text-lg font-semibold">{t(`stages.${node.key}`)}</h3>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold tracking-tight">{t(`stages.${node.key}`)}</h3>
+            <span className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs">
+              {t(`status.${nodeStatus}`)}
+            </span>
+          </div>
           <p className="text-muted-foreground mt-1 text-sm">{t(`guidance.${node.key}`)}</p>
         </div>
-        {missing.length > 0 && (
-          <div className="bg-muted flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-xs">
-            <p>{t("blockedBy", { names: missing.map((k) => t(`stages.${k}`)).join("、") })}</p>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                locate(missing[0]!);
-                setPanel("outputs");
-              }}
+        {nextAction && (
+          <div className="border-primary/15 bg-primary/5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5">
+            <div>
+              <h4 className="text-xs font-semibold">{t("nextAction")}</h4>
+              <p className="text-muted-foreground mt-0.5 text-xs">{nextAction.detail}</p>
+            </div>
+            <Button size="sm" variant="secondary" onClick={nextAction.open}>
+              {nextAction.label}
+            </Button>
+          </div>
+        )}
+        <Tabs value={workTab} onValueChange={setWorkTab}>
+          {isExecutionNode && (
+            <TabsList aria-label={t("activityHeading")} className="mb-3 w-full justify-start">
+              <TabsTrigger value="discussion" className="gap-1.5">
+                <MessageSquare className="size-3.5" aria-hidden />
+                {t("discussionTab")}
+              </TabsTrigger>
+              <TabsTrigger value="execution" className="gap-1.5">
+                <Play className="size-3.5" aria-hidden />
+                {t("executionTab")}
+              </TabsTrigger>
+            </TabsList>
+          )}
+          {isExecutionNode && (
+            <TabsContent
+              value="execution"
+              forceMount
+              className="space-y-3 data-[state=inactive]:hidden"
             >
-              {t("viewRequiredInputs")}
-            </Button>
-          </div>
-        )}
-        {(node.key === "prototype" || node.key === "production") && (
-          <MilestoneExecution
-            node={node}
-            flow={flow}
-            canStart={node.key === "production" ? project.can_edit : project.can_use}
-            blocked={missing.length > 0}
-            readDiscussionDraft={draft.read}
-            onViewOutput={(taskId) => {
-              const output = node.deliverables.findLast((item) => item.external_task_id === taskId);
-              if (output) openVersion(output);
-            }}
-          />
-        )}
-        <h4 className="flex items-center gap-2 text-sm font-semibold">
-          <MessageSquare className="size-4" />
-          {t("continueDiscussion")}
-        </h4>
-        <p className="text-muted-foreground text-xs">{t("discussionHint")}</p>
-        {node.conversation_id ? (
-          <FlowNodeChat
-            node={node}
-            agentId={project.default_agent_id}
-            draft={draft}
-            canUse={project.can_use}
-            onRegister={openForm}
-            onPreview={openVersion}
-            target={target}
-          />
-        ) : (
-          <div className="bg-muted/40 rounded-lg border p-4">
-            <p className="text-muted-foreground text-sm">{t("firstMessage")}</p>
-            {project.can_use && (
-              <Button
-                size="sm"
-                className="mt-3"
-                disabled={actions.openDiscussion.isPending}
-                onClick={() =>
-                  actions.openDiscussion.mutate({
-                    nodeKey: node.key,
-                    title: t(`stages.${node.key}`),
-                  })
-                }
-              >
-                {t("startNodeChat")}
-              </Button>
+              <MilestoneExecution
+                node={node}
+                flow={flow}
+                canStart={node.key === "production" ? project.can_edit : project.can_use}
+                blocked={missing.length > 0}
+                readDiscussionDraft={draft.read}
+                onViewOutput={(taskId) => {
+                  const output = node.deliverables.findLast(
+                    (item) => item.external_task_id === taskId,
+                  );
+                  if (output) openVersion(output);
+                }}
+              />
+              <div className="border-t pt-3 text-sm">
+                <h4 className="font-medium">{t("professionalWorkspace")}</h4>
+                <p className="text-muted-foreground my-1 text-xs">
+                  {t(node.key === "prototype" ? "prototypeHint" : "workbenchHint")}
+                </p>
+                {taskUrl && (
+                  <Button asChild size="sm" className="mr-2">
+                    <a href={taskUrl} target="_blank" rel="noreferrer">
+                      {t(node.key === "prototype" ? "continuePrototype" : "continueEngineering")}
+                    </a>
+                  </Button>
+                )}
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=apps`}>
+                    {t("openApps")}
+                  </Link>
+                </Button>
+              </div>
+            </TabsContent>
+          )}
+          <TabsContent
+            value="discussion"
+            forceMount
+            className="space-y-3 data-[state=inactive]:hidden"
+          >
+            <h4 className="flex items-center gap-2 text-sm font-semibold">
+              <MessageSquare className="size-4" />
+              {t("continueDiscussion")}
+            </h4>
+            <p className="text-muted-foreground text-xs">{t("discussionHint")}</p>
+            {node.conversation_id ? (
+              <FlowNodeChat
+                node={node}
+                agentId={project.default_agent_id}
+                draft={draft}
+                canUse={project.can_use}
+                onRegister={openForm}
+                onPreview={openVersion}
+                target={target}
+              />
+            ) : (
+              <div className="bg-muted/40 rounded-lg border p-4">
+                <p className="text-muted-foreground text-sm">{t("firstMessage")}</p>
+                {project.can_use && (
+                  <Button
+                    size="sm"
+                    className="mt-3"
+                    disabled={actions.openDiscussion.isPending}
+                    onClick={() =>
+                      actions.openDiscussion.mutate({
+                        nodeKey: node.key,
+                        title: t(`stages.${node.key}`),
+                      })
+                    }
+                  >
+                    {t("startNodeChat")}
+                  </Button>
+                )}
+              </div>
             )}
-          </div>
-        )}
-        {activity.length > 0 && (
-          <details className="rounded-lg border p-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              {t("reviewLog", { count: activity.length })}
-            </summary>
-            {activity.map(({ v, d }) => (
-              <button
-                className="hover:bg-muted mt-2 block w-full rounded p-2 text-left text-xs"
-                key={d.id}
-                onClick={() => openVersion(v)}
-              >
-                <span className="font-medium">
-                  {label(groupOf(v))} · {v.version} · {t(`dimension.${d.dimension}`)} ·{" "}
-                  {t(`status.${d.verdict}`)}
-                </span>
-                {d.note && <span className="mt-1 block whitespace-pre-wrap">{d.note}</span>}
-              </button>
-            ))}
-          </details>
-        )}
-        {["production", "prototype"].includes(node.key) && (
-          <div className="border-t pt-3 text-sm">
-            <h4 className="font-medium">{t("professionalWorkspace")}</h4>
-            <p className="text-muted-foreground my-1 text-xs">
-              {t(node.key === "prototype" ? "prototypeHint" : "workbenchHint")}
-            </p>
-            {taskUrl && (
-              <Button asChild size="sm" className="mr-2">
-                <a href={taskUrl} target="_blank" rel="noreferrer">
-                  {t(node.key === "prototype" ? "continuePrototype" : "continueEngineering")}
-                </a>
-              </Button>
+            {activity.length > 0 && (
+              <details className="rounded-lg border p-3">
+                <summary className="cursor-pointer text-sm font-medium">
+                  {t("reviewLog", { count: activity.length })}
+                </summary>
+                {activity.map(({ v, d }) => (
+                  <button
+                    className="hover:bg-muted mt-2 block w-full rounded p-2 text-left text-xs"
+                    key={d.id}
+                    onClick={() => openVersion(v)}
+                  >
+                    <span className="font-medium">
+                      {label(groupOf(v))} · {v.version} · {t(`dimension.${d.dimension}`)} ·{" "}
+                      {t(`status.${d.verdict}`)}
+                    </span>
+                    {d.note && <span className="mt-1 block whitespace-pre-wrap">{d.note}</span>}
+                  </button>
+                ))}
+              </details>
             )}
-            <Button asChild size="sm" variant="outline">
-              <Link href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=apps`}>{t("openApps")}</Link>
-            </Button>
-          </div>
-        )}
+          </TabsContent>
+        </Tabs>
       </section>
       <aside
         ref={sidebar}
         aria-label={t("deliverables")}
         className={cn(
-          "bg-card min-w-0 space-y-3 rounded-xl border p-4 lg:block",
+          "bg-card min-w-0 space-y-3 rounded-xl border p-4 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-19rem)] lg:overflow-y-auto",
           panel !== "outputs" && "hidden",
         )}
       >

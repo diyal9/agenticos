@@ -41,6 +41,7 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { ROUTES } from "@/lib/constants";
 import { Perm } from "@/types/permissions";
 import type { WorkflowRead, WorkflowStatus } from "@/lib/workflows/types";
+import { hasPublishedManualEntry } from "@/lib/workflows/triggers";
 import { FULLSCREEN_SAFE_PADDED } from "@/lib/safe-area";
 
 type Filter = "all" | WorkflowStatus;
@@ -239,7 +240,8 @@ export default function WorkflowsPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
         title={t("title")}
-        description={t("description")}
+        description={t("catalogPurpose")}
+        descriptionMode="summary"
         secondaryActions={
           <>
             <Button variant="outline" asChild>
@@ -356,6 +358,7 @@ export default function WorkflowsPage() {
                   workflow={workflow}
                   canCreate={canCreate}
                   canEdit={canEdit}
+                  canRunLive={can(Perm.workflowsRun) && hasPublishedManualEntry(workflow)}
                   busy={duplicate.isPending && duplicate.variables?.sourceId === workflow.id}
                   onDuplicate={() => onDuplicate(workflow)}
                   onArchive={() => actions.archive.mutate(workflow.id)}

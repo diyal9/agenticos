@@ -3,6 +3,7 @@
 import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { ChatIcon as MessageSquare } from "@/components/icons/product-icons";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -23,7 +24,7 @@ import type { Project } from "@/types/projects";
 export function ProjectCard({ project }: { project: Project }) {
   const t = useTranslations("projects");
   return (
-    <ResourceCard className="min-h-52 p-0">
+    <ResourceCard className="group hover:border-primary/35 min-h-52 p-0 transition-colors">
       <Link
         href={ROUTES.PROJECT_DETAIL(project.id)}
         className="flex h-full flex-1 flex-col rounded-[inherit] p-5 focus-visible:outline-offset-[-2px]"
@@ -38,8 +39,8 @@ export function ProjectCard({ project }: { project: Project }) {
         <ResourceCardDescription className="my-4 line-clamp-2">
           {project.description}
         </ResourceCardDescription>
-        <ResourceCardFooter className="text-muted-foreground border-0 pt-0 text-xs">
-          <span className="flex items-center gap-1">
+        <ResourceCardFooter className="text-muted-foreground gap-2 text-xs">
+          <span className="flex shrink-0 items-center gap-1">
             <MessageSquare className="size-3.5" aria-hidden />
             {t("chatCount", { count: project.chat_count })}
           </span>
@@ -48,6 +49,13 @@ export function ProjectCard({ project }: { project: Project }) {
               {t("startsWith", { agent: project.default_agent_name })}
             </span>
           )}
+          <span className="text-foreground ms-auto inline-flex shrink-0 items-center gap-1 font-medium">
+            {t("openWorkspace")}
+            <ArrowUpRight
+              className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+              aria-hidden
+            />
+          </span>
         </ResourceCardFooter>
       </Link>
     </ResourceCard>
