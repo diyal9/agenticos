@@ -104,6 +104,11 @@ class ExecutionStep(BaseSchema):
     dependencies: list[str] = Field(default_factory=list)
 
 
+class ExecutionAttention(BaseSchema):
+    step_id: str
+    kind: Literal["approval", "clarification", "resume"]
+
+
 class WebBuildReceipt(BaseSchema):
     target: Literal["web"]
     task: str
@@ -116,6 +121,7 @@ class ExecutionView(ExecutionRecord):
     url: HttpUrl | None = None
     status: str
     steps: list[ExecutionStep] = Field(default_factory=list)
+    attention: list[ExecutionAttention] = Field(default_factory=list)
     checked_at: datetime | None = None
     build_receipt: WebBuildReceipt | None = None
 

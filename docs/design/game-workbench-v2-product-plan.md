@@ -191,10 +191,10 @@ API 按现有 Routes → Services → Repositories 分层。首次接口覆盖�
 
 收件箱中的「项目待签收」打开具体交付版本。依赖该试玩包的评审在这版签收后进入待办。打开该版本的验收页时，玩法、美术和限制清单只显示引用这份试玩包的记录。三项都已签收后，可以从验收页进入 Workbench 交接确认。交接预览列出提交所用的评审版本，并沿用已签收的 ZIP。
 
-从项目重新进入「正式研发」会显示执行详情和构建回执。沿原交接链接返回时，执行和产物按试玩版本筛选。项目左栏继续显示业务里程碑，Workbench 返回的执行步骤在当前节点里查看。
+从项目重新进入「正式研发」会显示执行详情和构建回执。沿原交接链接返回时，执行和产物按试玩版本筛选。项目左栏继续显示业务里程碑，当前节点定时读取本次 Workbench 运行的步骤和状态。Workbench 等待审批或补充信息时显示需要处理的角色，收到匹配的构建回执后提示尚未签收的里程碑负责人确认交付物。
 
 启用 `require_signed_package` 的研发流程会随交接文件向 Workbench 上传试玩 ZIP。将炼丹炉导出的 ZIP 按 `prototype-<SHA-256>.zip` 命名并上传到项目文件，在「可试玩原型」登记该文件的下载地址。项目工作台只读取当前项目自己的文件。签收记录引用同一试玩版本后才能交接，服务会核对 ZIP 内容与签收文件名中的指纹。
 
-部署可以在 `production_projects` 按项目 ID 配置专用 Workbench，组织默认 Workbench 和已有任务继续使用原配置。将 `scripts/workbench_web_release.workflow.json` 安装到 Workbench 的自定义工作流目录，登记为 `agenticos-web-release`。将 `scripts/workbench_web_release.py` 放到 Workbench 的 `scripts/`，从工作区根目录运行 `python scripts/workbench_web_release.py {task_slug} <动作>`。脚本注册表中 `agenticos-web-verify`、`agenticos-web-syntax`、`agenticos-web-build` 依次对应 `verify`、`syntax`、`build`。
+部署可以在 `production_projects` 按项目 ID 配置专用 Workbench。将 `scripts/workbench_web_release.workflow.json` 安装到 Workbench 的自定义工作流目录，登记为 `agenticos-web-release-v2`，再将试点项目的 `workflow` 切换到该 ID。旧任务引用的 `agenticos-web-release` 仍应保留，以供查看历史步骤。V2 先校验试玩包和 Web 脚本，再由审批人复核构建范围和预检结果，批准后执行构建。将 `scripts/workbench_web_release.py` 放到 Workbench 的 `scripts/`，从工作区根目录运行 `python scripts/workbench_web_release.py {task_slug} <动作>`。脚本注册表中 `agenticos-web-verify`、`agenticos-web-syntax`、`agenticos-web-build` 依次对应 `verify`、`syntax`、`build`。
 
 构建产物为 `artifacts/web-release.zip`，原生回执为 `artifacts/web-release.json`。任务完成时，节点仅显示匹配当前任务、已签收版本及试玩包指纹的回执。

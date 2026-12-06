@@ -76,6 +76,8 @@ export interface ExecutionView extends ExecutionStart {
   url: string | null;
   status: string;
   checked_at: string | null;
+  prototype_sha256?: string | null;
+  attention?: { step_id: string; kind: "approval" | "clarification" | "resume" }[];
   build_receipt: {
     target: "web";
     prototype_sha256: string;

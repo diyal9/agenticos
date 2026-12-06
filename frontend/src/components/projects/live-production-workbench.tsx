@@ -388,6 +388,7 @@ function NodeWorkspace({
                 canStart={node.key === "production" ? project.can_edit : project.can_use}
                 blocked={missing.length > 0}
                 playableId={node.key === "production" ? playableId : null}
+                milestoneOwner={nodeStatus === "accepted" ? null : assignedToMe ? "self" : "owner"}
                 readDiscussionDraft={draft.read}
                 onViewOutput={(taskId) => {
                   const output = node.deliverables.findLast(

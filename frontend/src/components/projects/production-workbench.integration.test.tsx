@@ -2,7 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { trackingProject } from "@/test-utils/project-tracking";
-import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
+import type {
+  DeliverableVersion,
+  ExecutionView,
+  FlowNode,
+  ProjectFlow,
+} from "@/lib/project-flow-api";
 import {
   complete,
   inputFields,
@@ -33,7 +38,7 @@ vi.mock("@/hooks/use-project-flow", () => ({
     addDeliverable: { mutate: controls.add },
   }),
   useProjectExecutions: () => ({
-    query: { data: { enabled: true, runs: [] } },
+    query: { data: { enabled: true, runs } },
     start: { mutate: controls.start },
   }),
 }));
@@ -62,10 +67,12 @@ const review: FlowNode = {
 };
 let activeNode = review;
 let configured = true;
+let runs: ExecutionView[] = [];
 beforeEach(() => {
   vi.clearAllMocks();
   activeNode = review;
   configured = true;
+  runs = [];
 });
 
 it("shows a setup action only to editors when the project has no production flow", async () => {
@@ -100,6 +107,82 @@ it("opens the first ready milestone and lists only eligible sign-offs for the re
   ]);
   expect(pendingSignoffs([assigned], "owner", "owner")).toEqual([]);
   expect(pendingSignoffs([review], "owner", "owner")).toHaveLength(1);
+});
+
+it("updates the next handler in place when Workbench completes the adjusted step", () => {
+  activeNode = { ...review, key: "production" };
+  const waiting: ExecutionView = {
+    id: "run-1",
+    external_id: "workbench-1",
+    objective: "Build from the signed prototype",
+    input_versions: {},
+    url: "http://localhost:18016/task-mode",
+    status: "parked",
+    checked_at: null,
+    build_receipt: null,
+    steps: [
+      { id: "preflight", title: "Check release scripts", status: "done", dependencies: [] },
+      { id: "approve", title: "Review preflight results", status: "waiting", dependencies: [] },
+    ],
+    attention: [{ step_id: "approve", kind: "approval" }],
+  };
+  runs = [waiting];
+  const props = {
+    project: { ...trackingProject, can_use: true, can_edit: true },
+  };
+  const flow = {
+    id: "flow",
+    project_id: props.project.id,
+    template_key: "mobile-game",
+    template_version: 1,
+    nodes: [activeNode],
+  };
+  const view = (
+    <MilestoneExecution
+      node={activeNode}
+      flow={flow}
+      canStart
+      blocked={false}
+      milestoneOwner="self"
+    />
+  );
+  const { rerender } = render(view);
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "A Workbench approver needs to review “Review preflight results”.",
+  );
+  expect(screen.getByText("Waiting for approval")).toBeVisible();
+  expect(screen.getByRole("list", { name: "Execution steps" })).toHaveTextContent(
+    "Review preflight resultsWaiting",
+  );
+  expect(screen.queryByRole("button", { name: "Hand off to Workbench" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Open Workbench" })).toBeVisible();
+
+  runs = [
+    {
+      ...waiting,
+      status: "finished",
+      steps: waiting.steps.map((step) => ({ ...step, status: "done" })),
+      attention: [],
+      build_receipt: {
+        target: "web",
+        prototype_sha256: "a".repeat(64),
+        build_sha256: "b".repeat(64),
+      },
+    },
+  ];
+  rerender(
+    <MilestoneExecution
+      node={activeNode}
+      flow={flow}
+      canStart
+      blocked={false}
+      milestoneOwner="self"
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Review the development deliverables for this milestone.",
+  );
+  expect(screen.getByRole("heading", { name: "Web build receipt" })).toBeVisible();
 });
 
 it("keeps the checklist readable and all write actions hidden for a project viewer", () => {

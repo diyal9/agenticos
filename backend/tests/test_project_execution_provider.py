@@ -13,6 +13,7 @@ from app.services.project_execution_provider import (
     ProviderSettings,
     WorkbenchDetail,
     provider_for,
+    workbench_attention,
     workbench_state,
     workbench_steps,
 )
@@ -76,6 +77,35 @@ class ProjectExecutionProviderTest(unittest.TestCase):
             {"task": {"slug": "agenticos-test"}, "job": {"state": "finished", "returncode": 2}}
         )
         self.assertEqual(workbench_state(detail), "parked")
+
+    def test_uses_workbench_order_and_only_shows_current_human_actions(self) -> None:
+        detail = WorkbenchDetail.model_validate(
+            {
+                "task": {"slug": "agenticos-test"},
+                "workflow_ui": {
+                    "steps": {
+                        "approve": {"label_zh": "复核预检结果", "type": "gate"},
+                        "preflight": {"label_zh": "执行预检", "type": "script"},
+                        "closed": {"label_zh": "流程结束", "type": "terminal"},
+                    }
+                },
+                "job": {"state": "finished", "returncode": 2},
+                "status": {
+                    "step_order": ["preflight", "approve", "closed"],
+                    "steps": {"preflight": "done", "approve": "waiting", "closed": "pending"},
+                },
+                "pending_gates": [{"node": "approve", "gate_id": "release"}],
+            }
+        )
+        self.assertEqual(
+            [(step.id, step.status) for step in workbench_steps(detail)],
+            [("preflight", "done"), ("approve", "waiting")],
+        )
+        self.assertEqual(
+            [(item.step_id, item.kind) for item in workbench_attention(detail, "parked")],
+            [("approve", "approval")],
+        )
+        self.assertEqual(workbench_attention(detail, "finished"), [])
 
     def test_provider_configuration_is_scoped_to_one_organization(self) -> None:
         org = uuid4()

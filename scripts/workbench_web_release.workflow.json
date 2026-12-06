@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "id": "agenticos-web-release",
-  "name": "手游 Web 交付构建",
+  "id": "agenticos-web-release-v2",
+  "name": "手游 Web 交付构建 V2",
   "entry_node": "verify-signed-package",
   "nodes": [
     {
@@ -16,27 +16,27 @@
         "kind": "review",
         "path": "artifacts/input-verification.md"
       },
-      "next": "release-gate"
-    },
-    {
-      "id": "release-gate",
-      "type": "gate",
-      "gate_id": "web-release-review",
-      "intent": "确认构建范围和试玩包指纹",
-      "on_approve": "verify-release-scripts",
-      "on_reject": "closed",
-      "on_revise": "verify-signed-package"
+      "next": "verify-release-scripts"
     },
     {
       "id": "verify-release-scripts",
       "type": "script",
       "script": "agenticos-web-syntax",
-      "intent": "新增 JavaScript 发布语法检查",
+      "intent": "检查 Web 发布脚本语法",
       "output": {
         "kind": "review",
         "path": "artifacts/web-release-syntax.md"
       },
-      "next": "web-build"
+      "next": "approve-web-release"
+    },
+    {
+      "id": "approve-web-release",
+      "type": "gate",
+      "gate_id": "web-release-review",
+      "intent": "复核 Web 构建范围和预检结果",
+      "on_approve": "web-build",
+      "on_reject": "closed",
+      "on_revise": "verify-signed-package"
     },
     {
       "id": "web-build",

@@ -11,7 +11,13 @@ import httpx
 from pydantic import BaseModel, Field, HttpUrl, ValidationError
 
 from app.core.exceptions import ExternalServiceError
-from app.schemas.project_flow import ExecutionRecord, ExecutionStep, ExecutionView, WebBuildReceipt
+from app.schemas.project_flow import (
+    ExecutionAttention,
+    ExecutionRecord,
+    ExecutionStep,
+    ExecutionView,
+    WebBuildReceipt,
+)
 
 ProviderKey = Literal["prototype", "production"]
 
@@ -80,6 +86,7 @@ class WorkbenchTask(BaseModel):
 
 class WorkbenchNode(BaseModel):
     label_zh: str | None = None
+    type: str | None = None
 
 
 class WorkbenchEdge(BaseModel):
@@ -95,6 +102,7 @@ class WorkbenchGraph(BaseModel):
 class WorkbenchStatus(BaseModel):
     status: str = "idle"
     steps: dict[str, str] = Field(default_factory=dict)
+    step_order: list[str] = Field(default_factory=list)
 
 
 class WorkbenchJob(BaseModel):
@@ -102,11 +110,18 @@ class WorkbenchJob(BaseModel):
     returncode: int | None = None
 
 
+class WorkbenchAttention(BaseModel):
+    node: str
+
+
 class WorkbenchDetail(BaseModel):
     task: WorkbenchTask
     workflow_ui: WorkbenchGraph | None = None
     status: WorkbenchStatus | None = None
     job: WorkbenchJob | None = None
+    pending_gates: list[WorkbenchAttention] = Field(default_factory=list)
+    pending_clarifications: list[WorkbenchAttention] = Field(default_factory=list)
+    gates_awaiting_resume: list[WorkbenchAttention] = Field(default_factory=list)
 
 
 class ExecutionProvider:
@@ -226,6 +241,7 @@ class ExecutionProvider:
                 detail = WorkbenchDetail.model_validate(payload)
                 view.status = workbench_state(detail)
                 view.steps = workbench_steps(detail)
+                view.attention = workbench_attention(detail, view.status)
                 if self.settings.require_signed_package and view.status in {
                     "finished",
                     "completed",
@@ -263,15 +279,33 @@ def workbench_state(detail: WorkbenchDetail) -> str:
 
 
 def workbench_steps(detail: WorkbenchDetail) -> list[ExecutionStep]:
-    states = detail.status.steps if detail.status else {}
+    status = detail.status or WorkbenchStatus()
     graph = detail.workflow_ui or WorkbenchGraph()
     nodes = graph.steps
+    order = dict.fromkeys([*status.step_order, *nodes, *status.steps])
     return [
         ExecutionStep(
             id=key,
             title=(nodes[key].label_zh or key) if key in nodes else key,
-            status=states.get(key, "pending"),
+            status=status.steps.get(key, "pending"),
             dependencies=[edge.source for edge in graph.edges if edge.target == key],
         )
-        for key in dict.fromkeys([*nodes, *states])
+        for key in order
+        if key not in nodes or nodes[key].type != "terminal"
+    ]
+
+
+def workbench_attention(detail: WorkbenchDetail, state: str) -> list[ExecutionAttention]:
+    if state in {"finished", "completed", "failed", "cancelled"}:
+        return []
+    return [
+        *(ExecutionAttention(step_id=item.node, kind="approval") for item in detail.pending_gates),
+        *(
+            ExecutionAttention(step_id=item.node, kind="clarification")
+            for item in detail.pending_clarifications
+        ),
+        *(
+            ExecutionAttention(step_id=item.node, kind="resume")
+            for item in detail.gates_awaiting_resume
+        ),
     ]
