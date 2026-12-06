@@ -30,6 +30,40 @@ export function statusFor(node: FlowNode, nodes: FlowNode[]) {
   return "attention";
 }
 
+export function nextMilestone(nodes: FlowNode[]) {
+  return (
+    nodes.find((node) => !["accepted", "blocked"].includes(statusFor(node, nodes))) ??
+    nodes.find((node) => !complete(node)) ??
+    nodes.at(-1)
+  );
+}
+
+export function pendingSignoffs(
+  nodes: FlowNode[],
+  userId: string | undefined,
+  projectOwner: string | null,
+) {
+  if (!userId) return [];
+  return nodes.flatMap((node) => {
+    if (
+      (node.owner_user_id ?? projectOwner) !== userId ||
+      node.required_inputs.some(
+        (key) => !nodes.some((source) => source.key === key && complete(source)),
+      )
+    )
+      return [];
+    const latest = new Map(node.deliverables.map((item) => [item.kind, item]));
+    return [...latest.values()]
+      .filter(
+        (item) =>
+          (item.legacy_whole_node || node.required_outputs.includes(item.kind)) &&
+          !signed(item) &&
+          !item.decisions.some((decision) => decision.verdict === "returned"),
+      )
+      .map((item) => ({ node, item }));
+  });
+}
+
 /** Pick one whole historical sign-off, or a pinned version of each required item. */
 export function inputFields(node: FlowNode, nodes: FlowNode[], legacyInputs: Set<string>) {
   return node.required_inputs.flatMap((key) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -17,7 +17,7 @@ import { MilestoneExecution } from "./milestone-execution";
 import { DeliveryReview, RegisterDelivery } from "./flow-delivery";
 import type { useProjectFlow } from "@/hooks/use-project-flow";
 import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
-import { complete, signed, statusFor } from "@/lib/project-flow-items";
+import { complete, nextMilestone, signed, statusFor } from "@/lib/project-flow-items";
 import Link from "next/link";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -53,10 +53,32 @@ export function LiveProductionWorkbench({
 }) {
   const t = useTranslations("projects.production");
   const params = useSearchParams();
-  const [panel, setPanel] = useState<Panel>("work");
+  const [panel, setPanel] = useState<Panel>(() => (params.has("version") ? "outputs" : "work"));
   const [filter, setFilter] = useState<"all" | "attention" | "blocked">("all");
   const [drafts] = useState(() => new Map<string, string>());
-  const node = flow.nodes.find((n) => n.key === params.get("node")) ?? flow.nodes[0];
+  const requestedNode = params.get("node");
+  const node = flow.nodes.find((n) => n.key === requestedNode) ?? nextMilestone(flow.nodes);
+  useEffect(() => {
+    const key = `project-milestone:${project.id}`;
+    try {
+      if (requestedNode && node?.key === requestedNode) {
+        localStorage.setItem(key, requestedNode);
+      } else if (!requestedNode) {
+        const previous = localStorage.getItem(key);
+        if (
+          previous &&
+          previous !== node?.key &&
+          flow.nodes.some((entry) => entry.key === previous)
+        ) {
+          const url = new URL(location.href);
+          url.searchParams.set("node", previous);
+          history.replaceState(null, "", url);
+        }
+      }
+    } catch {
+      // A browser with storage disabled can still follow the current milestone.
+    }
+  }, [flow.nodes, node?.key, project.id, requestedNode]);
   if (!node) return null;
   const done = flow.nodes.filter(complete).length;
   return (
@@ -238,9 +260,19 @@ function NodeWorkspace({
           <p className="text-muted-foreground mt-1 text-sm">{t(`guidance.${node.key}`)}</p>
         </div>
         {missing.length > 0 && (
-          <p className="bg-muted rounded-md px-3 py-2 text-xs">
-            {t("blockedBy", { names: missing.map((k) => t(`stages.${k}`)).join("、") })}
-          </p>
+          <div className="bg-muted flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-xs">
+            <p>{t("blockedBy", { names: missing.map((k) => t(`stages.${k}`)).join("、") })}</p>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                locate(missing[0]!);
+                setPanel("outputs");
+              }}
+            >
+              {t("viewRequiredInputs")}
+            </Button>
+          </div>
         )}
         {(node.key === "prototype" || node.key === "production") && (
           <MilestoneExecution
@@ -248,12 +280,18 @@ function NodeWorkspace({
             flow={flow}
             canStart={node.key === "production" ? project.can_edit : project.can_use}
             blocked={missing.length > 0}
+            readDiscussionDraft={draft.read}
+            onViewOutput={(taskId) => {
+              const output = node.deliverables.findLast((item) => item.external_task_id === taskId);
+              if (output) openVersion(output);
+            }}
           />
         )}
         <h4 className="flex items-center gap-2 text-sm font-semibold">
           <MessageSquare className="size-4" />
-          {t("nodeDiscussion")}
+          {t("continueDiscussion")}
         </h4>
+        <p className="text-muted-foreground text-xs">{t("discussionHint")}</p>
         {node.conversation_id ? (
           <FlowNodeChat
             node={node}

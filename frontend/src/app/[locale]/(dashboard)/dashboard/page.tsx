@@ -19,8 +19,9 @@ import { useSuggestions } from "@/hooks/use-suggestions";
 import { DashboardEditor } from "@/components/dashboard/dashboard-editor";
 import { DashboardPresetMenu } from "@/components/dashboard/dashboard-preset-menu";
 import { FilterRow } from "@/components/dashboard/filter-row";
-import { DashboardHeader, MeHeader } from "@/components/dashboard/me-header";
+import { DashboardHeader } from "@/components/dashboard/me-header";
 import { MeOpening } from "@/components/dashboard/me-opening";
+import { EmployeeWorkbench } from "@/components/dashboard/employee-workbench";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { DiscoverTips } from "@/components/dashboard/discover-tips";
 import { QuietGroup } from "@/components/dashboard/quiet-group";
@@ -175,11 +176,7 @@ export default function DashboardPage() {
   ) {
     return (
       <div className="space-y-4">
-        {personal ? (
-          <MeHeader period={period} canRun={!isLoading && can(Perm.agentsRun)} />
-        ) : (
-          <DashboardHeader description={t("views.me.description")} />
-        )}
+        <DashboardHeader description={null} />
         <div className="flex min-h-56 items-center justify-center">
           <div role="status" aria-busy="true" aria-label={t("states.loading")}>
             <Spinner className="text-muted-foreground size-5" aria-hidden />
@@ -499,10 +496,14 @@ export default function DashboardPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {view === "me" ? (
-        <MeHeader period={period} canRun={can(Perm.agentsRun)} actions={headerActions} />
-      ) : (
-        <DashboardHeader description={t(`views.${view}.description`)} actions={headerActions} />
+      <DashboardHeader
+        description={view === "me" ? null : t(`views.${view}.description`)}
+        actions={view === "me" ? undefined : headerActions}
+      />
+      {view === "me" && (
+        <div className="mb-4">
+          <EmployeeWorkbench />
+        </div>
       )}
       <ViewSwitcher
         views={available}

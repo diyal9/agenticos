@@ -9,9 +9,9 @@ import {
 import { ROUTES } from "./constants";
 
 describe("postSignInDestination", () => {
-  it("defaults to the conversation workspace", () => {
-    expect(postSignInDestination()).toBe(ROUTES.CHAT);
-    expect(postSignInDestination(null)).toBe(ROUTES.CHAT);
+  it("defaults to the employee workbench", () => {
+    expect(postSignInDestination()).toBe(ROUTES.WORKBENCH_HOME);
+    expect(postSignInDestination(null)).toBe(ROUTES.WORKBENCH_HOME);
   });
 
   // Signing out and in again in the same tab: the guard had already moved to
@@ -32,7 +32,7 @@ describe("postSignInDestination", () => {
     "/magic-link-sent",
   ])("never sends a fresh session back to a sign-in page: %s", (path) => {
     expect(isSignInPage(path)).toBe(true);
-    expect(postSignInDestination(path)).toBe(ROUTES.CHAT);
+    expect(postSignInDestination(path)).toBe(ROUTES.WORKBENCH_HOME);
   });
 
   it("still honours pages that only look alike", () => {
@@ -63,8 +63,8 @@ describe("postSignInDestination", () => {
     "/\t/evil.example",
     "/\n/evil.example",
     "/\r/evil.example",
-  ])("refuses %j and falls back to the conversation workspace", (path) => {
-    expect(postSignInDestination(path)).toBe(ROUTES.CHAT);
+  ])("refuses %j and falls back to the employee workbench", (path) => {
+    expect(postSignInDestination(path)).toBe(ROUTES.WORKBENCH_HOME);
   });
 });
 

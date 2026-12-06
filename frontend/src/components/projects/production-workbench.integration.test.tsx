@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { trackingProject } from "@/test-utils/project-tracking";
 import type { DeliverableVersion, FlowNode } from "@/lib/project-flow-api";
-import { complete, inputFields, statusFor } from "@/lib/project-flow-items";
+import {
+  complete,
+  inputFields,
+  nextMilestone,
+  pendingSignoffs,
+  statusFor,
+} from "@/lib/project-flow-items";
 import { ProductionWorkbench } from "./production-workbench";
 
 const controls = vi.hoisted(() => ({ open: vi.fn(), decide: vi.fn(), add: vi.fn() }));
@@ -41,6 +47,17 @@ const review: FlowNode = {
   deliverables: [art],
 };
 beforeEach(() => vi.clearAllMocks());
+
+it("opens the first ready milestone and lists only eligible sign-offs for the responsible member", () => {
+  const blocked = { ...review, key: "production", required_inputs: ["review"] };
+  const assigned = { ...review, owner_user_id: "reviewer" };
+  expect(nextMilestone([blocked, assigned])).toBe(assigned);
+  expect(pendingSignoffs([blocked, assigned], "reviewer", "owner")).toEqual([
+    { node: assigned, item: art },
+  ]);
+  expect(pendingSignoffs([assigned], "owner", "owner")).toEqual([]);
+  expect(pendingSignoffs([review], "owner", "owner")).toHaveLength(1);
+});
 
 it("keeps the checklist readable and all write actions hidden for a project viewer", () => {
   render(<ProductionWorkbench project={{ ...trackingProject, can_use: false, can_edit: false }} />);

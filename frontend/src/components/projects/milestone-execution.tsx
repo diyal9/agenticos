@@ -13,11 +13,15 @@ export function MilestoneExecution({
   flow,
   canStart,
   blocked,
+  readDiscussionDraft,
+  onViewOutput,
 }: {
   node: FlowNode;
   flow: ProjectFlow;
   canStart: boolean;
   blocked: boolean;
+  readDiscussionDraft?: () => string;
+  onViewOutput?: (taskId: string) => void;
 }) {
   const t = useTranslations("projects.production");
   const errors = useTranslations("errors");
@@ -44,7 +48,15 @@ export function MilestoneExecution({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-semibold">{t(`execution.${node.key}`)}</h4>
         {canStart && !blocked && !editing && (
-          <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setObjective(
+                (current) => current || (readDiscussionDraft?.().trim().slice(0, 1000) ?? ""),
+              );
+              setEditing(true);
+            }}
+          >
             {t(`execution.start.${node.key}`)}
           </Button>
         )}
@@ -65,6 +77,13 @@ export function MilestoneExecution({
             );
           }}
         >
+          <p className="text-muted-foreground text-sm">
+            {t(
+              node.key === "prototype"
+                ? "execution.prototypePreview"
+                : "execution.productionPreview",
+            )}
+          </p>
           <label className="block text-sm">
             {t("execution.objective")}
             <textarea
@@ -111,7 +130,9 @@ export function MilestoneExecution({
                 Object.values(frozen).some((id) => !id)
               }
             >
-              {t("execution.confirm")}
+              {node.key === "prototype"
+                ? t("execution.confirmPrototype")
+                : t("execution.confirmProduction")}
             </Button>
             <Button
               size="sm"
@@ -169,6 +190,17 @@ export function MilestoneExecution({
               </li>
             ))}
           </ol>
+          {onViewOutput &&
+            node.deliverables.some((item) => item.external_task_id === run.external_id) && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="mt-2"
+                onClick={() => onViewOutput(run.external_id)}
+              >
+                {t("execution.viewOutput")}
+              </Button>
+            )}
           {run.url && (
             <a
               className="mt-2 inline-block underline"

@@ -20,11 +20,11 @@ import { scopedStore } from "./chat-scope-context";
  * live selection is empty or stale.
  *
  * `selectedWorkflowId` addresses the chat to a published workflow instead: each
- * message then starts a run of it, and its answer comes back into the thread.
- * Picking an agent clears it, so exactly one of the two answers.
+ * next message then starts one run, and its answer comes back into the thread.
+ * Sending or picking an agent clears the one-time choice.
  *
  * Persisted to localStorage the same way the knowledge-base draft is, so the
- * choice survives a refresh or a new tab. A scoped conversation - the
+ * agent choice survives a refresh or a new tab. A scoped conversation - the
  * Architect's window, the Builder's test panel - keeps its own in memory: it
  * shares this origin's storage with the console, and writing there would switch
  * the main chat to the agent the window is fixed on. Only ids are kept: the name is
@@ -60,9 +60,13 @@ export const useAgentSelectionStore = scopedStore(
   create<AgentSelectionState>()(
     persist(agentSelectionState, {
       name: "agent-selection",
-      // Still version 1: adding `defaultAgentId` and `selectedWorkflowId` is
-      // backward-compatible - a persisted state without them merges over `null`.
       version: 1,
+      partialize: ({ selectedAgentId, defaultAgentId }) => ({ selectedAgentId, defaultAgentId }),
+      merge: (saved, current) => ({
+        ...current,
+        ...(saved as Partial<Pick<AgentSelectionState, "selectedAgentId" | "defaultAgentId">>),
+        selectedWorkflowId: null,
+      }),
     }),
   ),
   (scope) => scope.agentSelection,

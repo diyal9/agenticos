@@ -1,6 +1,7 @@
 vi.mock("@/components/projects/project-tracking-control", () => ({
   ProjectTrackingControl: () => null,
 }));
+vi.mock("@/lib/project-flow-api", () => ({ projectFlowApi: { get: async () => null } }));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -149,7 +150,7 @@ it("shows the project flow with discussion and output links", async () => {
     updated_at: null,
   };
   await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
-  expect(screen.getByRole("navigation", { name: "Project flow" })).toBeVisible();
+  expect(await screen.findByRole("navigation", { name: "Project flow" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Open project files" })).toHaveAttribute(
     "href",
     "/projects/p-1?tab=files",

@@ -556,10 +556,13 @@ export function ChatContainer({
   // A message addressed to a workflow goes to it instead of the agent: the
   // picker's choice, read from the same cached list the picker shows.
   const { can } = usePermissions();
-  const { workflows } = useWorkflows({ enabled: can(Perm.workflowsRun) });
+  const canRunWorkflowHere = !host && can(Perm.workflowsRun);
+  const { workflows } = useWorkflows({ enabled: canRunWorkflowHere });
   const selectedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
+  const selectWorkflow = useAgentSelectionStore((state) => state.selectWorkflow);
   const selectedWorkflow =
-    workflows.find((workflow) => workflow.id === selectedWorkflowId && isChattable(workflow)) ??
+    (canRunWorkflowHere &&
+      workflows.find((workflow) => workflow.id === selectedWorkflowId && isChattable(workflow))) ||
     null;
   const workflowChat = useWorkflowChat({
     createConversation,
@@ -773,11 +776,13 @@ export function ChatContainer({
       // Typing on after a call: its summary has said its piece, and would otherwise
       // sit under the new turn.
       dismissCall();
-      if (selectedWorkflow) void workflowChat.send(selectedWorkflow, content);
-      else if (holdSending) held.current = [content, fileIds, files, mentions];
+      if (selectedWorkflow) {
+        selectWorkflow(null);
+        void workflowChat.send(selectedWorkflow, content);
+      } else if (holdSending) held.current = [content, fileIds, files, mentions];
       else sendMessage(content, fileIds, files, mentions);
     },
-    [sendMessage, holdSending, dismissCall, selectedWorkflow, workflowChat],
+    [sendMessage, holdSending, dismissCall, selectedWorkflow, selectWorkflow, workflowChat],
   );
   useEffect(() => {
     if (held.current === null || holdSending) return;
@@ -934,6 +939,7 @@ export function ChatContainer({
         isArchived={isArchived}
         readOnly={readOnly}
         viewOnly={viewOnly}
+        workflowName={selectedWorkflow?.name}
         accessState={
           access.failed
             ? "error"
@@ -1006,6 +1012,7 @@ interface EnvironmentControls {
 }
 
 interface ChatUIProps {
+  workflowName?: string;
   environmentControls?: EnvironmentControls;
   composerDraft?: ComposerDraft;
   hasEarlierMessages: boolean;
@@ -1193,6 +1200,7 @@ function ChatUIContent({
   isLoadingConversation,
   isArchived,
   viewOnly = false,
+  workflowName,
   readOnly,
   accessState,
   onRetryAccess,
@@ -1254,6 +1262,7 @@ function ChatUIContent({
   );
   const mainChat = useMainChat();
   const minimalComposer = useMinimalComposer();
+  const isEmbedded = useEmbeddedChat() !== null;
   const tDictation = useTranslations("chat.dictation");
   const activeOrgId = useOrgStore((state) => state.activeOrgId);
   const selectedAgentId = useAgentSelectionStore((state) => state.selectedAgentId);
@@ -1969,6 +1978,7 @@ function ChatUIContent({
                           costs the row a button. */}
                             <ChatInput
                               composerDraft={composerDraft}
+                              workflowName={workflowName}
                               autoFocus={!compact && !onCall}
                               focusRequest={composerFocusRequest}
                               onSend={sendMessage}
@@ -2019,7 +2029,7 @@ function ChatUIContent({
                               // consequential choice in the composer.
                               controlsSlot={
                                 <>
-                                  {!agentFixed && <AgentPicker />}
+                                  {!agentFixed && <AgentPicker allowWorkflows={!isEmbedded} />}
                                   {!mainChat && (
                                     <ChatApprovalSelector
                                       onChange={onApprovalModeChange}
@@ -2040,7 +2050,7 @@ function ChatUIContent({
                                   <>
                                     {!agentFixed && !mainChat && (
                                       <SheetRow icon={Bot} label={t("rail.agent")}>
-                                        <AgentPicker />
+                                        <AgentPicker allowWorkflows={!isEmbedded} />
                                       </SheetRow>
                                     )}
                                     {offerCall && !onCall && (

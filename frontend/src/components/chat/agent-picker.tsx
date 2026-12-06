@@ -58,7 +58,7 @@ export const isChattable = (workflow: WorkflowRead): boolean =>
  * agent and version per turn, so a thread that changed hands says so rather
  * than relabelling everything above it.
  */
-export function AgentPicker() {
+export function AgentPicker({ allowWorkflows = true }: { allowWorkflows?: boolean } = {}) {
   const t = useTranslations("chat.agentPicker");
   // Archived agents included so a conversation that was had with one still
   // resolves its name; `isRunnable` is what decides who can be picked.
@@ -71,13 +71,14 @@ export function AgentPicker() {
   const selectedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
   const selectWorkflow = useAgentSelectionStore((state) => state.selectWorkflow);
   const { can } = usePermissions();
-  const { workflows } = useWorkflows({ enabled: can(Perm.workflowsRun) });
+  const canRunWorkflows = allowWorkflows && can(Perm.workflowsRun);
+  const { workflows } = useWorkflows({ enabled: canRunWorkflows });
 
   const options = useRef<HTMLDivElement>(null);
   const runnable = agents.filter(isRunnable);
   const selected =
     agents.find((agent) => agent.id === selectedAgentId && isRunnable(agent)) ?? null;
-  const chattable = workflows.filter(isChattable);
+  const chattable = canRunWorkflows ? workflows.filter(isChattable) : [];
   const selectedWorkflow = chattable.find((workflow) => workflow.id === selectedWorkflowId) ?? null;
   const answererName = selectedWorkflow?.name ?? selected?.name;
 

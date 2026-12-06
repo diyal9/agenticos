@@ -25,6 +25,7 @@ import { ErrorState, LoadingState } from "@/components/states";
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { useUrlState } from "@/hooks";
 import { useProject, useProjectChatCount } from "@/hooks/use-projects";
+import { useProjectFlowDetails } from "@/hooks/use-project-flow";
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
@@ -45,10 +46,15 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const { project, isLoading, error } = useProject(id);
   const chatCount = useProjectChatCount(id) ?? project?.chat_count;
   const [tabParam, setTabParam] = useUrlState("tab");
-  const tab: Tab = TABS.find((entry) => entry === tabParam) ?? "chats";
+  const requestedTab = TABS.find((entry) => entry === tabParam);
+  const defaultFlow = useProjectFlowDetails(id, !requestedTab && project !== null);
+  const tab: Tab = requestedTab ?? (defaultFlow.data ? "production" : "chats");
 
   if (error || (project === null && !isLoading)) {
     return <ErrorState description={getErrorMessage(error, tErrors)} />;
+  }
+  if (project && !requestedTab && defaultFlow.isLoading) {
+    return <LoadingState variant="skeleton-list" rows={3} />;
   }
 
   return (

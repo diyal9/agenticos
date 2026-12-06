@@ -4,7 +4,7 @@ import { invitationFlowFrom } from "@/lib/invitation-links";
 
 /**
  * Where a fresh session lands: the deep link the visitor was headed to when
- * it is safe to honour, the conversation workspace otherwise.
+ * it is safe to honour, the employee workspace otherwise.
  *
  * Every sign-in path - password, the OAuth callback, the magic link - resolves
  * its redirect here. Each of them establishes a session by a different route,
@@ -19,7 +19,7 @@ import { invitationFlowFrom } from "@/lib/invitation-links";
 export function postSignInDestination(returnTo?: string | null): string {
   return isSafeReturnPath(returnTo, window.location.origin) && !isSignInPage(returnTo)
     ? returnTo
-    : ROUTES.CHAT;
+    : ROUTES.WORKBENCH_HOME;
 }
 
 /** The pages a visitor signs in or recovers an account on. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/api-error";
@@ -29,15 +29,27 @@ export function useProjectExecutions(projectId: string, node: string) {
   return { query, start };
 }
 
+function flowQuery(projectId: string) {
+  return {
+    queryKey: qk.projects.flow(projectId),
+    queryFn: () => projectFlowApi.get(projectId),
+    refetchInterval: 15000,
+  };
+}
+
+export function useRecentProjectFlows(projectIds: string[]) {
+  return useQueries({ queries: projectIds.map(flowQuery) });
+}
+
+export function useProjectFlowDetails(projectId: string, enabled = true) {
+  return useQuery({ ...flowQuery(projectId), enabled });
+}
+
 export function useProjectFlow(projectId: string) {
   const client = useQueryClient();
   const t = useTranslations("errors");
   const key = qk.projects.flow(projectId);
-  const query = useQuery({
-    queryKey: key,
-    queryFn: () => projectFlowApi.get(projectId),
-    refetchInterval: 15000,
-  });
+  const query = useProjectFlowDetails(projectId);
   const save = (value: ProjectFlow) => client.setQueryData(key, value);
   const onError = (error: Error) => {
     toast.error(getErrorMessage(error, t));

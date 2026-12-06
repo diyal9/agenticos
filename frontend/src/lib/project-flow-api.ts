@@ -30,6 +30,7 @@ export interface FlowNode {
   required_inputs: string[];
   required_outputs: string[];
   conversation_id: string | null;
+  owner_user_id?: string | null;
   revision: number;
   deliverables: DeliverableVersion[];
 }
