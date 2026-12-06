@@ -9,6 +9,7 @@ import {
   Building2,
   Copy,
   Lock,
+  MessageSquarePlus,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -21,6 +22,7 @@ import { AgentStatusBadge } from "@/components/agents/status-badge";
 import { SystemAgentBadge } from "@/components/agents/system-agent-badge";
 import {
   Badge,
+  Button,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -148,6 +150,17 @@ export function AgentCard({
         </ResourceCardDescription>
         <ResourceCardFooter className="pointer-events-none min-h-12">
           <AgentStatusBadge status={agent.status} compact />
+          {agent.status === "published" && agent.can_run && (
+            <Button asChild size="sm" variant="secondary" className="pointer-events-auto">
+              <Link
+                href={`${ROUTES.CHAT}?with=${encodeURIComponent(agent.id)}`}
+                aria-label={t("chatWithAgent", { name: agent.name })}
+              >
+                <MessageSquarePlus aria-hidden />
+                {t("chatWithAction")}
+              </Link>
+            </Button>
+          )}
           {attention && <AttentionBadge attention={attention} />}
           {isSystemAgent(agent.kind) &&
             (agent.system_key ? (

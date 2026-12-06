@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import {
+  ArrowUpRight,
   CheckCheck,
   CircleAlert,
   Radar,
@@ -44,6 +46,8 @@ import type { Suggestion } from "@/lib/suggestions-api";
 import { timeAgo } from "@/lib/utils";
 import { usePendingApprovals } from "@/hooks/use-pending-approvals";
 import { useWaitingChatQuestions } from "@/hooks/use-waiting-chat-questions";
+import { usePermissions } from "@/hooks/use-permissions";
+import { Perm } from "@/types/permissions";
 import { ApprovalsWaiting } from "./approvals-waiting";
 import styles from "./inbox-row.module.css";
 import { QuestionsWaiting } from "./questions-waiting";
@@ -84,6 +88,7 @@ export function InboxPage() {
   const ts = useTranslations("common");
   const tErrors = useTranslations("errors");
   const suggested = useSuggestions();
+  const { can } = usePermissions();
   const { suggestions } = suggested;
   const [asked, setFilter] = useUrlState("filter");
   const filter = initialFilter(asked);
@@ -106,21 +111,31 @@ export function InboxPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <SlidersHorizontal className="size-4" aria-hidden />
-                {t("preferences")}
+          <>
+            {can(Perm.projectsView) && (
+              <Button variant="outline" asChild>
+                <Link href={`${ROUTES.WORKBENCH_HOME}#project-workbench`}>
+                  {t("projectActions")}
+                  <ArrowUpRight aria-hidden />
+                </Link>
               </Button>
-            </DialogTrigger>
-            <DialogContent className={DIALOG_FORM}>
-              <DialogHeader>
-                <DialogTitle>{t("preferences")}</DialogTitle>
-                <DialogDescription>{t("preferencesDescription")}</DialogDescription>
-              </DialogHeader>
-              <YourSuggestions />
-            </DialogContent>
-          </Dialog>
+            )}
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline">
+                  <SlidersHorizontal className="size-4" aria-hidden />
+                  {t("preferences")}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className={DIALOG_FORM}>
+                <DialogHeader>
+                  <DialogTitle>{t("preferences")}</DialogTitle>
+                  <DialogDescription>{t("preferencesDescription")}</DialogDescription>
+                </DialogHeader>
+                <YourSuggestions />
+              </DialogContent>
+            </Dialog>
+          </>
         }
       />
       <ListCard

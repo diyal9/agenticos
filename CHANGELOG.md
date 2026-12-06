@@ -39,11 +39,20 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Changed
 
+- Agent cards offer a direct chat action for runnable agents. The inbox links
+  to project sign-offs. The workflow editor puts start methods and links in
+  the header, including a shortcut to run the published version. Knowledge
+  steps link to the selected bases.
+
 - The employee workbench prioritizes the specific version waiting for sign-off.
   Game projects show real milestones, next actions and outputs in three panes.
   Projects can enable the production flow from an introductory view.
 
 ### Fixed
+
+- New conversations clear a one-time workflow selection. Published table
+  trigger links use the published graph when a draft binds a different table.
+- Undo restores a keyboard-deleted workflow step and its connections together.
 
 - Structured-output agents can resume after approval with their original output
   schema and destination checks intact.

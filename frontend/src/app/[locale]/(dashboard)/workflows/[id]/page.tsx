@@ -265,6 +265,10 @@ export default function WorkflowEditorPage({ params }: PageProps) {
         badges={statusBadge}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={() => setTriggersOpen(true)}>
+              <Zap aria-hidden />
+              {t("triggers")}
+            </Button>
             <ActiveSwitch
               workflow={workflow}
               canEdit={editing}
@@ -297,10 +301,6 @@ export default function WorkflowEditorPage({ params }: PageProps) {
                   {t("history")}
                 </DropdownMenuItem>
 
-                <DropdownMenuItem onSelect={() => setTriggersOpen(true)}>
-                  <Zap className="h-4 w-4" />
-                  {t("triggers")}
-                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
                   <Settings2 className="h-4 w-4" />
                   {t("settings")}

@@ -262,7 +262,11 @@ export function CommandPalette() {
         </Command.Empty>
 
         <Group heading={t("quickActions")}>
-          <PaletteItem icon={Plus} label={t("startNewChat")} onSelect={() => go(ROUTES.CHAT)} />
+          <PaletteItem
+            icon={Plus}
+            label={t("startNewChat")}
+            onSelect={() => go(`${ROUTES.CHAT}?new=palette`)}
+          />
           <PaletteItem
             icon={BookOpen}
             label={t("apiDocs")}

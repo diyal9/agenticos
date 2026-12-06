@@ -251,10 +251,16 @@ const tableColumns = vi.hoisted(() => ({
   ] as Record<string, unknown>[],
 }));
 const initialColumns = tableColumns.columns;
+const knowledgeRead = vi.hoisted(() => ({
+  kbs: [] as { id: string; name: string }[],
+  isLoading: false,
+  listError: null as Error | null,
+  fetchKBs: vi.fn(),
+}));
 vi.mock("@/hooks", () => ({
   usePermissions: () => ({ can: () => permission.canManage }),
   useWorkflowTable: () => ({ table: { columns: tableColumns.columns } }),
-  useKnowledgeBases: () => ({ kbs: [] }),
+  useKnowledgeBases: () => knowledgeRead,
   useMembers: () => ({ members: [] }),
   useModelProviders: () => ({ profiles: [], profilesStatus: "loaded" }),
 }));
@@ -1183,6 +1189,32 @@ describe("config leaves", () => {
     expect(screen.getByText("collections:kb-b")).toBeVisible();
     await userEvent.click(screen.getByLabelText("toggle-kb-a"));
     expect(updateNodeConfig).toHaveBeenLastCalledWith("N", { collections: ["kb-b", "kb-a"] });
+  });
+
+  it("lets the builder open a selected knowledge base without leaving the draft", () => {
+    knowledgeRead.kbs = [{ id: "kb-b", name: "Project rules" }];
+    try {
+      renderForm({ config: { collections: ["kb-b"] } });
+      const link = screen.getByRole("link", { name: "Open Project rules" });
+      expect(link).toHaveAttribute("href", "/rag/kb-b");
+      expect(link).toHaveAttribute("target", "_blank");
+    } finally {
+      knowledgeRead.kbs = [];
+    }
+  });
+
+  it("offers a retry when the knowledge catalog fails to load", async () => {
+    knowledgeRead.listError = new Error("Connection lost");
+    try {
+      renderForm();
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "The knowledge base list could not load.",
+      );
+      await userEvent.click(screen.getByRole("button", { name: /retry|try again/i }));
+      expect(knowledgeRead.fetchKBs).toHaveBeenCalledOnce();
+    } finally {
+      knowledgeRead.listError = null;
+    }
   });
 
   it("offers a step app-scoped collections, which it reads though an agent cannot bind them", () => {

@@ -7,6 +7,7 @@ import { InboxPage } from "./inbox-page";
 import type { ToolApproval } from "@/types/runs";
 import type { Suggestion } from "@/lib/suggestions-api";
 import type { WaitingChatQuestion } from "@/lib/chat-questions-api";
+import { Perm } from "@/types/permissions";
 
 /**
  * The inbox (#2301): what waits, narrowed by where it came from, and what was
@@ -23,11 +24,31 @@ const state = vi.hoisted(() => ({
   shown: [] as Suggestion[],
   filter: null as string | null,
   push: vi.fn(),
+  canViewProjects: false,
+}));
+vi.mock("@/hooks/use-permissions", () => ({
+  usePermissions: () => ({
+    can: (permission: string) => permission === Perm.projectsView && state.canViewProjects,
+  }),
 }));
 const toastSuccess = vi.hoisted(() => vi.fn());
 const toastError = vi.hoisted(() => vi.fn());
 const decideTool = vi.hoisted(() => vi.fn());
 const decideStep = vi.hoisted(() => vi.fn());
+
+it("offers a direct link to project sign-offs only when the member can view projects", () => {
+  state.canViewProjects = false;
+  const { unmount } = render(<InboxPage />);
+  expect(screen.queryByRole("link", { name: "Project sign-offs" })).toBeNull();
+  unmount();
+  state.canViewProjects = true;
+  render(<InboxPage />);
+  expect(screen.getByRole("link", { name: "Project sign-offs" })).toHaveAttribute(
+    "href",
+    "/dashboard?view=me#project-workbench",
+  );
+  state.canViewProjects = false;
+});
 
 vi.mock("@/hooks/use-suggestions", () => ({
   useSuggestions: () => ({

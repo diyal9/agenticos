@@ -20,7 +20,11 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 beforeEach(() => {
-  useAgentSelectionStore.setState({ selectedAgentId: "a-old", defaultAgentId: null });
+  useAgentSelectionStore.setState({
+    selectedAgentId: "a-old",
+    defaultAgentId: null,
+    selectedWorkflowId: null,
+  });
   useChatStore.setState({
     messages: [{ id: "m-old", role: "user", content: "old question", timestamp: new Date() }],
   });
@@ -60,6 +64,13 @@ describe("useChatWith", () => {
     expect(useChatStore.getState().messages).toEqual([]);
     expect(useAgentSelectionStore.getState().selectedAgentId).toBe("a-default");
     expect(window.location.search).toBe("");
+  });
+
+  it("does not bring a one-time workflow into a new chat without a default agent", () => {
+    params.value = new URLSearchParams("new=plain");
+    useAgentSelectionStore.getState().selectWorkflow("workflow-from-previous-chat");
+    renderHook(() => useChatWith(), { wrapper });
+    expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
   });
 
   it("honors another click while chat is mounted, without consuming the same request twice", () => {

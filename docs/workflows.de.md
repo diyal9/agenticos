@@ -1,5 +1,5 @@
 ---
-source_sha: "1f3fa4266e65"
+source_sha: "acc77b180024"
 ---
 
 # Workflows { #workflows }
@@ -1075,7 +1075,9 @@ der öffentlichen API.
 
 Ein Workflow kann mehrere unabhängige **Trigger** haben, etwa Manual, Webhook und Schedule. Ein neuer Trigger erhält vorhandene Starts und Verbindungen. Jeder Run wählt einen Start und führt nur dessen erreichbaren Zweig aus; er wartet nicht auf andere Trigger. Ein gemeinsamer Schritt darf nur Daten lesen, die von jedem zu ihm führenden Start verfügbar sind. Unterschiedliche Eingaben sollten vor gemeinsamen Schritten getrennt normalisiert werden.
 
-Die Veröffentlichung aktiviert alle konfigurierten unbeaufsichtigten Eingänge mit den Rechten des veröffentlichenden Mitglieds. Pro Workflow ist höchstens ein Trigger jeder unbeaufsichtigten Art erlaubt. Erneutes Veröffentlichen erhält Adressen und Zugangsdaten bestehender Knoten und entfernt gelöschte Registrierungen. **Trigger** unter **More** zeigt alle veröffentlichten Starts und ihre Optionen. **Active** in der Kopfzeile pausiert oder aktiviert sämtliche Registrierungen. **Test draft** bietet eine Startauswahl; die API akzeptiert `entry_node_id`, reale Anfragen dürfen aber nur Manual/API wählen, niemals einen unbeaufsichtigten Eingang.
+Die Veröffentlichung aktiviert alle konfigurierten unbeaufsichtigten Eingänge mit den Rechten des veröffentlichenden Mitglieds. Pro Workflow ist höchstens ein Trigger jeder unbeaufsichtigten Art erlaubt. Erneutes Veröffentlichen erhält Adressen und Zugangsdaten bestehender Knoten und entfernt gelöschte Registrierungen. **Start methods and links** in der Kopfzeile des Editors zeigt alle veröffentlichten Starts und ihre Optionen. **Active** in der Kopfzeile pausiert oder aktiviert sämtliche Registrierungen. **Test draft** bietet eine Startauswahl; die API akzeptiert `entry_node_id`, reale Anfragen dürfen aber nur Manual/API wählen, niemals einen unbeaufsichtigten Eingang.
+
+Mitglieder mit Ausführungsrecht können einen manuell gestarteten Workflow dort über **Run published version** ausführen. Der Tabellenlink verweist auf die veröffentlichte Version. Eine im Entwurf geänderte Tabelle wird mit der Veröffentlichung wirksam.
 
 Eine Version, die mit **Manual** oder **API request** oder ganz ohne Trigger startet, startet jeder,
 der sie ausführen darf, als er selbst: **Start a run** unter Runs, die
@@ -1085,7 +1087,7 @@ Trigger, und jeder andere Trigger hat einen eigenen. Ein Test-Run des Drafts nim
 jeden Trigger, und **Start a run** öffnet ihn mit einer Eingabe in der Form dieses
 Triggers.
 
-**Manual** ist der Trigger, den eine Person mit **Test draft** startet; **API request** ist der, den ein System aufruft, und **Trigger** zeigt seinen Endpunkt und eine Beispielanfrage. Gib einem von beiden **Eingabefelder**, und ein Run fragt nach dem, was er braucht: **Test draft** und **Start a run** zeigen statt des JSON ein Formular mit einem Feld je
+**Manual** ist der Trigger, den eine Person mit **Test draft** startet; **API request** ist der, den ein System aufruft, und **Start methods and links** zeigt seinen Endpunkt und eine Beispielanfrage. Gib einem von beiden **Eingabefelder**, und ein Run fragt nach dem, was er braucht: **Test draft** und **Start a run** zeigen statt des JSON ein Formular mit einem Feld je
 Eingabefeld, so typisiert wie dieses, und ein API-Aufruf, dessen Eingabe nicht passt,
 wird mit den falschen Feldern abgelehnt. Siehe
 [core.input](reference/workflow-nodes.md#core-input).
@@ -1231,7 +1233,7 @@ Der Form-Schritt zeigt Test- und veröffentlichte Links direkt bei der Konfigura
 Ein Trigger **Form** gibt dem Workflow eine öffentliche Seite: einen Titel, eine
 Beschreibung und ein Feld je deklariertem Feld, typisiert wie die Felder von
 **Manual**, mit eigenen Worten auf der Schaltfläche und nach dem Senden. Die
-Veröffentlichung legt die Seite an, und **Trigger** zeigt ihren Link zum Kopieren
+Veröffentlichung legt die Seite an, und **Start methods and links** zeigt ihren Link zum Kopieren
 oder Öffnen. Jeder mit dem Link füllt sie ohne Anmeldung aus, und jede Antwort, die
 zu den Feldern passt, startet einen Lauf als das Mitglied, das das Formular
 veröffentlicht hat. Die Schritte danach lesen die Antworten als `payload`, und die

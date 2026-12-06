@@ -119,6 +119,8 @@
     "desktopHolding": "The agent’s desktop — you have control: click, type and scroll here"
   },
   "agents": {
+    "chatWithAgent": "Chat with {name}",
+    "chatWithAction": "Start chat",
     "profileDefaults": "Model defaults",
     "profileDefaultsHint": "These defaults apply everywhere this saved model is used. Individual agents can override them. Leave unsupported parameters at provider defaults.",
     "profileThinkingOn": "On · provider effort",
@@ -6985,7 +6987,9 @@
       "runPythonCall": "Call {index}: {name}",
       "runStepIteration": "Iteration {index}",
       "runAttempts": "{count} tries",
-      "triggers": "Trigger",
+      "triggers": "Start methods and links",
+      "triggerTableReadFailed": "Could not read the published workflow’s table.",
+      "createWorkflowHint": "Choose how this workflow will start. Build and test the draft in the editor, then publish it when it’s ready.",
       "copied": "Copied",
       "copyNamed": "Copy {name}",
       "exposureCallDescription": "Anyone who may run this workflow can start it with the HTTP API, as themselves. Nothing to set up: the run uses the live version and is billed and audited like one started here.",
@@ -7043,7 +7047,7 @@
       "start": {
         "manual": {
           "name": "Manual",
-          "description": "Start it yourself with Run, from the editor or its runs page."
+          "description": "Test the draft in the editor. After publishing, use Start methods and links to run the published version."
         },
         "chat": {
           "name": "Chat message",
@@ -7104,7 +7108,7 @@
         "choice": "Choose one of the options.",
         "invalid": "This answer does not fit - check it."
       },
-      "exposureManualDescription": "A person starts it with Run in the editor or Start a run on its runs page.",
+      "exposureManualDescription": "A manual run uses the currently published version.",
       "runDraft": "Test draft",
       "runHint": "Runs the draft, not the published version (Ctrl or Cmd + Enter)",
       "runPinnedCount": "{count, plural, one {# step pinned} other {# steps pinned}}",
@@ -12196,6 +12200,8 @@
     "needsAttention": "Needs attention"
   },
   "workflows": {
+    "knowledgeReadFailed": "The knowledge base list could not load.",
+    "firstStepHint": "Add the first action after the trigger. Open a step to set its inputs and output.",
     "pickerWebhookCredentials": "Webhook credentials",
     "created": "Workflow created",
     "duplicated": "Workflow duplicated",
@@ -16072,6 +16078,7 @@
     "everyCheck": "After every check, including no changes"
   },
   "inbox": {
+    "projectActions": "Project sign-offs",
     "title": "Inbox",
     "description": "Results that need attention, approvals and suggestions based on your conversations.",
     "filterLabel": "Show",

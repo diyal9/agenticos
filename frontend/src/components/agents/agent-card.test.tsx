@@ -78,6 +78,15 @@ function mount(overrides: Partial<Agent> = {}, { canEdit = true, busy = false } 
  * the accessible names, which is the only way that stays true.
  */
 describe("AgentCard", () => {
+  it("offers a new conversation with the published agent when the reader can run it", () => {
+    const { rerender } = render(<AgentCard agent={agent({ can_run: true })} canEdit={false} />);
+    expect(screen.getByRole("link", { name: "Chat with Support" })).toHaveAttribute(
+      "href",
+      "/chat?with=a1",
+    );
+    rerender(<AgentCard agent={agent({ can_run: false })} canEdit={false} />);
+    expect(screen.queryByRole("link", { name: "Chat with Support" })).toBeNull();
+  });
   it("explains attention on touch without navigating away from the card", async () => {
     render(
       <AgentCard

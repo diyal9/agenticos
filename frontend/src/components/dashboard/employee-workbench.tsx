@@ -77,7 +77,7 @@ export function EmployeeWorkbench() {
       : null;
 
   return (
-    <section className={styles.home} aria-label={t("employeeTitle")}>
+    <section id="project-workbench" className={styles.home} aria-label={t("employeeTitle")}>
       <header className={styles.header}>
         <div>
           <h2 className={styles.title}>{t("employeeTitle")}</h2>

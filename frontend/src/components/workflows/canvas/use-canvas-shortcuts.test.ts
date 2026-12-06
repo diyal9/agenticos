@@ -98,6 +98,32 @@ describe("useCanvasShortcuts", () => {
     expect(store.getState().graph?.nodes).toHaveLength(2);
   });
 
+  it("restores the deleted step and its connection together on undo", () => {
+    const edge = {
+      id: "edge",
+      source_node_id: "a",
+      source_port: "out",
+      target_node_id: "b",
+      target_port: "in",
+    };
+    store.getState().seedGraph(seeded());
+    store.getState().insertNode({
+      node: nodeAt("b"),
+      edge,
+      bindings: [],
+      becomesEntry: false,
+      replaces: null,
+    });
+    store.getState().setSelection({ nodeIds: ["b"], edgeIds: [] });
+    const { handle } = handlerFor(false);
+    handle(keyEvent({ key: "Delete" }));
+    expect(store.getState().graph?.nodes).toHaveLength(1);
+    expect(store.getState().graph?.edges).toHaveLength(0);
+    handle(keyEvent({ key: "z", ctrlKey: true }));
+    expect(store.getState().graph?.nodes).toHaveLength(2);
+    expect(store.getState().graph?.edges).toEqual([edge]);
+  });
+
   it("copies the selection on Ctrl+C and pastes it on Ctrl+V", () => {
     store.getState().seedGraph(seeded());
     store.getState().setSelection({ nodeIds: ["a"], edgeIds: [] });

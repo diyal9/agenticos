@@ -1,5 +1,5 @@
 ---
-source_sha: "1f3fa4266e65"
+source_sha: "acc77b180024"
 ---
 
 # Workflows { #workflows }
@@ -990,7 +990,9 @@ publicznego API.
 
 Workflow może mieć kilka niezależnych **wyzwalaczy**, np. Manual, Webhook i Schedule. Dodanie wyzwalacza zachowuje dotychczasowe wejścia i ich połączenia. Run wybiera jedno wejście i wykonuje tylko osiągalną z niego gałąź; nie czeka na inny wyzwalacz. Wspólny krok może czytać wyłącznie dane dostępne z każdego wejścia, które do niego prowadzi. Różne formaty danych znormalizuj osobno przed wspólnymi krokami.
 
-Publikacja aktywuje wszystkie skonfigurowane wejścia automatyczne z uprawnieniami publikującego. Workflow może mieć po jednym wyzwalaczu każdego rodzaju automatycznego. Ponowna publikacja zachowuje adresy i poświadczenia pozostawionych węzłów oraz usuwa skasowane rejestracje. **Trigger** w **More** pokazuje wszystkie opublikowane wejścia i ich opcje. Przełącznik **Active** w nagłówku wstrzymuje lub wznawia wszystkie rejestracje. **Test draft** pozwala wybrać wejście; API przyjmuje `entry_node_id`, ale rzeczywiste wywołanie może wybrać tylko Manual/API, nigdy wejście automatyczne.
+Publikacja aktywuje wszystkie skonfigurowane wejścia automatyczne z uprawnieniami publikującego. Workflow może mieć po jednym wyzwalaczu każdego rodzaju automatycznego. Ponowna publikacja zachowuje adresy i poświadczenia pozostawionych węzłów oraz usuwa skasowane rejestracje. **Start methods and links** w nagłówku edytora pokazuje wszystkie opublikowane wejścia i ich opcje. Przełącznik **Active** w nagłówku wstrzymuje lub wznawia wszystkie rejestracje. **Test draft** pozwala wybrać wejście; API przyjmuje `entry_node_id`, ale rzeczywiste wywołanie może wybrać tylko Manual/API, nigdy wejście automatyczne.
+
+Członkowie z uprawnieniem do uruchamiania mogą tam wybrać **Run published version** dla workflow uruchamianego ręcznie. Link do tabeli wskazuje opublikowaną wersję. Zmiana tabeli w szkicu zaczyna działać po publikacji.
 
 Wersję, która startuje od **Manual** albo **API request** albo w ogóle bez wyzwalacza, uruchamia
 każdy, kto może ją uruchomić, jako on sam: **Start a run** w Runs,
@@ -1000,7 +1002,7 @@ rozliczany i audytowany tak samo jak uruchomiony tutaj. Te drogi nie uruchamiaj�
 przyjmuje dowolny wyzwalacz, a **Start a run** otwiera go z wejściem w kształcie
 tego wyzwalacza.
 
-**Manual** to wyzwalacz, który osoba uruchamia przyciskiem **Test draft**; **API request** to ten, który wywołuje system, a **Trigger** pokazuje jego endpoint i przykładowe żądanie. Daj któremuś **pola wejścia**, a run poprosi o to, czego potrzebuje: **Test draft** i **Start a run** pokazują formularz z jednym polem na każde pole zamiast
+**Manual** to wyzwalacz, który osoba uruchamia przyciskiem **Test draft**; **API request** to ten, który wywołuje system, a **Start methods and links** pokazuje jego endpoint i przykładowe żądanie. Daj któremuś **pola wejścia**, a run poprosi o to, czego potrzebuje: **Test draft** i **Start a run** pokazują formularz z jednym polem na każde pole zamiast
 JSON-a, z typem pola, a wywołanie API, którego wejście nie pasuje, jest odrzucane z
 listą błędnych pól. Zobacz [core.input](reference/workflow-nodes.md#core-input).
 
@@ -1137,7 +1139,7 @@ Krok Form pokazuje link testowy i opublikowany przy konfiguracji. **Wygląd** us
 
 Wyzwalacz **Form** daje workflow publiczną stronę: tytuł, opis i jedno pole na
 każde zadeklarowane pole, typowane tak jak pola **Manual**, z własnymi słowami na
-przycisku i po wysłaniu. Publikacja tworzy stronę, a **Trigger** pokazuje link do
+przycisku i po wysłaniu. Publikacja tworzy stronę, a **Start methods and links** pokazuje link do
 skopiowania lub otwarcia. Każdy z linkiem wypełnia ją bez logowania, a każda
 odpowiedź pasująca do pól uruchamia jeden run jako członek, który opublikował
 formularz. Kolejne kroki czytają odpowiedzi jako `payload`, a strona runów mówi,

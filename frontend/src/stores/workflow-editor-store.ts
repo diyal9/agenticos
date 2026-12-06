@@ -565,9 +565,9 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
   let recorder: HistoryRecorder | null = null;
 
   /** Set the graph, mark the draft dirty and record a history snapshot. */
-  const commit = (graph: WorkflowGraph): void => {
+  const commit = (graph: WorkflowGraph, options?: { immediate?: boolean }): void => {
     set({ graph, isDirty: true });
-    recorder?.record(graph);
+    recorder?.record(graph, options);
   };
 
   return {
@@ -815,6 +815,7 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
         pruneToNodes(
           withoutBodiesOf({ ...graph, nodes, edges, ...(notes ? { notes } : {}) }, nodeIds),
         ),
+        { immediate: true },
       );
       set({ selection: EMPTY_SELECTION });
     },

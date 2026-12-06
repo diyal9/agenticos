@@ -1,5 +1,5 @@
 ---
-source_sha: "1f3fa4266e65"
+source_sha: "acc77b180024"
 ---
 
 # Workflows { #workflows }
@@ -1023,7 +1023,9 @@ editarlo, por rol o por un grant sobre él. Las reglas no forman parte de la API
 
 Un workflow puede tener varios **triggers** independientes, como Manual, Webhook y Schedule. Añadir uno conserva los inicios y conexiones existentes. Cada run elige un inicio y ejecuta solo su rama alcanzable; no espera a otro trigger. Un paso compartido solo puede leer datos disponibles desde todos los inicios que llegan a él. Normaliza las entradas distintas por separado antes de compartir pasos.
 
-Publicar activa todas las entradas desatendidas configuradas con los permisos del miembro que publica. Se admite como máximo un trigger de cada tipo desatendido por workflow. Volver a publicar conserva las direcciones y credenciales de los nodos retenidos y elimina los registros retirados. **Trigger**, en **More**, muestra todos los inicios publicados y sus controles. **Active** en la cabecera pausa o reanuda todos los registros. **Test draft** permite elegir el inicio; la API acepta `entry_node_id`, pero las peticiones reales solo pueden seleccionar Manual/API, nunca una entrada desatendida.
+Publicar activa todas las entradas desatendidas configuradas con los permisos del miembro que publica. Se admite como máximo un trigger de cada tipo desatendido por workflow. Volver a publicar conserva las direcciones y credenciales de los nodos retenidos y elimina los registros retirados. **Start methods and links** en la cabecera del editor muestra todos los inicios publicados y sus controles. **Active** en la cabecera pausa o reanuda todos los registros. **Test draft** permite elegir el inicio; la API acepta `entry_node_id`, pero las peticiones reales solo pueden seleccionar Manual/API, nunca una entrada desatendida.
+
+Los miembros con permiso de ejecución pueden usar allí **Run published version** para un workflow de inicio manual. El enlace de la tabla corresponde a la versión publicada. Una tabla cambiada en el borrador se aplica al publicar.
 
 Una versión que empieza por **Manual** o **API request**, o sin ningún trigger, la inicia quien
 pueda ejecutarla, como sí mismo: **Start a run** en Runs, la
@@ -1032,7 +1034,7 @@ audita como uno iniciado aquí. Esas vías no inician ningún otro trigger, y ca
 trigger tiene la suya. Un run de prueba del draft acepta cualquier trigger, y **Start
 a run** lo abre con una entrada con la forma de ese trigger.
 
-**Manual** es el trigger que una persona inicia con **Test draft**; **API request** es el que llama un sistema, y **Trigger** muestra su endpoint y una petición de ejemplo. Dale a cualquiera de los dos **campos de entrada** y un run pide lo que necesita: **Test draft** y **Start a run** muestran un formulario con una casilla por campo en lugar
+**Manual** es el trigger que una persona inicia con **Test draft**; **API request** es el que llama un sistema, y **Start methods and links** muestra su endpoint y una petición de ejemplo. Dale a cualquiera de los dos **campos de entrada** y un run pide lo que necesita: **Test draft** y **Start a run** muestran un formulario con una casilla por campo en lugar
 del JSON, con el tipo del campo, y una llamada a la API cuya entrada no encaja se
 rechaza con los campos que están mal. Consulta
 [core.input](reference/workflow-nodes.md#core-input).
@@ -1172,7 +1174,7 @@ El paso Form muestra los enlaces de prueba y publicado junto a la configuración
 
 Un trigger **Form** da al workflow una página pública: un título, una descripción y
 un campo por cada campo que declara, tipado como los de **Manual**, con sus propias
-palabras en el botón y tras el envío. Publicar crea la página, y **Trigger** muestra
+palabras en el botón y tras el envío. Publicar crea la página, y **Start methods and links** muestra
 su enlace para copiarlo o abrirlo. Cualquiera con el enlace la rellena sin iniciar
 sesión, y cada respuesta que encaja con los campos inicia una ejecución como el
 miembro que publicó el formulario. Los pasos siguientes leen las respuestas como

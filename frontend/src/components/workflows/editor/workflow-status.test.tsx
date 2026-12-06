@@ -54,11 +54,11 @@ describe("WorkflowStatus", () => {
   it("names the live version, and says when the draft has changes it does not", () => {
     const { unmount, rerender } = render(<WorkflowStatus workflow={workflow()} draft={graph} />);
     // Until the live version is read, only that it is live.
-    expect(screen.getByText("Live")).toBeInTheDocument();
+    expect(screen.getByText("Published")).toBeInTheDocument();
 
     live.version = { version: 3, graph };
     rerender(<WorkflowStatus workflow={workflow()} draft={graph} />);
-    expect(screen.getByText("Live · version 3")).toBeInTheDocument();
+    expect(screen.getByText("Published · version 3")).toBeInTheDocument();
     expect(screen.queryByText("Unpublished changes")).toBeNull();
     // Moved on the canvas only: nothing a publish would carry.
     const moved = { ...graph, nodes: [{ ...graph.nodes[0]!, layout: { x: 90, y: 0 } }] };

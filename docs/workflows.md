@@ -960,7 +960,9 @@ public API.
 
 A workflow may have several independent **triggers**, for example Manual, Webhook and Schedule. Adding a trigger keeps existing starts and their connections. Each run chooses one start and follows only its reachable branch; it never waits for another trigger to fire. A shared step may read only data available from every start that reaches it. Normalize inputs separately before sharing steps when their payloads differ.
 
-Publishing activates every configured unattended entry as the publisher. There is at most one of each unattended kind per workflow. Republishing preserves addresses and credentials for retained nodes and removes deleted registrations. **Trigger** under **More** shows every published start and its controls. The header's **Active** switch pauses or resumes all registrations. **Test draft** lets you choose a start; API requests may pass `entry_node_id`, but real requests can select only Manual/API entries, never an unattended trigger.
+Publishing activates every configured unattended entry as the publisher. There is at most one of each unattended kind per workflow. Republishing preserves addresses and credentials for retained nodes and removes deleted registrations. **Start methods and links** in the editor header shows every published start and its controls. The header's **Active** switch pauses or resumes all registrations. **Test draft** lets you choose a start; API requests may pass `entry_node_id`, but real requests can select only Manual/API entries, never an unattended trigger.
+
+Members with run permission can choose **Run published version** there for a workflow that starts by hand. The table link follows the published version. A draft that points to another table takes effect after publication.
 
 A version that starts from **Manual** or **API request**, or from no trigger at all, is started by whoever may run it, as themselves: **Start a run** under Runs, the
 [HTTP API](api.md#running-a-workflow) or a WebSocket. Each run is checked, billed
@@ -968,7 +970,7 @@ and audited like one started here. Those doors start no other trigger, and each
 other trigger has a door of its own. A test run of the draft takes any trigger, and
 **Start a run** opens it on an input in that trigger's shape.
 
-**Manual** is the trigger a person starts with **Test draft**; **API request** is the one a system calls, and **Trigger** shows its endpoint and a sample request. Give either its **Input fields** and a run asks for what it needs: **Test draft** and **Start a run** show a form with one box per field instead of the JSON, typed as the
+**Manual** is the trigger a person starts with **Test draft**; **API request** is the one a system calls, and **Start methods and links** shows its endpoint and a sample request. Give either its **Input fields** and a run asks for what it needs: **Test draft** and **Start a run** show a form with one box per field instead of the JSON, typed as the
 field is, and an API call whose input does not fit is refused with the fields that
 are wrong. See [core.input](reference/workflow-nodes.md#core-input).
 
@@ -1103,7 +1105,7 @@ The Form step shows test and published links beside its configuration. **Appeara
 
 A **Form** trigger gives the workflow a public page: a title, a description and one
 box per field it declares, typed as **Manual**'s fields are, with its own words on
-the button and after sending. Publishing creates the page, and **Trigger** shows its
+the button and after sending. Publishing creates the page, and **Start methods and links** shows its
 link to copy or open. Anyone with the link fills it in, without signing in, and
 each answer that fits the fields starts one run as the member who published the
 form. The steps after it read the answers as `payload`, and the runs page says a

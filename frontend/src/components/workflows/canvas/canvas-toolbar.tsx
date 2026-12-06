@@ -105,6 +105,7 @@ export function CanvasToolbar({
   );
   const selected = selection.nodeIds;
   const [startOpen, setStartOpen] = useState(false);
+  const startsHere = !readOnly && scopePath.length === 0 && graph?.nodes.length === 1;
 
   const pickerFor = (close: () => void) => (
     <PopoverContent
@@ -135,7 +136,7 @@ export function CanvasToolbar({
               <PopoverTrigger asChild>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant={startsHere ? "default" : "outline"}
                   aria-label={t("toolbarAddStep")}
                   title={t("toolbarAddStep")}
                   className="h-8 rounded-lg"
@@ -264,6 +265,11 @@ export function CanvasToolbar({
           </div>
         )}
       </div>
+      {startsHere && (
+        <p className="bg-card text-muted-foreground pointer-events-none absolute start-3 top-16 z-10 max-w-[calc(100%-1.5rem)] rounded-lg border px-3 py-2 text-xs">
+          {t("firstStepHint")}
+        </p>
+      )}
       {empty && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-4 text-center">
           {!readOnly && (

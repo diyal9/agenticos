@@ -119,6 +119,8 @@
     "desktopHolding": "智能体桌面 — 您可实时控制：在此单击、输入和滚动"
   },
   "agents": {
+    "chatWithAgent": "与{name}对话",
+    "chatWithAction": "开始对话",
     "profileDefaults": "模型默认值",
     "profileDefaultsHint": "这些默认值适用于使用此保存模型的任何地方。个别智能体可以覆盖它们。将不支持的参数保留为提供商默认值。",
     "profileThinkingOn": "开启 · 提供商努力",
@@ -6854,7 +6856,7 @@
       "runsCount": "{count, plural, one {# 运行} other {# 次运行}}",
       "runsEmpty": "还没有运行",
       "runsEmptyDetail": "开始运行以尝试草稿，或发布并触发它。",
-      "runTestDescription": "对草案开始时的测试运行。",
+      "runTestDescription": "这次测试使用启动时保存的工作流草稿。",
       "runRealDescription": "已发布版本的运行。",
       "cancelRun": "取消运行",
       "runDuration": "持续时间",
@@ -6869,7 +6871,9 @@
       "runPythonCall": "调用 {index}：{name}",
       "runStepIteration": "迭代{index}",
       "runAttempts": "{count} 次尝试",
-      "triggers": "触发",
+      "triggers": "启动方式与链接",
+      "triggerTableReadFailed": "暂时无法读取已发布版本所用的表。",
+      "createWorkflowHint": "先选工作流怎么启动。创建后可在画布添加步骤、测试草稿，确认后再发布。",
       "copied": "已复制",
       "copyNamed": "复制{name}",
       "exposureCallDescription": "任何可能运行此工作流的人都可以使用 HTTP API 以自己的身份启动它。无需设置：运行使用实时版本，并像在此处启动的那样进行计费和审计。",
@@ -6927,7 +6931,7 @@
       "start": {
         "manual": {
           "name": "手动",
-          "description": "从编辑器或其运行页面使用“运行”自行启动。"
+          "description": "在编辑器里测试草稿。发布后可在「启动方式与链接」运行已发布版本。"
         },
         "chat": {
           "name": "聊天消息",
@@ -6988,7 +6992,7 @@
         "choice": "请选择其中一个选项。",
         "invalid": "该答案不符合要求，请检查。"
       },
-      "exposureManualDescription": "用户可通过编辑器中的“运行”或在其运行页面上“开始运行”来启动它。",
+      "exposureManualDescription": "成员手动启动时，系统按当前发布版本执行。",
       "runDraft": "测试草稿",
       "runHint": "执行草稿版本，而非已发布的版本（按 Ctrl 或 Cmd + Enter）",
       "runPinnedCount": "{count, plural, one {# 步骤已固定} other {# 步骤已固定}}",
@@ -6997,7 +7001,7 @@
       "runBlockedByProblems": "{count, plural, one {请先修复 # 个问题} other {请先修复 # 个问题}}",
       "liveRunTitle": "试运行",
       "liveRunSteps": "{count, plural, one {# 步骤已完成} other {# 步骤已完成}}",
-      "liveRunOpen": "启动实时运行",
+      "liveRunOpen": "查看运行结果",
       "liveRunClose": "隐藏运行",
       "activeOn": "活跃",
       "activeOff": "已暂停",
@@ -7202,17 +7206,17 @@
       "liveRunStale": "图表自上次测试运行以来已发生变化。",
       "moreActions": "更多",
       "statusArchived": "已归档",
-      "statusNeverPublished": "草稿，未发表",
+      "statusNeverPublished": "草稿，未发布",
       "statusLive": "已发布",
       "statusLiveVersion": "已发布 · 版本 {version}",
       "statusUnpublishedChanges": "未发布的更改",
       "statusDraft": "草稿",
       "triggerFormLive": "任何知晓链接的人都可填写表单，每个提交都会以发布者的身份启动一次运行。暂停以关闭页面。",
-      "formUrl": "表格链接",
-      "formOpen": "打开表格",
+      "formUrl": "表单链接",
+      "formOpen": "打开表单",
       "formNewLink": "新链接",
-      "formNewLinkTitle": "替换表格的链接？",
-      "formNewLinkDescription": "无论在何处共享，当前链接都会立即停止工作。形式保持不变。",
+      "formNewLinkTitle": "替换表单链接？",
+      "formNewLinkDescription": "现有链接会立即失效。已分享过表单时，请把新链接发给填写人。",
       "formLinkRenewed": "该表单已生成新链接",
       "triggerChannelLive": "发送给机器人的每条消息（若其会用智能体回复）且符合触发条件，均会以发布者身份启动一次运行。不符合条件的消息仍会送达机器人智能体。暂停后，所有消息将被退回。",
       "triggerGithubLive": "GitHub 对仓库、事件和操作进行签名的每次交付，只要与触发器名称匹配，就会以发布者的身份启动一次运行。其他内容（包括 GitHub 的 ping）将被跳过。",
@@ -12080,6 +12084,8 @@
     "needsAttention": "需要关注"
   },
   "workflows": {
+    "knowledgeReadFailed": "暂时无法读取知识库列表。",
+    "firstStepHint": "从触发器添加第一个处理步骤，再打开步骤配置输入和输出。",
     "pickerWebhookCredentials": "Webhook 凭据",
     "created": "已创建工作流",
     "duplicated": "工作流重复",
@@ -12756,7 +12762,7 @@
     "nodeSummaryOr": " 或 ",
     "cardAgentVersion": "{name} · v{version}",
     "pickerVersionLive": "实时",
-    "triggerHintForm": "发布后，该工作流将获得一个包含这些字段的公共页面；每次提交都会以你的身份触发一次运行；触发器会显示访问链接；其后的步骤将把提交内容作为有效负载读取。",
+    "triggerHintForm": "发布后可在「启动方式与链接」复制表单链接。每次提交都会以你的身份启动工作流，后续步骤可使用填写内容。",
     "formPage": {
       "title": {
         "label": "标题",
@@ -12764,7 +12770,7 @@
       },
       "description": {
         "label": "描述",
-        "placeholder": "表格的用途是什么"
+        "placeholder": "说明表单的用途"
       },
       "submit_label": {
         "label": "按钮",
@@ -12776,10 +12782,10 @@
       },
       "links": "表单链接",
       "saving": "正在保存更改...",
-      "testForm": "测试表",
+      "testForm": "测试表单",
       "testHint": "使用保存的草稿开始测试运行。仅登录成员可查看此预览，工作流操作仍可能产生实际影响。",
       "publicLink": "已发布链接",
-      "openPublished": "打开已发布的表格",
+      "openPublished": "打开已发布的表单",
       "publishHint": "发布工作流以生成公共表单链接。",
       "appearance": "外观",
       "accent": "强调色",
@@ -12790,7 +12796,7 @@
       "card": "卡",
       "plain": "普通页",
       "preview": "预览外观",
-      "unavailable": "表格不可用",
+      "unavailable": "表单不可用",
       "back": "返回工作流",
       "testStarted": "测试运行已开始。打开运行记录以检查其结果。",
       "openRun": "开放运行"
@@ -15956,6 +15962,7 @@
     "everyCheck": "每次检查后，包括无变化的情况"
   },
   "inbox": {
+    "projectActions": "项目待签收",
     "title": "收件箱",
     "description": "根据您的对话，需要关注、批准和建议的事项。",
     "filterLabel": "显示",
@@ -21334,8 +21341,8 @@
       "knowledge_search": {
         "config": {
           "collection_ids": {
-            "title": "集合 ID",
-            "description": "要搜索的知识集合。"
+            "title": "搜索哪些知识库",
+            "description": "选择此步骤要检索的知识库。可从已选条目打开知识库，检查文档是否已完成索引。"
           },
           "top_k": {
             "title": "Top K",

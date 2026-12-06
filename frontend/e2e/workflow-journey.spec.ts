@@ -27,6 +27,13 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   const step = page.getByRole("dialog", { name: "Output", exact: true });
   await step.getByLabel("Text", { exact: true }).fill(answer);
   await step.getByRole("button", { name: "Done", exact: true }).click();
+  const outputNode = page.locator(".react-flow__node").filter({ hasText: "Output" });
+  await outputNode.click();
+  await page.keyboard.press("Delete");
+  await expect(outputNode).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await expect(outputNode).toHaveCount(1);
+  await expect(page.locator(".react-flow__edge")).toHaveCount(1);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   const publish = page.getByRole("dialog");
   const published = page.waitForResponse(
@@ -36,7 +43,12 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   expect((await published).ok()).toBe(true);
   await expect(publish).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("main")).toContainText("Live · version 1");
+  await expect(page.getByRole("main")).toContainText("Published · version 1");
+  await page.getByRole("button", { name: "Start methods and links" }).click();
+  await expect(
+    page.getByRole("link", { name: "Run published version", exact: true }),
+  ).toHaveAttribute("href", `${workflowPath}/runs?start=published`);
+  await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 320, height: 740 });
   const started = page.waitForResponse(

@@ -9,7 +9,7 @@ import { LoadingState } from "@/components/states";
 import { Badge, Button, ConfirmDialog } from "@/components/ui";
 import { NodeTile } from "@/components/workflows/node-tile";
 import { usePublicConfig } from "@/components/public-config/public-config-provider";
-import { useWorkflowExposure } from "@/hooks";
+import { usePermissions, useWorkflowExposure, useWorkflowVersion } from "@/hooks";
 import { useEventSource } from "@/hooks/use-event-sources";
 import { ROUTES } from "@/lib/constants";
 import { scheduleText } from "@/lib/trigger-format";
@@ -28,6 +28,7 @@ import {
   WEBHOOK_TRIGGER,
   WORKFLOW_CALL_TRIGGER,
   WORKFLOW_FAILED_TRIGGER,
+  hasPublishedManualEntry,
   isTrigger,
 } from "@/lib/workflows/triggers";
 import type {
@@ -37,6 +38,7 @@ import type {
   WorkflowExposureWithSecret,
   WorkflowGraph,
 } from "@/lib/workflows/types";
+import { Perm } from "@/types/permissions";
 
 import { CopyableValue } from "./copyable-value";
 import { WebhookSecretDialog } from "./webhook-secret-dialog";
@@ -60,14 +62,33 @@ interface TriggerPanelProps {
  */
 export function TriggerPanel({ workflow, draft, catalog, canEdit }: TriggerPanelProps) {
   const t = useTranslations("pages.workflows");
+  const tc = useTranslations("common");
+  const { can } = usePermissions();
   const byId = new Map(catalog.map((definition) => [definition.id, definition]));
   const live = workflow.current_version_id === null ? undefined : workflow.live_trigger;
+  const liveTriggers = workflow.live_triggers?.length ? workflow.live_triggers : [live];
+  const hasTable = liveTriggers.includes(TABLE_RECORD_TRIGGER);
+  const { version, isLoading, error, refetch } = useWorkflowVersion(
+    workflow.id,
+    hasTable ? workflow.current_version_id : null,
+  );
+  const liveTables = version?.graph.nodes.filter(
+    ({ definition_id }) => definition_id === TABLE_RECORD_TRIGGER,
+  );
   const draftTrigger = draft?.nodes.find((node) => isTrigger(byId.get(node.definition_id) ?? null));
   const nameOf = (id: string | null) =>
     id === null ? t("triggerNone") : (byId.get(id)?.name ?? id);
 
   return (
     <div className="space-y-6">
+      {can(Perm.workflowsRun) && hasPublishedManualEntry(workflow) && (
+        <Button asChild variant="outline" size="sm">
+          <Link href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}>
+            <Play aria-hidden="true" className="size-4" />
+            {t("runPublished")}
+          </Link>
+        </Button>
+      )}
       {live === undefined ? (
         <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-sm">
           {t("triggerNeedsPublish")}
@@ -75,19 +96,37 @@ export function TriggerPanel({ workflow, draft, catalog, canEdit }: TriggerPanel
       ) : (
         <div className="space-y-4">
           {(workflow.live_triggers?.length ? workflow.live_triggers : [live]).map(
-            (trigger, index, triggers) => (
-              <div key={`${trigger ?? "default"}-${index}`} className="rounded-xl border p-4">
-                <LiveTrigger
-                  workflow={workflow}
-                  trigger={trigger}
-                  occurrence={triggers.slice(0, index).filter((item) => item === trigger).length}
-                  name={nameOf(trigger)}
-                  definition={trigger === null ? undefined : byId.get(trigger)}
-                  draftConfig={draft?.nodes.find((node) => node.definition_id === trigger)?.config}
-                  canEdit={canEdit}
-                />
-              </div>
-            ),
+            (trigger, index, triggers) => {
+              const occurrence = triggers.slice(0, index).filter((item) => item === trigger).length;
+              return (
+                <div key={`${trigger ?? "default"}-${index}`} className="rounded-xl border p-4">
+                  <LiveTrigger
+                    workflow={workflow}
+                    trigger={trigger}
+                    occurrence={occurrence}
+                    name={nameOf(trigger)}
+                    definition={trigger === null ? undefined : byId.get(trigger)}
+                    tableConfig={
+                      trigger === TABLE_RECORD_TRIGGER
+                        ? liveTables?.[occurrence]?.config
+                        : undefined
+                    }
+                    canEdit={canEdit}
+                  />
+                  {trigger === TABLE_RECORD_TRIGGER && isLoading && (
+                    <LoadingState variant="pending" />
+                  )}
+                  {trigger === TABLE_RECORD_TRIGGER && error && (
+                    <div className="mt-2 flex items-center gap-2 text-sm" role="alert">
+                      <p>{t("triggerTableReadFailed")}</p>
+                      <Button size="sm" variant="outline" onClick={() => void refetch()}>
+                        {tc("retry")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            },
           )}
         </div>
       )}
@@ -108,8 +147,8 @@ interface LiveTriggerProps {
   occurrence: number;
   name: string;
   definition: NodeDefinition | undefined;
-  /** The draft's configuration of the same trigger, where it names a table. */
-  draftConfig: Record<string, unknown> | undefined;
+  /** The published trigger configuration, where it names a table. */
+  tableConfig: Record<string, unknown> | undefined;
   canEdit: boolean;
 }
 
@@ -119,12 +158,12 @@ function LiveTrigger({
   occurrence,
   name,
   definition,
-  draftConfig,
+  tableConfig,
   canEdit,
 }: LiveTriggerProps) {
   const t = useTranslations("pages.workflows");
   const { apiUrl } = usePublicConfig();
-  const table = draftConfig?.["table"];
+  const table = tableConfig?.["table"];
   const tableId =
     table !== null && typeof table === "object" && "table_id" in table
       ? String(table.table_id)

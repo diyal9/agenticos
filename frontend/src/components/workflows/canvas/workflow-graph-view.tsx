@@ -69,9 +69,6 @@ interface WorkflowGraphViewProps {
   readOnly: boolean;
 }
 
-// Both keys, whichever a keyboard puts the delete on: macOS has only Backspace.
-const DELETE_KEYS = ["Backspace", "Delete"];
-
 /** Left drag selects; middle and right drag remain available for panning. */
 const PAN_BUTTONS = [1, 2];
 const READ_ONLY_PAN_BUTTONS = [0, 1, 2];
@@ -521,9 +518,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
               nodesDraggable={!readOnly}
               nodesConnectable={!readOnly}
               elementsSelectable={!readOnly}
-              deleteKeyCode={readOnly ? null : DELETE_KEYS}
-              // The delete removed the focused element; hand focus back to the region.
-              onDelete={focusRegion}
+              deleteKeyCode={null}
               colorMode={colorMode}
               // A trackpad or a wheel moves the canvas; a pinch, or Ctrl/Cmd with the
               // wheel, zooms it - the way a map or a design tool behaves.

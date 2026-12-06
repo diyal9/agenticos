@@ -471,6 +471,9 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         stillSameTenant(tenant) &&
         conversationApi.getState().currentConversationId === id;
 
+      if (conversationApi.getState().currentConversationId !== id) {
+        selectionApi.getState().selectWorkflow(null);
+      }
       setCurrentConversationId(id);
       clearMessages();
       setCurrentMessages([]);
@@ -519,6 +522,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       tenant,
       stillSameTenant,
       conversationApi,
+      selectionApi,
     ],
   );
 
@@ -910,8 +914,9 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       // Mid-thread switches stay per-thread; this is the reset point. If the
       // default has since been unpublished, the picker resolves the stale
       // selection to the first published agent as usual.
-      const { defaultAgentId, select } = selectionApi.getState();
+      const { defaultAgentId, select, selectWorkflow } = selectionApi.getState();
       if (defaultAgentId) select(defaultAgentId);
+      else selectWorkflow(null);
       conversationApi.getState().setPendingProjectId(projectId);
       if (!scoped) useWorkOnStore.getState().resetDraft();
       // Even an empty stored conversation already has a project identity. A new

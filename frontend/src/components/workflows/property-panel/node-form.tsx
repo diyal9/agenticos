@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { MonetaryInput } from "@/components/money/monetary-input";
 import { useMonetaryInputs } from "@/hooks/use-monetary-inputs";
 import { useMoney } from "@/components/providers/currency-provider";
@@ -8,8 +9,10 @@ import { SourceSelector } from "@/components/event-sources/source-selector";
 import { NativeDisclosure } from "@/components/ui/native-disclosure";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { LoadingState } from "@/components/states";
+import { ROUTES } from "@/lib/constants";
 
 import {
   Button,
@@ -298,15 +301,43 @@ function CollectionPin({
   disabled?: boolean;
   onChange: (value: unknown) => void;
 }) {
-  const { kbs } = useKnowledgeBases();
+  const t = useTranslations("workflows");
+  const tc = useTranslations("common");
+  const { kbs, isLoading, listError, fetchKBs } = useKnowledgeBases();
   const selected = idList(value);
+  if (isLoading) return <LoadingState variant="pending" />;
+  if (listError && !kbs.length)
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-sm" role="alert">
+        <p>{t("knowledgeReadFailed")}</p>
+        <Button size="sm" variant="outline" onClick={() => void fetchKBs()}>
+          {tc("retry")}
+        </Button>
+      </div>
+    );
   return (
-    <CollectionPicker
-      collections={kbs}
-      selectedIds={selected}
-      onToggle={(id) => onChange(toggled(selected, id))}
-      disabled={disabled}
-    />
+    <>
+      <CollectionPicker
+        collections={kbs}
+        selectedIds={selected}
+        onToggle={(id) => onChange(toggled(selected, id))}
+        disabled={disabled}
+      />
+      {kbs
+        .filter((kb) => selected.includes(kb.id))
+        .map((kb) => (
+          <Link
+            key={kb.id}
+            href={ROUTES.RAG_DETAIL(kb.id)}
+            target="_blank"
+            rel="noreferrer"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline"
+          >
+            {tc("openNamed", { name: kb.name })}
+            <ExternalLink className="size-3" aria-hidden />
+          </Link>
+        ))}
+    </>
   );
 }
 

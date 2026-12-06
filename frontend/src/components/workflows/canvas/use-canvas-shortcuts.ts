@@ -106,6 +106,14 @@ export function useCanvasShortcuts(
         store.setOverlay("picker");
         return;
       }
+      if (!readOnly && (event.key === "Delete" || event.key === "Backspace")) {
+        if (!store.selection.nodeIds.length && !store.selection.edgeIds.length) return;
+        event.preventDefault();
+        // Delete the selection and all incident edges in one history entry.
+        store.deleteSelection();
+        if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        return;
+      }
       if (!event.metaKey && !event.ctrlKey) return;
       if (readOnly) return;
 
