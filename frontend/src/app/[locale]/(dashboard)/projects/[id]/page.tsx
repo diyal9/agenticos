@@ -110,7 +110,8 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                     primaryAction={<TaskBoardButton scope="project" scopeId={project.id} />}
                   />
                 )}
-              {project.can_use &&
+              {tab !== "production" &&
+                project.can_use &&
                 !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
                   <Button asChild>
                     <Link href={ROUTES.PROJECT_CHAT(project.id)} data-tour="project-new-chat">

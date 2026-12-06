@@ -4,7 +4,7 @@ vi.mock("@/components/projects/project-tracking-control", () => ({
 vi.mock("@/lib/project-flow-api", () => ({ projectFlowApi: { get: async () => null } }));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { qk } from "@/lib/query-keys";
 import type { InfiniteData } from "@tanstack/react-query";
@@ -128,7 +128,7 @@ it("opens a project on Chats while keeping explicit Files links", async () => {
   expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Files");
 });
 
-it("shows the project flow with discussion and output links", async () => {
+it("shows the workflow setup and project tabs before production is enabled", async () => {
   tab = "production";
   project = {
     id: "p-1",
@@ -150,31 +150,11 @@ it("shows the project flow with discussion and output links", async () => {
     updated_at: null,
   };
   await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
-  expect(await screen.findByRole("navigation", { name: "Project flow" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Open project files" })).toHaveAttribute(
-    "href",
-    "/projects/p-1?tab=files",
-  );
+  expect(await screen.findByRole("heading", { name: "Set up the project workflow" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Enable project flow" })).toBeVisible();
+  expect(screen.getByRole("tab", { name: "Files" })).toBeVisible();
   expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /Game development/ }));
-  expect(screen.getByText("Waiting for: Prototype review")).toBeVisible();
-  expect(window.location.search).toContain("node=production");
-  fireEvent.click(
-    within(screen.getByRole("navigation", { name: "Project flow" })).getByRole("button", {
-      name: /Prototype review/,
-    }),
-  );
-  expect(screen.getByText("Waiting for: Art direction")).toBeVisible();
-  fireEvent.change(screen.getByRole("combobox", { name: "Prototype candidate" }), {
-    target: { value: "v1" },
-  });
-  expect(screen.getByText("Art direction returned · sample")).toBeVisible();
-  fireEvent.change(screen.getByRole("combobox", { name: "Prototype candidate" }), {
-    target: { value: "v2" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Accept art" }));
-  expect(screen.getByText("Art direction accepted · sample")).toBeVisible();
-  expect(screen.getByText("Required inputs are accepted")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Accept art" })).not.toBeInTheDocument();
 });
 
 it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", async (count) => {

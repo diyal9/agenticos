@@ -11,6 +11,7 @@ import {
   MessageSquare,
   PackageCheck,
   Play,
+  ArrowRight,
 } from "lucide-react";
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { FlowNodeChat } from "./flow-node-chat";
@@ -19,10 +20,10 @@ import { DeliveryReview, RegisterDelivery } from "./flow-delivery";
 import type { useProjectFlow } from "@/hooks/use-project-flow";
 import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
 import { complete, nextMilestone, signed, statusFor } from "@/lib/project-flow-items";
-import Link from "next/link";
-import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores";
 import type { Project } from "@/types/projects";
+import styles from "./production-workspace.module.css";
 
 type Actions = ReturnType<typeof useProjectFlow>;
 type Panel = "work" | "flow" | "outputs";
@@ -55,8 +56,8 @@ export function LiveProductionWorkbench({
   const t = useTranslations("projects.production");
   const params = useSearchParams();
   const [panel, setPanel] = useState<Panel>(() => (params.has("version") ? "outputs" : "work"));
-  const [filter, setFilter] = useState<"all" | "attention" | "blocked">("all");
   const [drafts] = useState(() => new Map<string, string>());
+  const userId = useAuthStore((state) => state.user?.id);
   const requestedNode = params.get("node");
   const node = flow.nodes.find((n) => n.key === requestedNode) ?? nextMilestone(flow.nodes);
   useEffect(() => {
@@ -83,101 +84,64 @@ export function LiveProductionWorkbench({
   if (!node) return null;
   const done = flow.nodes.filter(complete).length;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pb-3">
-      <header className="bg-card rounded-xl border p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">{t("workspaceTitle")}</h2>
-          <span className="bg-muted rounded-full px-3 py-1 text-xs">
-            {t("progress", { done, total: flow.nodes.length })}
-          </span>
-        </div>
-        <div className="bg-muted mt-3 h-1.5 overflow-hidden rounded-full">
-          <div
-            className="bg-primary h-full"
-            style={{ width: `${(done / flow.nodes.length) * 100}%` }}
-          />
-        </div>
-      </header>
-      <div className="flex gap-1 lg:hidden">
+    <div className={styles.workspace}>
+      <div className={styles.switcher} role="group" aria-label={t("activityHeading")}>
         {(["flow", "work", "outputs"] as const).map((p) => (
-          <Button
-            key={p}
-            size="sm"
-            variant={p === panel ? "secondary" : "ghost"}
-            aria-pressed={p === panel}
-            onClick={() => setPanel(p)}
-          >
-            {t(p === "flow" ? "flow" : p === "work" ? "nodeDiscussion" : "deliverables")}
+          <Button key={p} variant="ghost" aria-pressed={p === panel} onClick={() => setPanel(p)}>
+            {t(p === "flow" ? "flow" : p === "work" ? "currentMilestone" : "deliverables")}
           </Button>
         ))}
       </div>
-      <div className="grid min-h-0 items-start gap-3 lg:grid-cols-[minmax(10rem,.65fr)_minmax(0,1.8fr)_minmax(14rem,1fr)]">
+      <div className={styles.columns}>
         <nav
           aria-label={t("flow")}
-          className={cn(
-            "bg-card rounded-xl border p-3 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-19rem)] lg:overflow-y-auto",
-            panel !== "flow" && "hidden",
-          )}
+          className={cn(styles.panel, styles.milestones)}
+          data-mobile-active={panel === "flow"}
         >
-          <h3 className="px-2 text-sm font-semibold">{t("flow")}</h3>
-          <div className="my-3 flex flex-wrap gap-1">
-            {(["all", "attention", "blocked"] as const).map((f) => (
-              <button
-                type="button"
-                key={f}
-                aria-pressed={f === filter}
-                onClick={() => setFilter(f)}
-                className={cn(
-                  "rounded-md px-2 py-1 text-xs",
-                  f === filter ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                )}
-              >
-                {t(`filter.${f}`)}
-              </button>
-            ))}
+          <div className={styles.railHeader}>
+            <h3>{t("flow")}</h3>
+            <p>{t("progress", { done, total: flow.nodes.length })}</p>
+            <progress max={flow.nodes.length} value={done} aria-label={t("flow")} />
           </div>
-          {flow.nodes.map((n) => {
-            const status = statusFor(n, flow.nodes),
-              Icon = marks[status];
-            if (
-              filter !== "all" &&
-              status !== filter &&
-              !(filter === "attention" && status === "returned")
-            )
-              return null;
-            return (
-              <button
-                key={n.id}
-                aria-current={n.id === node.id ? "step" : undefined}
-                onClick={() => {
-                  locate(n.key);
-                  setPanel("work");
-                }}
-                className={cn(
-                  "flex w-full items-center gap-2 rounded-md border-s-2 border-transparent px-2 py-2.5 text-left text-sm transition-colors",
-                  n.id === node.id
-                    ? "border-s-primary bg-primary/8 font-semibold"
-                    : "hover:bg-muted",
-                )}
-              >
-                <Icon
-                  aria-hidden
-                  className={cn(
-                    "size-4 shrink-0",
-                    status === "accepted" && "text-success",
-                    status === "blocked" && "text-muted-foreground",
-                    status === "returned" && "text-destructive",
-                  )}
-                />
-                <span className="flex-1">{t(`stages.${n.key}`)}</span>
-                <small className="text-muted-foreground">{t(`status.${status}`)}</small>
-              </button>
-            );
-          })}
+          <ol className={styles.rail}>
+            {flow.nodes.map((n) => {
+              const status = statusFor(n, flow.nodes);
+              const Icon = marks[status];
+              return (
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    aria-current={n.id === node.id ? "step" : undefined}
+                    data-status={status}
+                    onClick={() => {
+                      locate(n.key);
+                      setPanel("work");
+                    }}
+                    className={styles.step}
+                  >
+                    <span className={styles.stepIcon}>
+                      <Icon aria-hidden />
+                    </span>
+                    <span>
+                      <strong>{t(`stages.${n.key}`)}</strong>
+                      <small>
+                        {t(
+                          status === "attention" && !n.deliverables.length
+                            ? "missingItem"
+                            : `status.${status}`,
+                        )}
+                      </small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </nav>
         <NodeWorkspace
           key={node.id}
           {...{ node, flow, project, actions, panel, setPanel, drafts }}
+          assignedToMe={Boolean(userId && (node.owner_user_id ?? project.owner_user_id) === userId)}
           selectedKind={params.get("item")}
           selectedVersion={params.get("version")}
         />
@@ -194,6 +158,7 @@ function NodeWorkspace({
   panel,
   setPanel,
   drafts,
+  assignedToMe,
   selectedKind,
   selectedVersion,
 }: {
@@ -204,6 +169,7 @@ function NodeWorkspace({
   panel: Panel;
   setPanel: (panel: Panel) => void;
   drafts: Map<string, string>;
+  assignedToMe: boolean;
   selectedKind: string | null;
   selectedVersion: string | null;
 }) {
@@ -219,6 +185,12 @@ function NodeWorkspace({
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
   const [workTab, setWorkTab] = useState("discussion");
   const sidebar = useRef<HTMLElement>(null);
+  const [outputFocus, setOutputFocus] = useState(0);
+  useEffect(() => {
+    if (!outputFocus) return;
+    sidebar.current?.focus({ preventScroll: true });
+    sidebar.current?.scrollIntoView({ block: "nearest" });
+  }, [outputFocus]);
   const groupOf = (v: DeliverableVersion) => (v.legacy_whole_node ? "_legacy" : v.kind);
   const kinds = Array.from(new Set([...node.required_outputs, ...node.deliverables.map(groupOf)]));
   const label = (kind: string) =>
@@ -248,14 +220,14 @@ function NodeWorkspace({
     locate(node.key, groupOf(v), v.id);
     setPanel("outputs");
     setRegistering(false);
-    sidebar.current?.scrollIntoView({ block: "nearest" });
+    setOutputFocus((current) => current + 1);
   };
   const openForm = (id: string | null) => {
     if (!node.required_outputs.includes(kind)) locate(node.key, node.required_outputs[0]);
     setSourceId(id);
     setRegistering(true);
     setPanel("outputs");
-    sidebar.current?.scrollIntoView({ block: "nearest" });
+    setOutputFocus((current) => current + 1);
   };
   const activity = node.deliverables
     .flatMap((v) => v.decisions.map((d) => ({ v, d })))
@@ -270,7 +242,11 @@ function NodeWorkspace({
       (item.legacy_whole_node || node.required_outputs.includes(item.kind)) &&
       !node.deliverables.some((version) => groupOf(version) === groupOf(item) && signed(version)),
   );
-  const nextNode = nextMilestone(flow.nodes.filter((entry) => !complete(entry)));
+  const next = nextMilestone(flow.nodes);
+  const nextNode = next && !complete(next) ? next : null;
+  const canRegister = project.can_use && !missing.length;
+  const registerIsPrimary =
+    nodeStatus !== "accepted" && !isExecutionNode && !releasable && canRegister;
   const nextAction = missingInput
     ? {
         label: t("viewRequiredInputs"),
@@ -291,17 +267,17 @@ function NodeWorkspace({
         }
       : nodeStatus !== "accepted" && releasable
         ? {
-            label: t("inspectCandidate"),
+            label: t(nodeStatus === "returned" ? "viewReturn" : "inspectCandidate"),
             detail: `${label(groupOf(releasable))} · ${releasable.version}`,
             open: () => openVersion(releasable),
           }
-        : nodeStatus !== "accepted" && isExecutionNode
+        : nodeStatus !== "accepted" && isExecutionNode && workTab !== "execution"
           ? {
               label: t("openMilestoneExecution"),
               detail: t(`execution.${node.key}`),
               open: () => setWorkTab("execution"),
             }
-          : nodeStatus !== "accepted" && project.can_use
+          : registerIsPrimary
             ? {
                 label: t("registerCandidate"),
                 detail: t("prepareDelivery"),
@@ -312,29 +288,32 @@ function NodeWorkspace({
     <>
       <section
         aria-label={t("nodeDiscussion")}
-        className={cn(
-          "bg-card min-w-0 space-y-3 rounded-xl border p-4 lg:block",
-          panel !== "work" && "hidden",
-        )}
+        className={cn(styles.panel, styles.stage)}
+        data-mobile-active={panel === "work"}
       >
-        <div>
-          <div className="text-muted-foreground text-xs">{project.name}</div>
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold tracking-tight">{t(`stages.${node.key}`)}</h3>
-            <span className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs">
-              {t(`status.${nodeStatus}`)}
+        <header className={styles.stageHeader}>
+          <div className={styles.stageTitle}>
+            <h3>{t(`stages.${node.key}`)}</h3>
+            <span className={styles.state} data-status={nodeStatus}>
+              {t(
+                nodeStatus === "attention" && !node.deliverables.length
+                  ? "missingItem"
+                  : `status.${nodeStatus}`,
+              )}
             </span>
           </div>
-          <p className="text-muted-foreground mt-1 text-sm">{t(`guidance.${node.key}`)}</p>
-        </div>
+          <p>{t(`guidance.${node.key}`)}</p>
+          {assignedToMe && <p className={styles.assigned}>{t("assignedToYou")}</p>}
+        </header>
         {nextAction && (
-          <div className="border-primary/15 bg-primary/5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5">
+          <div className={styles.next} data-status={nodeStatus}>
             <div>
-              <h4 className="text-xs font-semibold">{t("nextAction")}</h4>
-              <p className="text-muted-foreground mt-0.5 text-xs">{nextAction.detail}</p>
+              <h4>{t("nextAction")}</h4>
+              <p>{nextAction.detail}</p>
             </div>
-            <Button size="sm" variant="secondary" onClick={nextAction.open}>
+            <Button size="sm" className={styles.nextButton} onClick={nextAction.open}>
               {nextAction.label}
+              <ArrowRight aria-hidden />
             </Button>
           </div>
         )}
@@ -370,24 +349,6 @@ function NodeWorkspace({
                   if (output) openVersion(output);
                 }}
               />
-              <div className="border-t pt-3 text-sm">
-                <h4 className="font-medium">{t("professionalWorkspace")}</h4>
-                <p className="text-muted-foreground my-1 text-xs">
-                  {t(node.key === "prototype" ? "prototypeHint" : "workbenchHint")}
-                </p>
-                {taskUrl && (
-                  <Button asChild size="sm" className="mr-2">
-                    <a href={taskUrl} target="_blank" rel="noreferrer">
-                      {t(node.key === "prototype" ? "continuePrototype" : "continueEngineering")}
-                    </a>
-                  </Button>
-                )}
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=apps`}>
-                    {t("openApps")}
-                  </Link>
-                </Button>
-              </div>
             </TabsContent>
           )}
           <TabsContent
@@ -395,18 +356,16 @@ function NodeWorkspace({
             forceMount
             className="space-y-3 data-[state=inactive]:hidden"
           >
-            <h4 className="flex items-center gap-2 text-sm font-semibold">
-              <MessageSquare className="size-4" />
-              {t("continueDiscussion")}
-            </h4>
-            <p className="text-muted-foreground text-xs">{t("discussionHint")}</p>
+            {!isExecutionNode && (
+              <h4 className="text-sm font-semibold">{t("continueDiscussion")}</h4>
+            )}
             {node.conversation_id ? (
               <FlowNodeChat
                 node={node}
                 agentId={project.default_agent_id}
                 draft={draft}
                 canUse={project.can_use}
-                onRegister={openForm}
+                onRegister={canRegister ? openForm : undefined}
                 onPreview={openVersion}
                 target={target}
               />
@@ -455,48 +414,46 @@ function NodeWorkspace({
       </section>
       <aside
         ref={sidebar}
+        tabIndex={-1}
         aria-label={t("deliverables")}
-        className={cn(
-          "bg-card min-w-0 space-y-3 rounded-xl border p-4 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-19rem)] lg:overflow-y-auto",
-          panel !== "outputs" && "hidden",
-        )}
+        className={cn(styles.panel, styles.outputs)}
+        data-mobile-active={panel === "outputs"}
       >
-        <h3 className="flex items-center gap-2 font-semibold">
+        <h3 className={styles.outputsTitle}>
           <PackageCheck className="size-4" />
           {t("deliverables")}
         </h3>
-        {kinds.map((k) => {
-          const list = node.deliverables.filter((v) => groupOf(v) === k);
-          const latest = list.at(-1);
-          const status = latest
-            ? signed(latest)
-              ? "accepted"
-              : latest.decisions.some((d) => d.verdict === "returned")
-                ? "returned"
-                : "attention"
-            : "missing";
-          return (
-            <button
-              key={k}
-              aria-pressed={k === kind}
-              onClick={() => {
-                locate(node.key, k);
-                setRegistering(false);
-              }}
-              className={cn(
-                "flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm",
-                k === kind && "border-primary/40 bg-primary/5",
-              )}
-            >
-              {label(k)}
-              <small className="text-muted-foreground">
-                {status === "missing" ? t("missingItem") : t(`status.${status}`)}
-              </small>
-            </button>
-          );
-        })}
+        <div className={styles.outputList}>
+          {kinds.map((k) => {
+            const list = node.deliverables.filter((v) => groupOf(v) === k);
+            const latest = list.at(-1);
+            const status = latest
+              ? signed(latest)
+                ? "accepted"
+                : latest.decisions.some((d) => d.verdict === "returned")
+                  ? "returned"
+                  : "attention"
+              : "missing";
+            return (
+              <button
+                key={k}
+                aria-pressed={k === kind}
+                onClick={() => {
+                  locate(node.key, k);
+                  setRegistering(false);
+                }}
+                className={styles.outputRow}
+              >
+                <strong>{label(k)}</strong>
+                <small data-status={status}>
+                  {status === "missing" ? t("missingItem") : t(`status.${status}`)}
+                </small>
+              </button>
+            );
+          })}
+        </div>
         {candidate && (
-          <div className="space-y-2 rounded-lg border p-3 text-sm">
+          <div className={styles.candidate}>
             <label className="block text-xs">
               {t("versionLabel")}
               <select
@@ -575,6 +532,7 @@ function NodeWorkspace({
                 size="sm"
                 onClick={() => {
                   setTarget({ id: candidate.source_message_id!, visit: Date.now() });
+                  setWorkTab("discussion");
                   setPanel("work");
                 }}
               >
@@ -604,7 +562,7 @@ function NodeWorkspace({
             )}
           </div>
         )}
-        {project.can_use &&
+        {canRegister &&
           (registering ? (
             <RegisterDelivery
               onSelectKind={(next) => locate(node.key, next)}
@@ -620,13 +578,15 @@ function NodeWorkspace({
               onClose={() => setRegistering(false)}
             />
           ) : (
-            <Button size="sm" variant="outline" onClick={() => openForm(null)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className={registerIsPrimary ? styles.mobileRegister : undefined}
+              onClick={() => openForm(null)}
+            >
               {t("registerCandidate")}
             </Button>
           ))}
-        <Button asChild size="sm" variant="ghost">
-          <Link href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=files`}>{t("openFiles")}</Link>
-        </Button>
       </aside>
     </>
   );

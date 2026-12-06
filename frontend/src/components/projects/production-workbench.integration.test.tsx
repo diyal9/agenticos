@@ -17,6 +17,7 @@ const controls = vi.hoisted(() => ({
   decide: vi.fn(),
   add: vi.fn(),
   start: vi.fn(),
+  initialize: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(`node=${activeNode.key}`),
@@ -24,7 +25,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("./flow-node-chat", () => ({ FlowNodeChat: () => null }));
 vi.mock("@/hooks/use-project-flow", () => ({
   useProjectFlow: () => ({
-    data: { nodes: [activeNode] },
+    data: configured ? { nodes: [activeNode] } : null,
+    initialize: { mutate: controls.initialize },
     openDiscussion: { mutate: controls.open },
     decide: { mutate: controls.decide },
     addDeliverable: { mutate: controls.add },
@@ -58,9 +60,23 @@ const review: FlowNode = {
   deliverables: [art],
 };
 let activeNode = review;
+let configured = true;
 beforeEach(() => {
   vi.clearAllMocks();
   activeNode = review;
+  configured = true;
+});
+
+it("shows a setup action only to editors when the project has no production flow", async () => {
+  configured = false;
+  const project = { ...trackingProject, can_use: true };
+  const { rerender } = render(<ProductionWorkbench project={{ ...project, can_edit: false }} />);
+  expect(screen.getByRole("heading", { name: "Set up the project workflow" })).toBeVisible();
+  expect(screen.getByText("Prototype review")).toBeVisible();
+  expect(screen.queryByRole("button")).toBeNull();
+  rerender(<ProductionWorkbench project={{ ...project, can_edit: true }} />);
+  await userEvent.click(screen.getByRole("button", { name: "Enable project flow" }));
+  expect(controls.initialize).toHaveBeenCalledOnce();
 });
 
 it("opens on discussion and asks for confirmation before starting an execution", async () => {

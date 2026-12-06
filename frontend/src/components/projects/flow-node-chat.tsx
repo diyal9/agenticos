@@ -14,7 +14,7 @@ type Props = {
   agentId: string | null;
   draft: EmbeddedDraft;
   canUse: boolean;
-  onRegister: (messageId: string) => void;
+  onRegister?: (messageId: string) => void;
   onPreview: (version: DeliverableVersion) => void;
   target: { id: string; visit: number } | null;
 };
@@ -111,7 +111,7 @@ function Discussion({
                         · {v.version}
                       </Button>
                     ))}
-                  {canUse && (
+                  {canUse && onRegister && (
                     <Button size="sm" variant="ghost" onClick={() => onRegister(id)}>
                       {t("citeMessage")}
                     </Button>

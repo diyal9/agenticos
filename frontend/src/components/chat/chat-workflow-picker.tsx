@@ -29,7 +29,7 @@ export function ChatWorkflowPicker() {
         <Button
           size="sm"
           variant={current ? "secondary" : "ghost"}
-          className="min-w-0 gap-1.5 px-2"
+          className="text-muted-foreground hover:text-foreground min-w-0 gap-1.5 px-2"
           aria-label={t("chatWorkflowAction")}
           title={current?.name ?? t("chatWorkflowAction")}
         >
@@ -78,18 +78,6 @@ export function ChatWorkflowPicker() {
           <p className="text-muted-foreground text-sm">{t("chatWorkflowEmpty")}</p>
         )}
         <div className="flex flex-wrap gap-2 border-t pt-2">
-          {current && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                select(null);
-                setOpen(false);
-              }}
-            >
-              {t("chatWorkflowClear")}
-            </Button>
-          )}
           {can(Perm.workflowsView) && (
             <Button asChild size="sm" variant="ghost">
               <Link href={ROUTES.WORKFLOWS}>

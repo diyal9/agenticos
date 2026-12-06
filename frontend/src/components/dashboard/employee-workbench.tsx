@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FolderKanban, MessageSquarePlus, Workflow } from "lucide-react";
+import {
+  ArrowRight,
+  ClipboardCheck,
+  FolderKanban,
+  MessageSquarePlus,
+  Workflow,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePermissions } from "@/hooks";
 import { useRecentProjectFlows } from "@/hooks/use-project-flow";
@@ -11,6 +17,13 @@ import { ROUTES } from "@/lib/constants";
 import { useAuthStore } from "@/stores";
 import { Perm } from "@/types/permissions";
 import { Button } from "@/components/ui";
+import styles from "./employee-workbench.module.css";
+
+function milestoneHref(projectId: string, node: string, version?: string) {
+  const params = new URLSearchParams({ tab: "production", node });
+  if (version) params.set("version", version);
+  return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
+}
 
 export function EmployeeWorkbench() {
   const t = useTranslations("workspaceHome");
@@ -27,108 +40,151 @@ export function EmployeeWorkbench() {
   const pending = recent.flatMap((project, index) =>
     project.can_edit
       ? pendingSignoffs(flows[index]?.data?.nodes ?? [], userId, project.owner_user_id).map(
-          (entry) => ({
-            project,
-            ...entry,
-          }),
+          (entry) => ({ project, ...entry }),
         )
       : [],
   );
-  const pendingFlows = flows.some((flow) => flow.isPending);
-  const failedFlows = flows.filter((flow) => flow.isError);
-  const next = recent.flatMap((project, index) => {
+  const projectsWithProgress = recent.map((project, index) => {
     const nodes = flows[index]?.data?.nodes ?? [];
     const node = nextMilestone(nodes);
-    return node && !["blocked", "accepted"].includes(statusFor(node, nodes))
-      ? [{ project, node }]
-      : [];
-  })[0];
-  const primary = next
+    return { project, node, status: node ? statusFor(node, nodes) : null };
+  });
+  const pendingFlows = flows.some((flow) => flow.isPending);
+  const failedFlows = flows.filter((flow) => flow.isError);
+  const [first, ...otherSignoffs] = pending;
+  const next = projectsWithProgress.find(
+    ({ status }) => status === "attention" || status === "returned",
+  );
+  const priority = first
     ? {
-        href: `${ROUTES.PROJECT_DETAIL(next.project.id)}?tab=production&node=${next.node.key}`,
-        label: t("resumeWorkflow"),
+        title: first.project.name,
+        detail: t("priorityVersion", {
+          item: flowCopy(first.item.legacy_whole_node ? "legacyItem" : `items.${first.item.kind}`),
+          version: first.item.version,
+        }),
+        stage: first.node.key,
+        href: milestoneHref(first.project.id, first.node.key, first.item.id),
+        label: t("reviewPriority"),
       }
-    : can(Perm.workflowsView)
-      ? { href: ROUTES.WORKFLOWS, label: t("openWorkflows") }
+    : next?.node
+      ? {
+          title: next.project.name,
+          detail: flowCopy(`status.${next.status}`),
+          stage: next.node.key,
+          href: milestoneHref(next.project.id, next.node.key),
+          label: t("resumeWorkflow"),
+        }
       : null;
 
   return (
-    <section
-      className="bg-card space-y-5 rounded-2xl border p-4 sm:p-6"
-      aria-label={t("employeeTitle")}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className={styles.home} aria-label={t("employeeTitle")}>
+      <header className={styles.header}>
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">{t("employeeTitle")}</h2>
-          <p className="text-muted-foreground mt-1 text-sm">{t("employeeIntro")}</p>
+          <h2 className={styles.title}>{t("employeeTitle")}</h2>
+          <p className={styles.intro}>{t("employeeIntro")}</p>
         </div>
-        {primary && (
-          <Button asChild>
-            <Link href={primary.href}>
-              <Workflow aria-hidden />
-              {primary.label}
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-        )}
-      </div>
+        <div className={styles.shortcuts}>
+          {canViewProjects && (
+            <Button asChild variant="ghost" size="sm">
+              <Link href={ROUTES.PROJECTS}>
+                <FolderKanban aria-hidden />
+                {t("viewProjects")}
+              </Link>
+            </Button>
+          )}
+          {can(Perm.workflowsView) && (
+            <Button asChild variant="ghost" size="sm">
+              <Link href={ROUTES.WORKFLOWS}>
+                <Workflow aria-hidden />
+                {t("openWorkflows")}
+              </Link>
+            </Button>
+          )}
+          {can(Perm.agentsRun) && (
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`${ROUTES.CHAT}?new=workspace`}>
+                <MessageSquarePlus aria-hidden />
+                {t("newChat")}
+              </Link>
+            </Button>
+          )}
+        </div>
+      </header>
+      {priority && (
+        <div className={styles.priority}>
+          <span className={styles.priorityIcon}>
+            {first ? <ClipboardCheck aria-hidden /> : <Workflow aria-hidden />}
+          </span>
+          <div className={styles.priorityText}>
+            <p className={styles.kicker}>{t(first ? "pendingTitle" : "continueTitle")}</p>
+            <p className={styles.priorityTitle}>{priority.title}</p>
+            <p className={styles.priorityDetail}>
+              {flowCopy(`stages.${priority.stage}`)} · {priority.detail}
+            </p>
+          </div>
+          <Link href={priority.href} className={styles.priorityAction}>
+            {priority.label}
+            <ArrowRight aria-hidden />
+          </Link>
+        </div>
+      )}
       {canViewProjects && (
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <section className="bg-muted/30 min-w-0 space-y-2 rounded-xl border p-3">
-            <h3 className="text-sm font-semibold">{t("pendingTitle")}</h3>
-            {pending.slice(0, 4).map(({ project, node, item }) => (
+        <div className={styles.inbox}>
+          {(!first || otherSignoffs.length > 0) && (
+            <section className={styles.queue}>
+              <h3>{t(first ? "remainingSignoffs" : "pendingTitle")}</h3>
+              {otherSignoffs.slice(0, 3).map(({ project, node, item }) => (
+                <Link
+                  key={item.id}
+                  className={styles.row}
+                  href={milestoneHref(project.id, node.key, item.id)}
+                >
+                  <span className={styles.rowCopy}>
+                    <strong>{project.name}</strong>
+                    <small>
+                      {flowCopy(item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`)} ·{" "}
+                      {t("pendingVersion", { version: item.version })}
+                    </small>
+                  </span>
+                  <ArrowRight aria-hidden />
+                </Link>
+              ))}
+              {!first && (
+                <p className={styles.empty} aria-live="polite">
+                  {t(
+                    isLoading || pendingFlows
+                      ? "loadingProjects"
+                      : error || failedFlows.length
+                        ? "projectReadFailed"
+                        : "pendingEmpty",
+                  )}
+                </p>
+              )}
+            </section>
+          )}
+          <section className={styles.queue}>
+            <h3>{t("recentProjects")}</h3>
+            {projectsWithProgress.map(({ project, node, status }) => (
               <Link
-                key={item.id}
-                className="hover:bg-muted block rounded-md p-2 text-sm"
-                href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=production&node=${node.key}&version=${item.id}`}
+                key={project.id}
+                className={styles.row}
+                href={
+                  node ? milestoneHref(project.id, node.key) : ROUTES.PROJECT_DETAIL(project.id)
+                }
               >
-                <span className="block font-medium">
-                  {project.name} · {flowCopy(`stages.${node.key}`)}
+                <span className={styles.rowCopy}>
+                  <strong>{project.name}</strong>
+                  {node && (
+                    <small>
+                      {flowCopy(`stages.${node.key}`)} · {flowCopy(`status.${status}`)}
+                    </small>
+                  )}
                 </span>
-                <span className="text-muted-foreground">
-                  {flowCopy(item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`)} ·{" "}
-                  {t("pendingVersion", { version: item.version })}
-                </span>
+                <ArrowRight aria-hidden />
               </Link>
             ))}
-            {!pending.length && (
-              <p className="text-muted-foreground text-sm" aria-live="polite">
-                {t(
-                  isLoading || pendingFlows
-                    ? "loadingProjects"
-                    : error || failedFlows.length
-                      ? "projectReadFailed"
-                      : "pendingEmpty",
-                )}
-              </p>
-            )}
-          </section>
-          <section className="min-w-0 space-y-2 rounded-xl border p-3">
-            <h3 className="text-sm font-semibold">{t("continueTitle")}</h3>
-            {recent.map((project, index) => {
-              const flow = flows[index]?.data;
-              const node = nextMilestone(flow?.nodes ?? []);
-              return (
-                <Link
-                  key={project.id}
-                  className="hover:bg-muted flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm"
-                  href={`${ROUTES.PROJECT_DETAIL(project.id)}${flow ? "?tab=production" : ""}`}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{project.name}</span>
-                    {node && flow && (
-                      <span className="text-muted-foreground">
-                        {flowCopy(`stages.${node.key}`)} ·{" "}
-                        {flowCopy(`status.${statusFor(node, flow.nodes)}`)}
-                      </span>
-                    )}
-                  </span>
-                  <ArrowRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
-                </Link>
-              );
-            })}
             {!recent.length && (
-              <p className="text-muted-foreground text-sm">
+              <p className={styles.empty}>
                 {t(isLoading ? "loadingProjects" : error ? "projectReadFailed" : "projectsEmpty")}
               </p>
             )}
@@ -147,32 +203,6 @@ export function EmployeeWorkbench() {
           </section>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        {canViewProjects && (
-          <Button variant="outline" asChild>
-            <Link href={ROUTES.PROJECTS}>
-              <FolderKanban aria-hidden />
-              {t("viewProjects")}
-            </Link>
-          </Button>
-        )}
-        {can(Perm.workflowsView) && primary?.href !== ROUTES.WORKFLOWS && (
-          <Button variant="outline" asChild>
-            <Link href={ROUTES.WORKFLOWS}>
-              <Workflow aria-hidden />
-              {t("openWorkflows")}
-            </Link>
-          </Button>
-        )}
-        {can(Perm.agentsRun) && (
-          <Button variant={primary ? "ghost" : "default"} asChild>
-            <Link href={`${ROUTES.CHAT}?new=workspace`}>
-              <MessageSquarePlus aria-hidden />
-              {t("newChat")}
-            </Link>
-          </Button>
-        )}
-      </div>
     </section>
   );
 }

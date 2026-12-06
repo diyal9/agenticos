@@ -81,7 +81,11 @@ export function WorkflowCard({
   return (
     <div className="h-full rounded-xl">
       <ResourceCard
-        className={cn(archived && "opacity-70", busy && "pointer-events-none opacity-50")}
+        className={cn(
+          "min-h-0",
+          archived && "opacity-70",
+          busy && "pointer-events-none opacity-50",
+        )}
       >
         <Link
           href={ROUTES.WORKFLOW_DETAIL(workflow.id)}
@@ -108,30 +112,30 @@ export function WorkflowCard({
         <ResourceCardDescription className="pointer-events-none">
           {workflow.description || t("cardNoDescription")}
         </ResourceCardDescription>
-        {canRunLive && (
-          <div className="pointer-events-none relative z-10 flex pt-1">
-            <Button asChild size="sm" variant="secondary" className="pointer-events-auto gap-1.5">
-              <Link
-                href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
-                aria-label={t("runPublishedNamed", { name: workflow.name })}
-              >
-                <Play className="size-3.5" aria-hidden />
-                {t("runPublished")}
-              </Link>
-            </Button>
-          </div>
-        )}
         <ResourceCardFooter className="pointer-events-none justify-between">
-          <span className="text-muted-foreground pointer-events-none inline-flex shrink-0 items-center gap-1.5 text-xs">
-            <span
-              aria-hidden
-              className={cn(
-                "size-1.5 rounded-full",
-                archived ? "bg-muted-foreground/50" : live ? "bg-success" : "bg-warning",
-              )}
-            />
-            {archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground pointer-events-none inline-flex items-center gap-1.5 text-xs">
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 rounded-full",
+                  archived ? "bg-muted-foreground/50" : live ? "bg-success" : "bg-warning",
+                )}
+              />
+              {archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
+            </span>
+            {canRunLive && (
+              <Button asChild size="sm" variant="secondary" className="pointer-events-auto gap-1.5">
+                <Link
+                  href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
+                  aria-label={t("runPublishedNamed", { name: workflow.name })}
+                >
+                  <Play className="size-3.5" aria-hidden />
+                  {t("runPublished")}
+                </Link>
+              </Button>
+            )}
+          </div>
           <div className="pointer-events-auto ml-auto flex items-center gap-1">
             <CardAction
               href={ROUTES.WORKFLOW_RUNS(workflow.id)}

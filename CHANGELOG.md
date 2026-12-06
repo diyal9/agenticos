@@ -34,10 +34,14 @@ Two things are versioned separately from this file and worth knowing about:
   deliverables, pinned inputs and per-aspect human review decisions. The flow
   links external prototype and development tasks while their execution stays
   in the originating tool.
-- Project pages offer a production-flow preview for game teams, with a full
-  concept-to-device path beside project discussions and output links.
 - The local Windows web preview can publish Chinese translation suggestions
   from the review workbook and refresh the same workbook after deployment.
+
+### Changed
+
+- The employee workbench prioritizes the specific version waiting for sign-off.
+  Game projects show real milestones, next actions and outputs in three panes.
+  Projects can enable the production flow from an introductory view.
 
 ### Fixed
 

@@ -52,7 +52,7 @@ describe("WorkflowCard", () => {
     card();
     expect(screen.getByText("Lead follow-up")).toBeTruthy();
     expect(screen.queryByText("Webhook · 3 steps")).toBeNull();
-    expect(screen.getByText("Live")).toBeTruthy();
+    expect(screen.getByText("Published")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Organization" })).toBeTruthy();
     expect(screen.getByText("Scores new leads")).toBeTruthy();
     expect(screen.queryByText(/^Not run yet · edited/)).toBeNull();

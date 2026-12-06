@@ -136,6 +136,7 @@ export interface ComposerDraft {
 
 interface ChatInputProps {
   workflowName?: string;
+  onClearWorkflow?: () => void;
   composerDraft?: ComposerDraft;
   /** Focus once the composer becomes writable on entry to the main chat. */
   autoFocus?: boolean;
@@ -295,6 +296,7 @@ export function ChatInput({
   projects,
   onPickProject,
   workflowName,
+  onClearWorkflow,
 }: ChatInputProps) {
   const minimal = useMinimalComposer();
   const tErrors = useTranslations("errors");
@@ -1008,16 +1010,20 @@ export function ChatInput({
         {announcement}
       </span>
       {workflowName && (
-        <div
-          className="border-primary/15 bg-primary/5 mb-2 rounded-lg border px-3 py-2 text-xs"
-          role="status"
-        >
-          <p className="text-foreground font-semibold">
-            {tWorkbench("workflowDestination", { name: workflowName })}
-          </p>
-          <p className="text-muted-foreground mt-0.5">
-            {tWorkbench(attachedFiles.length ? "chatWorkflowRemoveFiles" : "chatWorkflowNext")}
-          </p>
+        <div className="border-foreground/15 bg-muted mb-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-xs">
+          <div role="status" className="min-w-0 flex-1 break-words">
+            <p className="text-foreground font-semibold">
+              {tWorkbench("workflowDestination", { name: workflowName })}
+            </p>
+            <p className="text-muted-foreground mt-0.5">
+              {tWorkbench(attachedFiles.length ? "chatWorkflowRemoveFiles" : "chatWorkflowNext")}
+            </p>
+          </div>
+          {onClearWorkflow && (
+            <Button type="button" variant="ghost" size="sm" onClick={onClearWorkflow}>
+              {tWorkbench("chatWorkflowClear")}
+            </Button>
+          )}
         </div>
       )}
       <FileDropOverlay

@@ -941,6 +941,7 @@ export function ChatContainer({
         readOnly={readOnly}
         viewOnly={viewOnly}
         workflowName={selectedWorkflow?.name}
+        onClearWorkflow={() => selectWorkflow(null)}
         accessState={
           access.failed
             ? "error"
@@ -1014,6 +1015,7 @@ interface EnvironmentControls {
 
 interface ChatUIProps {
   workflowName?: string;
+  onClearWorkflow?: () => void;
   environmentControls?: EnvironmentControls;
   composerDraft?: ComposerDraft;
   hasEarlierMessages: boolean;
@@ -1202,6 +1204,7 @@ function ChatUIContent({
   isArchived,
   viewOnly = false,
   workflowName,
+  onClearWorkflow,
   readOnly,
   accessState,
   onRetryAccess,
@@ -1980,6 +1983,7 @@ function ChatUIContent({
                             <ChatInput
                               composerDraft={composerDraft}
                               workflowName={workflowName}
+                              onClearWorkflow={onClearWorkflow}
                               autoFocus={!compact && !onCall}
                               focusRequest={composerFocusRequest}
                               onSend={sendMessage}

@@ -156,6 +156,15 @@ describe("the chat with a workflow picked to answer", () => {
     expect(await screen.findByText("Lead triage", { selector: "p" })).toBeTruthy();
   });
 
+  it("returns to chat from the composer without starting a workflow", async () => {
+    useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: "wf-1" });
+    mount(true);
+    await userEvent.click(await screen.findByRole("button", { name: "Switch back to chat" }));
+    expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
+    expect(screen.queryByText("The composer returns to chat after this message.")).toBeNull();
+    expect(FakeSocket.opened).toHaveLength(0);
+  });
+
   it("leaves the message with the agent when no workflow is picked", async () => {
     useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: null });
     mount();
