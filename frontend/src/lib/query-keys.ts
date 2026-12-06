@@ -991,6 +991,7 @@ export const qk = {
     trackingReview: (id: string, agentId: string | null, versionId: string | null) =>
       ["projects", id, "tracking-review", agentId, versionId] as const,
     all: () => ["projects"] as const,
+    reviewProjects: () => ["projects", "review-projects"] as const,
     list: (query: { search: string; skip: number; limit: number }) =>
       ["projects", "list", query] as const,
     detail: (id: string) => ["projects", id] as const,

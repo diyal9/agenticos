@@ -3,11 +3,64 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Input, Textarea } from "@/components/ui";
+import { useFileActions } from "@/hooks/use-file-content";
 import type { useProjectFlow } from "@/hooks/use-project-flow";
 import type { DeliverableVersion, FlowNode, ReviewDecision } from "@/lib/project-flow-api";
 import { inputFields, signed, signoffFor } from "@/lib/project-flow-items";
+import { workspaceFileAccess } from "@/lib/workspace-files";
 
 type Actions = ReturnType<typeof useProjectFlow>;
+
+export function CandidateReference({
+  projectId,
+  version,
+}: {
+  projectId: string;
+  version: DeliverableVersion;
+}) {
+  const t = useTranslations("projects.production");
+  if (!version.reference_url) return null;
+  const url = URL.canParse(version.reference_url) ? new URL(version.reference_url) : null;
+  const path = url?.searchParams.get("path");
+  if (
+    version.kind === "playable" &&
+    url?.pathname.endsWith(`/projects/${projectId}/files/raw`) &&
+    path &&
+    /^prototype-[a-f0-9]{64}\.zip$/.test(path)
+  ) {
+    return <PlayableDownload projectId={projectId} path={path} />;
+  }
+  return (
+    <a
+      className="text-primary block underline"
+      href={version.reference_url}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {t("openCandidate")}
+    </a>
+  );
+}
+
+function PlayableDownload({ projectId, path }: { projectId: string; path: string }) {
+  const t = useTranslations("projects.production");
+  const { download, error } = useFileActions(
+    workspaceFileAccess({ kind: "project", id: projectId }, path),
+  );
+  return (
+    <div>
+      <Button variant="link" size="sm" className="h-auto p-0" onClick={download}>
+        {t("openPlayableZip")}
+      </Button>
+      {error && (
+        <p className="text-destructive mt-1 text-xs" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 type Props = {
   node: FlowNode;
   nodes: FlowNode[];
@@ -17,6 +70,7 @@ type Props = {
   onSaved: (versionId: string) => void;
   onSelectKind: (kind: string) => void;
   sourceId: string | null;
+  playableId?: string;
 };
 
 export function RegisterDelivery({
@@ -28,6 +82,7 @@ export function RegisterDelivery({
   sourceId,
   onSelectKind,
   onSaved,
+  playableId,
 }: Props) {
   const t = useTranslations("projects.production");
   const [label, setLabel] = useState("");
@@ -36,7 +91,23 @@ export function RegisterDelivery({
   const [summary, setSummary] = useState("");
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [legacy, setLegacy] = useState(new Set<string>());
-  const fields = inputFields(node, nodes, legacy);
+  const fields = inputFields(node, nodes, legacy).map((field) =>
+    playableId && field.key === "prototype/playable"
+      ? { ...field, versions: field.versions.filter((version) => version.id === playableId) }
+      : field,
+  );
+  const selectedInputs = Object.fromEntries(
+    fields.map((field) => {
+      const selected = inputs[field.key];
+      if (selected && field.versions.some((version) => version.id === selected)) {
+        return [field.key, selected];
+      }
+      return [
+        field.key,
+        playableId && field.versions.length === 1 ? (field.versions[0]?.id ?? "") : "",
+      ];
+    }),
+  );
   return (
     <form
       className="space-y-3 rounded-lg border p-3"
@@ -55,7 +126,7 @@ export function RegisterDelivery({
               source_message_id: sourceId,
               expected_node_revision: node.revision,
               input_versions: Object.fromEntries(
-                fields.filter((f) => inputs[f.key]).map((f) => [f.key, inputs[f.key] ?? ""]),
+                Object.entries(selectedInputs).filter(([, id]) => id),
               ),
             },
           },
@@ -106,6 +177,7 @@ export function RegisterDelivery({
       {node.required_inputs.map((key) => {
         const source = nodes.find((n) => n.key === key)!;
         if (
+          (playableId && key === "prototype") ||
           !source.deliverables.some((v) => v.legacy_whole_node && signed(v)) ||
           !source.required_outputs.every((k) =>
             source.deliverables.some((v) => !v.legacy_whole_node && v.kind === k && signed(v)),
@@ -136,7 +208,8 @@ export function RegisterDelivery({
           <select
             className="bg-background mt-1 w-full rounded-md border p-2"
             required
-            value={inputs[f.key] ?? ""}
+            value={selectedInputs[f.key] ?? ""}
+            disabled={!!playableId && f.key === "prototype/playable"}
             onChange={(e) => setInputs({ ...inputs, [f.key]: e.target.value })}
           >
             <option value="">{t("chooseInput")}</option>
@@ -153,7 +226,9 @@ export function RegisterDelivery({
           size="sm"
           type="submit"
           disabled={
-            actions.addDeliverable.isPending || !label.trim() || fields.some((f) => !inputs[f.key])
+            actions.addDeliverable.isPending ||
+            !label.trim() ||
+            fields.some((f) => !selectedInputs[f.key])
           }
         >
           {t("register")}
@@ -182,7 +257,9 @@ export function DeliveryReview({
   const reasons = version.decisions;
   if (signed(version)) return null;
   const options =
-    terminal === "overall" ? (["overall", "gameplay", "art", "performance"] as const) : [terminal];
+    version.kind !== "playable" && terminal === "overall"
+      ? (["overall", "gameplay", "art", "performance"] as const)
+      : [terminal];
   const submit = (verdict: ReviewDecision["verdict"]) =>
     actions.decide.mutate(
       {
@@ -205,20 +282,22 @@ export function DeliveryReview({
     );
   return (
     <div className="space-y-2 border-t pt-3">
-      <label className="block text-xs">
-        {t("reviewDimension")}
-        <select
-          value={aspect}
-          className="bg-background mt-1 w-full rounded-md border p-2"
-          onChange={(e) => setAspect(e.target.value as typeof aspect)}
-        >
-          {options.map((k) => (
-            <option value={k} key={k}>
-              {t(`dimension.${k}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+      {options.length > 1 && (
+        <label className="block text-xs">
+          {t("reviewDimension")}
+          <select
+            value={aspect}
+            className="bg-background mt-1 w-full rounded-md border p-2"
+            onChange={(e) => setAspect(e.target.value as typeof aspect)}
+          >
+            {options.map((k) => (
+              <option value={k} key={k}>
+                {t(`dimension.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {reasons.some((r) => r.dimension === aspect) ? (
         <p className="text-muted-foreground text-xs">{t("alreadyDecided")}</p>
       ) : (
@@ -240,7 +319,7 @@ export function DeliveryReview({
               }
               onClick={() => submit("accepted")}
             >
-              {t("acceptCandidate")}
+              {t(version.kind === "playable" ? "signPlayable" : "acceptCandidate")}
             </Button>
             <Button
               size="sm"

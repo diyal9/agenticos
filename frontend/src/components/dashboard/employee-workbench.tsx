@@ -12,18 +12,12 @@ import { useTranslations } from "next-intl";
 import { usePermissions } from "@/hooks";
 import { useRecentProjectFlows } from "@/hooks/use-project-flow";
 import { useProjects } from "@/hooks/use-projects";
-import { nextMilestone, pendingSignoffs, statusFor } from "@/lib/project-flow-items";
+import { milestoneHref, nextMilestone, pendingSignoffs, statusFor } from "@/lib/project-flow-items";
 import { ROUTES } from "@/lib/constants";
 import { useAuthStore } from "@/stores";
 import { Perm } from "@/types/permissions";
 import { Button } from "@/components/ui";
 import styles from "./employee-workbench.module.css";
-
-function milestoneHref(projectId: string, node: string, version?: string) {
-  const params = new URLSearchParams({ tab: "production", node });
-  if (version) params.set("version", version);
-  return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
-}
 
 export function EmployeeWorkbench() {
   const t = useTranslations("workspaceHome");

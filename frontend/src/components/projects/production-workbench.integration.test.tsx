@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { trackingProject } from "@/test-utils/project-tracking";
-import type { DeliverableVersion, FlowNode } from "@/lib/project-flow-api";
+import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
 import {
   complete,
   inputFields,
@@ -11,6 +11,7 @@ import {
   statusFor,
 } from "@/lib/project-flow-items";
 import { ProductionWorkbench } from "./production-workbench";
+import { MilestoneExecution } from "./milestone-execution";
 
 const controls = vi.hoisted(() => ({
   open: vi.fn(),
@@ -147,5 +148,124 @@ it("requires all current item types and preserves a signed historical milestone 
   expect(complete(upgraded)).toBe(true);
   expect(inputFields(next, [upgraded, next], new Set())).toEqual([
     { key: "review", stage: "review", kind: "", versions: [whole] },
+  ]);
+});
+
+it("hands off only the signed reviews for the playable version opened by the user", async () => {
+  const approval = (dimension: "overall" | "art" | "gameplay") => ({
+    id: "approval",
+    dimension,
+    verdict: "accepted" as const,
+    note: "",
+    reviewer_user_id: "reviewer",
+    created_at: art.created_at,
+  });
+  const prototype: FlowNode = {
+    ...review,
+    id: "prototype-node",
+    key: "prototype",
+    required_outputs: ["playable"],
+    deliverables: ["ZIP-3", "ZIP-4"].map((id) => ({
+      ...art,
+      id,
+      version: id,
+      kind: "playable",
+      decisions: [approval("overall")],
+    })),
+  };
+  const reviews: FlowNode = {
+    ...review,
+    required_outputs: ["gameplay_review", "art_review", "limitations"],
+    deliverables: [
+      { kind: "gameplay_review", dimension: "gameplay" },
+      { kind: "art_review", dimension: "art" },
+      { kind: "limitations", dimension: "overall" },
+    ].flatMap(({ kind, dimension }) =>
+      ["ZIP-3", "ZIP-4"].map((id) => ({
+        ...art,
+        id: `${id}-${kind}`,
+        version: `${id}-${kind}`,
+        kind,
+        input_versions: { "prototype/playable": id },
+        decisions: [approval(dimension as "gameplay" | "art" | "overall")],
+      })),
+    ),
+  };
+  const production: FlowNode = {
+    ...review,
+    id: "prod",
+    key: "production",
+    required_inputs: ["review"],
+    deliverables: [],
+  };
+  const flow: ProjectFlow = {
+    id: "flow",
+    project_id: "project",
+    template_key: "mobile-game",
+    template_version: 1,
+    nodes: [prototype, reviews, production],
+  };
+  const { unmount } = render(
+    <MilestoneExecution
+      node={production}
+      flow={flow}
+      canStart
+      blocked={false}
+      playableId="ZIP-3"
+    />,
+  );
+  expect(screen.getByText("Signed playable ZIP · ZIP-3")).toBeVisible();
+  expect(screen.queryByText("ZIP-4-art_review")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Confirm Workbench handoff" }));
+  expect(controls.start.mock.calls[0]?.[0].input_versions).toEqual({
+    "review/gameplay_review": "ZIP-3-gameplay_review",
+    "review/art_review": "ZIP-3-art_review",
+    "review/limitations": "ZIP-3-limitations",
+  });
+  unmount();
+  render(
+    <MilestoneExecution
+      node={production}
+      flow={flow}
+      canStart
+      blocked={false}
+      playableId="ZIP-missing"
+    />,
+  );
+  expect(screen.queryByRole("button", { name: "Confirm Workbench handoff" })).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent("This package needs signed reviews");
+});
+
+it("holds a review out of the inbox while its exact playable input still needs sign-off", () => {
+  const old = {
+    ...art,
+    id: "old-playable",
+    kind: "playable",
+    decisions: [
+      {
+        id: "approval",
+        dimension: "overall" as const,
+        verdict: "accepted" as const,
+        note: "",
+        reviewer_user_id: "owner",
+        created_at: art.created_at,
+      },
+    ],
+  };
+  const fresh = { ...old, id: "new-playable", decisions: [] };
+  const prototype = {
+    ...review,
+    id: "proto-node",
+    key: "prototype",
+    required_outputs: ["playable"],
+    deliverables: [old, fresh],
+  };
+  const reviewForFresh = {
+    ...review,
+    required_inputs: ["prototype"],
+    deliverables: [{ ...art, input_versions: { "prototype/playable": fresh.id } }],
+  };
+  expect(pendingSignoffs([prototype, reviewForFresh], "owner", "owner")).toEqual([
+    { node: prototype, item: fresh },
   ]);
 });

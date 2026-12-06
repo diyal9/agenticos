@@ -12,6 +12,10 @@ import {
   type ProjectFlow,
 } from "@/lib/project-flow-api";
 import { qk } from "@/lib/query-keys";
+import { pendingSignoffs } from "@/lib/project-flow-items";
+import { listProjects } from "@/lib/projects-api";
+import { useAuthStore } from "@/stores";
+import type { Project } from "@/types/projects";
 
 export function useProjectExecutions(projectId: string, node: string) {
   const client = useQueryClient();
@@ -39,6 +43,46 @@ function flowQuery(projectId: string) {
 
 export function useRecentProjectFlows(projectIds: string[]) {
   return useQueries({ queries: projectIds.map(flowQuery) });
+}
+
+async function listReviewProjects(signal: AbortSignal) {
+  const projects = new Map<string, Project>();
+  const limit = 100;
+  for (let skip = 0; ; skip += limit) {
+    signal.throwIfAborted();
+    const page = await listProjects({ search: "", skip, limit });
+    for (const project of page.items) {
+      if (project.can_edit) projects.set(project.id, project);
+    }
+    if (!page.items.length || skip + page.items.length >= page.total) break;
+  }
+  return [...projects.values()];
+}
+
+export function useProjectSignoffs(enabled: boolean) {
+  const userId = useAuthStore((state) => state.user?.id);
+  const projects = useQuery({
+    queryKey: qk.projects.reviewProjects(),
+    queryFn: ({ signal }) => listReviewProjects(signal),
+    enabled: enabled && !!userId,
+  });
+  const editable = enabled && userId ? (projects.data ?? []) : [];
+  const flows = useQueries({
+    queries: editable.map(({ id }) => ({ ...flowQuery(id), refetchInterval: false })),
+  });
+  const items = editable
+    .flatMap((project, index) =>
+      pendingSignoffs(flows[index]?.data?.nodes ?? [], userId, project.owner_user_id).map(
+        (entry) => ({ project, ...entry }),
+      ),
+    )
+    .sort((a, b) => b.item.created_at.localeCompare(a.item.created_at));
+  return {
+    items,
+    isLoading: enabled && (projects.isLoading || flows.some((flow) => flow.isLoading)),
+    error: enabled && (projects.error ?? flows.find((flow) => flow.isError)?.error),
+    refetch: () => Promise.all([projects.refetch(), ...flows.map((flow) => flow.refetch())]),
+  };
 }
 
 export function useProjectFlowDetails(projectId: string, enabled = true) {

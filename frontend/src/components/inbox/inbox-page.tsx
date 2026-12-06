@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import {
-  ArrowUpRight,
   CheckCheck,
   CircleAlert,
   Radar,
@@ -47,9 +45,11 @@ import { timeAgo } from "@/lib/utils";
 import { usePendingApprovals } from "@/hooks/use-pending-approvals";
 import { useWaitingChatQuestions } from "@/hooks/use-waiting-chat-questions";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useProjectSignoffs } from "@/hooks/use-project-flow";
 import { Perm } from "@/types/permissions";
 import { ApprovalsWaiting } from "./approvals-waiting";
 import styles from "./inbox-row.module.css";
+import { ProjectSignoffs } from "./project-signoffs";
 import { QuestionsWaiting } from "./questions-waiting";
 import { SuggestionRows } from "./suggestion-rows";
 
@@ -97,6 +97,7 @@ export function InboxPage() {
   // anything here, so it leads the list wherever urgent things are shown.
   const pending = usePendingApprovals();
   const questions = useWaitingChatQuestions();
+  const signoffs = useProjectSignoffs(can(Perm.projectsView));
   const approvals = pending.count;
   const isLoading = suggested.isLoading || pending.isLoading;
   const error = suggested.error ?? pending.error;
@@ -104,6 +105,7 @@ export function InboxPage() {
   const showsUrgent = filter === "all" || filter === "urgent";
   const showsApprovals = showsUrgent && !isLoading && !error && approvals > 0;
   const showsQuestions = showsUrgent && (questions.items.length > 0 || !!questions.error);
+  const showsSignoffs = showsUrgent && (signoffs.items.length > 0 || !!signoffs.error);
 
   return (
     <div className="flex flex-1 flex-col space-y-4">
@@ -111,31 +113,21 @@ export function InboxPage() {
         title={t("title")}
         description={t("description")}
         actions={
-          <>
-            {can(Perm.projectsView) && (
-              <Button variant="outline" asChild>
-                <Link href={`${ROUTES.WORKBENCH_HOME}#project-workbench`}>
-                  {t("projectActions")}
-                  <ArrowUpRight aria-hidden />
-                </Link>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <SlidersHorizontal className="size-4" aria-hidden />
+                {t("preferences")}
               </Button>
-            )}
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="outline">
-                  <SlidersHorizontal className="size-4" aria-hidden />
-                  {t("preferences")}
-                </Button>
-              </DialogTrigger>
-              <DialogContent className={DIALOG_FORM}>
-                <DialogHeader>
-                  <DialogTitle>{t("preferences")}</DialogTitle>
-                  <DialogDescription>{t("preferencesDescription")}</DialogDescription>
-                </DialogHeader>
-                <YourSuggestions />
-              </DialogContent>
-            </Dialog>
-          </>
+            </DialogTrigger>
+            <DialogContent className={DIALOG_FORM}>
+              <DialogHeader>
+                <DialogTitle>{t("preferences")}</DialogTitle>
+                <DialogDescription>{t("preferencesDescription")}</DialogDescription>
+              </DialogHeader>
+              <YourSuggestions />
+            </DialogContent>
+          </Dialog>
         }
       />
       <ListCard
@@ -143,11 +135,13 @@ export function InboxPage() {
         namedByPage
         title={t("title")}
         counted={
-          isLoading || questions.isLoading
+          isLoading || questions.isLoading || signoffs.isLoading
             ? null
-            : error || questions.error
+            : error || questions.error || signoffs.error
               ? "—"
-              : t("waiting", { count: suggestions.length + approvals + questions.count })
+              : t("waiting", {
+                  count: suggestions.length + approvals + questions.count + signoffs.items.length,
+                })
         }
         contentClassName="p-0"
         headerTour="inbox-filters"
@@ -197,6 +191,7 @@ export function InboxPage() {
           </>
         }
       >
+        {showsSignoffs && <ProjectSignoffs queue={signoffs} />}
         {showsQuestions && <QuestionsWaiting questions={questions} />}
         {showsApprovals && (
           <ApprovalsWaiting
@@ -207,7 +202,7 @@ export function InboxPage() {
         )}
         {filter === "done" ? (
           <Decided />
-        ) : isLoading || (showsUrgent && questions.isLoading) ? (
+        ) : isLoading || (showsUrgent && (questions.isLoading || signoffs.isLoading)) ? (
           <LoadingState variant="skeleton-list" rows={3} className="p-5" />
         ) : error ? (
           <ErrorState
@@ -216,7 +211,7 @@ export function InboxPage() {
             cta={{ label: ts("retry"), onClick: () => void refetch() }}
           />
         ) : open.length === 0 ? (
-          !showsApprovals && !showsQuestions && <Nothing filter={filter} />
+          !showsApprovals && !showsQuestions && !showsSignoffs && <Nothing filter={filter} />
         ) : (
           <SuggestionRows items={open} expandedDetails />
         )}

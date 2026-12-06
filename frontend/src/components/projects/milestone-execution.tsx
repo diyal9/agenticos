@@ -6,13 +6,19 @@ import { Button } from "@/components/ui";
 import { useProjectExecutions } from "@/hooks/use-project-flow";
 import { getErrorMessage } from "@/lib/api-error";
 import type { FlowNode, ProjectFlow } from "@/lib/project-flow-api";
-import { inputFields } from "@/lib/project-flow-items";
+import {
+  handoffFields,
+  inputFields,
+  playableForRun,
+  signedPlayable,
+} from "@/lib/project-flow-items";
 
 export function MilestoneExecution({
   node,
   flow,
   canStart,
   blocked,
+  playableId = null,
   readDiscussionDraft,
   onViewOutput,
 }: {
@@ -20,6 +26,7 @@ export function MilestoneExecution({
   flow: ProjectFlow;
   canStart: boolean;
   blocked: boolean;
+  playableId?: string | null;
   readDiscussionDraft?: () => string;
   onViewOutput?: (taskId: string) => void;
 }) {
@@ -27,14 +34,30 @@ export function MilestoneExecution({
   const errors = useTranslations("errors");
   const format = useFormatter();
   const { query, start } = useProjectExecutions(flow.project_id, node.key);
-  const [editing, setEditing] = useState(false);
-  const [objective, setObjective] = useState("");
+  const [formOpen, setEditing] = useState<boolean | null>(null);
+  const [draftObjective, setObjective] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, string>>({});
-  const fields = inputFields(node, flow.nodes, new Set());
+  const parsed = inputFields(node, flow.nodes, new Set());
+  const pinned = signedPlayable(flow.nodes, playableId);
+  const locked = playableId !== null;
+  const fields = playableId ? handoffFields(parsed, playableId) : parsed;
+  const runs = (query.data?.runs ?? []).filter(
+    (run) => !locked || playableForRun(flow.nodes, run.input_versions)?.id === playableId,
+  );
+  const ready =
+    canStart &&
+    !blocked &&
+    (!locked || (!!pinned && fields.every((field) => field.versions.length > 0)));
+  const editing = ready && (formOpen ?? (locked && runs.length === 0));
+  const objective =
+    draftObjective ?? (pinned ? t("execution.handoffObjective", { version: pinned.version }) : "");
   const frozen = Object.fromEntries(
     fields.map((field) => [
       field.key,
-      selected[field.key] ?? (field.versions.length === 1 ? (field.versions[0]?.id ?? "") : ""),
+      locked
+        ? (field.versions.at(-1)?.id ?? "")
+        : (selected[field.key] ??
+          (field.versions.length === 1 ? (field.versions[0]?.id ?? "") : "")),
     ]),
   );
   const statusLabel = (status: string) =>
@@ -55,15 +78,17 @@ export function MilestoneExecution({
   }
 
   return (
-    <section className="space-y-3 rounded-lg border p-3" aria-label={t("execution.title")}>
+    <section className="space-y-3" aria-label={t("execution.title")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-semibold">{t(`execution.${node.key}`)}</h4>
-        {canStart && !blocked && !editing && (
+        {ready && !editing && (!locked || runs.length === 0) && (
           <Button
             size="sm"
             onClick={() => {
               setObjective(
-                (current) => current || (readDiscussionDraft?.().trim().slice(0, 1000) ?? ""),
+                (current) =>
+                  current ||
+                  (pinned ? objective : (readDiscussionDraft?.().trim().slice(0, 1000) ?? "")),
               );
               setEditing(true);
             }}
@@ -72,6 +97,16 @@ export function MilestoneExecution({
           </Button>
         )}
       </div>
+      {pinned && (
+        <p className="text-sm font-medium">
+          {t("execution.handoffPlayable", { version: pinned.version })}
+        </p>
+      )}
+      {locked && !ready && runs.length === 0 && canStart && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {t("execution.handoffUnavailable")}
+        </p>
+      )}
       {editing && (
         <form
           className="space-y-2"
@@ -82,7 +117,7 @@ export function MilestoneExecution({
               {
                 onSuccess: () => {
                   setEditing(false);
-                  setObjective("");
+                  setObjective(null);
                 },
               },
             );
@@ -105,26 +140,46 @@ export function MilestoneExecution({
               onChange={(event) => setObjective(event.target.value)}
             />
           </label>
-          {fields.map((field) => (
-            <label key={field.key} className="block text-sm">
-              {t(`stages.${field.stage}`)} ·{" "}
-              {field.kind ? t(`items.${field.kind}`) : t("legacyItem")}
-              <select
-                required
-                className="bg-background mt-1 block w-full rounded border p-2"
-                value={frozen[field.key]}
-                onChange={(event) => setSelected({ ...selected, [field.key]: event.target.value })}
-              >
-                <option value="">{t("execution.select")}</option>
-                {field.versions.map((v) => (
-                  <option value={v.id} key={v.id}>
-                    {v.version}
-                    {v.summary ? ` · ${v.summary.slice(0, 70)}` : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
+          {locked ? (
+            <dl className="divide-border divide-y text-xs">
+              {fields.map((field) => (
+                <div
+                  key={field.key}
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 py-1.5"
+                >
+                  <dt className="text-muted-foreground">
+                    {field.kind ? t(`items.${field.kind}`) : t("legacyItem")}
+                  </dt>
+                  <dd className="text-end font-medium break-words">
+                    {field.versions.at(-1)?.version}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            fields.map((field) => (
+              <label key={field.key} className="block text-sm">
+                {t(`stages.${field.stage}`)} ·{" "}
+                {field.kind ? t(`items.${field.kind}`) : t("legacyItem")}
+                <select
+                  required
+                  className="bg-background mt-1 block w-full rounded border p-2"
+                  value={frozen[field.key]}
+                  onChange={(event) =>
+                    setSelected({ ...selected, [field.key]: event.target.value })
+                  }
+                >
+                  <option value="">{t("execution.select")}</option>
+                  {field.versions.map((v) => (
+                    <option value={v.id} key={v.id}>
+                      {v.version}
+                      {v.summary ? ` · ${v.summary.slice(0, 70)}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))
+          )}
           {start.error && (
             <p role="alert" className="text-destructive text-sm">
               {getErrorMessage(start.error, errors)}
@@ -135,7 +190,7 @@ export function MilestoneExecution({
               size="sm"
               type="submit"
               disabled={
-                blocked ||
+                !ready ||
                 start.isPending ||
                 !objective.trim() ||
                 Object.values(frozen).some((id) => !id)
@@ -157,7 +212,7 @@ export function MilestoneExecution({
           </div>
         </form>
       )}
-      {query.data.runs.map((run, index) => (
+      {runs.map((run, index) => (
         <details
           key={run.id}
           open={index === 0 ? true : undefined}
@@ -166,16 +221,27 @@ export function MilestoneExecution({
           <summary className="cursor-pointer font-medium">
             {run.objective} · {statusLabel(run.status)}
           </summary>
-          <p className="mt-1 break-all">{run.external_id}</p>
+          {(() => {
+            const playable = playableForRun(flow.nodes, run.input_versions);
+            return playable && !pinned ? (
+              <p className="mt-2 text-sm font-medium">
+                {t("execution.handoffPlayable", { version: playable.version })}
+              </p>
+            ) : null;
+          })()}
           {run.build_receipt && (
-            <div className="mt-2 space-y-1 rounded border p-2">
-              <p className="font-medium">{t("execution.buildReceipt")}</p>
-              <p className="break-all">
-                {t("execution.prototypeDigest", { hash: run.build_receipt.prototype_sha256 })}
-              </p>
-              <p className="break-all">
-                {t("execution.buildDigest", { hash: run.build_receipt.build_sha256 })}
-              </p>
+            <div className="bg-background mt-2 space-y-1 rounded-md border p-3">
+              <h5 className="text-sm font-semibold">{t("execution.buildReceipt")}</h5>
+              <p className="text-muted-foreground">{t("execution.verifiedPlayable")}</p>
+              <details className="mt-2">
+                <summary className="cursor-pointer">{t("execution.receiptDetails")}</summary>
+                <p className="mt-1 break-all">
+                  {t("execution.prototypeDigest", { hash: run.build_receipt.prototype_sha256 })}
+                </p>
+                <p className="break-all">
+                  {t("execution.buildDigest", { hash: run.build_receipt.build_sha256 })}
+                </p>
+              </details>
             </div>
           )}
           {run.checked_at && (
@@ -185,6 +251,7 @@ export function MilestoneExecution({
               })}
             </p>
           )}
+          <p className="text-muted-foreground mt-2 break-all">{run.external_id}</p>
           <ol className="mt-2 space-y-1">
             {run.steps.map((step) => (
               <li key={step.id}>

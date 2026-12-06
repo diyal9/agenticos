@@ -16,10 +16,19 @@ import {
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { FlowNodeChat } from "./flow-node-chat";
 import { MilestoneExecution } from "./milestone-execution";
-import { DeliveryReview, RegisterDelivery } from "./flow-delivery";
+import { CandidateReference, DeliveryReview, RegisterDelivery } from "./flow-delivery";
 import type { useProjectFlow } from "@/hooks/use-project-flow";
 import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
-import { complete, nextMilestone, signed, statusFor } from "@/lib/project-flow-items";
+import {
+  complete,
+  handoffFields,
+  inputFields,
+  nextMilestone,
+  playableForRun,
+  signed,
+  signedPlayable,
+  statusFor,
+} from "@/lib/project-flow-items";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores";
 import type { Project } from "@/types/projects";
@@ -34,13 +43,15 @@ const marks = {
   attention: Circle,
 };
 
-function locate(node: string, kind?: string, version?: string) {
+function locate(node: string, kind?: string, version?: string, playable?: string) {
   const url = new URL(window.location.href);
+  if (url.searchParams.get("node") !== node) url.searchParams.delete("playable");
   url.searchParams.set("node", node);
   if (kind) url.searchParams.set("item", kind);
   else url.searchParams.delete("item");
   if (version) url.searchParams.set("version", version);
   else url.searchParams.delete("version");
+  if (playable) url.searchParams.set("playable", playable);
   if (url.href !== location.href) history.pushState(null, "", url);
 }
 
@@ -144,6 +155,7 @@ export function LiveProductionWorkbench({
           assignedToMe={Boolean(userId && (node.owner_user_id ?? project.owner_user_id) === userId)}
           selectedKind={params.get("item")}
           selectedVersion={params.get("version")}
+          playableId={params.get("playable")}
         />
       </div>
     </div>
@@ -161,6 +173,7 @@ function NodeWorkspace({
   assignedToMe,
   selectedKind,
   selectedVersion,
+  playableId,
 }: {
   node: FlowNode;
   flow: ProjectFlow;
@@ -172,6 +185,7 @@ function NodeWorkspace({
   assignedToMe: boolean;
   selectedKind: string | null;
   selectedVersion: string | null;
+  playableId: string | null;
 }) {
   const t = useTranslations("projects.production");
   const [draft] = useState(() => ({
@@ -183,7 +197,7 @@ function NodeWorkspace({
   const [registering, setRegistering] = useState(false);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
-  const [workTab, setWorkTab] = useState("discussion");
+  const [workTab, setWorkTab] = useState(node.key === "production" ? "execution" : "discussion");
   const sidebar = useRef<HTMLElement>(null);
   const [outputFocus, setOutputFocus] = useState(0);
   useEffect(() => {
@@ -192,24 +206,53 @@ function NodeWorkspace({
     sidebar.current?.scrollIntoView({ block: "nearest" });
   }, [outputFocus]);
   const groupOf = (v: DeliverableVersion) => (v.legacy_whole_node ? "_legacy" : v.kind);
-  const kinds = Array.from(new Set([...node.required_outputs, ...node.deliverables.map(groupOf)]));
+  const candidates =
+    node.key === "review" && playableId
+      ? node.deliverables.filter((item) => item.input_versions["prototype/playable"] === playableId)
+      : node.key === "production" && playableId
+        ? node.deliverables.filter(
+            (item) => playableForRun(flow.nodes, item.input_versions)?.id === playableId,
+          )
+        : node.deliverables;
+  const kinds = Array.from(new Set([...node.required_outputs, ...candidates.map(groupOf)]));
   const label = (kind: string) =>
     kind === "_legacy"
       ? t("legacyItem")
       : node.required_outputs.includes(kind)
         ? t(`items.${kind}`)
         : kind;
-  const picked = node.deliverables.find((v) => v.id === selectedVersion);
-  const lastVersion = node.deliverables.at(-1);
+  const picked = candidates.find((v) => v.id === selectedVersion);
+  const lastVersion = candidates.at(-1);
   const kind = picked
     ? groupOf(picked)
     : selectedKind && kinds.includes(selectedKind)
       ? selectedKind
       : lastVersion
-        ? groupOf(lastVersion)
+        ? ((playableId && node.key === "review"
+            ? kinds.find((key) => !candidates.some((item) => groupOf(item) === key && signed(item)))
+            : undefined) ?? groupOf(lastVersion))
         : (kinds[0] ?? "");
-  const versions = node.deliverables.filter((v) => groupOf(v) === kind).toReversed();
-  const candidate = picked ?? versions[0];
+  const versions = candidates.filter((v) => groupOf(v) === kind).toReversed();
+  const candidate = selectedVersion ? picked : versions[0];
+  const pinned = signedPlayable(flow.nodes, playableId);
+  const reviewed = signedPlayable(
+    flow.nodes,
+    candidate?.input_versions["prototype/playable"] ?? null,
+  );
+  const production = flow.nodes.find((entry) => entry.key === "production");
+  const packageToHandoff = pinned ?? reviewed;
+  const canHandoff =
+    node.key === "review" &&
+    project.can_edit &&
+    production &&
+    packageToHandoff &&
+    handoffFields(inputFields(production, flow.nodes, new Set()), packageToHandoff.id).every(
+      (field) => field.versions.length > 0,
+    );
+  const nextReview =
+    pinned && node.key === "review"
+      ? kinds.find((key) => !candidates.some((item) => groupOf(item) === key && signed(item)))
+      : undefined;
   const taskReference = candidate?.external_task_id?.trim() ?? "";
   const taskUrl =
     /^https?:\/\//i.test(taskReference) && URL.canParse(taskReference) ? taskReference : null;
@@ -235,55 +278,57 @@ function NodeWorkspace({
   const isExecutionNode = node.key === "prototype" || node.key === "production";
   const nodeStatus = statusFor(node, flow.nodes);
   const missingInput = missing[0];
-  const releasable = [
-    ...new Map(node.deliverables.map((item) => [groupOf(item), item])).values(),
-  ].find(
+  const releasable = [...new Map(candidates.map((item) => [groupOf(item), item])).values()].find(
     (item) =>
       (item.legacy_whole_node || node.required_outputs.includes(item.kind)) &&
-      !node.deliverables.some((version) => groupOf(version) === groupOf(item) && signed(version)),
+      !candidates.some((version) => groupOf(version) === groupOf(item) && signed(version)),
   );
   const next = nextMilestone(flow.nodes);
   const nextNode = next && !complete(next) ? next : null;
-  const canRegister = project.can_use && !missing.length;
+  const canRegister =
+    project.can_use && !missing.length && !(node.key === "production" && playableId);
   const registerIsPrimary =
     nodeStatus !== "accepted" && !isExecutionNode && !releasable && canRegister;
-  const nextAction = missingInput
-    ? {
-        label: t("viewRequiredInputs"),
-        detail: t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") }),
-        open: () => {
-          locate(missingInput);
-          setPanel("outputs");
-        },
-      }
-    : nodeStatus === "accepted" && nextNode
-      ? {
-          label: t("advanceMilestone"),
-          detail: t(`stages.${nextNode.key}`),
-          open: () => {
-            locate(nextNode.key);
-            setPanel("work");
-          },
-        }
-      : nodeStatus !== "accepted" && releasable
+  const nextAction =
+    selectedVersion || playableId
+      ? null
+      : missingInput
         ? {
-            label: t(nodeStatus === "returned" ? "viewReturn" : "inspectCandidate"),
-            detail: `${label(groupOf(releasable))} · ${releasable.version}`,
-            open: () => openVersion(releasable),
+            label: t("viewRequiredInputs"),
+            detail: t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") }),
+            open: () => {
+              locate(missingInput);
+              setPanel("outputs");
+            },
           }
-        : nodeStatus !== "accepted" && isExecutionNode && workTab !== "execution"
+        : nodeStatus === "accepted" && nextNode
           ? {
-              label: t("openMilestoneExecution"),
-              detail: t(`execution.${node.key}`),
-              open: () => setWorkTab("execution"),
+              label: t("advanceMilestone"),
+              detail: t(`stages.${nextNode.key}`),
+              open: () => {
+                locate(nextNode.key);
+                setPanel("work");
+              },
             }
-          : registerIsPrimary
+          : nodeStatus !== "accepted" && releasable
             ? {
-                label: t("registerCandidate"),
-                detail: t("prepareDelivery"),
-                open: () => openForm(null),
+                label: t(nodeStatus === "returned" ? "viewReturn" : "inspectCandidate"),
+                detail: `${label(groupOf(releasable))} · ${releasable.version}`,
+                open: () => openVersion(releasable),
               }
-            : null;
+            : nodeStatus !== "accepted" && isExecutionNode && workTab !== "execution"
+              ? {
+                  label: t("openMilestoneExecution"),
+                  detail: t(`execution.${node.key}`),
+                  open: () => setWorkTab("execution"),
+                }
+              : registerIsPrimary
+                ? {
+                    label: t("registerCandidate"),
+                    detail: t("prepareDelivery"),
+                    open: () => openForm(null),
+                  }
+                : null;
   return (
     <>
       <section
@@ -337,10 +382,12 @@ function NodeWorkspace({
               className="space-y-3 data-[state=inactive]:hidden"
             >
               <MilestoneExecution
+                key={node.key === "production" ? (playableId ?? node.id) : node.id}
                 node={node}
                 flow={flow}
                 canStart={node.key === "production" ? project.can_edit : project.can_use}
                 blocked={missing.length > 0}
+                playableId={node.key === "production" ? playableId : null}
                 readDiscussionDraft={draft.read}
                 onViewOutput={(taskId) => {
                   const output = node.deliverables.findLast(
@@ -423,9 +470,14 @@ function NodeWorkspace({
           <PackageCheck className="size-4" />
           {t("deliverables")}
         </h3>
+        {pinned && node.key === "review" && (
+          <p className="text-muted-foreground mb-2 text-xs">
+            {t("reviewingPlayable", { version: pinned.version })}
+          </p>
+        )}
         <div className={styles.outputList}>
           {kinds.map((k) => {
-            const list = node.deliverables.filter((v) => groupOf(v) === k);
+            const list = candidates.filter((v) => groupOf(v) === k);
             const latest = list.at(-1);
             const status = latest
               ? signed(latest)
@@ -452,6 +504,11 @@ function NodeWorkspace({
             );
           })}
         </div>
+        {selectedVersion && !picked && (
+          <p className="text-muted-foreground text-sm" role="status">
+            {t("versionUnavailable")}
+          </p>
+        )}
         {candidate && (
           <div className={styles.candidate}>
             <label className="block text-xs">
@@ -474,16 +531,7 @@ function NodeWorkspace({
             {candidate.summary && (
               <p className="break-words whitespace-pre-wrap">{candidate.summary}</p>
             )}
-            {candidate.reference_url && (
-              <a
-                className="text-primary block underline"
-                href={candidate.reference_url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t("openCandidate")}
-              </a>
-            )}
+            <CandidateReference key={candidate.id} projectId={project.id} version={candidate} />
             {candidate.external_task_id && (
               <p className="break-all">
                 {t("externalTask")} ·{" "}
@@ -560,7 +608,43 @@ function NodeWorkspace({
                 actions={actions}
               />
             )}
+            {project.can_edit &&
+              node.key === "prototype" &&
+              candidate.kind === "playable" &&
+              signed(candidate) && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    locate("review", undefined, undefined, candidate.id);
+                    setPanel("outputs");
+                  }}
+                >
+                  {t("reviewThisPlayable")}
+                </Button>
+              )}
+            {nextReview && nextReview !== kind && signed(candidate) && !canHandoff && (
+              <Button size="sm" onClick={() => locate(node.key, nextReview)}>
+                {t("reviewNextItem", { item: label(nextReview) })}
+              </Button>
+            )}
           </div>
+        )}
+        {canHandoff && (
+          <Button
+            size="sm"
+            className="mb-2"
+            onClick={() => {
+              locate(production.key, undefined, undefined, packageToHandoff.id);
+              setPanel("work");
+            }}
+          >
+            {t("handoffThisPlayable", { version: packageToHandoff.version })}
+          </Button>
+        )}
+        {pinned && node.key === "review" && missing.length > 0 && (
+          <p className="text-muted-foreground mb-2 text-xs">
+            {t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") })}
+          </p>
         )}
         {canRegister &&
           (registering ? (
@@ -575,13 +659,14 @@ function NodeWorkspace({
                 }
               }}
               {...{ node, nodes: flow.nodes, kind, sourceId, actions }}
+              playableId={node.key === "review" ? pinned?.id : undefined}
               onClose={() => setRegistering(false)}
             />
           ) : (
             <Button
               size="sm"
               variant="ghost"
-              className={registerIsPrimary ? styles.mobileRegister : undefined}
+              className={registerIsPrimary && !playableId ? styles.mobileRegister : undefined}
               onClick={() => openForm(null)}
             >
               {t("registerCandidate")}

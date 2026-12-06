@@ -39,6 +39,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Changed
 
+- The inbox opens each project sign-off at its exact deliverable version. The
+  project carries the signed playable ZIP through review, Workbench handoff,
+  and the Web build receipt.
+
 - Agent cards offer a direct chat action for runnable agents. The inbox links
   to project sign-offs. The workflow editor puts start methods and links in
   the header, including a shortcut to run the published version. Knowledge

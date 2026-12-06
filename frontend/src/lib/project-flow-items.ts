@@ -1,4 +1,11 @@
 import type { DeliverableVersion, FlowNode, ReviewDecision } from "./project-flow-api";
+import { ROUTES } from "./constants";
+
+export function milestoneHref(projectId: string, node: string, version?: string) {
+  const params = new URLSearchParams({ tab: "production", node });
+  if (version) params.set("version", version);
+  return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
+}
 
 export function signoffFor(item: DeliverableVersion): ReviewDecision["dimension"] {
   if (!item.legacy_whole_node) {
@@ -44,6 +51,9 @@ export function pendingSignoffs(
   projectOwner: string | null,
 ) {
   if (!userId) return [];
+  const approvedInputs = new Set(
+    nodes.flatMap((node) => node.deliverables.filter(signed).map((item) => item.id)),
+  );
   return nodes.flatMap((node) => {
     if (
       (node.owner_user_id ?? projectOwner) !== userId ||
@@ -58,6 +68,7 @@ export function pendingSignoffs(
         (item) =>
           (item.legacy_whole_node || node.required_outputs.includes(item.kind)) &&
           !signed(item) &&
+          Object.values(item.input_versions).every((id) => approvedInputs.has(id)) &&
           !item.decisions.some((decision) => decision.verdict === "returned"),
       )
       .map((item) => ({ node, item }));
@@ -82,4 +93,36 @@ export function inputFields(node: FlowNode, nodes: FlowNode[], legacyInputs: Set
       versions: approved.filter((v) => !v.legacy_whole_node && v.kind === kind),
     }));
   });
+}
+
+export function signedPlayable(nodes: FlowNode[], playableId: string | null) {
+  return nodes
+    .find((node) => node.key === "prototype")
+    ?.deliverables.find(
+      (item) => item.id === playableId && item.kind === "playable" && signed(item),
+    );
+}
+
+type InputField = ReturnType<typeof inputFields>[number];
+
+/** A pinned handoff can only use reviews that actually cite the chosen ZIP. */
+export function handoffFields(fields: InputField[], playableId: string): InputField[] {
+  return fields.map((field) => ({
+    ...field,
+    versions: field.versions.filter(
+      (item) => item.input_versions["prototype/playable"] === playableId,
+    ),
+  }));
+}
+
+export function playableForRun(nodes: FlowNode[], inputs: Record<string, string>) {
+  const review = nodes.find((node) => node.key === "review");
+  const ids = new Set(Object.values(inputs));
+  const packages = new Set(
+    review?.deliverables
+      .filter((item) => ids.has(item.id))
+      .map((item) => item.input_versions["prototype/playable"]),
+  );
+  const [id] = packages;
+  return packages.size === 1 && id ? signedPlayable(nodes, id) : undefined;
 }

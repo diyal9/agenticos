@@ -7,6 +7,8 @@ import { InboxPage } from "./inbox-page";
 import type { ToolApproval } from "@/types/runs";
 import type { Suggestion } from "@/lib/suggestions-api";
 import type { WaitingChatQuestion } from "@/lib/chat-questions-api";
+import type { useProjectSignoffs } from "@/hooks/use-project-flow";
+import { trackingProject } from "@/test-utils/project-tracking";
 import { Perm } from "@/types/permissions";
 
 /**
@@ -36,18 +38,55 @@ const toastError = vi.hoisted(() => vi.fn());
 const decideTool = vi.hoisted(() => vi.fn());
 const decideStep = vi.hoisted(() => vi.fn());
 
-it("offers a direct link to project sign-offs only when the member can view projects", () => {
-  state.canViewProjects = false;
+const signoffs = vi.hoisted(() => ({
+  items: [] as ReturnType<typeof useProjectSignoffs>["items"],
+}));
+vi.mock("@/hooks/use-project-flow", () => ({
+  useProjectSignoffs: (enabled: boolean) => ({
+    items: enabled ? signoffs.items : [],
+    isLoading: false,
+    error: null,
+  }),
+}));
+
+it("links an assigned project sign-off to the exact playable version", () => {
+  const playable = {
+    id: "playable-older",
+    kind: "playable",
+    version: "V3",
+    summary: null,
+    legacy_whole_node: false,
+    source_message_id: null,
+    reference_url: null,
+    external_task_id: null,
+    input_versions: {},
+    created_at: "2026-12-06T09:00:00Z",
+    decisions: [],
+  };
+  signoffs.items = [
+    {
+      project: { ...trackingProject, id: "game-a", name: "Ball Duel" },
+      node: {
+        id: "n1",
+        key: "prototype",
+        revision: 1,
+        required_inputs: [],
+        conversation_id: null,
+        required_outputs: ["playable"],
+        deliverables: [playable],
+      },
+      item: playable,
+    },
+  ];
   const { unmount } = render(<InboxPage />);
-  expect(screen.queryByRole("link", { name: "Project sign-offs" })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Ball Duel/ })).toBeNull();
   unmount();
   state.canViewProjects = true;
   render(<InboxPage />);
-  expect(screen.getByRole("link", { name: "Project sign-offs" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /Ball Duel · V3/ })).toHaveAttribute(
     "href",
-    "/dashboard?view=me#project-workbench",
+    "/projects/game-a?tab=production&node=prototype&version=playable-older",
   );
-  state.canViewProjects = false;
 });
 
 vi.mock("@/hooks/use-suggestions", () => ({
@@ -164,6 +203,8 @@ function item(id: string, overrides: Partial<Suggestion> = {}): Suggestion {
 }
 
 beforeEach(() => {
+  signoffs.items = [];
+  state.canViewProjects = false;
   pending.tools = [];
   pending.steps = [];
   pending.count = 0;
