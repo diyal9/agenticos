@@ -18,11 +18,12 @@ import { listProjects } from "@/lib/projects-api";
 import { useAuthStore } from "@/stores";
 import type { Project } from "@/types/projects";
 
-export function useProjectExecutions(projectId: string, node: string) {
+export function useProjectExecutions(projectId: string, node: string, enabled = true) {
   const client = useQueryClient();
   const key = qk.projects.executions(projectId, node);
   const query = useQuery({
     queryKey: key,
+    enabled,
     queryFn: () => projectFlowApi.executions(projectId, node),
     retry: false,
     refetchInterval: (q) => (q.state.data?.runs.length ? 10000 : false),

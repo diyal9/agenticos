@@ -17,8 +17,13 @@ import { Badge, Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/compo
 import { FlowNodeChat } from "./flow-node-chat";
 import { MilestoneExecution } from "./milestone-execution";
 import { CandidateReference, DeliveryReview, RegisterDelivery } from "./flow-delivery";
-import type { useProjectFlow } from "@/hooks/use-project-flow";
-import type { DeliverableVersion, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
+import { useProjectExecutions, type useProjectFlow } from "@/hooks/use-project-flow";
+import type {
+  DeliverableVersion,
+  ExecutionView,
+  FlowNode,
+  ProjectFlow,
+} from "@/lib/project-flow-api";
 import {
   complete,
   handoffFields,
@@ -80,6 +85,11 @@ export function LiveProductionWorkbench({
   const userId = useAuthStore((state) => state.user?.id);
   const requestedNode = params.get("node");
   const node = flow.nodes.find((n) => n.key === requestedNode) ?? nextMilestone(flow.nodes);
+  const { query: workbench } = useProjectExecutions(
+    flow.project_id,
+    "production",
+    flow.nodes.some((entry) => entry.key === "production"),
+  );
   useEffect(() => {
     const key = `project-milestone:${project.id}`;
     try {
@@ -151,6 +161,9 @@ export function LiveProductionWorkbench({
                             : `status.${status}`,
                         )}
                       </small>
+                      {n.key === "production" && workbench.data?.enabled && (
+                        <small>{t("execution.production")}</small>
+                      )}
                     </span>
                   </button>
                 </li>
@@ -166,6 +179,7 @@ export function LiveProductionWorkbench({
           selectedVersion={params.get("version")}
           playableId={params.get("playable")}
           buildId={params.get("build")}
+          workbenchRuns={node.key === "production" ? (workbench.data?.runs ?? []) : []}
         />
       </div>
     </div>
@@ -185,6 +199,7 @@ function NodeWorkspace({
   selectedVersion,
   playableId,
   buildId,
+  workbenchRuns,
 }: {
   node: FlowNode;
   flow: ProjectFlow;
@@ -198,6 +213,7 @@ function NodeWorkspace({
   selectedVersion: string | null;
   playableId: string | null;
   buildId: string | null;
+  workbenchRuns: ExecutionView[];
 }) {
   const t = useTranslations("projects.production");
   const assignedToMe = !!viewerId && (node.owner_user_id ?? project.owner_user_id) === viewerId;
@@ -211,6 +227,8 @@ function NodeWorkspace({
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
   const [workTab, setWorkTab] = useState(node.key === "production" ? "execution" : "discussion");
+  const [selectedRunId, setSelectedRunId] = useState("");
+  const selectedRun = workbenchRuns.find((run) => run.id === (buildId ?? selectedRunId));
   const sidebar = useRef<HTMLElement>(null);
   const [outputFocus, setOutputFocus] = useState(0);
   useEffect(() => {
@@ -222,18 +240,47 @@ function NodeWorkspace({
   const pendingBuild = node.pending_build;
   const focusedBuild = node.key === "production" && buildId;
   const reviewingBuild =
-    focusedBuild && pendingBuild?.execution_id === buildId ? pendingBuild : null;
+    pendingBuild && (buildId ?? selectedRun?.id) === pendingBuild.execution_id
+      ? pendingBuild
+      : null;
+  const signoffBuild =
+    pendingBuild && assignedToMe && project.can_edit
+      ? () => {
+          actions.signoffBuild.mutate(
+            {
+              executionId: pendingBuild.execution_id,
+              data: {
+                build_sha256: pendingBuild.build_sha256,
+                expected_node_revision: node.revision,
+              },
+            },
+            {
+              onSuccess: () => {
+                locate("device", undefined, undefined, undefined, pendingBuild.execution_id);
+                setPanel("work");
+              },
+            },
+          );
+        }
+      : undefined;
   const candidates = focusedBuild
     ? node.deliverables.filter(
         (item) => item.source === "workbench" && item.external_task_id === buildId,
       )
-    : node.key === "review" && playableId
-      ? node.deliverables.filter((item) => item.input_versions["prototype/playable"] === playableId)
-      : node.key === "production" && playableId
+    : selectedRun
+      ? node.deliverables.filter(
+          (item) =>
+            item.source === "workbench" && item.external_task_id === selectedRun.external_id,
+        )
+      : node.key === "review" && playableId
         ? node.deliverables.filter(
-            (item) => playableForRun(flow.nodes, item.input_versions)?.id === playableId,
+            (item) => item.input_versions["prototype/playable"] === playableId,
           )
-        : node.deliverables;
+        : node.key === "production" && playableId
+          ? node.deliverables.filter(
+              (item) => playableForRun(flow.nodes, item.input_versions)?.id === playableId,
+            )
+          : node.deliverables;
   const kinds = Array.from(new Set([...node.required_outputs, ...candidates.map(groupOf)]));
   const label = (kind: string) =>
     kind === "_legacy"
@@ -488,34 +535,17 @@ function NodeWorkspace({
                 signoffHandoff={t("deviceAssignee", { owner: deviceOwner })}
                 milestoneOwner={nodeStatus === "accepted" ? null : assignedToMe ? "self" : "owner"}
                 signoffPending={actions.signoffBuild?.isPending}
-                onSignoff={
-                  pendingBuild && assignedToMe && project.can_edit
-                    ? () => {
-                        actions.signoffBuild.mutate(
-                          {
-                            executionId: pendingBuild.execution_id,
-                            data: {
-                              build_sha256: pendingBuild.build_sha256,
-                              expected_node_revision: node.revision,
-                            },
-                          },
-                          {
-                            onSuccess: () => {
-                              locate(
-                                "device",
-                                undefined,
-                                undefined,
-                                undefined,
-                                pendingBuild.execution_id,
-                              );
-                              setPanel("work");
-                            },
-                          },
-                        );
+                onSignoff={signoffBuild}
+                readDiscussionDraft={draft.read}
+                onViewRun={
+                  node.key === "production" && !focusedBuild
+                    ? (runId) => {
+                        setSelectedRunId(runId);
+                        setPanel("outputs");
+                        setOutputFocus((current) => current + 1);
                       }
                     : undefined
                 }
-                readDiscussionDraft={draft.read}
                 onViewOutput={
                   focusedBuild
                     ? undefined
@@ -603,15 +633,68 @@ function NodeWorkspace({
           <PackageCheck className="text-muted-foreground size-4" aria-hidden />
           {t("deliverables")}
         </h3>
+        {node.key === "production" && workbenchRuns.length > 0 && (
+          <div className="mb-3 space-y-2 text-sm">
+            {!focusedBuild && (
+              <label className="block">
+                {t("execution.runOutputFilter")}
+                <select
+                  className="bg-background mt-1 w-full rounded-md border p-2"
+                  value={selectedRun?.id ?? ""}
+                  onChange={(event) => setSelectedRunId(event.target.value)}
+                >
+                  <option value="">{t("execution.allDeliverables")}</option>
+                  {workbenchRuns.map((run) => (
+                    <option key={run.id} value={run.id}>
+                      {run.objective}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {selectedRun?.build_receipt && (
+              <div className="space-y-1">
+                <p className="font-medium">{t("execution.buildReceipt")}</p>
+                <p className="text-xs break-all">
+                  {t("execution.buildDigest", { hash: selectedRun.build_receipt.build_sha256 })}
+                </p>
+              </div>
+            )}
+            {selectedRun?.attention?.map(({ step_id, kind: attentionKind }) => (
+              <p key={`${step_id}:${attentionKind}`} role="status">
+                {t(`execution.next.${attentionKind}`, {
+                  step: selectedRun.steps.find((step) => step.id === step_id)?.title ?? step_id,
+                })}
+              </p>
+            ))}
+            {selectedRun?.url && (
+              <a className="underline" href={selectedRun.url} target="_blank" rel="noreferrer">
+                {t("execution.openWorkbench")}
+              </a>
+            )}
+          </div>
+        )}
         {pinned && node.key === "review" && (
           <p className="text-muted-foreground mb-2 text-xs">
             {t("reviewingPlayable", { version: pinned.version })}
           </p>
         )}
         {reviewingBuild && (
-          <p className="text-muted-foreground mb-2 text-xs">
-            {t("buildPendingVersion", { version: reviewingBuild.version })}
-          </p>
+          <div className="mb-2 space-y-2">
+            <p className="text-muted-foreground text-xs">
+              {t("buildPendingVersion", { version: reviewingBuild.version })}
+            </p>
+            {signoffBuild &&
+              selectedRun?.build_receipt?.build_sha256 === reviewingBuild.build_sha256 && (
+                <Button size="sm" disabled={actions.signoffBuild.isPending} onClick={signoffBuild}>
+                  {t(
+                    actions.signoffBuild.isPending
+                      ? "execution.signingBuild"
+                      : "execution.signBuild",
+                  )}
+                </Button>
+              )}
+          </div>
         )}
         <div className={styles.outputList}>
           {kinds.map((k) => {

@@ -12,6 +12,7 @@ export function MilestoneExecutionRun({
   playableVersion,
   milestoneOwner,
   onViewOutput,
+  onViewRun,
   signoff,
 }: {
   run: ExecutionView;
@@ -20,6 +21,7 @@ export function MilestoneExecutionRun({
   playableVersion?: string;
   milestoneOwner: MilestoneOwner;
   onViewOutput?: (taskId: string) => void;
+  onViewRun?: () => void;
   signoff?: { version: string; onSignoff: () => void; pending: boolean; handoff?: string };
 }) {
   const t = useTranslations("projects.production.execution");
@@ -146,6 +148,11 @@ export function MilestoneExecutionRun({
           steps
         ))}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+        {onViewRun && (
+          <Button size="sm" variant="link" className="h-auto p-0" onClick={onViewRun}>
+            {t("viewRunDeliverables")}
+          </Button>
+        )}
         {onViewOutput && (
           <Button
             size="sm"

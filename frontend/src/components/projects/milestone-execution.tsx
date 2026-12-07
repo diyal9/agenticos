@@ -30,6 +30,7 @@ export function MilestoneExecution({
   signoffPending = false,
   readDiscussionDraft,
   onViewOutput,
+  onViewRun,
 }: {
   node: FlowNode;
   flow: ProjectFlow;
@@ -44,6 +45,7 @@ export function MilestoneExecution({
   signoffPending?: boolean;
   readDiscussionDraft?: () => string;
   onViewOutput?: (taskId: string) => void;
+  onViewRun?: (runId: string) => void;
 }) {
   const t = useTranslations("projects.production");
   const errors = useTranslations("errors");
@@ -97,6 +99,7 @@ export function MilestoneExecution({
         }
         milestoneOwner={milestoneOwner}
         signoff={signoff}
+        onViewRun={onViewRun ? () => onViewRun(run.id) : undefined}
         onViewOutput={
           node.deliverables.some((item) => item.external_task_id === run.external_id)
             ? onViewOutput
