@@ -133,7 +133,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           if (value === tab) return;
           useUnsavedChangesStore
             .getState()
-            .leave(() => setTabParam(value === "chats" ? null : value), [`project-settings:${id}`]);
+            .leave(() => setTabParam(value), [`project-settings:${id}`]);
         }}
         className="flex min-h-0 flex-1 flex-col"
       >

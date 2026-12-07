@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import Link from "next/link";
 import { ChatIcon as MessageSquare } from "@/components/icons/product-icons";
 import { useLocale, useTranslations } from "next-intl";
@@ -11,6 +11,7 @@ import { PersonFace } from "@/components/chat/person-face";
 import { ErrorState, LoadingState } from "@/components/states";
 import { Button, DataTable, ListCard, ListCardEmpty, type Column } from "@/components/ui";
 import { useProjectChats } from "@/hooks/use-projects";
+import { useProjectFlowDetails } from "@/hooks/use-project-flow";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import { useRouter } from "@/lib/locale-navigation";
@@ -32,7 +33,17 @@ export function ProjectChats({ project }: { project: Project }) {
   const { chats, total, isLoading, error, hasMore, loadingMore, loadMore } = useProjectChats(
     project.id,
   );
-  const columns = useChatColumns();
+  const { data: flow } = useProjectFlowDetails(project.id);
+  const chatHref = useCallback(
+    (chat: ProjectChat) => {
+      const node = flow?.nodes.find((item) => item.conversation_id === chat.id);
+      return node
+        ? `${ROUTES.PROJECT_DETAIL(project.id)}?tab=production&node=${encodeURIComponent(node.key)}`
+        : `${ROUTES.CHAT}?id=${chat.id}`;
+    },
+    [flow, project.id],
+  );
+  const columns = useChatColumns(chatHref);
   const router = useRouter();
 
   return (
@@ -54,7 +65,7 @@ export function ProjectChats({ project }: { project: Project }) {
             columns={columns}
             rows={chats}
             getRowKey={(chat) => chat.id}
-            onRowClick={(chat) => router.push(`${ROUTES.CHAT}?id=${chat.id}`)}
+            onRowClick={(chat) => router.push(chatHref(chat))}
           />
           {hasMore && (
             <div className="flex justify-center px-2 pb-3">
@@ -69,7 +80,7 @@ export function ProjectChats({ project }: { project: Project }) {
   );
 }
 
-function useChatColumns(): Column<ProjectChat>[] {
+function useChatColumns(chatHref: (chat: ProjectChat) => string): Column<ProjectChat>[] {
   const t = useTranslations("projects");
   const tChat = useTranslations("chat");
   const tTime = useTranslations("time");
@@ -85,7 +96,7 @@ function useChatColumns(): Column<ProjectChat>[] {
         cell: (chat) => (
           <Link
             title={chat.title || t("untitledChat")}
-            href={`${ROUTES.CHAT}?id=${chat.id}`}
+            href={chatHref(chat)}
             className="flex min-w-0 items-center gap-2"
             onClick={(event) => event.stopPropagation()}
           >
@@ -168,7 +179,7 @@ function useChatColumns(): Column<ProjectChat>[] {
         cell: (chat) => <SeenBy readers={chat.seen_by} here={chat.here} />,
       },
     ],
-    [t, tChat, tTime, locale],
+    [t, tChat, tTime, locale, chatHref],
   );
 }
 

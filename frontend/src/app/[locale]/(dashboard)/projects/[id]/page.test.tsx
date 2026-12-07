@@ -5,6 +5,7 @@ vi.mock("@/lib/project-flow-api", () => ({ projectFlowApi: { get: async () => nu
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { qk } from "@/lib/query-keys";
 import type { InfiniteData } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import ProjectPage from "./page";
 
 let project: Project | null = null;
 let tab = "files";
-vi.mock("@/hooks/use-url-state", () => ({ useUrlState: () => [tab, vi.fn()] }));
+const setTab = vi.fn<(value: string) => void>();
+vi.mock("@/hooks/use-url-state", () => ({ useUrlState: () => [tab, setTab] }));
 vi.mock("@/lib/locale-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/use-projects", async () => {
   const actual =
@@ -65,6 +67,7 @@ async function mount(page: ReactNode): Promise<MountedPage> {
 beforeEach(() => {
   project = null;
   tab = "files";
+  setTab.mockClear();
 });
 
 describe("project loading layout", () => {
@@ -153,6 +156,8 @@ it("shows the workflow setup and project tabs before production is enabled", asy
   expect(await screen.findByRole("heading", { name: "Set up the project workflow" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Enable project flow" })).toBeVisible();
   expect(screen.getByRole("tab", { name: "Files" })).toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Chats" }));
+  expect(setTab).toHaveBeenCalledWith("chats");
   expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Accept art" })).not.toBeInTheDocument();
 });
