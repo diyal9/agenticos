@@ -119,7 +119,9 @@ it("opens the pending Workbench build directly rather than a generic milestone",
     project,
   }));
   render(<InboxPage />);
-  expect(screen.getByRole("link", { name: /Ball Duel · Web-abcd-1234/ })).toHaveAttribute(
+  expect(
+    screen.getByRole("link", { name: /Ball Duel · Sign off on Web build.*Web-abcd-1234/ }),
+  ).toHaveAttribute(
     "href",
     "/projects/project-a?tab=production&node=production&build=agenticos-release-2",
   );

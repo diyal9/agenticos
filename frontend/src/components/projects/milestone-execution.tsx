@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { useProjectExecutions } from "@/hooks/use-project-flow";
 import { getErrorMessage } from "@/lib/api-error";
-import type { FlowNode, ProjectFlow } from "@/lib/project-flow-api";
+import type { ExecutionView, FlowNode, ProjectFlow } from "@/lib/project-flow-api";
 import {
   handoffFields,
   inputFields,
@@ -23,6 +23,8 @@ export function MilestoneExecution({
   blocked,
   playableId = null,
   buildId = null,
+  secondaryStart = false,
+  signoffHandoff,
   milestoneOwner = null,
   onSignoff,
   signoffPending = false,
@@ -35,6 +37,8 @@ export function MilestoneExecution({
   blocked: boolean;
   playableId?: string | null;
   buildId?: string | null;
+  secondaryStart?: boolean;
+  signoffHandoff?: string;
   milestoneOwner?: "self" | "owner" | null;
   onSignoff?: () => void;
   signoffPending?: boolean;
@@ -56,10 +60,12 @@ export function MilestoneExecution({
       (!buildId || run.id === buildId) &&
       (!locked || playableForRun(flow.nodes, run.input_versions)?.id === playableId),
   );
+  const [currentRun, ...previousRuns] = runs;
   const missingHandoff = locked && (!pinned || fields.some((field) => !field.versions.length));
   const activeHandoff =
     node.key === "production" && activeWorkbenchStatuses.has(runs[0]?.status ?? "");
-  const ready = canStart && !blocked && !missingHandoff && !activeHandoff && !buildId;
+  const ready =
+    canStart && !blocked && !missingHandoff && !activeHandoff && !buildId && !node.pending_build;
   const editing = ready && (formOpen ?? (locked && runs.length === 0));
   const objective =
     draftObjective ?? (pinned ? t("execution.handoffObjective", { version: pinned.version }) : "");
@@ -72,6 +78,33 @@ export function MilestoneExecution({
           (field.versions.length === 1 ? (field.versions[0]?.id ?? "") : "")),
     ]),
   );
+  const renderRun = (run: ExecutionView, index: number) => {
+    const pending = node.pending_build;
+    const signoff =
+      onSignoff &&
+      pending?.execution_id === run.id &&
+      pending.build_sha256 === run.build_receipt?.build_sha256
+        ? { version: pending.version, onSignoff, pending: signoffPending, handoff: signoffHandoff }
+        : undefined;
+    return (
+      <MilestoneExecutionRun
+        key={run.id}
+        run={run}
+        workbench={node.key === "production"}
+        current={index === 0}
+        playableVersion={
+          pinned ? undefined : playableForRun(flow.nodes, run.input_versions)?.version
+        }
+        milestoneOwner={milestoneOwner}
+        signoff={signoff}
+        onViewOutput={
+          node.deliverables.some((item) => item.external_task_id === run.external_id)
+            ? onViewOutput
+            : undefined
+        }
+      />
+    );
+  };
 
   if (!query.data?.enabled) {
     if (query.isError)
@@ -94,6 +127,7 @@ export function MilestoneExecution({
         {ready && !editing && (!locked || runs.length === 0) && (
           <Button
             size="sm"
+            variant={secondaryStart ? "outline" : "default"}
             onClick={() => {
               setObjective(
                 (current) =>
@@ -227,33 +261,21 @@ export function MilestoneExecution({
           </div>
         </form>
       )}
-      {runs.map((run, index) => {
-        const pending = node.pending_build;
-        const signoff =
-          onSignoff &&
-          pending?.execution_id === run.id &&
-          pending.build_sha256 === run.build_receipt?.build_sha256
-            ? { version: pending.version, onSignoff, pending: signoffPending }
-            : undefined;
-        return (
-          <MilestoneExecutionRun
-            key={run.id}
-            run={run}
-            workbench={node.key === "production"}
-            current={index === 0}
-            playableVersion={
-              pinned ? undefined : playableForRun(flow.nodes, run.input_versions)?.version
-            }
-            milestoneOwner={milestoneOwner}
-            signoff={signoff}
-            onViewOutput={
-              node.deliverables.some((item) => item.external_task_id === run.external_id)
-                ? onViewOutput
-                : undefined
-            }
-          />
-        );
-      })}
+      {node.key === "production" && currentRun && previousRuns.length ? (
+        <>
+          {renderRun(currentRun, 0)}
+          <details>
+            <summary className="text-muted-foreground cursor-pointer text-sm font-medium">
+              {t("execution.history", { count: previousRuns.length })}
+            </summary>
+            <div className="mt-2 space-y-2">
+              {previousRuns.map((run, index) => renderRun(run, index + 1))}
+            </div>
+          </details>
+        </>
+      ) : (
+        runs.map(renderRun)
+      )}
       {query.isError && (
         <p role="alert" className="text-sm">
           {t("execution.readFailed")}

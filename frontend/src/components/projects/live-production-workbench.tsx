@@ -161,7 +161,7 @@ export function LiveProductionWorkbench({
         <NodeWorkspace
           key={node.id}
           {...{ node, flow, project, actions, panel, setPanel, drafts }}
-          assignedToMe={Boolean(userId && (node.owner_user_id ?? project.owner_user_id) === userId)}
+          viewerId={userId}
           selectedKind={params.get("item")}
           selectedVersion={params.get("version")}
           playableId={params.get("playable")}
@@ -180,7 +180,7 @@ function NodeWorkspace({
   panel,
   setPanel,
   drafts,
-  assignedToMe,
+  viewerId,
   selectedKind,
   selectedVersion,
   playableId,
@@ -193,13 +193,14 @@ function NodeWorkspace({
   panel: Panel;
   setPanel: (panel: Panel) => void;
   drafts: Map<string, string>;
-  assignedToMe: boolean;
+  viewerId: string | undefined;
   selectedKind: string | null;
   selectedVersion: string | null;
   playableId: string | null;
   buildId: string | null;
 }) {
   const t = useTranslations("projects.production");
+  const assignedToMe = !!viewerId && (node.owner_user_id ?? project.owner_user_id) === viewerId;
   const [draft] = useState(() => ({
     read: () => drafts.get(node.id) ?? "",
     write: (text: string) => {
@@ -246,11 +247,15 @@ function NodeWorkspace({
     ? groupOf(picked)
     : selectedKind && kinds.includes(selectedKind)
       ? selectedKind
-      : lastVersion
-        ? ((playableId && node.key === "review"
-            ? kinds.find((key) => !candidates.some((item) => groupOf(item) === key && signed(item)))
-            : undefined) ?? groupOf(lastVersion))
-        : (kinds[0] ?? "");
+      : focusedBuild
+        ? "build"
+        : lastVersion
+          ? ((playableId && node.key === "review"
+              ? kinds.find(
+                  (key) => !candidates.some((item) => groupOf(item) === key && signed(item)),
+                )
+              : undefined) ?? groupOf(lastVersion))
+          : (kinds[0] ?? "");
   const versions = candidates.filter((v) => groupOf(v) === kind).toReversed();
   const candidate = selectedVersion ? picked : versions[0];
   const pinned = signedPlayable(flow.nodes, playableId);
@@ -259,6 +264,7 @@ function NodeWorkspace({
     candidate?.input_versions["prototype/playable"] ?? null,
   );
   const production = flow.nodes.find((entry) => entry.key === "production");
+  const device = flow.nodes.find((entry) => entry.key === "device");
   const packageToHandoff = pinned ?? reviewed;
   const canHandoff =
     node.key === "review" &&
@@ -298,24 +304,19 @@ function NodeWorkspace({
   const nodeStatus = statusFor(node, flow.nodes);
   const deviceBuild =
     node.key === "device"
-      ? flow.nodes
-          .find((entry) => entry.key === "production")
-          ?.deliverables.findLast(
-            (item) =>
-              item.kind === "build" &&
-              item.source === "workbench" &&
-              signed(item) &&
-              (!buildId || item.external_task_id === buildId),
-          )
+      ? production?.deliverables.findLast(
+          (item) =>
+            item.kind === "build" &&
+            item.source === "workbench" &&
+            signed(item) &&
+            (!buildId || item.external_task_id === buildId),
+        )
       : undefined;
-  const deviceOwner = assignedToMe
-    ? t("deviceOwnerYou")
-    : (node.owner_name ??
-      t(
-        node.owner_user_id || project.owner_user_id
-          ? "deviceOwnerMilestone"
-          : "deviceOwnerUnassigned",
-      ));
+  const deviceOwnerId = device?.owner_user_id ?? project.owner_user_id;
+  const deviceOwner =
+    viewerId && viewerId === deviceOwnerId
+      ? t("deviceOwnerYou")
+      : (device?.owner_name ?? t(deviceOwnerId ? "deviceOwnerMilestone" : "deviceOwnerUnassigned"));
   const missingInput = missing[0];
   const releasable = [...new Map(candidates.map((item) => [groupOf(item), item])).values()].find(
     (item) =>
@@ -331,46 +332,68 @@ function NodeWorkspace({
     !(node.key === "device" && buildId && !deviceBuild);
   const registerIsPrimary =
     nodeStatus !== "accepted" && !isExecutionNode && !deviceBuild && !releasable && canRegister;
+  const registerDeviceInWork =
+    !!deviceBuild && assignedToMe && nodeStatus !== "accepted" && !releasable && canRegister;
+  const signedBuild = focusedBuild
+    ? candidates.find((item) => item.kind === "build" && signed(item))
+    : undefined;
   const nextAction =
-    selectedVersion || playableId || buildId || deviceBuild
-      ? null
-      : missingInput
-        ? {
-            label: t("viewRequiredInputs"),
-            detail: t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") }),
-            open: () => {
-              locate(missingInput);
-              setPanel("outputs");
-            },
-          }
-        : nodeStatus === "accepted" && nextNode
+    signedBuild?.external_task_id && device && !complete(device)
+      ? {
+          label: t("openDeviceTesting"),
+          detail: t("deviceAssignee", { owner: deviceOwner }),
+          open: () => {
+            locate(
+              device.key,
+              undefined,
+              undefined,
+              undefined,
+              signedBuild.external_task_id ?? undefined,
+            );
+            setPanel("work");
+          },
+        }
+      : selectedVersion || playableId || buildId || deviceBuild || pendingBuild
+        ? null
+        : missingInput
           ? {
-              label: t("advanceMilestone"),
-              detail: t(`stages.${nextNode.key}`),
+              label: t("viewRequiredInputs"),
+              detail: t("blockedBy", {
+                names: missing.map((key) => t(`stages.${key}`)).join("、"),
+              }),
               open: () => {
-                locate(nextNode.key);
-                setPanel("work");
+                locate(missingInput);
+                setPanel("outputs");
               },
             }
-          : nodeStatus !== "accepted" && releasable
+          : nodeStatus === "accepted" && nextNode
             ? {
-                label: t(nodeStatus === "returned" ? "viewReturn" : "inspectCandidate"),
-                detail: `${label(groupOf(releasable))} · ${releasable.version}`,
-                open: () => openVersion(releasable),
+                label: t("advanceMilestone"),
+                detail: t(`stages.${nextNode.key}`),
+                open: () => {
+                  locate(nextNode.key);
+                  setPanel("work");
+                },
               }
-            : nodeStatus !== "accepted" && isExecutionNode && workTab !== "execution"
+            : nodeStatus !== "accepted" && releasable
               ? {
-                  label: t("openMilestoneExecution"),
-                  detail: t(`execution.${node.key}`),
-                  open: () => setWorkTab("execution"),
+                  label: t(nodeStatus === "returned" ? "viewReturn" : "inspectCandidate"),
+                  detail: `${label(groupOf(releasable))} · ${releasable.version}`,
+                  open: () => openVersion(releasable),
                 }
-              : registerIsPrimary
+              : nodeStatus !== "accepted" && isExecutionNode && workTab !== "execution"
                 ? {
-                    label: t("registerCandidate"),
-                    detail: t("prepareDelivery"),
-                    open: () => openForm(null),
+                    label: t("openMilestoneExecution"),
+                    detail: t(`execution.${node.key}`),
+                    open: () => setWorkTab("execution"),
                   }
-                : null;
+                : registerIsPrimary
+                  ? {
+                      label: t("registerCandidate"),
+                      detail: t("prepareDelivery"),
+                      open: () => openForm(null),
+                    }
+                  : null;
   return (
     <>
       <section
@@ -381,25 +404,36 @@ function NodeWorkspace({
         <header className={styles.stageHeader}>
           <div className={styles.stageTitle}>
             <h3>{t(`stages.${node.key}`)}</h3>
-            <Badge variant={statusVariants[nodeStatus]}>
-              {t(
-                nodeStatus === "attention" && !node.deliverables.length
-                  ? "missingItem"
-                  : `status.${nodeStatus}`,
-              )}
+            <Badge variant={reviewingBuild ? "secondary" : statusVariants[nodeStatus]}>
+              {reviewingBuild
+                ? t("execution.awaitingSignoff")
+                : t(
+                    nodeStatus === "attention" && !node.deliverables.length
+                      ? "missingItem"
+                      : `status.${nodeStatus}`,
+                  )}
             </Badge>
           </div>
           <p>{t(`guidance.${node.key}`)}</p>
-          {assignedToMe && <p className={styles.assigned}>{t("assignedToYou")}</p>}
+          {assignedToMe && !deviceBuild && <p className={styles.assigned}>{t("assignedToYou")}</p>}
         </header>
         {deviceBuild && (
           <div className={styles.next}>
             <div>
-              <h4>{t(nodeStatus === "accepted" ? "deviceBuildSource" : "nextAction")}</h4>
-              {nodeStatus !== "accepted" && <p>{t("deviceNext", { owner: deviceOwner })}</p>}
+              <h4>
+                {nodeStatus === "accepted"
+                  ? t("deviceBuildSource")
+                  : t("deviceAssignee", { owner: deviceOwner })}
+              </h4>
+              {nodeStatus !== "accepted" && <p>{t("deviceNext")}</p>}
               <p>{t("deviceBuildVersion", { version: deviceBuild.version })}</p>
               <CandidateReference projectId={project.id} version={deviceBuild} />
             </div>
+            {registerDeviceInWork && !registering && (
+              <Button size="sm" onClick={() => openForm(null)}>
+                {t("registerDeviceOutput")}
+              </Button>
+            )}
           </div>
         )}
         {node.key === "device" && buildId && !deviceBuild && (
@@ -450,6 +484,8 @@ function NodeWorkspace({
                 blocked={missing.length > 0}
                 playableId={node.key === "production" ? playableId : null}
                 buildId={node.key === "production" ? buildId : null}
+                secondaryStart={Boolean(nextAction)}
+                signoffHandoff={t("deviceAssignee", { owner: deviceOwner })}
                 milestoneOwner={nodeStatus === "accepted" ? null : assignedToMe ? "self" : "owner"}
                 signoffPending={actions.signoffBuild?.isPending}
                 onSignoff={
@@ -480,14 +516,18 @@ function NodeWorkspace({
                     : undefined
                 }
                 readDiscussionDraft={draft.read}
-                onViewOutput={(taskId) => {
-                  const versions = node.deliverables.filter(
-                    (item) => item.external_task_id === taskId,
-                  );
-                  const output =
-                    versions.findLast((item) => item.kind === "build") ?? versions.at(-1);
-                  if (output) openVersion(output);
-                }}
+                onViewOutput={
+                  focusedBuild
+                    ? undefined
+                    : (taskId) => {
+                        const versions = node.deliverables.filter(
+                          (item) => item.external_task_id === taskId,
+                        );
+                        const output =
+                          versions.findLast((item) => item.kind === "build") ?? versions.at(-1);
+                        if (output) openVersion(output);
+                      }
+                }
               />
             </TabsContent>
           )}
@@ -767,7 +807,11 @@ function NodeWorkspace({
             <Button
               size="sm"
               variant="ghost"
-              className={registerIsPrimary && !playableId ? styles.mobileRegister : undefined}
+              className={
+                (registerIsPrimary && !playableId) || registerDeviceInWork
+                  ? styles.mobileRegister
+                  : undefined
+              }
               onClick={() => openForm(null)}
             >
               {t("registerCandidate")}

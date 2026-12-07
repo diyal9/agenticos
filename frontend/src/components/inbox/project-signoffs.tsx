@@ -30,33 +30,40 @@ export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProject
         </div>
       )}
       <ul className="pb-2">
-        {queue.items.map(({ project, node, item }) => (
-          <li key={item.id}>
-            <Link
-              href={signoffHref(project.id, node, item.id)}
-              className={`${styles.row} focus-visible:bg-muted/40 outline-offset-[-2px]`}
-            >
-              <span className={`${styles.mark} bg-muted/50 grid place-items-center rounded-lg`}>
-                <ClipboardCheck className="text-muted-foreground size-4" aria-hidden />
-              </span>
-              <span>
-                <span className={styles.title}>
-                  {t("projectSignoffTitle", { project: project.name, version: item.version })}
+        {queue.items.map(({ project, node, item }) => {
+          const isBuildSignoff = node.pending_build?.execution_id === item.id;
+          return (
+            <li key={item.id}>
+              <Link
+                href={signoffHref(project.id, node, item.id)}
+                className={`${styles.row} focus-visible:bg-muted/40 outline-offset-[-2px]`}
+              >
+                <span className={`${styles.mark} bg-muted/50 grid place-items-center rounded-lg`}>
+                  <ClipboardCheck className="text-muted-foreground size-4" aria-hidden />
                 </span>
-                <span className={styles.metadata}>
-                  {t("projectSignoffDetail", {
-                    stage: flow(`stages.${node.key}`),
-                    item: flow(item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`),
-                  })}
+                <span>
+                  <span className={styles.title}>
+                    {isBuildSignoff
+                      ? t("projectBuildSignoffTitle", { project: project.name })
+                      : t("projectSignoffTitle", { project: project.name, version: item.version })}
+                  </span>
+                  <span className={styles.metadata}>
+                    {isBuildSignoff
+                      ? item.version
+                      : t("projectSignoffDetail", {
+                          stage: flow(`stages.${node.key}`),
+                          item: flow(item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`),
+                        })}
+                  </span>
                 </span>
-              </span>
-              <ArrowRight
-                className="text-muted-foreground hidden size-4 sm:place-self-center md:block"
-                aria-hidden
-              />
-            </Link>
-          </li>
-        ))}
+                <ArrowRight
+                  className="text-muted-foreground hidden size-4 sm:place-self-center md:block"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

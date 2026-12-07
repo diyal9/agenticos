@@ -257,6 +257,56 @@ it("keeps historical outputs out of the focused build's output panel", () => {
   expect(screen.queryByText("Unrelated older build")).toBeNull();
 });
 
+it("opens device testing with the signed build from a previous inbox link", async () => {
+  buildQuery = "&build=release-2";
+  activeNode = {
+    ...review,
+    key: "production",
+    required_outputs: ["build"],
+    deliverables: [
+      {
+        ...art,
+        kind: "build",
+        version: "Web-signed",
+        source: "workbench",
+        external_task_id: "release-2",
+        decisions: [
+          {
+            id: "signoff",
+            dimension: "overall",
+            verdict: "accepted",
+            note: "",
+            reviewer_user_id: "owner",
+            created_at: art.created_at,
+          },
+        ],
+      },
+    ],
+  };
+  upstreamNodes = [
+    {
+      ...review,
+      id: "device",
+      key: "device",
+      required_inputs: ["production"],
+      required_outputs: ["device_report"],
+      owner_name: "Device reviewer",
+      deliverables: [],
+    },
+  ];
+  render(<ProductionWorkbench project={trackingProject} />);
+  expect(screen.getByText("Device testing owner · Device reviewer")).toBeVisible();
+  const navigate = vi.spyOn(history, "pushState").mockImplementation(() => undefined);
+  try {
+    await userEvent.click(screen.getByRole("button", { name: "Open device testing" }));
+    const destination = navigate.mock.calls.at(-1)?.[2] as URL;
+    expect(destination.searchParams.get("node")).toBe("device");
+    expect(destination.searchParams.get("build")).toBe("release-2");
+  } finally {
+    navigate.mockRestore();
+  }
+});
+
 it("keeps device delivery registration available with the signed inputs pinned", async () => {
   const outputs = ["handoff", "work_order", "build"];
   upstreamNodes = [
@@ -294,7 +344,7 @@ it("keeps device delivery registration available with the signed inputs pinned",
     deliverables: [],
   };
   render(<ProductionWorkbench project={{ ...trackingProject, can_use: true }} />);
-  expect(screen.getByText(/Next handler: Test Owner/)).toBeVisible();
+  expect(screen.getByText("Device testing owner · Test Owner")).toBeVisible();
   const register = screen.getByRole("button", { name: "Register candidate version" });
   expect(register.className).not.toMatch(/mobileRegister/);
   await userEvent.click(register);
