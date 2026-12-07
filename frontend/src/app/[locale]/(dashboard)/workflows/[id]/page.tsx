@@ -71,6 +71,7 @@ import {
   WORKFLOW_EDITOR_LAYOUT,
 } from "@/components/workflows/editor/editor-loading";
 import { ROUTES } from "@/lib/constants";
+import { ProjectPlaytests } from "@/components/workflows/project-playtests";
 import type { WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores";
 
@@ -336,6 +337,7 @@ export default function WorkflowEditorPage({ params }: PageProps) {
         }
       />
       {canEdit && <ConflictBanner workflowId={workflow.id} />}
+      <ProjectPlaytests workflowId={workflow.id} />
       <div data-workflow-editor className={WORKFLOW_EDITOR_CANVAS}>
         <div className="relative min-w-0 flex-1">
           {liveRunId === null ? (

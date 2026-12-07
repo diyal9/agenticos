@@ -161,7 +161,8 @@ export function RegisterDelivery({
               kind,
               version: label.trim(),
               reference_url: url.trim() || null,
-              external_task_id: task.trim() || null,
+              external_task_id:
+                kind === "h5_preview" && buildTaskId ? buildTaskId : task.trim() || null,
               summary: summary.trim() || null,
               source_message_id: sourceId,
               expected_node_revision: node.revision,
@@ -195,6 +196,9 @@ export function RegisterDelivery({
               {t(`items.${key}`)}
             </option>
           ))}
+          {node.key === "device" && buildTaskId && (
+            <option value="h5_preview">{t("h5.previewVersion")}</option>
+          )}
         </select>
       </label>
       {sourceId && <p className="text-primary text-xs">{t("messageAttached")}</p>}
@@ -208,11 +212,21 @@ export function RegisterDelivery({
       </label>
       <label className="block text-xs">
         {t("referenceLabel")}
-        <Input type="url" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <Input
+          type="url"
+          required={kind === "h5_preview"}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+        />
       </label>
       <label className="block text-xs">
         {t("taskReference")}
-        <Input value={task} maxLength={200} onChange={(e) => setTask(e.target.value)} />
+        <Input
+          value={kind === "h5_preview" && buildTaskId ? buildTaskId : task}
+          disabled={kind === "h5_preview" && !!buildTaskId}
+          maxLength={200}
+          onChange={(e) => setTask(e.target.value)}
+        />
       </label>
       {node.required_inputs.map((key) => {
         const source = nodes.find((n) => n.key === key)!;

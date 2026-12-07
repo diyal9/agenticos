@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Badge, Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { FlowNodeChat } from "./flow-node-chat";
+import { DevicePlaytest } from "./device-playtest";
 import { MilestoneExecution } from "./milestone-execution";
 import { CandidateReference, DeliveryReview, RegisterDelivery } from "./flow-delivery";
 import {
@@ -31,6 +32,8 @@ import type {
 } from "@/lib/project-flow-api";
 import {
   complete,
+  buildPlaytest,
+  isH5Item,
   handoffFields,
   inputFields,
   nextMilestone,
@@ -88,7 +91,14 @@ export function LiveProductionWorkbench({
 }) {
   const t = useTranslations("projects.production");
   const params = useSearchParams();
-  const [panel, setPanel] = useState<Panel>(() => (params.has("version") ? "outputs" : "work"));
+  const [panel, setPanel] = useState<Panel>(() => {
+    const versionId = params.get("version");
+    const device = flow.nodes.find((entry) => entry.key === "device");
+    return versionId &&
+      !device?.deliverables.some((item) => item.id === versionId && isH5Item(item))
+      ? "outputs"
+      : "work";
+  });
   const [drafts] = useState(() => new Map<string, string>());
   const userId = useAuthStore((state) => state.user?.id);
   const requestedNode = params.get("node");
@@ -292,7 +302,8 @@ function NodeWorkspace({
         ? production?.deliverables.find((item) => item.id === selectedInputBuild && signed(item))
         : signedWorkbenchBuild(production, buildId)
       : undefined;
-  const candidates = focusedBuild
+  const playtest = deviceBuild && buildPlaytest(node, deviceBuild, selectedVersion);
+  const nodeVersions = focusedBuild
     ? node.deliverables.filter(
         (item) => item.source === "workbench" && item.external_task_id === buildId,
       )
@@ -312,28 +323,34 @@ function NodeWorkspace({
           : node.key === "device" && buildId && !deviceBuild
             ? []
             : outputsForBuild(node, deviceBuild);
+  const candidates = nodeVersions.filter((item) => !isH5Item(item));
   const kinds = Array.from(new Set([...node.required_outputs, ...candidates.map(groupOf)]));
   const label = (kind: string) =>
     kind === "_legacy"
       ? t("legacyItem")
-      : node.required_outputs.includes(kind)
-        ? t(`items.${kind}`)
-        : kind;
+      : kind === "h5_preview"
+        ? t("h5.previewVersion")
+        : node.required_outputs.includes(kind)
+          ? t(`items.${kind}`)
+          : kind;
   const picked = candidates.find((v) => v.id === selectedVersion);
   const lastVersion = candidates.at(-1);
   const kind = picked
     ? groupOf(picked)
-    : selectedKind && kinds.includes(selectedKind)
+    : selectedKind &&
+        (kinds.includes(selectedKind) || (deviceBuild && selectedKind === "h5_preview"))
       ? selectedKind
-      : focusedBuild
-        ? "build"
-        : lastVersion
-          ? ((playableId && node.key === "review"
-              ? kinds.find(
-                  (key) => !candidates.some((item) => groupOf(item) === key && signed(item)),
-                )
-              : undefined) ?? groupOf(lastVersion))
-          : (kinds[0] ?? "");
+      : playtest
+        ? ""
+        : focusedBuild
+          ? "build"
+          : lastVersion
+            ? ((playableId && node.key === "review"
+                ? kinds.find(
+                    (key) => !candidates.some((item) => groupOf(item) === key && signed(item)),
+                  )
+                : undefined) ?? groupOf(lastVersion))
+            : (kinds[0] ?? "");
   const versions = candidates.filter((v) => groupOf(v) === kind).toReversed();
   const candidate = selectedVersion ? picked : versions[0];
   const pinned = signedPlayable(flow.nodes, playableId);
@@ -491,7 +508,23 @@ function NodeWorkspace({
           <p>{t(`guidance.${node.key}`)}</p>
           {assignedToMe && !deviceBuild && <p className={styles.assigned}>{t("assignedToYou")}</p>}
         </header>
-        {deviceBuild && (
+        {deviceBuild && playtest && (
+          <DevicePlaytest
+            projectId={project.id}
+            key={playtest.preview.id}
+            playtest={playtest}
+            build={deviceBuild}
+            node={node}
+            owner={deviceOwner}
+            deviceComplete={nodeStatus === "accepted"}
+            canRecord={assignedToMe && project.can_use}
+            save={actions.addDeliverable}
+            onSelect={(id) =>
+              locate(node.key, undefined, id, undefined, deviceBuild.external_task_id ?? undefined)
+            }
+          />
+        )}
+        {deviceBuild && !playtest && (
           <div className={styles.next}>
             <div>
               <h4>
@@ -820,11 +853,13 @@ function NodeWorkspace({
                 );
               })}
             </div>
-            {selectedVersion && !picked && (
-              <p className="text-muted-foreground text-sm" role="status">
-                {t("versionUnavailable")}
-              </p>
-            )}
+            {selectedVersion &&
+              !picked &&
+              !nodeVersions.some((item) => item.id === selectedVersion && isH5Item(item)) && (
+                <p className="text-muted-foreground text-sm" role="status">
+                  {t("versionUnavailable")}
+                </p>
+              )}
             {candidate && (
               <div className={styles.candidate}>
                 <label className="block text-xs">
@@ -965,12 +1000,27 @@ function NodeWorkspace({
             {canRegister &&
               (registering ? (
                 <RegisterDelivery
-                  onSelectKind={(next) => locate(node.key, next)}
+                  onSelectKind={(next) =>
+                    locate(
+                      node.key,
+                      next,
+                      undefined,
+                      undefined,
+                      deviceBuild?.external_task_id ?? undefined,
+                    )
+                  }
                   onSaved={(id) => {
                     const visibleKey =
                       new URLSearchParams(window.location.search).get("node") ?? flow.nodes[0]?.key;
                     if (visibleKey === node.key) {
-                      locate(node.key, kind, id);
+                      locate(
+                        node.key,
+                        kind,
+                        id,
+                        undefined,
+                        deviceBuild?.external_task_id ?? undefined,
+                      );
+                      if (kind === "h5_preview") setPanel("work");
                       setRegistering(false);
                     }
                   }}
@@ -984,7 +1034,7 @@ function NodeWorkspace({
                   size="sm"
                   variant="ghost"
                   className={
-                    (registerIsPrimary && !playableId) || registerDeviceInWork
+                    (registerIsPrimary && !playableId) || (registerDeviceInWork && !playtest)
                       ? styles.mobileRegister
                       : undefined
                   }

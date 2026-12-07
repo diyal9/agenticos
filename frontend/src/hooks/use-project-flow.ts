@@ -59,6 +59,14 @@ function flowQuery(projectId: string) {
   };
 }
 
+export function useWorkflowProjectBindings(enabled: boolean) {
+  return useQuery({
+    queryKey: qk.projects.workflowBindings(),
+    queryFn: projectFlowApi.workflowBindings,
+    enabled,
+  });
+}
+
 export function useRecentProjectFlows(projectIds: string[]) {
   return useQueries({ queries: projectIds.map(flowQuery) });
 }

@@ -15542,6 +15542,24 @@
       "openPlayableZip": "Download this playable ZIP",
       "openBuildZip": "Download the signed Web build ZIP",
       "openDeviceApk": "Download Android test package",
+      "h5": {
+        "title": "H5 playtest",
+        "previewVersion": "H5 preview version",
+        "play": "Play H5",
+        "status": {
+          "pending": "H5 awaiting playtest",
+          "passed": "H5 passed",
+          "issue": "H5 needs fixes"
+        },
+        "signedBy": "Signed by {name}",
+        "result": "Playtest result",
+        "observation": "What did you observe during this playtest?",
+        "record": "Record playtest result",
+        "saved": "Playtest result recorded",
+        "devicePending": "Physical device testing pending",
+        "deviceDone": "Physical device testing approved",
+        "workflowHeading": "Project playtests"
+      },
       "buildPendingVersion": "Pending sign-off · {version}",
       "deviceOwnerYou": "you",
       "deviceOwnerMilestone": "the device testing milestone owner",

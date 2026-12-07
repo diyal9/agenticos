@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, status
 
-from app.api.deps import Auth, ProjectFlowSvc, key_needs, limit_workflow_run
+from app.api.deps import Auth, ProjectFlowSvc, key_needs, limit_workflow_run, require
 from app.api.public_api import PUBLIC
 from app.core.permissions import Perm
 from app.schemas.project_flow import (
@@ -24,10 +24,21 @@ from app.schemas.project_flow import (
     ProjectFlowCreate,
     ProjectFlowRead,
     ReviewDecisionCreate,
+    WorkflowProjectBinding,
 )
 from app.schemas.workflow_run import WorkflowRunRead
 
 router = APIRouter(dependencies=[PUBLIC])
+
+
+@router.get(
+    "/flow/workflow-bindings",
+    response_model=list[WorkflowProjectBinding],
+    dependencies=[Depends(require(Perm.PROJECTS_VIEW))],
+)
+async def list_workflow_project_bindings(service: ProjectFlowSvc, ctx: Auth) -> Any:
+    """List production workflow bindings visible through both project and workflow access."""
+    return await service.workflow_project_bindings(ctx)
 
 
 @router.get(

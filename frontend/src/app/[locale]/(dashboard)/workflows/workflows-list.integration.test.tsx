@@ -84,6 +84,7 @@ const WORKFLOWS = [
 /** Serve `rows` from `/workflows` the way the paged route does — a `skip`/`limit` window. */
 function serve(rows: WorkflowRead[]) {
   vi.mocked(apiClient.get).mockImplementation((path: string, config?: unknown) => {
+    if (path === "/projects/flow/workflow-bindings") return Promise.resolve([]);
     if (path === "/workflows") {
       const params = (config as { params?: { skip?: string; limit?: string } } | undefined)?.params;
       const skip = Number(params?.skip ?? 0);

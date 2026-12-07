@@ -1,12 +1,18 @@
 """Focused refusal and dependency checks for the project business flow."""
 
+import json
 import unittest
 from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
-from app.core.exceptions import AuthorizationError, BadRequestError, ConcurrentChangeError
+from app.core.exceptions import (
+    AuthorizationError,
+    BadRequestError,
+    ConcurrentChangeError,
+    NotFoundError,
+)
 from app.core.permissions import AuthContext
 from app.schemas.project_flow import (
     BuildSignoffCreate,
@@ -23,6 +29,35 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         self.org_id = uuid4()
         self.ctx = AuthContext(user_id=uuid4(), organization_id=self.org_id, role="owner")
         self.service = ProjectFlowService(AsyncMock())
+
+    async def test_workflow_links_require_both_resources_in_this_organization(self) -> None:
+        project = SimpleNamespace(id=uuid4(), name="Project")
+        workflow = SimpleNamespace(id=uuid4(), name="Workflow")
+        hidden, unrelated = uuid4(), uuid4()
+        bindings = {
+            f"{self.org_id}/{project.id}/production": str(workflow.id),
+            f"{self.org_id}/{hidden}/production": str(uuid4()),
+            f"{uuid4()}/{unrelated}/production": str(uuid4()),
+        }
+        self.service.projects.get = AsyncMock(
+            side_effect=[project, NotFoundError(message="Hidden", details={})]
+        )
+        with (
+            patch.dict("os.environ", {"AGENTICOS_MILESTONE_WORKFLOWS": json.dumps(bindings)}),
+            patch(
+                "app.services.project_flow.WorkflowRegistryService.get",
+                new=AsyncMock(return_value=workflow),
+            ) as get,
+        ):
+            rows = await self.service.workflow_project_bindings(self.ctx)
+            self.assertEqual(
+                [(row.project_id, row.workflow_id) for row in rows], [(project.id, workflow.id)]
+            )
+            self.assertEqual(self.service.projects.get.await_count, 2)
+            get.assert_awaited_once_with(self.ctx, workflow.id)
+            self.service.projects.get = AsyncMock(return_value=project)
+            get.side_effect = NotFoundError(message="Private workflow", details={})
+            self.assertEqual(await self.service.workflow_project_bindings(self.ctx), [])
 
     async def test_signed_package_uses_project_bytes_and_rejects_replacement(self) -> None:
         project_id = uuid4()
@@ -49,6 +84,60 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ConcurrentChangeError):
             self.service._revision(node, 2)
         self.service._revision(node, 3)
+
+    async def test_h5_result_is_owned_and_pinned_to_the_preview_and_signed_inputs(self) -> None:
+        project_id = uuid4()
+        build = SimpleNamespace(
+            id=uuid4(), kind="build", source="workbench", external_task_id="run"
+        )
+        inputs = {"production/build": str(build.id)}
+        flow = SimpleNamespace(id=uuid4(), project_id=project_id)
+        node = SimpleNamespace(
+            id=uuid4(),
+            key="device",
+            owner_user_id=self.ctx.subject_id,
+            revision=1,
+            required_inputs=["production"],
+        )
+        preview = SimpleNamespace(
+            id=uuid4(),
+            kind="device_report",
+            version="Cocos H5 试玩-deadbeef",
+            reference_url="https://preview.example/game/",
+            input_versions=inputs,
+            external_task_id="run",
+        )
+        data = DeliverableVersionCreate(
+            kind="h5_passed",
+            version="result-1",
+            summary="Three rounds",
+            external_task_id=str(preview.id),
+            input_versions=inputs,
+            expected_node_revision=1,
+        )
+        self.service.projects.get = AsyncMock(return_value=SimpleNamespace(owner_user_id=uuid4()))
+        with (
+            patch.object(self.service, "_node", new=AsyncMock(return_value=(flow, node))),
+            patch.object(self.service, "_validate_inputs", new=AsyncMock(return_value=[build])),
+            patch.object(self.service, "read", new=AsyncMock()),
+            patch(
+                "app.services.project_flow.flow_repo.deliverables",
+                new=AsyncMock(return_value=[preview]),
+            ),
+            patch(
+                "app.services.project_flow.flow_repo.create_deliverable", new_callable=AsyncMock
+            ) as save,
+        ):
+            await self.service.add_deliverable(self.ctx, project_id, "device", data)
+            self.assertEqual(save.await_args.kwargs["kind"], "h5_passed")
+            node.owner_user_id = uuid4()
+            with self.assertRaises(AuthorizationError):
+                await self.service.add_deliverable(self.ctx, project_id, "device", data)
+            node.owner_user_id = self.ctx.subject_id
+            preview.input_versions = {"production/build": str(uuid4())}
+            with self.assertRaises(BadRequestError):
+                await self.service.add_deliverable(self.ctx, project_id, "device", data)
+            self.assertEqual(save.await_count, 1)
 
     async def test_only_owner_can_sign_the_exact_current_workbench_build_once(self) -> None:
         project_id = uuid4()

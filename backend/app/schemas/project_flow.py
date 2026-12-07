@@ -113,6 +113,13 @@ class MilestoneWorkflowRead(BaseSchema):
     run_ids: list[UUID]
 
 
+class WorkflowProjectBinding(BaseSchema):
+    workflow_id: UUID
+    workflow_name: str
+    project_id: UUID
+    project_name: str
+
+
 class ExecutionRecord(BaseSchema):
     id: str
     external_id: str

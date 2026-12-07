@@ -54,6 +54,56 @@ export function outputsForBuild(node: FlowNode, build?: DeliverableVersion) {
     : node.deliverables;
 }
 
+export function isH5Item(item: DeliverableVersion) {
+  return ["h5_preview", "h5_passed", "h5_issue"].includes(item.kind);
+}
+
+export function buildPlaytest(
+  node: FlowNode,
+  build: DeliverableVersion,
+  versionId?: string | null,
+) {
+  const items = outputsForBuild(node, build);
+  const previews = items.filter(
+    (item) =>
+      item.kind === "h5_preview" &&
+      item.external_task_id === build.external_task_id &&
+      item.reference_url &&
+      /^https?:\/\//i.test(item.reference_url),
+  );
+  const selected = items.find((item) => item.id === versionId);
+  const id =
+    selected && isH5Item(selected)
+      ? selected.kind === "h5_preview"
+        ? selected.id
+        : selected.external_task_id
+      : undefined;
+  const preview = id ? previews.find((item) => item.id === id) : previews.at(-1);
+  if (!preview?.reference_url) return null;
+  const result = items.findLast(
+    (item) =>
+      (item.kind === "h5_passed" || item.kind === "h5_issue") &&
+      item.external_task_id === preview.id,
+  );
+  const decision = preview.decisions.find((item) => item.dimension === "gameplay");
+  const status = result
+    ? result.kind === "h5_passed"
+      ? "passed"
+      : "issue"
+    : decision
+      ? decision.verdict === "accepted"
+        ? "passed"
+        : "issue"
+      : "pending";
+  return {
+    preview,
+    previews,
+    url: preview.reference_url,
+    status,
+    note: result?.summary ?? decision?.note,
+  };
+}
+
 export function missingOutputs(node: FlowNode, items: DeliverableVersion[]) {
   return node.required_outputs.filter((kind) => {
     const latest = items.findLast((item) => item.kind === kind || item.legacy_whole_node);
@@ -68,7 +118,10 @@ export function statusFor(node: FlowNode, nodes: FlowNode[], buildId?: string | 
       nodes.find((entry) => entry.key === "production"),
       buildId,
     );
-    if (build) node = { ...node, deliverables: outputsForBuild(node, build) };
+    node = {
+      ...node,
+      deliverables: outputsForBuild(node, build).filter((item) => !isH5Item(item)),
+    };
   }
   if (complete(node)) return "accepted";
   if (node.required_inputs.some((key) => !nodes.some((n) => n.key === key && complete(n))))
@@ -123,7 +176,11 @@ export function pendingSignoffs(
         ? signedWorkbenchBuild(nodes.find((source) => source.key === "production"))
         : undefined;
     const outputs = outputsForBuild(node, build);
-    if (build?.external_task_id && missingOutputs(node, outputs).length)
+    if (
+      build?.external_task_id &&
+      (missingOutputs(node, outputs).length ||
+        (buildPlaytest(node, build) && !complete({ ...node, deliverables: outputs })))
+    )
       return [{ node, item: { ...build, id: build.external_task_id } }];
     if (
       node.key === "production" &&

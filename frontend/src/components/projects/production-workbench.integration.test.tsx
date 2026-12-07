@@ -10,6 +10,7 @@ import type {
 } from "@/lib/project-flow-api";
 import {
   complete,
+  buildPlaytest,
   inputFields,
   nextMilestone,
   pendingSignoffs,
@@ -73,6 +74,31 @@ let upstreamNodes: FlowNode[] = [];
 let buildQuery = "";
 let configured = true;
 let runs: ExecutionView[] = [];
+it("keeps H5 retests pinned to their preview and out of physical sign-off", () => {
+  const build = { ...art, id: "signed-web", kind: "build", external_task_id: "run" };
+  const preview = {
+    ...art,
+    id: "preview",
+    kind: "h5_preview",
+    reference_url: "https://example.com/play/",
+    input_versions: { "production/build": build.id },
+    external_task_id: "run",
+  };
+  const previous = { ...preview, id: "previous" };
+  const result = { ...preview, id: "result", kind: "h5_passed", external_task_id: previous.id };
+  const device = {
+    ...review,
+    key: "device",
+    required_outputs: ["install_package", "device_report"],
+    deliverables: [previous, preview, result],
+  };
+  expect(buildPlaytest(device, build)?.status).toBe("pending");
+  expect(buildPlaytest(device, build, previous.id)?.status).toBe("passed");
+  device.deliverables.push({ ...result, kind: "h5_issue", external_task_id: preview.id });
+  expect(buildPlaytest(device, build)?.status).toBe("issue");
+  expect(buildPlaytest(device, { ...build, id: "other" })).toBeNull();
+  expect(complete(device)).toBe(false);
+});
 it("uses the project file download for its Android build and preserves external package links", () => {
   const path = `device-builds/agenticos-${"a".repeat(32)}/${"b".repeat(64)}.apk`;
   const version = {

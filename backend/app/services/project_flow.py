@@ -42,6 +42,7 @@ from app.schemas.project_flow import (
     ReviewDecisionCreate,
     ReviewDecisionRead,
     WebBuildReceipt,
+    WorkflowProjectBinding,
 )
 from app.schemas.workflow_run import WorkflowRunRead
 from app.services.access import PROJECT, resolve_access
@@ -86,6 +87,19 @@ def signoff_dimension(kind: str, *, legacy: bool) -> str:
     return "overall"
 
 
+def _delivery_kind(version: DeliverableVersion) -> str:
+    # Before previews had a dedicated kind, the Cocos exporter used this version format.
+    if (
+        version.kind == "device_report"
+        and re.fullmatch(r"Cocos H5 试玩-[0-9a-f]{8}", version.version)
+        and version.reference_url
+        and version.external_task_id
+        and version.input_versions.get("production/build")
+    ):
+        return "h5_preview"
+    return version.kind
+
+
 def _latest_web_build(node: FlowNode) -> ExecutionRecord | None:
     return next(
         (
@@ -107,6 +121,29 @@ class ProjectFlowService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    async def workflow_project_bindings(self, ctx: AuthContext) -> list[WorkflowProjectBinding]:
+        bindings = json.loads(os.environ.get("AGENTICOS_MILESTONE_WORKFLOWS", "{}"))
+        registry = WorkflowRegistryService(self.db)
+        visible = []
+        for key, workflow_id in bindings.items():
+            parts = key.split("/")
+            if len(parts) != 3 or parts[0] != str(ctx.organization_id) or parts[2] != "production":
+                continue
+            try:
+                project = await self.projects.get(ctx, UUID(parts[1]))
+                workflow = await registry.get(ctx, UUID(workflow_id))
+            except NotFoundError:
+                continue
+            visible.append(
+                WorkflowProjectBinding(
+                    workflow_id=workflow.id,
+                    workflow_name=workflow.name,
+                    project_id=project.id,
+                    project_name=project.name,
+                )
+            )
+        return visible
 
     async def milestone_workflow(
         self, ctx: AuthContext, project_id: UUID, key: str
@@ -152,7 +189,7 @@ class ProjectFlowService:
             ctx,
             binding.id,
             run_input={
-                "brief": f"{project.name}\n项目 ID：{project.id}\n里程碑：{key}\n{data.brief}",
+                "brief": f"{project.name}\n项目 ID\uff1a{project.id}\n里程碑\uff1a{key}\n{data.brief}",
                 "reference": reference,
             },
             from_project_milestone=True,
@@ -203,7 +240,7 @@ class ProjectFlowService:
         for version in versions:
             by_node[version.node_id].append(
                 DeliverableVersionRead.model_validate(version).model_copy(
-                    update={"decisions": by_version[version.id]}
+                    update={"decisions": by_version[version.id], "kind": _delivery_kind(version)}
                 )
             )
         pending_build = None
@@ -414,7 +451,7 @@ class ProjectFlowService:
     async def add_deliverable(
         self, ctx: AuthContext, project_id: UUID, node_key: str, data: DeliverableVersionCreate
     ) -> ProjectFlowRead:
-        await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        project = await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_USE)
         actor = self._actor(ctx)
         flow, node = await self._node(ctx, project_id, node_key)
         self._revision(node, data.expected_node_revision)
@@ -422,6 +459,46 @@ class ProjectFlowService:
             self.db, organization_id=ctx.organization_id, node_ids=[node.id]
         )
         kind = data.kind
+        if kind in {"h5_preview", "h5_passed", "h5_issue"}:
+            if node.key != "device":
+                raise BadRequestError(
+                    message="H5 testing belongs to the device milestone", details={}
+                )
+            inputs = await self._validate_inputs(ctx, flow.id, node, data.input_versions)
+            build = next((item for item in inputs if item.kind == "build"), None)
+            if (
+                build is None
+                or not build.external_task_id
+                or any(
+                    item.source != "workbench" or item.external_task_id != build.external_task_id
+                    for item in inputs
+                )
+            ):
+                raise BadRequestError(message="Select the same signed Workbench build", details={})
+            if kind == "h5_preview":
+                if not data.reference_url or data.external_task_id != build.external_task_id:
+                    raise BadRequestError(
+                        message="Provide the preview URL and build run", details={}
+                    )
+            else:
+                if actor != (node.owner_user_id or project.owner_user_id):
+                    raise AuthorizationError(
+                        message="Only the device owner can record the playtest", details={}
+                    )
+                preview = next(
+                    (item for item in existing if str(item.id) == data.external_task_id), None
+                )
+                if not (
+                    preview
+                    and _delivery_kind(preview) == "h5_preview"
+                    and preview.input_versions == data.input_versions
+                    and preview.external_task_id == build.external_task_id
+                    and data.summary
+                    and data.summary.strip()
+                ):
+                    raise BadRequestError(
+                        message="Choose this build's H5 preview and record the result", details={}
+                    )
         if kind not in REQUIRED_OUTPUTS[node.key] and kind in {"deliverable", "prototype", "build"}:
             kind = REQUIRED_OUTPUTS[node.key][0]
         if data.source_message_id is not None:

@@ -995,6 +995,7 @@ export const qk = {
       ["projects", id, "tracking-review", agentId, versionId] as const,
     all: () => ["projects"] as const,
     reviewProjects: () => ["projects", "review-projects"] as const,
+    workflowBindings: () => ["projects", "flow-workflow-bindings"] as const,
     list: (query: { search: string; skip: number; limit: number }) =>
       ["projects", "list", query] as const,
     detail: (id: string) => ["projects", id] as const,

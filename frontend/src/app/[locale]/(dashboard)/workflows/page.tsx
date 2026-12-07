@@ -32,6 +32,7 @@ import {
   useListControls,
 } from "@/components/ui";
 import { WorkflowCard } from "@/components/workflows/workflow-card";
+import { ProjectPlaytests } from "@/components/workflows/project-playtests";
 import { WorkflowImportEntryDialog } from "@/components/workflows/bundle-import-dialog";
 import { WorkflowTemplateDialog } from "@/components/workflows/workflow-template-dialog";
 import { WorkflowCreateDialog } from "@/components/workflows/workflow-create-dialog";
@@ -285,6 +286,9 @@ export default function WorkflowsPage() {
         }
       />
 
+      {can(Perm.workflowsView) && filter === "all" && !tagParam && (
+        <ProjectPlaytests projectId={projectId} search={queryParam} />
+      )}
       <ListCard
         ref={galleryRef}
         fill

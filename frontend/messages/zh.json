@@ -15426,6 +15426,24 @@
       "openPlayableZip": "下载这版试玩包",
       "openBuildZip": "下载已签收的 Web 构建 ZIP",
       "openDeviceApk": "下载 Android 试玩安装包",
+      "h5": {
+        "title": "H5 试玩验收",
+        "previewVersion": "H5 预览版本",
+        "play": "试玩 H5",
+        "status": {
+          "pending": "H5 待试玩",
+          "passed": "H5 已通过",
+          "issue": "H5 待修复"
+        },
+        "signedBy": "研发签收人 · {name}",
+        "result": "试玩结论",
+        "observation": "记录本次试玩的表现或遇到的问题",
+        "record": "登记试玩结果",
+        "saved": "试玩结果已登记",
+        "devicePending": "真机待测",
+        "deviceDone": "真机已验收",
+        "workflowHeading": "项目试玩验收"
+      },
       "buildPendingVersion": "本次待签收 · {version}",
       "deviceOwnerYou": "你",
       "deviceOwnerMilestone": "真机编译与测试负责人",

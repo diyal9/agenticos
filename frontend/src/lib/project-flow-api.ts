@@ -52,6 +52,13 @@ export interface ProjectFlow {
   nodes: FlowNode[];
 }
 
+export interface WorkflowProjectBinding {
+  workflow_id: string;
+  workflow_name: string;
+  project_id: string;
+  project_name: string;
+}
+
 export interface DeliverableCreate {
   summary?: string | null;
   source_message_id?: string | null;
@@ -101,6 +108,8 @@ export interface ExecutionView extends ExecutionStart {
 }
 
 export const projectFlowApi = {
+  workflowBindings: () =>
+    apiClient.get<WorkflowProjectBinding[]>("/projects/flow/workflow-bindings"),
   milestoneWorkflow: (projectId: string, node: string) =>
     apiClient.get<{ id: string; name: string; run_ids: string[] } | null>(
       `${path(projectId)}/nodes/${node}/workflow`,

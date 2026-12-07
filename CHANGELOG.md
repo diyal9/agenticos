@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Game project workflows show the signed build's H5 playtest. Its device
+  owner can record a browser result while physical testing stays open.
 - Device testing owners can open the same signed Web build from their home, inbox, and game project card. The development milestone names the next owner, and project cards show which outputs are still due.
 
 - Web chat has a separate one-time workflow picker. The workflow catalog opens published runs directly, and project milestones provide dedicated discussion and execution tabs.
