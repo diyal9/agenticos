@@ -5,7 +5,7 @@ import { ArrowRight, ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import type { useProjectSignoffs } from "@/hooks/use-project-flow";
-import { signoffHref } from "@/lib/project-flow-items";
+import { isDeviceHandoff, signoffHref } from "@/lib/project-flow-items";
 import styles from "./inbox-row.module.css";
 
 export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProjectSignoffs> }) {
@@ -32,6 +32,7 @@ export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProject
       <ul className="pb-2">
         {queue.items.map(({ project, node, item }) => {
           const isBuildSignoff = node.pending_build?.execution_id === item.id;
+          const deviceHandoff = isDeviceHandoff(node, item.id);
           return (
             <li key={item.id}>
               <Link
@@ -43,17 +44,26 @@ export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProject
                 </span>
                 <span>
                   <span className={styles.title}>
-                    {isBuildSignoff
-                      ? t("projectBuildSignoffTitle", { project: project.name })
-                      : t("projectSignoffTitle", { project: project.name, version: item.version })}
+                    {deviceHandoff
+                      ? flow("takeDeviceTesting")
+                      : isBuildSignoff
+                        ? t("projectBuildSignoffTitle", { project: project.name })
+                        : t("projectSignoffTitle", {
+                            project: project.name,
+                            version: item.version,
+                          })}
                   </span>
                   <span className={styles.metadata}>
-                    {isBuildSignoff
-                      ? item.version
-                      : t("projectSignoffDetail", {
-                          stage: flow(`stages.${node.key}`),
-                          item: flow(item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`),
-                        })}
+                    {deviceHandoff
+                      ? `${project.name} · ${item.version}`
+                      : isBuildSignoff
+                        ? item.version
+                        : t("projectSignoffDetail", {
+                            stage: flow(`stages.${node.key}`),
+                            item: flow(
+                              item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`,
+                            ),
+                          })}
                   </span>
                 </span>
                 <ArrowRight

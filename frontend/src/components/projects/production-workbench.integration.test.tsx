@@ -13,6 +13,7 @@ import {
   inputFields,
   nextMilestone,
   pendingSignoffs,
+  signoffHref,
   statusFor,
 } from "@/lib/project-flow-items";
 import { ProductionWorkbench } from "./production-workbench";
@@ -71,6 +72,69 @@ let upstreamNodes: FlowNode[] = [];
 let buildQuery = "";
 let configured = true;
 let runs: ExecutionView[] = [];
+it("hands a signed build only to the device owner until both outputs are submitted", () => {
+  const build: DeliverableVersion = {
+    ...art,
+    id: "build-a",
+    kind: "build",
+    source: "workbench",
+    external_task_id: "run-a",
+    decisions: [
+      {
+        id: "accepted",
+        dimension: "overall",
+        verdict: "accepted",
+        note: "",
+        reviewer_user_id: "dev",
+        created_at: art.created_at,
+      },
+    ],
+  };
+  const production: FlowNode = {
+    ...review,
+    key: "production",
+    owner_user_id: "dev",
+    required_outputs: ["build"],
+    deliverables: [build],
+  };
+  const device: FlowNode = {
+    ...review,
+    key: "device",
+    owner_user_id: "tester",
+    required_inputs: ["production"],
+    required_outputs: ["install_package", "device_report"],
+    deliverables: [],
+  };
+  const nodes = [production, device];
+  expect(pendingSignoffs(nodes, "dev", "owner")).toEqual([]);
+  expect(pendingSignoffs(nodes, "unassigned", "owner")).toEqual([]);
+  const handoff = pendingSignoffs(nodes, "tester", "owner");
+  expect(handoff).toHaveLength(1);
+  expect(signoffHref("project-a", device, handoff[0].item.id)).toBe(
+    "/projects/project-a?tab=production&node=device&build=run-a",
+  );
+  production.deliverables = [{ ...build, decisions: [] }];
+  expect(pendingSignoffs(nodes, "tester", "owner")).toEqual([]);
+  production.deliverables = [build];
+  device.deliverables = [
+    {
+      ...art,
+      id: "package",
+      kind: "install_package",
+      input_versions: { "production/build": build.id },
+    },
+  ];
+  expect(pendingSignoffs(nodes, "tester", "owner")[0].item.id).toBe("run-a");
+  device.deliverables.push({
+    ...art,
+    id: "report",
+    kind: "device_report",
+    input_versions: { "production/build": build.id },
+  });
+  expect(pendingSignoffs(nodes, "tester", "owner").some(({ item }) => item.id === "run-a")).toBe(
+    false,
+  );
+});
 beforeEach(() => {
   vi.clearAllMocks();
   activeNode = review;
@@ -234,7 +298,7 @@ it("shows a single sign-off for the exact build opened from the inbox", async ()
   expect(screen.queryByText("Other build")).toBeNull();
   expect(screen.queryByRole("button", { name: "Hand off to Workbench" })).toBeNull();
   expect(screen.getByText("Web-latest")).toBeVisible();
-  await userEvent.click(screen.getByRole("button", { name: "Sign off and open device testing" }));
+  await userEvent.click(screen.getByRole("button", { name: "Sign off build" }));
   expect(onSignoff).toHaveBeenCalledOnce();
 });
 
@@ -258,55 +322,58 @@ it("keeps historical outputs out of the focused build's output panel", () => {
   expect(screen.queryByText("Unrelated older build")).toBeNull();
 });
 
-it("opens device testing with the signed build from a previous inbox link", async () => {
-  buildQuery = "&build=release-2";
-  activeNode = {
-    ...review,
-    key: "production",
-    required_outputs: ["build"],
-    deliverables: [
-      {
-        ...art,
-        kind: "build",
-        version: "Web-signed",
-        source: "workbench",
-        external_task_id: "release-2",
-        decisions: [
-          {
-            id: "signoff",
-            dimension: "overall",
-            verdict: "accepted",
-            note: "",
-            reviewer_user_id: "owner",
-            created_at: art.created_at,
-          },
-        ],
-      },
-    ],
-  };
-  upstreamNodes = [
-    {
+it.each(["", "&build=release-2"])(
+  "opens device testing with the same signed build from the milestone or inbox (%s)",
+  async (query) => {
+    buildQuery = query;
+    activeNode = {
       ...review,
-      id: "device",
-      key: "device",
-      required_inputs: ["production"],
-      required_outputs: ["device_report"],
-      owner_name: "Device reviewer",
-      deliverables: [],
-    },
-  ];
-  render(<ProductionWorkbench project={trackingProject} />);
-  expect(screen.getByText("Device testing owner · Device reviewer")).toBeVisible();
-  const navigate = vi.spyOn(history, "pushState").mockImplementation(() => undefined);
-  try {
-    await userEvent.click(screen.getByRole("button", { name: "Open device testing" }));
-    const destination = navigate.mock.calls.at(-1)?.[2] as URL;
-    expect(destination.searchParams.get("node")).toBe("device");
-    expect(destination.searchParams.get("build")).toBe("release-2");
-  } finally {
-    navigate.mockRestore();
-  }
-});
+      key: "production",
+      required_outputs: ["build"],
+      deliverables: [
+        {
+          ...art,
+          kind: "build",
+          version: "Web-signed",
+          source: "workbench",
+          external_task_id: "release-2",
+          decisions: [
+            {
+              id: "signoff",
+              dimension: "overall",
+              verdict: "accepted",
+              note: "",
+              reviewer_user_id: "owner",
+              created_at: art.created_at,
+            },
+          ],
+        },
+      ],
+    };
+    upstreamNodes = [
+      {
+        ...review,
+        id: "device",
+        key: "device",
+        required_inputs: ["production"],
+        required_outputs: ["device_report"],
+        owner_name: "Device reviewer",
+        deliverables: [],
+      },
+    ];
+    render(<ProductionWorkbench project={trackingProject} />);
+    expect(screen.getByText("Device testing owner · Device reviewer")).toBeVisible();
+    const navigate = vi.spyOn(history, "pushState").mockImplementation(() => undefined);
+    try {
+      await userEvent.click(screen.getByRole("button", { name: "Open device testing" }));
+      const destination = navigate.mock.calls.at(-1)?.[2] as URL;
+      expect(destination.searchParams.get("node")).toBe("device");
+      expect(destination.searchParams.get("build")).toBe("release-2");
+    } finally {
+      navigate.mockRestore();
+    }
+  },
+);
 
 it("keeps device delivery registration available with the signed inputs pinned", async () => {
   const outputs = ["handoff", "work_order", "build"];

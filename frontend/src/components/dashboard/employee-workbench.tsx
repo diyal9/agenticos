@@ -10,17 +10,16 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePermissions } from "@/hooks";
-import { useRecentProjectFlows } from "@/hooks/use-project-flow";
+import { useProjectSignoffs, useRecentProjectFlows } from "@/hooks/use-project-flow";
 import { useProjects } from "@/hooks/use-projects";
 import {
   milestoneHref,
   nextMilestone,
-  pendingSignoffs,
+  isDeviceHandoff,
   signoffHref,
   statusFor,
 } from "@/lib/project-flow-items";
 import { ROUTES } from "@/lib/constants";
-import { useAuthStore } from "@/stores";
 import { Perm } from "@/types/permissions";
 import { Button } from "@/components/ui";
 import styles from "./employee-workbench.module.css";
@@ -30,20 +29,13 @@ export function EmployeeWorkbench() {
   const flowCopy = useTranslations("projects.production");
   const { can } = usePermissions();
   const canViewProjects = can(Perm.projectsView);
-  const userId = useAuthStore((state) => state.user?.id);
+  const queue = useProjectSignoffs(canViewProjects);
   const { projects, isLoading, error, refetch } = useProjects({
     enabled: canViewProjects,
     limit: 6,
   });
   const recent = canViewProjects ? projects.filter((project) => project.can_use) : [];
   const flows = useRecentProjectFlows(recent.map((project) => project.id));
-  const pending = recent.flatMap((project, index) =>
-    project.can_edit
-      ? pendingSignoffs(flows[index]?.data?.nodes ?? [], userId, project.owner_user_id).map(
-          (entry) => ({ project, ...entry }),
-        )
-      : [],
-  );
   const projectsWithProgress = recent.map((project, index) => {
     const nodes = flows[index]?.data?.nodes ?? [];
     const node = nextMilestone(nodes);
@@ -51,20 +43,25 @@ export function EmployeeWorkbench() {
   });
   const pendingFlows = flows.some((flow) => flow.isPending);
   const failedFlows = flows.filter((flow) => flow.isError);
-  const [first, ...otherSignoffs] = pending;
+  const [first, ...otherSignoffs] = queue.items;
+  const deviceHandoff = first && isDeviceHandoff(first.node, first.item.id);
   const next = projectsWithProgress.find(
     ({ status }) => status === "attention" || status === "returned",
   );
   const priority = first
     ? {
         title: first.project.name,
-        detail: t("priorityVersion", {
-          item: flowCopy(first.item.legacy_whole_node ? "legacyItem" : `items.${first.item.kind}`),
-          version: first.item.version,
-        }),
+        detail: deviceHandoff
+          ? flowCopy("deviceBuildVersion", { version: first.item.version })
+          : t("priorityVersion", {
+              item: flowCopy(
+                first.item.legacy_whole_node ? "legacyItem" : `items.${first.item.kind}`,
+              ),
+              version: first.item.version,
+            }),
         stage: first.node.key,
         href: signoffHref(first.project.id, first.node, first.item.id),
-        label: t("reviewPriority"),
+        label: deviceHandoff ? flowCopy("takeDeviceTesting") : t("reviewPriority"),
       }
     : next?.node
       ? {
@@ -142,8 +139,14 @@ export function EmployeeWorkbench() {
                   <span className={styles.rowCopy}>
                     <strong>{project.name}</strong>
                     <small>
-                      {flowCopy(item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`)} ·{" "}
-                      {t("pendingVersion", { version: item.version })}
+                      {isDeviceHandoff(node, item.id)
+                        ? `${flowCopy("takeDeviceTesting")} · ${item.version}`
+                        : t("priorityVersion", {
+                            item: flowCopy(
+                              item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`,
+                            ),
+                            version: item.version,
+                          })}
                     </small>
                   </span>
                   <ArrowRight aria-hidden />
@@ -152,9 +155,9 @@ export function EmployeeWorkbench() {
               {!first && (
                 <p className={styles.empty} aria-live="polite">
                   {t(
-                    isLoading || pendingFlows
+                    isLoading || pendingFlows || queue.isLoading
                       ? "loadingProjects"
-                      : error || failedFlows.length
+                      : error || failedFlows.length || queue.error
                         ? "projectReadFailed"
                         : "pendingEmpty",
                   )}
@@ -188,12 +191,13 @@ export function EmployeeWorkbench() {
                 {t(isLoading ? "loadingProjects" : error ? "projectReadFailed" : "projectsEmpty")}
               </p>
             )}
-            {(error || failedFlows.length > 0) && (
+            {(error || failedFlows.length > 0 || queue.error) && (
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => {
                   void refetch();
+                  void queue.refetch();
                   for (const flow of failedFlows) void flow.refetch();
                 }}
               >

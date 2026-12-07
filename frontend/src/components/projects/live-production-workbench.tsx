@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   CheckCircle2,
   Circle,
@@ -34,6 +34,9 @@ import {
   handoffFields,
   inputFields,
   nextMilestone,
+  missingOutputs,
+  outputsForBuild,
+  signedWorkbenchBuild,
   playableForRun,
   signed,
   signedPlayable,
@@ -118,7 +121,7 @@ export function LiveProductionWorkbench({
     }
   }, [flow.nodes, node?.key, project.id, requestedNode]);
   if (!node) return null;
-  const done = flow.nodes.filter(complete).length;
+  const done = flow.nodes.filter((entry) => statusFor(entry, flow.nodes) === "accepted").length;
   return (
     <div className={styles.workspace}>
       <div className={styles.switcher} role="group" aria-label={t("activityHeading")}>
@@ -228,6 +231,7 @@ function NodeWorkspace({
   nativeWorkflow: ReturnType<typeof useMilestoneWorkflow>;
 }) {
   const t = useTranslations("projects.production");
+  const format = useFormatter();
   const assignedToMe = !!viewerId && (node.owner_user_id ?? project.owner_user_id) === viewerId;
   const [draft] = useState(() => ({
     read: () => drafts.get(node.id) ?? "",
@@ -241,6 +245,7 @@ function NodeWorkspace({
   const [workTab, setWorkTab] = useState(node.key === "production" ? "execution" : "discussion");
   const [selectedRunId, setSelectedRunId] = useState("");
   const [nativeRunId, setNativeRunId] = useState<string | null>(null);
+  const [repeatExecution, setRepeatExecution] = useState(false);
   const [showNativeResults, setShowNativeResults] = useState(false);
   const selectedRun = workbenchRuns.find((run) => run.id === (buildId ?? selectedRunId));
   const sidebar = useRef<HTMLElement>(null);
@@ -270,12 +275,22 @@ function NodeWorkspace({
             },
             {
               onSuccess: () => {
-                locate("device", undefined, undefined, undefined, pendingBuild.execution_id);
+                locate("production", undefined, undefined, undefined, pendingBuild.execution_id);
                 setPanel("work");
               },
             },
           );
         }
+      : undefined;
+  const production = flow.nodes.find((entry) => entry.key === "production");
+  const device = flow.nodes.find((entry) => entry.key === "device");
+  const selectedInputBuild = node.deliverables.find((item) => item.id === selectedVersion)
+    ?.input_versions["production/build"];
+  const deviceBuild =
+    node.key === "device"
+      ? !buildId && selectedInputBuild
+        ? production?.deliverables.find((item) => item.id === selectedInputBuild && signed(item))
+        : signedWorkbenchBuild(production, buildId)
       : undefined;
   const candidates = focusedBuild
     ? node.deliverables.filter(
@@ -294,7 +309,9 @@ function NodeWorkspace({
           ? node.deliverables.filter(
               (item) => playableForRun(flow.nodes, item.input_versions)?.id === playableId,
             )
-          : node.deliverables;
+          : node.key === "device" && buildId && !deviceBuild
+            ? []
+            : outputsForBuild(node, deviceBuild);
   const kinds = Array.from(new Set([...node.required_outputs, ...candidates.map(groupOf)]));
   const label = (kind: string) =>
     kind === "_legacy"
@@ -324,8 +341,6 @@ function NodeWorkspace({
     flow.nodes,
     candidate?.input_versions["prototype/playable"] ?? null,
   );
-  const production = flow.nodes.find((entry) => entry.key === "production");
-  const device = flow.nodes.find((entry) => entry.key === "device");
   const packageToHandoff = pinned ?? reviewed;
   const canHandoff =
     node.key === "review" &&
@@ -362,17 +377,8 @@ function NodeWorkspace({
     .flatMap((v) => v.decisions.map((d) => ({ v, d })))
     .sort((a, b) => b.d.created_at.localeCompare(a.d.created_at));
   const isExecutionNode = node.key === "prototype" || node.key === "production";
-  const nodeStatus = statusFor(node, flow.nodes);
-  const deviceBuild =
-    node.key === "device"
-      ? production?.deliverables.findLast(
-          (item) =>
-            item.kind === "build" &&
-            item.source === "workbench" &&
-            signed(item) &&
-            (!buildId || item.external_task_id === buildId),
-        )
-      : undefined;
+  const nodeStatus = statusFor(node, flow.nodes, deviceBuild?.external_task_id);
+  const missingDeviceOutputs = deviceBuild ? missingOutputs(node, candidates) : [];
   const deviceOwnerId = device?.owner_user_id ?? project.owner_user_id;
   const deviceOwner =
     viewerId && viewerId === deviceOwnerId
@@ -385,7 +391,7 @@ function NodeWorkspace({
       !candidates.some((version) => groupOf(version) === groupOf(item) && signed(version)),
   );
   const next = nextMilestone(flow.nodes);
-  const nextNode = next && !complete(next) ? next : null;
+  const nextNode = next && statusFor(next, flow.nodes) !== "accepted" ? next : null;
   const canRegister =
     project.can_use &&
     !missing.length &&
@@ -394,12 +400,19 @@ function NodeWorkspace({
   const registerIsPrimary =
     nodeStatus !== "accepted" && !isExecutionNode && !deviceBuild && !releasable && canRegister;
   const registerDeviceInWork =
-    !!deviceBuild && assignedToMe && nodeStatus !== "accepted" && !releasable && canRegister;
-  const signedBuild = focusedBuild
-    ? candidates.find((item) => item.kind === "build" && signed(item))
-    : undefined;
+    !!deviceBuild && assignedToMe && missingDeviceOutputs.length > 0 && canRegister;
+  const signedBuild =
+    node.key === "production" && !reviewingBuild && (focusedBuild || !pendingBuild)
+      ? candidates.findLast(
+          (item) => item.kind === "build" && item.source === "workbench" && signed(item),
+        )
+      : undefined;
+  const handedOff = !!signedBuild && !!device;
+  const allowStart = !handedOff || repeatExecution;
   const nextAction =
-    signedBuild?.external_task_id && device && !complete(device)
+    signedBuild?.external_task_id &&
+    device &&
+    !complete({ ...device, deliverables: outputsForBuild(device, signedBuild) })
       ? {
           label: t("openDeviceTesting"),
           detail: t("deviceAssignee", { owner: deviceOwner }),
@@ -486,12 +499,33 @@ function NodeWorkspace({
                   ? t("deviceBuildSource")
                   : t("deviceAssignee", { owner: deviceOwner })}
               </h4>
-              {nodeStatus !== "accepted" && <p>{t("deviceNext")}</p>}
+              {missingDeviceOutputs.length > 0 && (
+                <p>
+                  {t("missingOutputList", {
+                    items: format.list(missingDeviceOutputs.map(label), { type: "unit" }),
+                  })}
+                </p>
+              )}
               <p>{t("deviceBuildVersion", { version: deviceBuild.version })}</p>
               <CandidateReference projectId={project.id} version={deviceBuild} />
             </div>
             {registerDeviceInWork && !registering && (
-              <Button size="sm" onClick={() => openForm(null)}>
+              <Button
+                size="sm"
+                onClick={() => {
+                  locate(
+                    node.key,
+                    missingDeviceOutputs[0],
+                    undefined,
+                    undefined,
+                    deviceBuild.external_task_id ?? undefined,
+                  );
+                  setSourceId(null);
+                  setRegistering(true);
+                  setPanel("outputs");
+                  setOutputFocus((current) => current + 1);
+                }}
+              >
                 {t("registerDeviceOutput")}
               </Button>
             )}
@@ -537,11 +571,23 @@ function NodeWorkspace({
               forceMount
               className="space-y-3 data-[state=inactive]:hidden"
             >
+              {handedOff && !focusedBuild && project.can_use && (
+                <button
+                  type="button"
+                  aria-expanded={repeatExecution}
+                  onClick={() => setRepeatExecution(!repeatExecution)}
+                  className="text-muted-foreground text-sm underline underline-offset-4"
+                >
+                  {t("repeatExecution")}
+                </button>
+              )}
               <MilestoneExecution
                 key={node.key === "production" ? (playableId ?? node.id) : node.id}
                 node={node}
                 flow={flow}
-                canStart={node.key === "production" ? project.can_edit : project.can_use}
+                canStart={
+                  allowStart && (node.key === "production" ? project.can_edit : project.can_use)
+                }
                 blocked={missing.length > 0}
                 playableId={node.key === "production" ? playableId : null}
                 buildId={node.key === "production" ? buildId : null}
@@ -562,7 +608,7 @@ function NodeWorkspace({
                     : undefined
                 }
                 onViewOutput={
-                  focusedBuild
+                  node.key === "production"
                     ? undefined
                     : (taskId) => {
                         const versions = node.deliverables.filter(
@@ -577,7 +623,7 @@ function NodeWorkspace({
               {node.key === "production" && (
                 <MilestoneNativeWorkflow
                   binding={nativeWorkflow}
-                  canStart={project.can_use}
+                  canStart={allowStart && project.can_use}
                   runId={nativeRunId}
                   selectRun={(id) => {
                     setNativeRunId(id || null);
@@ -731,6 +777,7 @@ function NodeWorkspace({
                     <Button
                       size="sm"
                       disabled={actions.signoffBuild.isPending}
+                      className={styles.mobileRegister}
                       onClick={signoffBuild}
                     >
                       {t(

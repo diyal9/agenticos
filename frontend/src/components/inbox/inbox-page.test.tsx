@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { InboxPage } from "./inbox-page";
+import { EmployeeWorkbench } from "@/components/dashboard/employee-workbench";
+import { ProjectSignoffs } from "./project-signoffs";
 import type { ToolApproval } from "@/types/runs";
 import type { Suggestion } from "@/lib/suggestions-api";
 import type { WaitingChatQuestion } from "@/lib/chat-questions-api";
@@ -42,7 +44,11 @@ const decideStep = vi.hoisted(() => vi.fn());
 const signoffs = vi.hoisted(() => ({
   items: [] as ReturnType<typeof useProjectSignoffs>["items"],
 }));
+vi.mock("@/hooks/use-projects", () => ({
+  useProjects: () => ({ projects: [], isLoading: false }),
+}));
 vi.mock("@/hooks/use-project-flow", () => ({
+  useRecentProjectFlows: () => [],
   useProjectSignoffs: (enabled: boolean) => ({
     items: enabled ? signoffs.items : [],
     isLoading: false,
@@ -88,6 +94,45 @@ it("links an assigned project sign-off to the exact playable version", () => {
     "href",
     "/projects/game-a?tab=production&node=prototype&version=playable-older",
   );
+});
+
+it("uses the same action and signed run on the device owner's home and inbox", () => {
+  state.canViewProjects = true;
+  signoffs.items = [
+    {
+      project: trackingProject,
+      node: {
+        id: "device",
+        key: "device",
+        required_outputs: ["device_report"],
+        required_inputs: ["production"],
+        deliverables: [],
+        conversation_id: null,
+        revision: 1,
+      },
+      item: {
+        id: "run-24",
+        kind: "build",
+        version: "Web-24",
+        created_at: "2026-12-07",
+        legacy_whole_node: false,
+      },
+    },
+  ];
+  render(<EmployeeWorkbench />);
+  expect(screen.getByRole("link", { name: "Take over device testing" })).toHaveAttribute(
+    "href",
+    "/projects/launch?tab=production&node=device&build=run-24",
+  );
+  expect(screen.getByText(/Signed Web build · Web-24/)).toBeVisible();
+  render(
+    <ProjectSignoffs
+      queue={{ items: signoffs.items, error: null, isLoading: false, refetch: vi.fn() }}
+    />,
+  );
+  expect(
+    screen.getByRole("link", { name: /Take over device testing.*Launch.*Web-24/ }),
+  ).toHaveAttribute("href", "/projects/launch?tab=production&node=device&build=run-24");
 });
 
 it("opens the pending Workbench build directly rather than a generic milestone", () => {
@@ -211,7 +256,10 @@ vi.mock("./suggestion-rows", () => ({
     return <div data-testid="rows" />;
   },
 }));
-vi.mock("@/hooks", () => ({ useMcpCatalog: () => ({ servers: [] }) }));
+vi.mock("@/hooks", () => ({
+  useMcpCatalog: () => ({ servers: [] }),
+  usePermissions: () => ({ can: () => state.canViewProjects }),
+}));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(state.filter ? { filter: state.filter } : {}),
   useRouter: () => ({ push: state.push }),

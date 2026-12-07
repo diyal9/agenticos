@@ -214,6 +214,32 @@ describe("ProjectCard", () => {
     expect(screen.queryByText(/Active/)).toBeNull();
   });
 
+  it("opens the current milestone and shows its owner and missing output on the same card", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(qk.projects.flow("p-1"), {
+      template_key: "mobile-game",
+      nodes: [
+        {
+          key: "device",
+          owner_name: "Device QA",
+          required_inputs: [],
+          required_outputs: ["install_package", "device_report"],
+          deliverables: [{ kind: "device_report", decisions: [] }],
+        },
+      ],
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectCard project={aProject()} />
+      </QueryClientProvider>,
+    );
+    const card = screen.getByRole("link");
+    expect(card).toHaveAttribute("href", "/projects/p-1?tab=production&node=device");
+    expect(card).toHaveTextContent("Device QA");
+    expect(card).toHaveTextContent("Missing · Device build");
+    expect(card).not.toHaveTextContent("2 chats");
+  });
+
   it("leaves out what a bare project does not have", () => {
     wrap(<ProjectCard project={aProject({ description: null, created_at: null })} />);
     expect(screen.queryByText(/Active/)).not.toBeInTheDocument();

@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Device testing owners can open the same signed Web build from their home, inbox, and game project card. The development milestone names the next owner, and project cards show which outputs are still due.
+
 - Web chat has a separate one-time workflow picker. The workflow catalog opens published runs directly, and project milestones provide dedicated discussion and execution tabs.
 
 - The employee workbench opens after sign-in with project sign-offs, recent projects, and shortcuts to conversations and workflows. Game project milestones distinguish discussion from confirmed execution.

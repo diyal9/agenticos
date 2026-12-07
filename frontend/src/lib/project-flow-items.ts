@@ -7,8 +7,12 @@ export function milestoneHref(projectId: string, node: string, version?: string)
   return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
 }
 
+export function isDeviceHandoff(node: FlowNode, itemId: string) {
+  return node.key === "device" && !node.deliverables.some((item) => item.id === itemId);
+}
+
 export function signoffHref(projectId: string, node: FlowNode, itemId: string) {
-  return node.pending_build?.execution_id === itemId
+  return isDeviceHandoff(node, itemId) || node.pending_build?.execution_id === itemId
     ? `${milestoneHref(projectId, node.key)}&build=${encodeURIComponent(itemId)}`
     : milestoneHref(projectId, node.key, itemId);
 }
@@ -33,7 +37,39 @@ export function complete(node: FlowNode) {
   );
 }
 
-export function statusFor(node: FlowNode, nodes: FlowNode[]) {
+export function signedWorkbenchBuild(production?: FlowNode, runId?: string | null) {
+  return production?.deliverables.findLast(
+    (item) =>
+      item.kind === "build" &&
+      item.source === "workbench" &&
+      !!item.external_task_id &&
+      (!runId || item.external_task_id === runId) &&
+      signed(item),
+  );
+}
+
+export function outputsForBuild(node: FlowNode, build?: DeliverableVersion) {
+  return build
+    ? node.deliverables.filter((item) => item.input_versions["production/build"] === build.id)
+    : node.deliverables;
+}
+
+export function missingOutputs(node: FlowNode, items: DeliverableVersion[]) {
+  return node.required_outputs.filter((kind) => {
+    const latest = items.findLast((item) => item.kind === kind || item.legacy_whole_node);
+    return !latest || latest.decisions.some((decision) => decision.verdict === "returned");
+  });
+}
+
+export function statusFor(node: FlowNode, nodes: FlowNode[], buildId?: string | null) {
+  if (node.pending_build) return "attention";
+  if (node.key === "device") {
+    const build = signedWorkbenchBuild(
+      nodes.find((entry) => entry.key === "production"),
+      buildId,
+    );
+    if (build) node = { ...node, deliverables: outputsForBuild(node, build) };
+  }
   if (complete(node)) return "accepted";
   if (node.required_inputs.some((key) => !nodes.some((n) => n.key === key && complete(n))))
     return "blocked";
@@ -82,6 +118,13 @@ export function pendingSignoffs(
         },
       ];
     }
+    const build =
+      node.key === "device"
+        ? signedWorkbenchBuild(nodes.find((source) => source.key === "production"))
+        : undefined;
+    const outputs = outputsForBuild(node, build);
+    if (build?.external_task_id && missingOutputs(node, outputs).length)
+      return [{ node, item: { ...build, id: build.external_task_id } }];
     if (
       node.key === "production" &&
       node.deliverables.some(
@@ -89,7 +132,7 @@ export function pendingSignoffs(
       )
     )
       return [];
-    const latest = new Map(node.deliverables.map((item) => [item.kind, item]));
+    const latest = new Map(outputs.map((item) => [item.kind, item]));
     return [...latest.values()]
       .filter(
         (item) =>

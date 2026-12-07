@@ -13,7 +13,7 @@ import {
   type ProjectFlow,
 } from "@/lib/project-flow-api";
 import { qk } from "@/lib/query-keys";
-import { pendingSignoffs } from "@/lib/project-flow-items";
+import { isDeviceHandoff, pendingSignoffs } from "@/lib/project-flow-items";
 import { listProjects } from "@/lib/projects-api";
 import { useAuthStore } from "@/stores";
 import type { Project } from "@/types/projects";
@@ -88,9 +88,9 @@ export function useProjectSignoffs(enabled: boolean) {
   const flows = useQueries({ queries: editable.map(({ id }) => flowQuery(id)) });
   const items = editable
     .flatMap((project, index) =>
-      pendingSignoffs(flows[index]?.data?.nodes ?? [], userId, project.owner_user_id).map(
-        (entry) => ({ project, ...entry }),
-      ),
+      pendingSignoffs(flows[index]?.data?.nodes ?? [], userId, project.owner_user_id)
+        .filter(({ node, item }) => project.can_edit || isDeviceHandoff(node, item.id))
+        .map((entry) => ({ project, ...entry })),
     )
     .sort((a, b) => b.item.created_at.localeCompare(a.item.created_at));
   return {
