@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AgentPicker } from "./agent-picker";
+import { ChatWorkflowPicker } from "./chat-workflow-picker";
 import type { WorkflowRead } from "@/lib/workflows/types";
 import type { Agent, AgentStatus } from "@/types/agents";
 
@@ -293,6 +294,28 @@ const workflow = (id: string, name: string, overrides: Partial<WorkflowRead> = {
   }) as WorkflowRead;
 
 describe("workflows in the chat's picker", () => {
+  it("returns to the trigger on Escape and to the task input after choosing a workflow", async () => {
+    const user = userEvent.setup();
+    const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    render(
+      <form onSubmit={submit}>
+        <div role="textbox" contentEditable aria-label="Task" />
+        <ChatWorkflowPicker />
+      </form>,
+    );
+    const trigger = screen.getByRole("button", { name: "Use a workflow once" });
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "Lead triage" }));
+    await waitFor(() => expect(screen.getByRole("textbox")).toHaveFocus());
+    await user.keyboard("Compare builds");
+    expect(screen.getByRole("textbox")).toHaveTextContent("Compare builds");
+    expect(selectWorkflow).toHaveBeenCalledWith("w1");
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   beforeEach(() => {
     workflowsListed.mockReturnValue([
       workflow("w1", "Lead triage", { description: "Scores new leads." }),

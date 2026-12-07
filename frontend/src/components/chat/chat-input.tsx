@@ -1173,7 +1173,19 @@ export function ChatInput({
           )}
           {/* Give Stop a separate DOM identity in both layouts. If a turn ends
               between pointer-down and pointer-up, that click must not submit. */}
-          {minimal ? (
+          {workflowName && !isProcessing && !canStop ? (
+            <Button
+              key="workflow"
+              ref={sendButtonRef}
+              type="submit"
+              size="sm"
+              className="chat-input-primary shrink-0"
+              disabled={sendDisabled}
+              title={tWorkbench("workflowDestination", { name: workflowName })}
+            >
+              {sendLabel}
+            </Button>
+          ) : minimal ? (
             <Button
               key={primary === "stop" ? "stop" : "primary"}
               ref={primary === "stop" ? stopButtonRef : primary === "send" ? sendButtonRef : null}

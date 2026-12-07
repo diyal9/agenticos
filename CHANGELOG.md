@@ -64,6 +64,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Selecting a workflow in chat now focuses the task input and shows a labeled Run once button in the send position.
+
 - Device testers can download an Android test package stored in the project
   directly from its delivery version using their current organization access.
 - New conversations clear a one-time workflow selection. Published table

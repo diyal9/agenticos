@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Workflow } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -30,6 +30,8 @@ export function ChatWorkflowPicker({
   const selected = useAgentSelectionStore((state) => state.selectedWorkflowId);
   const select = useAgentSelectionStore((state) => state.selectWorkflow);
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const picked = useRef(false);
   if (!enabled) return null;
 
   const choices = [
@@ -43,6 +45,8 @@ export function ChatWorkflowPicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          ref={trigger}
+          type="button"
           size="sm"
           variant={current ? "secondary" : "ghost"}
           className="text-muted-foreground hover:text-foreground min-w-0 gap-1.5 px-2"
@@ -59,6 +63,17 @@ export function ChatWorkflowPicker({
         className="w-[min(21rem,calc(100vw-2rem))] space-y-3"
         align="start"
         side="top"
+        onCloseAutoFocus={(event) => {
+          if (!picked.current) return;
+          picked.current = false;
+          const editor = trigger.current?.form?.querySelector<HTMLElement>(
+            '[role="textbox"][contenteditable="true"]',
+          );
+          if (editor) {
+            event.preventDefault();
+            editor.focus({ preventScroll: true });
+          }
+        }}
       >
         <div>
           <h2 className="font-semibold">{t("chatWorkflowAction")}</h2>
@@ -77,10 +92,12 @@ export function ChatWorkflowPicker({
             {choices.map((workflow) => (
               <Button
                 key={workflow.id}
+                type="button"
                 size="sm"
                 variant="ghost"
                 className="w-full justify-between"
                 onClick={() => {
+                  picked.current = true;
                   select(workflow.id);
                   setOpen(false);
                 }}
