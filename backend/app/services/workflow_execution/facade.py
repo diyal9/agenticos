@@ -309,6 +309,7 @@ class WorkflowExecutionService:
         source_artifact_id: UUID | None = None,
         source_version_number: int | None = None,
         impersonated: bool = False,
+        from_project_milestone: bool = False,
     ) -> WorkflowRunRead:
         """Admit a new run of `workflow_id`'s current published version (or,
         in `test` mode, a snapshot of its current draft).
@@ -391,6 +392,8 @@ class WorkflowExecutionService:
         candidates = entry_nodes(graph)
         if mode is WorkflowRunMode.REAL:
             allowed = _DOOR_TRIGGERS[triggered_by]
+            if from_project_milestone:
+                allowed = allowed | {WORKFLOW_CALL}
             candidates = [
                 node
                 for node in candidates

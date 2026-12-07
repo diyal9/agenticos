@@ -102,6 +102,17 @@ class ExecutionStart(BaseSchema):
     input_versions: dict[str, UUID] = Field(max_length=20)
 
 
+class MilestoneWorkflowStart(BaseSchema):
+    brief: str = Field(min_length=1, max_length=8000)
+    reference: str = Field(default="", max_length=24000)
+
+
+class MilestoneWorkflowRead(BaseSchema):
+    id: UUID
+    name: str
+    run_ids: list[UUID]
+
+
 class ExecutionRecord(BaseSchema):
     id: str
     external_id: str

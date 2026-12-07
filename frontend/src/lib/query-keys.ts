@@ -241,6 +241,7 @@ export const qk = {
     promptVariables: () => ["agents", "prompt-variables"] as const,
   },
   workflows: {
+    runApprovals: (id: string) => ["workflows", "run-approvals", id] as const,
     all: () => ["workflows"] as const,
     // Called with nothing it is the prefix over every page, which is what a
     // mutation invalidates and what the registry query reads: the list is walked
@@ -979,6 +980,8 @@ export const qk = {
   projects: {
     flow: (id: string) => ["projects", id, "flow"] as const,
     executions: (id: string, node: string) => ["projects", id, "flow", node, "executions"] as const,
+    milestoneWorkflow: (id: string, node: string) =>
+      ["projects", id, "flow", node, "workflow"] as const,
     executionReadiness: (
       projectId: string | null,
       agentId: string | null,

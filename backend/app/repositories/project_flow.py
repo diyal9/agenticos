@@ -6,7 +6,12 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.project_flow import DeliverableVersion, FlowNode, ProjectFlow, ReviewDecision
+from app.db.models.project_flow import (
+    DeliverableVersion,
+    FlowNode,
+    ProjectFlow,
+    ReviewDecision,
+)
 
 
 async def get_flow(
@@ -136,6 +141,7 @@ async def bind_discussion(db: AsyncSession, *, node: FlowNode, conversation_id: 
 
 
 async def append_execution(db: AsyncSession, *, node: FlowNode, receipt: dict[str, object]) -> None:
+    await db.refresh(node, attribute_names=["executions"], with_for_update=True)
     node.executions = [*node.executions, receipt]
     await db.flush()
 

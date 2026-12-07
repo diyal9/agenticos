@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api-client";
+import type { WorkflowRunRead } from "@/lib/workflows/types";
 
 export interface ReviewDecision {
   id: string;
@@ -100,6 +101,15 @@ export interface ExecutionView extends ExecutionStart {
 }
 
 export const projectFlowApi = {
+  milestoneWorkflow: (projectId: string, node: string) =>
+    apiClient.get<{ id: string; name: string; run_ids: string[] } | null>(
+      `${path(projectId)}/nodes/${node}/workflow`,
+    ),
+  startMilestoneWorkflow: (projectId: string, node: string, brief: string, reference: string) =>
+    apiClient.post<WorkflowRunRead>(`${path(projectId)}/nodes/${node}/workflow`, {
+      brief,
+      reference,
+    }),
   executions: (projectId: string, node: string) =>
     apiClient.get<{ enabled: boolean; runs: ExecutionView[] }>(executionsPath(projectId, node)),
   startExecution: (projectId: string, node: string, data: ExecutionStart) =>

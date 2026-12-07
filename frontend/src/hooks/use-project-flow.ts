@@ -35,6 +35,22 @@ export function useProjectExecutions(projectId: string, node: string, enabled = 
   return { query, start };
 }
 
+export function useMilestoneWorkflow(projectId: string, node: string) {
+  const client = useQueryClient();
+  const queryKey = qk.projects.milestoneWorkflow(projectId, node);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => projectFlowApi.milestoneWorkflow(projectId, node),
+    refetchInterval: 15000,
+  });
+  const start = useMutation({
+    mutationFn: ({ brief, reference }: { brief: string; reference: string }) =>
+      projectFlowApi.startMilestoneWorkflow(projectId, node, brief, reference),
+    onSuccess: () => client.invalidateQueries({ queryKey }),
+  });
+  return { query, start };
+}
+
 function flowQuery(projectId: string) {
   return {
     queryKey: qk.projects.flow(projectId),
@@ -54,7 +70,7 @@ async function listReviewProjects(signal: AbortSignal) {
     signal.throwIfAborted();
     const page = await listProjects({ search: "", skip, limit });
     for (const project of page.items) {
-      if (project.can_edit) projects.set(project.id, project);
+      if (project.can_use) projects.set(project.id, project);
     }
     if (!page.items.length || skip + page.items.length >= page.total) break;
   }

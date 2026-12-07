@@ -17,7 +17,12 @@ import { Badge, Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/compo
 import { FlowNodeChat } from "./flow-node-chat";
 import { MilestoneExecution } from "./milestone-execution";
 import { CandidateReference, DeliveryReview, RegisterDelivery } from "./flow-delivery";
-import { useProjectExecutions, type useProjectFlow } from "@/hooks/use-project-flow";
+import {
+  useMilestoneWorkflow,
+  useProjectExecutions,
+  type useProjectFlow,
+} from "@/hooks/use-project-flow";
+import { MilestoneNativeResults, MilestoneNativeWorkflow } from "./milestone-native-workflow";
 import type {
   DeliverableVersion,
   ExecutionView,
@@ -90,6 +95,7 @@ export function LiveProductionWorkbench({
     "production",
     flow.nodes.some((entry) => entry.key === "production"),
   );
+  const nativeWorkflow = useMilestoneWorkflow(flow.project_id, "production");
   useEffect(() => {
     const key = `project-milestone:${project.id}`;
     try {
@@ -164,6 +170,9 @@ export function LiveProductionWorkbench({
                       {n.key === "production" && workbench.data?.enabled && (
                         <small>{t("execution.production")}</small>
                       )}
+                      {n.key === "production" && nativeWorkflow.query.data && (
+                        <small>{nativeWorkflow.query.data.name}</small>
+                      )}
                     </span>
                   </button>
                 </li>
@@ -180,6 +189,7 @@ export function LiveProductionWorkbench({
           playableId={params.get("playable")}
           buildId={params.get("build")}
           workbenchRuns={node.key === "production" ? (workbench.data?.runs ?? []) : []}
+          nativeWorkflow={nativeWorkflow}
         />
       </div>
     </div>
@@ -200,6 +210,7 @@ function NodeWorkspace({
   playableId,
   buildId,
   workbenchRuns,
+  nativeWorkflow,
 }: {
   node: FlowNode;
   flow: ProjectFlow;
@@ -214,6 +225,7 @@ function NodeWorkspace({
   playableId: string | null;
   buildId: string | null;
   workbenchRuns: ExecutionView[];
+  nativeWorkflow: ReturnType<typeof useMilestoneWorkflow>;
 }) {
   const t = useTranslations("projects.production");
   const assignedToMe = !!viewerId && (node.owner_user_id ?? project.owner_user_id) === viewerId;
@@ -228,6 +240,8 @@ function NodeWorkspace({
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
   const [workTab, setWorkTab] = useState(node.key === "production" ? "execution" : "discussion");
   const [selectedRunId, setSelectedRunId] = useState("");
+  const [nativeRunId, setNativeRunId] = useState<string | null>(null);
+  const [showNativeResults, setShowNativeResults] = useState(false);
   const selectedRun = workbenchRuns.find((run) => run.id === (buildId ?? selectedRunId));
   const sidebar = useRef<HTMLElement>(null);
   const [outputFocus, setOutputFocus] = useState(0);
@@ -540,6 +554,7 @@ function NodeWorkspace({
                 onViewRun={
                   node.key === "production" && !focusedBuild
                     ? (runId) => {
+                        setShowNativeResults(false);
                         setSelectedRunId(runId);
                         setPanel("outputs");
                         setOutputFocus((current) => current + 1);
@@ -559,6 +574,29 @@ function NodeWorkspace({
                       }
                 }
               />
+              {node.key === "production" && (
+                <MilestoneNativeWorkflow
+                  binding={nativeWorkflow}
+                  canStart={project.can_use}
+                  runId={nativeRunId}
+                  selectRun={(id) => {
+                    setNativeRunId(id || null);
+                    setShowNativeResults(Boolean(id));
+                  }}
+                />
+              )}
+              {nativeRunId && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setShowNativeResults(true);
+                    setPanel("outputs");
+                  }}
+                >
+                  {t("execution.viewRunDeliverables")}
+                </Button>
+              )}
             </TabsContent>
           )}
           <TabsContent
@@ -633,273 +671,283 @@ function NodeWorkspace({
           <PackageCheck className="text-muted-foreground size-4" aria-hidden />
           {t("deliverables")}
         </h3>
-        {node.key === "production" && workbenchRuns.length > 0 && (
-          <div className="mb-3 space-y-2 text-sm">
-            {!focusedBuild && (
-              <label className="block">
-                {t("execution.runOutputFilter")}
-                <select
-                  className="bg-background mt-1 w-full rounded-md border p-2"
-                  value={selectedRun?.id ?? ""}
-                  onChange={(event) => setSelectedRunId(event.target.value)}
-                >
-                  <option value="">{t("execution.allDeliverables")}</option>
-                  {workbenchRuns.map((run) => (
-                    <option key={run.id} value={run.id}>
-                      {run.objective}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {selectedRun?.build_receipt && (
-              <div className="space-y-1">
-                <p className="font-medium">{t("execution.buildReceipt")}</p>
-                <p className="text-xs break-all">
-                  {t("execution.buildDigest", { hash: selectedRun.build_receipt.build_sha256 })}
-                </p>
+        {nativeRunId && showNativeResults ? (
+          <MilestoneNativeResults runId={nativeRunId} back={() => setShowNativeResults(false)} />
+        ) : (
+          <>
+            {node.key === "production" && workbenchRuns.length > 0 && (
+              <div className="mb-3 space-y-2 text-sm">
+                {!focusedBuild && (
+                  <label className="block">
+                    {t("execution.runOutputFilter")}
+                    <select
+                      className="bg-background mt-1 w-full rounded-md border p-2"
+                      value={selectedRun?.id ?? ""}
+                      onChange={(event) => setSelectedRunId(event.target.value)}
+                    >
+                      <option value="">{t("execution.allDeliverables")}</option>
+                      {workbenchRuns.map((run) => (
+                        <option key={run.id} value={run.id}>
+                          {run.objective}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {selectedRun?.build_receipt && (
+                  <div className="space-y-1">
+                    <p className="font-medium">{t("execution.buildReceipt")}</p>
+                    <p className="text-xs break-all">
+                      {t("execution.buildDigest", { hash: selectedRun.build_receipt.build_sha256 })}
+                    </p>
+                  </div>
+                )}
+                {selectedRun?.attention?.map(({ step_id, kind: attentionKind }) => (
+                  <p key={`${step_id}:${attentionKind}`} role="status">
+                    {t(`execution.next.${attentionKind}`, {
+                      step: selectedRun.steps.find((step) => step.id === step_id)?.title ?? step_id,
+                    })}
+                  </p>
+                ))}
+                {selectedRun?.url && (
+                  <a className="underline" href={selectedRun.url} target="_blank" rel="noreferrer">
+                    {t("execution.openWorkbench")}
+                  </a>
+                )}
               </div>
             )}
-            {selectedRun?.attention?.map(({ step_id, kind: attentionKind }) => (
-              <p key={`${step_id}:${attentionKind}`} role="status">
-                {t(`execution.next.${attentionKind}`, {
-                  step: selectedRun.steps.find((step) => step.id === step_id)?.title ?? step_id,
-                })}
+            {pinned && node.key === "review" && (
+              <p className="text-muted-foreground mb-2 text-xs">
+                {t("reviewingPlayable", { version: pinned.version })}
               </p>
-            ))}
-            {selectedRun?.url && (
-              <a className="underline" href={selectedRun.url} target="_blank" rel="noreferrer">
-                {t("execution.openWorkbench")}
-              </a>
             )}
-          </div>
-        )}
-        {pinned && node.key === "review" && (
-          <p className="text-muted-foreground mb-2 text-xs">
-            {t("reviewingPlayable", { version: pinned.version })}
-          </p>
-        )}
-        {reviewingBuild && (
-          <div className="mb-2 space-y-2">
-            <p className="text-muted-foreground text-xs">
-              {t("buildPendingVersion", { version: reviewingBuild.version })}
-            </p>
-            {signoffBuild &&
-              selectedRun?.build_receipt?.build_sha256 === reviewingBuild.build_sha256 && (
-                <Button size="sm" disabled={actions.signoffBuild.isPending} onClick={signoffBuild}>
-                  {t(
-                    actions.signoffBuild.isPending
-                      ? "execution.signingBuild"
-                      : "execution.signBuild",
+            {reviewingBuild && (
+              <div className="mb-2 space-y-2">
+                <p className="text-muted-foreground text-xs">
+                  {t("buildPendingVersion", { version: reviewingBuild.version })}
+                </p>
+                {signoffBuild &&
+                  selectedRun?.build_receipt?.build_sha256 === reviewingBuild.build_sha256 && (
+                    <Button
+                      size="sm"
+                      disabled={actions.signoffBuild.isPending}
+                      onClick={signoffBuild}
+                    >
+                      {t(
+                        actions.signoffBuild.isPending
+                          ? "execution.signingBuild"
+                          : "execution.signBuild",
+                      )}
+                    </Button>
                   )}
-                </Button>
-              )}
-          </div>
-        )}
-        <div className={styles.outputList}>
-          {kinds.map((k) => {
-            const list = candidates.filter((v) => groupOf(v) === k);
-            const latest = list.at(-1);
-            const status = latest
-              ? signed(latest)
-                ? "accepted"
-                : latest.decisions.some((d) => d.verdict === "returned")
-                  ? "returned"
-                  : "attention"
-              : reviewingBuild
-                ? "attention"
-                : "missing";
-            return (
-              <button
-                key={k}
-                aria-pressed={k === kind}
-                onClick={() => {
-                  locate(node.key, k);
-                  setRegistering(false);
-                }}
-                className={styles.outputRow}
-              >
-                <strong>{label(k)}</strong>
-                <small data-status={status}>
-                  {status === "missing" ? t("missingItem") : t(`status.${status}`)}
-                </small>
-              </button>
-            );
-          })}
-        </div>
-        {selectedVersion && !picked && (
-          <p className="text-muted-foreground text-sm" role="status">
-            {t("versionUnavailable")}
-          </p>
-        )}
-        {candidate && (
-          <div className={styles.candidate}>
-            <label className="block text-xs">
-              {t("versionLabel")}
-              <select
-                className="bg-background mt-1 w-full rounded-md border p-2"
-                value={candidate.id}
-                onChange={(e) => {
-                  locate(node.key, kind, e.target.value);
-                  setRegistering(false);
-                }}
-              >
-                {versions.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.version}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {candidate.summary && (
-              <p className="break-words whitespace-pre-wrap">{candidate.summary}</p>
+              </div>
             )}
-            <CandidateReference key={candidate.id} projectId={project.id} version={candidate} />
-            {candidate.external_task_id && (
-              <p className="break-all">
-                {t("externalTask")} ·{" "}
-                {taskUrl ? (
-                  <a
-                    className="text-primary underline"
-                    href={taskUrl}
-                    target="_blank"
-                    rel="noreferrer"
+            <div className={styles.outputList}>
+              {kinds.map((k) => {
+                const list = candidates.filter((v) => groupOf(v) === k);
+                const latest = list.at(-1);
+                const status = latest
+                  ? signed(latest)
+                    ? "accepted"
+                    : latest.decisions.some((d) => d.verdict === "returned")
+                      ? "returned"
+                      : "attention"
+                  : reviewingBuild
+                    ? "attention"
+                    : "missing";
+                return (
+                  <button
+                    key={k}
+                    aria-pressed={k === kind}
+                    onClick={() => {
+                      locate(node.key, k);
+                      setRegistering(false);
+                    }}
+                    className={styles.outputRow}
                   >
-                    {t("openTask")}
-                  </a>
-                ) : (
-                  candidate.external_task_id
-                )}
+                    <strong>{label(k)}</strong>
+                    <small data-status={status}>
+                      {status === "missing" ? t("missingItem") : t(`status.${status}`)}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+            {selectedVersion && !picked && (
+              <p className="text-muted-foreground text-sm" role="status">
+                {t("versionUnavailable")}
               </p>
             )}
-            {Object.entries(candidate.input_versions).map(([ref, id]) => {
-              const key = ref.split("/", 1)[0] ?? "";
-              const src = flow.nodes.find((n) => n.key === key);
-              const v = src?.deliverables.find((item) => item.id === id);
-              return (
-                v && (
-                  <button
-                    key={ref}
-                    className="text-primary block text-xs underline"
-                    onClick={() => {
-                      locate(key, groupOf(v), id);
-                      setPanel("outputs");
+            {candidate && (
+              <div className={styles.candidate}>
+                <label className="block text-xs">
+                  {t("versionLabel")}
+                  <select
+                    className="bg-background mt-1 w-full rounded-md border p-2"
+                    value={candidate.id}
+                    onChange={(e) => {
+                      locate(node.key, kind, e.target.value);
+                      setRegistering(false);
                     }}
                   >
-                    {t(`stages.${key}`)} ·{" "}
-                    {v.legacy_whole_node
-                      ? t("legacyItem")
-                      : src?.required_outputs.includes(v.kind)
-                        ? t(`items.${v.kind}`)
-                        : v.kind}{" "}
-                    · {v.version}
-                  </button>
-                )
-              );
-            })}
-            {candidate.source_message_id && node.conversation_id && (
+                    {versions.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.version}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {candidate.summary && (
+                  <p className="break-words whitespace-pre-wrap">{candidate.summary}</p>
+                )}
+                <CandidateReference key={candidate.id} projectId={project.id} version={candidate} />
+                {candidate.external_task_id && (
+                  <p className="break-all">
+                    {t("externalTask")} ·{" "}
+                    {taskUrl ? (
+                      <a
+                        className="text-primary underline"
+                        href={taskUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {t("openTask")}
+                      </a>
+                    ) : (
+                      candidate.external_task_id
+                    )}
+                  </p>
+                )}
+                {Object.entries(candidate.input_versions).map(([ref, id]) => {
+                  const key = ref.split("/", 1)[0] ?? "";
+                  const src = flow.nodes.find((n) => n.key === key);
+                  const v = src?.deliverables.find((item) => item.id === id);
+                  return (
+                    v && (
+                      <button
+                        key={ref}
+                        className="text-primary block text-xs underline"
+                        onClick={() => {
+                          locate(key, groupOf(v), id);
+                          setPanel("outputs");
+                        }}
+                      >
+                        {t(`stages.${key}`)} ·{" "}
+                        {v.legacy_whole_node
+                          ? t("legacyItem")
+                          : src?.required_outputs.includes(v.kind)
+                            ? t(`items.${v.kind}`)
+                            : v.kind}{" "}
+                        · {v.version}
+                      </button>
+                    )
+                  );
+                })}
+                {candidate.source_message_id && node.conversation_id && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setTarget({ id: candidate.source_message_id!, visit: Date.now() });
+                      setWorkTab("discussion");
+                      setPanel("work");
+                    }}
+                  >
+                    {t("sourceMessage")}
+                  </Button>
+                )}
+                <p className="text-muted-foreground text-xs">
+                  {new Date(candidate.created_at).toLocaleString()}
+                </p>
+                {candidate.decisions.map((d) => (
+                  <div key={d.id} className="bg-muted rounded-md p-2 text-xs">
+                    {t(`dimension.${d.dimension}`)} · {t(`status.${d.verdict}`)}
+                    <p className="text-muted-foreground">
+                      {d.reviewer_name ?? d.reviewer_user_id} ·{" "}
+                      {new Date(d.created_at).toLocaleString()}
+                    </p>
+                    {d.note && <p className="mt-1 whitespace-pre-wrap">{d.note}</p>}
+                  </div>
+                ))}
+                {project.can_edit && (
+                  <DeliveryReview
+                    key={candidate.id}
+                    version={candidate}
+                    node={node}
+                    actions={actions}
+                  />
+                )}
+                {project.can_edit &&
+                  node.key === "prototype" &&
+                  candidate.kind === "playable" &&
+                  signed(candidate) && (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        locate("review", undefined, undefined, candidate.id);
+                        setPanel("outputs");
+                      }}
+                    >
+                      {t("reviewThisPlayable")}
+                    </Button>
+                  )}
+                {nextReview && nextReview !== kind && signed(candidate) && !canHandoff && (
+                  <Button size="sm" onClick={() => locate(node.key, nextReview)}>
+                    {t("reviewNextItem", { item: label(nextReview) })}
+                  </Button>
+                )}
+              </div>
+            )}
+            {canHandoff && (
               <Button
-                variant="outline"
                 size="sm"
+                className="mb-2"
                 onClick={() => {
-                  setTarget({ id: candidate.source_message_id!, visit: Date.now() });
-                  setWorkTab("discussion");
+                  locate(production.key, undefined, undefined, packageToHandoff.id);
                   setPanel("work");
                 }}
               >
-                {t("sourceMessage")}
+                {t("handoffThisPlayable", { version: packageToHandoff.version })}
               </Button>
             )}
-            <p className="text-muted-foreground text-xs">
-              {new Date(candidate.created_at).toLocaleString()}
-            </p>
-            {candidate.decisions.map((d) => (
-              <div key={d.id} className="bg-muted rounded-md p-2 text-xs">
-                {t(`dimension.${d.dimension}`)} · {t(`status.${d.verdict}`)}
-                <p className="text-muted-foreground">
-                  {d.reviewer_name ?? d.reviewer_user_id} ·{" "}
-                  {new Date(d.created_at).toLocaleString()}
-                </p>
-                {d.note && <p className="mt-1 whitespace-pre-wrap">{d.note}</p>}
-              </div>
-            ))}
-            {project.can_edit && (
-              <DeliveryReview
-                key={candidate.id}
-                version={candidate}
-                node={node}
-                actions={actions}
-              />
+            {pinned && node.key === "review" && missing.length > 0 && (
+              <p className="text-muted-foreground mb-2 text-xs">
+                {t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") })}
+              </p>
             )}
-            {project.can_edit &&
-              node.key === "prototype" &&
-              candidate.kind === "playable" &&
-              signed(candidate) && (
+            {canRegister &&
+              (registering ? (
+                <RegisterDelivery
+                  onSelectKind={(next) => locate(node.key, next)}
+                  onSaved={(id) => {
+                    const visibleKey =
+                      new URLSearchParams(window.location.search).get("node") ?? flow.nodes[0]?.key;
+                    if (visibleKey === node.key) {
+                      locate(node.key, kind, id);
+                      setRegistering(false);
+                    }
+                  }}
+                  {...{ node, nodes: flow.nodes, kind, sourceId, actions }}
+                  playableId={node.key === "review" ? pinned?.id : undefined}
+                  buildTaskId={deviceBuild?.external_task_id ?? undefined}
+                  onClose={() => setRegistering(false)}
+                />
+              ) : (
                 <Button
                   size="sm"
-                  onClick={() => {
-                    locate("review", undefined, undefined, candidate.id);
-                    setPanel("outputs");
-                  }}
+                  variant="ghost"
+                  className={
+                    (registerIsPrimary && !playableId) || registerDeviceInWork
+                      ? styles.mobileRegister
+                      : undefined
+                  }
+                  onClick={() => openForm(null)}
                 >
-                  {t("reviewThisPlayable")}
+                  {t("registerCandidate")}
                 </Button>
-              )}
-            {nextReview && nextReview !== kind && signed(candidate) && !canHandoff && (
-              <Button size="sm" onClick={() => locate(node.key, nextReview)}>
-                {t("reviewNextItem", { item: label(nextReview) })}
-              </Button>
-            )}
-          </div>
+              ))}
+          </>
         )}
-        {canHandoff && (
-          <Button
-            size="sm"
-            className="mb-2"
-            onClick={() => {
-              locate(production.key, undefined, undefined, packageToHandoff.id);
-              setPanel("work");
-            }}
-          >
-            {t("handoffThisPlayable", { version: packageToHandoff.version })}
-          </Button>
-        )}
-        {pinned && node.key === "review" && missing.length > 0 && (
-          <p className="text-muted-foreground mb-2 text-xs">
-            {t("blockedBy", { names: missing.map((key) => t(`stages.${key}`)).join("、") })}
-          </p>
-        )}
-        {canRegister &&
-          (registering ? (
-            <RegisterDelivery
-              onSelectKind={(next) => locate(node.key, next)}
-              onSaved={(id) => {
-                const visibleKey =
-                  new URLSearchParams(window.location.search).get("node") ?? flow.nodes[0]?.key;
-                if (visibleKey === node.key) {
-                  locate(node.key, kind, id);
-                  setRegistering(false);
-                }
-              }}
-              {...{ node, nodes: flow.nodes, kind, sourceId, actions }}
-              playableId={node.key === "review" ? pinned?.id : undefined}
-              buildTaskId={deviceBuild?.external_task_id ?? undefined}
-              onClose={() => setRegistering(false)}
-            />
-          ) : (
-            <Button
-              size="sm"
-              variant="ghost"
-              className={
-                (registerIsPrimary && !playableId) || registerDeviceInWork
-                  ? styles.mobileRegister
-                  : undefined
-              }
-              onClick={() => openForm(null)}
-            >
-              {t("registerCandidate")}
-            </Button>
-          ))}
       </aside>
     </>
   );

@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, status
 
-from app.api.deps import Auth, ProjectFlowSvc, key_needs
+from app.api.deps import Auth, ProjectFlowSvc, key_needs, limit_workflow_run
 from app.api.public_api import PUBLIC
 from app.core.permissions import Perm
 from app.schemas.project_flow import (
@@ -18,13 +18,43 @@ from app.schemas.project_flow import (
     ExecutionsRead,
     ExecutionStart,
     ExecutionView,
+    MilestoneWorkflowRead,
+    MilestoneWorkflowStart,
     NodeDiscussionCreate,
     ProjectFlowCreate,
     ProjectFlowRead,
     ReviewDecisionCreate,
 )
+from app.schemas.workflow_run import WorkflowRunRead
 
 router = APIRouter(dependencies=[PUBLIC])
+
+
+@router.get(
+    "/{project_id}/flow/nodes/{node_key}/workflow", response_model=MilestoneWorkflowRead | None
+)
+async def get_milestone_workflow(
+    project_id: UUID, node_key: str, service: ProjectFlowSvc, ctx: Auth
+) -> Any:
+    """Read the native workflow and its runs for this milestone."""
+    return await service.milestone_workflow(ctx, project_id, node_key)
+
+
+@router.post(
+    "/{project_id}/flow/nodes/{node_key}/workflow",
+    response_model=WorkflowRunRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_workflow_run)],
+)
+async def start_milestone_workflow(
+    project_id: UUID,
+    node_key: str,
+    data: MilestoneWorkflowStart,
+    service: ProjectFlowSvc,
+    ctx: Auth,
+) -> Any:
+    """Start the published workflow with this project's milestone context."""
+    return await service.start_milestone_workflow(ctx, project_id, node_key, data)
 
 
 @router.get("/{project_id}/flow/nodes/{node_key}/executions", response_model=ExecutionsRead)

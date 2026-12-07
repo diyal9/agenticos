@@ -11,7 +11,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import Auth, WorkflowApprovalSvc, WorkflowStatsSvc, require
+from app.api.deps import (
+    Auth,
+    WorkflowApprovalSvc,
+    WorkflowExecutionSvc,
+    WorkflowStatsSvc,
+    require,
+)
 from app.core.exceptions import BadRequestError
 from app.core.permissions import Perm
 from app.db.models.workflow_approval import WorkflowApprovalStatus
@@ -32,7 +38,9 @@ router = APIRouter()
 )
 async def list_workflow_approvals(
     service: WorkflowApprovalSvc,
+    execution: WorkflowExecutionSvc,
     ctx: Auth,
+    workflow_run_id: UUID | None = None,
     status: Annotated[list[WorkflowApprovalStatus] | None, Query()] = None,
     created_from: datetime | None = Query(None, description="Asked at or after this instant"),
     created_to: datetime | None = Query(None, description="Asked at or before this instant"),
@@ -46,6 +54,8 @@ async def list_workflow_approvals(
     The decided ones read as a record with `oldest_first=false`, optionally within a
     `created_from` .. `created_to` window, as the tool approvals' record does.
     """
+    if workflow_run_id is not None:
+        await execution.get(ctx, workflow_run_id)
     return await service.queue(
         ctx,
         statuses=status or [],
@@ -55,6 +65,7 @@ async def list_workflow_approvals(
         created_to=created_to,
         oldest_first=oldest_first,
         decidable=decidable,
+        workflow_run_id=workflow_run_id,
     )
 
 

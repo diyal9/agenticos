@@ -41,6 +41,7 @@ vi.mock("@/hooks/use-project-flow", () => ({
     query: { data: { enabled: true, runs } },
     start: { mutate: controls.start },
   }),
+  useMilestoneWorkflow: () => ({ query: { data: null }, start: { mutate: vi.fn() } }),
 }));
 
 const art: DeliverableVersion = {

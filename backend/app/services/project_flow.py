@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import re
 from collections import defaultdict
 from hashlib import sha256
@@ -34,12 +35,15 @@ from app.schemas.project_flow import (
     ExecutionStart,
     ExecutionView,
     FlowNodeRead,
+    MilestoneWorkflowRead,
+    MilestoneWorkflowStart,
     PendingBuildRead,
     ProjectFlowRead,
     ReviewDecisionCreate,
     ReviewDecisionRead,
     WebBuildReceipt,
 )
+from app.schemas.workflow_run import WorkflowRunRead
 from app.services.access import PROJECT, resolve_access
 from app.services.conversation import ConversationService
 from app.services.organization_secret import OrganizationSecretService
@@ -50,6 +54,8 @@ from app.services.project_execution_provider import (
     SignedPackage,
     provider_for,
 )
+from app.services.workflow_execution import WorkflowExecutionService
+from app.services.workflow_registry import WorkflowRegistryService
 
 MOBILE_GAME_TEMPLATE: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("idea", ()),
@@ -101,6 +107,62 @@ class ProjectFlowService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    async def milestone_workflow(
+        self, ctx: AuthContext, project_id: UUID, key: str
+    ) -> MilestoneWorkflowRead | None:
+        await self.projects.get(ctx, project_id)
+        _, node = await self._node(ctx, project_id, key)
+        binding = f"{ctx.organization_id}/{project_id}/{key}"
+        value = json.loads(os.environ.get("AGENTICOS_MILESTONE_WORKFLOWS", "{}")).get(binding)
+        if not value:
+            return None
+        workflow = await WorkflowRegistryService(self.db).get(ctx, UUID(value))
+        return MilestoneWorkflowRead(
+            id=workflow.id,
+            name=workflow.name,
+            run_ids=[
+                UUID(str(row["native_run_id"]))
+                for row in reversed(node.executions)
+                if row.get("native_workflow_id") == str(workflow.id)
+            ],
+        )
+
+    async def start_milestone_workflow(
+        self, ctx: AuthContext, project_id: UUID, key: str, data: MilestoneWorkflowStart
+    ) -> WorkflowRunRead:
+        project = await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        binding = await self.milestone_workflow(ctx, project_id, key)
+        if binding is None:
+            raise NotFoundError(message="Milestone workflow not found", details={"node_key": key})
+        reference = data.reference.strip()
+        if reference:
+            try:
+                receipt = json.loads(reference)
+            except ValueError as exc:
+                raise BadRequestError(
+                    message="Candidate receipt must be a JSON object", details={}
+                ) from exc
+            if not isinstance(receipt, dict) or receipt.get("project_id") != str(project.id):
+                raise BadRequestError(
+                    message="Candidate receipt must reference this project", details={}
+                )
+        _, node = await self._node(ctx, project_id, key)
+        run = await WorkflowExecutionService(self.db).start(
+            ctx,
+            binding.id,
+            run_input={
+                "brief": f"{project.name}\n项目 ID：{project.id}\n里程碑：{key}\n{data.brief}",
+                "reference": reference,
+            },
+            from_project_milestone=True,
+        )
+        await flow_repo.append_execution(
+            self.db,
+            node=node,
+            receipt={"native_workflow_id": str(binding.id), "native_run_id": str(run.id)},
+        )
+        return run
 
     async def read(
         self, ctx: AuthContext, project_id: UUID, *, include_pending_build: bool = False
@@ -412,7 +474,11 @@ class ProjectFlowService:
         )
         if settings is None and project_settings is None:
             return ExecutionsRead(enabled=False)
-        receipts = [ExecutionRecord.model_validate(item) for item in reversed(node.executions)]
+        receipts = [
+            ExecutionRecord.model_validate(item)
+            for item in reversed(node.executions)
+            if "native_run_id" not in item
+        ]
         providers = {
             flag: await self._execution_provider(ctx, config)
             for flag, config in ((False, settings), (True, project_settings))
@@ -451,10 +517,11 @@ class ProjectFlowService:
         fingerprint = json.dumps(identity, sort_keys=True)
         execution_id = "agenticos-" + sha256(fingerprint.encode()).hexdigest()[:32]
         provider = await self._execution_provider(ctx, settings)
-        for raw in node.executions:
+        provider_runs = [row for row in node.executions if "native_run_id" not in row]
+        for raw in provider_runs:
             if raw["id"] == execution_id:
                 return await provider.read(node_key, ExecutionRecord.model_validate(raw))
-        if len(node.executions) >= 20:
+        if len(provider_runs) >= 20:
             raise BadRequestError(message="This milestone already has 20 executions", details={})
 
         # Sign-offs are append-only. Follow the versions frozen by those

@@ -115,6 +115,7 @@ class WorkflowApprovalService:
         created_to: datetime | None = None,
         oldest_first: bool = True,
         decidable: bool = False,
+        workflow_run_id: UUID | None = None,
     ) -> WorkflowApprovalList:
         """The organization's requests in `statuses` - pending when none.
 
@@ -141,6 +142,7 @@ class WorkflowApprovalService:
             oldest_first=oldest_first,
             decidable_by=ctx.subject_id if decidable else None,
             through_groups=my_groups,
+            workflow_run_id=workflow_run_id,
         )
         items = [
             _read(row, name, can_decide=decidable or await self._eligible(ctx, row))
