@@ -13,7 +13,7 @@ import {
   Play,
   ArrowRight,
 } from "lucide-react";
-import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import { Badge, Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { FlowNodeChat } from "./flow-node-chat";
 import { MilestoneExecution } from "./milestone-execution";
 import { CandidateReference, DeliveryReview, RegisterDelivery } from "./flow-delivery";
@@ -29,7 +29,6 @@ import {
   signedPlayable,
   statusFor,
 } from "@/lib/project-flow-items";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores";
 import type { Project } from "@/types/projects";
 import styles from "./production-workspace.module.css";
@@ -42,6 +41,12 @@ const marks = {
   blocked: LockKeyhole,
   attention: Circle,
 };
+const statusVariants = {
+  accepted: "success",
+  returned: "destructive",
+  blocked: "warning",
+  attention: "secondary",
+} as const;
 
 function locate(node: string, kind?: string, version?: string, playable?: string, build?: string) {
   const url = new URL(window.location.href);
@@ -110,7 +115,7 @@ export function LiveProductionWorkbench({
       <div className={styles.columns}>
         <nav
           aria-label={t("flow")}
-          className={cn(styles.panel, styles.milestones)}
+          className={styles.milestones}
           data-mobile-active={panel === "flow"}
         >
           <div className={styles.railHeader}>
@@ -370,19 +375,19 @@ function NodeWorkspace({
     <>
       <section
         aria-label={t("nodeDiscussion")}
-        className={cn(styles.panel, styles.stage)}
+        className={styles.stage}
         data-mobile-active={panel === "work"}
       >
         <header className={styles.stageHeader}>
           <div className={styles.stageTitle}>
             <h3>{t(`stages.${node.key}`)}</h3>
-            <span className={styles.state} data-status={nodeStatus}>
+            <Badge variant={statusVariants[nodeStatus]}>
               {t(
                 nodeStatus === "attention" && !node.deliverables.length
                   ? "missingItem"
                   : `status.${nodeStatus}`,
               )}
-            </span>
+            </Badge>
           </div>
           <p>{t(`guidance.${node.key}`)}</p>
           {assignedToMe && <p className={styles.assigned}>{t("assignedToYou")}</p>}
@@ -403,12 +408,16 @@ function NodeWorkspace({
           </p>
         )}
         {nextAction && (
-          <div className={styles.next} data-status={nodeStatus}>
+          <div className={styles.next}>
             <div>
               <h4>{t("nextAction")}</h4>
               <p>{nextAction.detail}</p>
             </div>
-            <Button size="sm" className={styles.nextButton} onClick={nextAction.open}>
+            <Button
+              size="sm"
+              className="h-auto min-h-8 whitespace-normal"
+              onClick={nextAction.open}
+            >
               {nextAction.label}
               <ArrowRight aria-hidden />
             </Button>
@@ -501,12 +510,12 @@ function NodeWorkspace({
                 target={target}
               />
             ) : (
-              <div className="bg-muted/40 rounded-lg border p-4">
-                <p className="text-muted-foreground text-sm">{t("firstMessage")}</p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3 py-2.5">
+                <p className="text-muted-foreground flex-1 basis-48 text-sm">{t("firstMessage")}</p>
                 {project.can_use && (
                   <Button
                     size="sm"
-                    className="mt-3"
+                    variant={nextAction || deviceBuild ? "outline" : "default"}
                     disabled={actions.openDiscussion.isPending}
                     onClick={() =>
                       actions.openDiscussion.mutate({
@@ -547,11 +556,11 @@ function NodeWorkspace({
         ref={sidebar}
         tabIndex={-1}
         aria-label={t("deliverables")}
-        className={cn(styles.panel, styles.outputs)}
+        className={styles.outputs}
         data-mobile-active={panel === "outputs"}
       >
         <h3 className={styles.outputsTitle}>
-          <PackageCheck className="size-4" />
+          <PackageCheck className="text-muted-foreground size-4" aria-hidden />
           {t("deliverables")}
         </h3>
         {pinned && node.key === "review" && (

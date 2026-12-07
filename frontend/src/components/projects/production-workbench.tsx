@@ -7,7 +7,6 @@ import { useProjectFlow } from "@/hooks/use-project-flow";
 import { LiveProductionWorkbench } from "./live-production-workbench";
 import type { Project } from "@/types/projects";
 import styles from "./production-workspace.module.css";
-import { cn } from "@/lib/utils";
 
 const STAGES = ["idea", "brief", "style", "prototype", "review", "production", "device"] as const;
 
@@ -28,7 +27,7 @@ export function ProductionWorkbench({ project }: { project: Project }) {
     return <LiveProductionWorkbench project={project} flow={flow.data} actions={flow} />;
   return (
     <div className={styles.workspace}>
-      <section className={cn(styles.panel, styles.setup)} aria-label={t("workspaceTitle")}>
+      <section className={styles.setup} aria-label={t("workspaceTitle")}>
         <div className={styles.setupLead}>
           <Workflow aria-hidden />
           <h2>{t("enableTitle")}</h2>
