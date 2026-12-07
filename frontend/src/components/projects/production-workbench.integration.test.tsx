@@ -17,6 +17,7 @@ import {
   statusFor,
 } from "@/lib/project-flow-items";
 import { ProductionWorkbench } from "./production-workbench";
+import { CandidateReference } from "./flow-delivery";
 import { MilestoneExecution } from "./milestone-execution";
 
 const controls = vi.hoisted(() => ({
@@ -72,6 +73,21 @@ let upstreamNodes: FlowNode[] = [];
 let buildQuery = "";
 let configured = true;
 let runs: ExecutionView[] = [];
+it("uses the project file download for its Android build and preserves external package links", () => {
+  const path = `device-builds/agenticos-${"a".repeat(32)}/${"b".repeat(64)}.apk`;
+  const version = {
+    ...art,
+    kind: "install_package",
+    reference_url: `http://localhost/api/projects/launch/files/raw?path=${path}`,
+  };
+  const view = render(<CandidateReference projectId="launch" version={version} />);
+  expect(screen.getByRole("button", { name: "Download Android test package" })).toBeVisible();
+  const external = "https://builds.example.com/android/test.apk";
+  view.rerender(
+    <CandidateReference projectId="launch" version={{ ...version, reference_url: external }} />,
+  );
+  expect(screen.getByRole("link")).toHaveAttribute("href", external);
+});
 it("hands a signed build only to the device owner until both outputs are submitted", () => {
   const build: DeliverableVersion = {
     ...art,

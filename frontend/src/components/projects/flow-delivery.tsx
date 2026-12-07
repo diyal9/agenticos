@@ -43,6 +43,14 @@ export function CandidateReference({
   ) {
     return <ProjectArchiveDownload projectId={projectId} path={path} label={t("openBuildZip")} />;
   }
+  if (
+    version.kind === "install_package" &&
+    url?.pathname === `/api/projects/${projectId}/files/raw` &&
+    path &&
+    /^device-builds\/agenticos-[a-f0-9-]{32,36}\/[a-f0-9]{64}\.apk$/.test(path)
+  ) {
+    return <ProjectArchiveDownload projectId={projectId} path={path} label={t("openDeviceApk")} />;
+  }
   return (
     <a
       className="text-primary block underline"

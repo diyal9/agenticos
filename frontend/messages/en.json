@@ -15541,6 +15541,7 @@
       "openCandidate": "Open candidate",
       "openPlayableZip": "Download this playable ZIP",
       "openBuildZip": "Download the signed Web build ZIP",
+      "openDeviceApk": "Download Android test package",
       "buildPendingVersion": "Pending sign-off · {version}",
       "deviceOwnerYou": "you",
       "deviceOwnerMilestone": "the device testing milestone owner",

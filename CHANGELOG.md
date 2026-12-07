@@ -58,6 +58,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Device testers can download an Android test package stored in the project
+  directly from its delivery version using their current organization access.
 - New conversations clear a one-time workflow selection. Published table
   trigger links use the published graph when a draft binds a different table.
 - Undo restores a keyboard-deleted workflow step and its connections together.

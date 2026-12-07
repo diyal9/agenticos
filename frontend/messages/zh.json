@@ -15425,6 +15425,7 @@
       "openCandidate": "打开候选产物",
       "openPlayableZip": "下载这版试玩包",
       "openBuildZip": "下载已签收的 Web 构建 ZIP",
+      "openDeviceApk": "下载 Android 试玩安装包",
       "buildPendingVersion": "本次待签收 · {version}",
       "deviceOwnerYou": "你",
       "deviceOwnerMilestone": "真机编译与测试负责人",
