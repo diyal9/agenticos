@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ROUTES } from "@/lib/constants";
+import { milestoneDiscussionHref } from "@/lib/project-flow-items";
 import { useRouter } from "@/lib/locale-navigation";
 import { projectFlowApi } from "@/lib/project-flow-api";
 import { qk } from "@/lib/query-keys";
@@ -23,9 +23,7 @@ export function FlowConversationRoute({
   const node = data?.nodes.find((n) => n.conversation_id === conversationId);
   useEffect(() => {
     if (node && new URLSearchParams(location.search).get("id") === conversationId)
-      router.replace(
-        `${ROUTES.PROJECT_DETAIL(projectId)}?tab=production&node=${encodeURIComponent(node.key)}`,
-      );
+      router.replace(milestoneDiscussionHref(projectId, node.key));
   }, [node, projectId, conversationId, router]);
   return null;
 }

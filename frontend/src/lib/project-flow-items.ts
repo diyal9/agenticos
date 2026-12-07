@@ -7,6 +7,10 @@ export function milestoneHref(projectId: string, node: string, version?: string)
   return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
 }
 
+export function milestoneDiscussionHref(projectId: string, node: string) {
+  return milestoneHref(projectId, node) + "&view=discussion";
+}
+
 /** Keep human-authored labels intact; the generated Web label ends with the run suffix. */
 export function displayBuildVersion(version: string): string {
   return version.replace(/^Web-[a-f0-9]{12}-([a-f0-9]{8})$/i, "Web-$1");

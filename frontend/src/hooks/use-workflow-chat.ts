@@ -4,13 +4,23 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { clientId } from "@/lib/ids";
+import { setUrlParam } from "@/lib/utils";
 import { isRunTerminal, type WorkflowRunRead } from "@/lib/workflows/types";
-import { useAuthStore, useChatStore, useConversationStore, useOrgStore } from "@/stores";
+import {
+  useAuthStore,
+  useChatStore,
+  useConversationStore,
+  useInChatScope,
+  useOrgStore,
+} from "@/stores";
 import type { Conversation, WorkflowRunPart } from "@/types";
 
 interface UseWorkflowChatOptions {
   /** Open a conversation for a first message sent in a new chat. */
-  createConversation: (title?: string) => Promise<Conversation | null>;
+  createConversation: (
+    title?: string,
+    options?: { projectId?: string | null },
+  ) => Promise<Conversation | null>;
   /** Told when a first message opened a conversation, so the list shows it. */
   onConversationCreated?: () => void;
 }
@@ -38,6 +48,9 @@ export function useWorkflowChat({
 }: UseWorkflowChatOptions) {
   const { wsUrl } = usePublicConfig();
   const activeOrgId = useOrgStore((state) => state.activeOrgId);
+  const conversationApi = useConversationStore.useApi();
+  const chatApi = useChatStore.useApi();
+  const scoped = useInChatScope();
   const sockets = useRef(new Set<WebSocket>());
 
   useEffect(() => {
@@ -50,16 +63,20 @@ export function useWorkflowChat({
 
   const send = useCallback(
     async (workflow: { id: string; name: string }, text: string) => {
-      let conversationId = useConversationStore.getState().currentConversationId;
+      let conversationId = conversationApi.getState().currentConversationId;
       if (conversationId === null) {
-        const created = await createConversation(text.slice(0, 80));
+        const { pendingProjectId } = conversationApi.getState();
+        const created = await createConversation(text.slice(0, 80), {
+          projectId: pendingProjectId,
+        });
         if (created === null) return;
         conversationId = created.id;
-        useConversationStore.getState().setCurrentConversationId(conversationId);
+        conversationApi.getState().adoptCreatedConversation(conversationId);
+        if (!scoped) setUrlParam("id", conversationId);
         onConversationCreated?.();
       }
 
-      const { addMessage, updateMessage } = useChatStore.getState();
+      const { addMessage, updateMessage } = chatApi.getState();
       addMessage({
         id: clientId(),
         role: "user",
@@ -152,7 +169,15 @@ export function useWorkflowChat({
         finish();
       };
     },
-    [wsUrl, activeOrgId, createConversation, onConversationCreated],
+    [
+      wsUrl,
+      activeOrgId,
+      chatApi,
+      conversationApi,
+      scoped,
+      createConversation,
+      onConversationCreated,
+    ],
   );
 
   return { send };

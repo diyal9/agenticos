@@ -404,7 +404,15 @@ describe("ProjectChats", () => {
       isLoading: false,
       error: null,
     });
-    wrap(<ProjectChats project={aProject()} />);
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(qk.projects.flow("p-1"), {
+      nodes: [{ key: "production", conversation_id: "c-2" }],
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectChats project={aProject()} />
+      </QueryClientProvider>,
+    );
     expect(screen.getByRole("link", { name: /Press release/ })).toHaveAttribute(
       "href",
       "/chat?id=c-1",
@@ -413,6 +421,13 @@ describe("ProjectChats", () => {
     expect(screen.getByRole("columnheader", { name: "Started by" })).toBeInTheDocument();
     const row = screen.getByRole("row", { name: /Press release/ });
     expect(row).toHaveTextContent("Kacper");
+    expect(row).toHaveTextContent("Project discussion");
+    const milestone = screen.getByRole("link", { name: /Untitled chat/ });
+    expect(milestone).toHaveTextContent("Node discussion");
+    expect(milestone).toHaveAttribute(
+      "href",
+      "/projects/p-1?tab=production&node=production&view=discussion",
+    );
     expect(screen.getByText("Untitled chat")).toBeInTheDocument();
     expect(screen.queryByText("2 chats")).not.toBeInTheDocument();
     const table = screen.getByRole("table");

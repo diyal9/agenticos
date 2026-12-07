@@ -13,6 +13,7 @@ import { Button, DataTable, ListCard, ListCardEmpty, type Column } from "@/compo
 import { useProjectChats } from "@/hooks/use-projects";
 import { useProjectFlowDetails } from "@/hooks/use-project-flow";
 import { getErrorMessage } from "@/lib/api-error";
+import { milestoneDiscussionHref } from "@/lib/project-flow-items";
 import { ROUTES } from "@/lib/constants";
 import { useRouter } from "@/lib/locale-navigation";
 import { cn, timeAgo } from "@/lib/utils";
@@ -34,16 +35,27 @@ export function ProjectChats({ project }: { project: Project }) {
     project.id,
   );
   const { data: flow } = useProjectFlowDetails(project.id);
+  const milestoneFor = useCallback(
+    (id: string) => flow?.nodes.find((node) => node.conversation_id === id),
+    [flow],
+  );
   const chatHref = useCallback(
     (chat: ProjectChat) => {
-      const node = flow?.nodes.find((item) => item.conversation_id === chat.id);
-      return node
-        ? `${ROUTES.PROJECT_DETAIL(project.id)}?tab=production&node=${encodeURIComponent(node.key)}`
-        : `${ROUTES.CHAT}?id=${chat.id}`;
+      const node = milestoneFor(chat.id);
+      return node ? milestoneDiscussionHref(project.id, node.key) : `${ROUTES.CHAT}?id=${chat.id}`;
     },
-    [flow, project.id],
+    [milestoneFor, project.id],
   );
-  const columns = useChatColumns(chatHref);
+  const scopeLabel = useCallback(
+    (chat: ProjectChat) => {
+      const node = milestoneFor(chat.id);
+      return node
+        ? t("milestoneDiscussion", { stage: t(`production.stages.${node.key}`) })
+        : t("projectDiscussion");
+    },
+    [milestoneFor, t],
+  );
+  const columns = useChatColumns(chatHref, scopeLabel);
   const router = useRouter();
 
   return (
@@ -80,7 +92,10 @@ export function ProjectChats({ project }: { project: Project }) {
   );
 }
 
-function useChatColumns(chatHref: (chat: ProjectChat) => string): Column<ProjectChat>[] {
+function useChatColumns(
+  chatHref: (chat: ProjectChat) => string,
+  scopeLabel: (chat: ProjectChat) => string,
+): Column<ProjectChat>[] {
   const t = useTranslations("projects");
   const tChat = useTranslations("chat");
   const tTime = useTranslations("time");
@@ -110,13 +125,18 @@ function useChatColumns(chatHref: (chat: ProjectChat) => string): Column<Project
                 />
               )}
             </span>
-            <span
-              className={cn(
-                "truncate",
-                chat.unread === true ? "text-foreground font-semibold" : "font-medium",
-              )}
-            >
-              {chat.title || t("untitledChat")}
+            <span className="min-w-0">
+              <span
+                className={cn(
+                  "block truncate",
+                  chat.unread === true ? "text-foreground font-semibold" : "font-medium",
+                )}
+              >
+                {chat.title || t("untitledChat")}
+              </span>
+              <span className="text-muted-foreground block truncate text-xs">
+                {scopeLabel(chat)}
+              </span>
             </span>
           </Link>
         ),
@@ -179,7 +199,7 @@ function useChatColumns(chatHref: (chat: ProjectChat) => string): Column<Project
         cell: (chat) => <SeenBy readers={chat.seen_by} here={chat.here} />,
       },
     ],
-    [t, tChat, tTime, locale, chatHref],
+    [t, tChat, tTime, locale, chatHref, scopeLabel],
   );
 }
 

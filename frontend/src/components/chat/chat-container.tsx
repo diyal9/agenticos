@@ -1955,8 +1955,9 @@ function ChatUIContent({
                           )}
                           <div ref={setAttachmentSlot} />
                           {!agentFixed && (
-                            <div className="border-border bg-muted/40 hidden items-center rounded-t-2xl border-b px-3 py-1.5 has-[a]:flex">
+                            <div className="border-border bg-muted/40 hidden items-center rounded-t-2xl border-b px-3 py-1.5 has-[[data-chat-scope-label]]:flex has-[a]:flex">
                               <ProjectChip
+                                showScope={mainChat && !isEmbedded}
                                 conversationId={conversationId}
                                 pickerOpen={projectPickerOpen}
                                 onPickerOpenChange={setProjectPickerOpen}

@@ -54,11 +54,12 @@ vi.mock("@/components/projects/project-picker-dialog", () => ({
     ) : null,
 }));
 
-function chip(conversationId: string | null, pickerOpen = false) {
+function chip(conversationId: string | null, pickerOpen = false, showScope = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <ProjectChip
+        showScope={showScope}
         conversationId={conversationId}
         pickerOpen={pickerOpen}
         onPickerOpenChange={vi.fn()}
@@ -87,6 +88,18 @@ beforeEach(() => {
 });
 
 describe("ProjectChip", () => {
+  it("names an unbound chat and returns a project discussion to shared history", async () => {
+    const view = chip(null, false, true);
+    expect(screen.getByText("General chat")).toBeVisible();
+    view.unmount();
+    vi.mocked(apiClient.get).mockResolvedValue({ id: "c-existing", project_id: "p-1" });
+    chip("c-existing", false, true);
+    expect(await screen.findByText("Project discussion")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Launch" })).toHaveAttribute(
+      "href",
+      "/projects/p-1?tab=chats",
+    );
+  });
   it("starts a chat from a project's New chat in it, with its default agent", async () => {
     params.mockReturnValue(new URLSearchParams("project=p-1"));
     chip(null);

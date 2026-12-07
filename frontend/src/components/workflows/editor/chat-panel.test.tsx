@@ -65,6 +65,17 @@ describe("ChatPanel", () => {
     expect(screen.getByText(/ended without an answer/)).toBeInTheDocument();
   });
 
+  it("distinguishes a run waiting for approval from a run that was cancelled", async () => {
+    render(<ChatPanel workflowId="wf" blocked={null} onStarted={vi.fn()} />);
+    runs.set("run-1", { status: "waiting_approval", error: null, output: null });
+    runs.set("run-2", { status: "cancelled", error: null, output: null });
+    await say("first");
+    await say("second");
+    expect(screen.getByText(/waiting.*approval/i)).toBeVisible();
+    expect(screen.getByText("Cancelled")).toBeVisible();
+    expect(screen.queryByText("Running")).toBeNull();
+  });
+
   it("sends nothing blank or blocked, and a new chat starts over", async () => {
     const { rerender } = render(
       <ChatPanel workflowId="wf" blocked="Fix 1 problem" onStarted={vi.fn()} />,
@@ -81,10 +92,10 @@ describe("ChatPanel", () => {
       screen.getByRole("textbox", { name: "Message" }),
       "line{Shift>}{Enter}{/Shift}two",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    await userEvent.click(screen.getByRole("button", { name: "Run draft" }));
     const conversation = mutate.mock.calls[0]![0].input.conversation_id;
 
-    await userEvent.click(screen.getByRole("button", { name: "New chat" }));
+    await userEvent.click(screen.getByRole("button", { name: "New test session" }));
     expect(screen.getByText(/Send a message to run the draft/)).toBeInTheDocument();
     await say("Fresh");
     expect(mutate.mock.calls[1]![0].input.conversation_id).not.toBe(conversation);

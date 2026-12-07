@@ -285,10 +285,31 @@ it("opens on discussion and asks for confirmation before starting an execution",
   activeNode = { ...review, key: "prototype" };
   const user = userEvent.setup();
   render(<ProductionWorkbench project={{ ...trackingProject, can_use: true, can_edit: true }} />);
-  expect(screen.getByRole("tab", { name: "Discussion" })).toHaveAttribute("aria-selected", "true");
-  await user.click(screen.getByRole("tab", { name: "Execution" }));
-  expect(screen.getByRole("tab", { name: "Execution" })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("tab", { name: "Node discussion" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await user.click(screen.getByRole("tab", { name: "Workflow execution" }));
+  expect(screen.getByRole("tab", { name: "Workflow execution" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   expect(controls.open).not.toHaveBeenCalled();
+  expect(controls.start).not.toHaveBeenCalled();
+});
+
+it("reopens a development discussion from chat history without starting a run", () => {
+  activeNode = { ...review, key: "production" };
+  buildQuery = "&view=discussion";
+  render(<ProductionWorkbench project={trackingProject} />);
+  expect(screen.getByRole("tab", { name: "Node discussion" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(screen.getByRole("link", { name: "Shared in project chat history" })).toHaveAttribute(
+    "href",
+    "/projects/launch?tab=chats",
+  );
   expect(controls.start).not.toHaveBeenCalled();
 });
 

@@ -1102,8 +1102,16 @@ export function ChatInput({
           onChange={typed}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
-          placeholder={offline ? t("reconnecting") : t("placeholder")}
-          idle={hints && !disabled ? <ComposerHints /> : undefined}
+          placeholder={
+            offline
+              ? t("reconnecting")
+              : workflowName
+                ? tWorkbench("workflowInput")
+                : embedded
+                  ? tWorkbench("nodeMessage")
+                  : t("placeholder")
+          }
+          idle={hints && !disabled && !embedded && !workflowName ? <ComposerHints /> : undefined}
           disabled={disabled}
           readOnly={dictating}
           // What a phone's keyboard offers: a return key that reads as a line

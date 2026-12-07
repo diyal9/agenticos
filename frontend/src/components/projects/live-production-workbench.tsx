@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { ROUTES } from "@/lib/constants";
 import { useEffect, useRef, useState } from "react";
+import { useUrlState } from "@/hooks/use-url-state";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -69,6 +72,7 @@ const statusVariants = {
 function locate(node: string, kind?: string, version?: string, playable?: string, build?: string) {
   const url = new URL(window.location.href);
   if (url.searchParams.get("node") !== node) {
+    url.searchParams.delete("view");
     url.searchParams.delete("playable");
     url.searchParams.delete("build");
   }
@@ -245,7 +249,13 @@ function NodeWorkspace({
   const [registering, setRegistering] = useState(false);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
-  const [workTab, setWorkTab] = useState(node.key === "production" ? "execution" : "discussion");
+  const executable = node.key === "prototype" || node.key === "production";
+  const [requestedView, setWorkTab] = useUrlState("view");
+  const workTab =
+    executable &&
+    (requestedView === "execution" || (requestedView !== "discussion" && node.key === "production"))
+      ? "execution"
+      : "discussion";
   const [selectedRunId, setSelectedRunId] = useState("");
   const [nativeRunId, setNativeRunId] = useState<string | null>(null);
   const [repeatExecution, setRepeatExecution] = useState(false);
@@ -394,7 +404,7 @@ function NodeWorkspace({
   const activity = node.deliverables
     .flatMap((v) => v.decisions.map((d) => ({ v, d })))
     .sort((a, b) => b.d.created_at.localeCompare(a.d.created_at));
-  const isExecutionNode = node.key === "prototype" || node.key === "production";
+
   const nodeStatus = statusFor(node, flow.nodes, deviceBuild?.external_task_id);
   const missingDeviceOutputs = deviceBuild ? missingOutputs(node, candidates) : [];
   const deviceOwnerId = device?.owner_user_id ?? project.owner_user_id;
@@ -416,7 +426,7 @@ function NodeWorkspace({
     !(node.key === "production" && (playableId || buildId)) &&
     !(node.key === "device" && buildId && !deviceBuild);
   const registerIsPrimary =
-    nodeStatus !== "accepted" && !isExecutionNode && !deviceBuild && !releasable && canRegister;
+    nodeStatus !== "accepted" && !executable && !deviceBuild && !releasable && canRegister;
   const registerDeviceInWork =
     !!deviceBuild && assignedToMe && missingDeviceOutputs.length > 0 && canRegister;
   const deviceWorkReady = !playtest || playtest.status === "passed";
@@ -478,7 +488,7 @@ function NodeWorkspace({
                   detail: `${label(groupOf(releasable))} · ${releasable.version}`,
                   open: () => openVersion(releasable),
                 }
-              : nodeStatus !== "accepted" && isExecutionNode && workTab !== "execution"
+              : nodeStatus !== "accepted" && executable && workTab !== "execution"
                 ? {
                     label: t("openMilestoneExecution"),
                     detail: t(`execution.${node.key}`),
@@ -590,7 +600,7 @@ function NodeWorkspace({
             {t("execution.buildUnavailable")}
           </p>
         )}
-        {nextAction && (
+        {nextAction && !(executable && requestedView === "discussion") && (
           <div className={styles.next}>
             <div>
               <h4>{t("nextAction")}</h4>
@@ -607,7 +617,7 @@ function NodeWorkspace({
           </div>
         )}
         <Tabs value={workTab} onValueChange={setWorkTab}>
-          {isExecutionNode && (
+          {executable && (
             <TabsList aria-label={t("activityHeading")} className="mb-3 w-full justify-start">
               <TabsTrigger value="discussion" className="gap-1.5">
                 <MessageSquare className="size-3.5" aria-hidden />
@@ -619,7 +629,7 @@ function NodeWorkspace({
               </TabsTrigger>
             </TabsList>
           )}
-          {isExecutionNode && (
+          {executable && (
             <TabsContent
               value="execution"
               forceMount
@@ -704,7 +714,17 @@ function NodeWorkspace({
             forceMount
             className="space-y-3 data-[state=inactive]:hidden"
           >
-            {!isExecutionNode && node.conversation_id && (
+            {executable && (
+              <p className="text-muted-foreground text-xs">
+                <Link
+                  className="hover:text-foreground underline underline-offset-2"
+                  href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=chats`}
+                >
+                  {t("projectDiscussionHistory")}
+                </Link>
+              </p>
+            )}
+            {!executable && node.conversation_id && (
               <h4 className="text-sm font-semibold">{t("continueDiscussion")}</h4>
             )}
             {node.conversation_id ? (

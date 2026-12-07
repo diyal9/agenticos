@@ -21,6 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Project chat history opens milestone discussions directly. Chat composers distinguish messages from published workflow runs, and draft tests show each run's recorded status.
 - Game project handoffs now show the device owner and current action above the H5 result. Employees can follow the same signed build from their task list or the workflow canvas.
 - Game project workflows show the signed build's H5 playtest. Its device
   owner can record a browser result while physical testing stays open.
