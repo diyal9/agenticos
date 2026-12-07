@@ -331,7 +331,10 @@ export const MessageItem = memo(function MessageItem({
       )}
       <div
         className={cn(
-          "overflow-hidden",
+          // The result header follows the chat scrollport while reading a long workflow answer.
+          message.parts?.some((part) => part.type === "workflow_run")
+            ? "overflow-clip"
+            : "overflow-hidden",
           compact ? "space-y-1.5" : "space-y-2",
           isUser ? "flex max-w-[85%] flex-col items-end" : "w-full",
         )}

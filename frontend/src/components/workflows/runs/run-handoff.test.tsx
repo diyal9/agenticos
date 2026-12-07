@@ -31,6 +31,10 @@ it("shows the live step and its pending approvers, and clears them after complet
   expect(screen.getByText("Current step · Choose the release")).toBeVisible();
   expect(screen.getByText("Next · Release producer")).toBeVisible();
   expect(screen.queryByText(/Validate build/)).toBeNull();
+  view.rerender(<RunHandoff runId="one" status="waiting_approval" projectRun />);
+  expect(
+    screen.getByText("This run is waiting for Release producer to decide on “Choose the release”."),
+  ).toBeVisible();
   view.rerender(<RunHandoff runId="one" status="succeeded" />);
   expect(screen.queryByText(/Release producer/)).toBeNull();
 });

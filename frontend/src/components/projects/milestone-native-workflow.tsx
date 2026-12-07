@@ -26,9 +26,11 @@ export function MilestoneNativeWorkflow({
   canStart,
   runId,
   selectRun,
+  buildSigned,
 }: {
   binding: ReturnType<typeof useMilestoneWorkflow>;
   canStart: boolean;
+  buildSigned: boolean;
   runId: string | null;
   selectRun: (id: string) => void;
 }) {
@@ -92,7 +94,7 @@ export function MilestoneNativeWorkflow({
           ))}
         </select>
       </label>
-      {runId && <MilestoneNativeRun runId={runId} />}
+      {runId && <MilestoneNativeRun runId={runId} buildSigned={buildSigned} />}
       {canStart &&
         (runId ? (
           <details>
@@ -106,7 +108,7 @@ export function MilestoneNativeWorkflow({
   );
 }
 
-function MilestoneNativeRun({ runId }: { runId: string }) {
+function MilestoneNativeRun({ runId, buildSigned }: { runId: string; buildSigned: boolean }) {
   const t = useTranslations("projects.production.nativeWorkflow");
   const errors = useTranslations("errors");
   const { run, nodes, error, graph } = useWorkflowRun(runId);
@@ -115,7 +117,12 @@ function MilestoneNativeRun({ runId }: { runId: string }) {
   return (
     <div className="space-y-2 text-sm">
       <WorkflowRunStatusBadge status={run.status} />
-      <RunHandoff runId={run.id} status={run.status} />
+      <RunHandoff runId={run.id} status={run.status} projectRun />
+      {run.status === "waiting_approval" && (
+        <p className="text-muted-foreground text-xs">
+          {t(buildSigned ? "signedDuringApproval" : "buildGate")}
+        </p>
+      )}
       <Link
         className="text-muted-foreground text-xs underline underline-offset-2"
         href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}

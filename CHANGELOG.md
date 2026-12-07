@@ -66,6 +66,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Chat shows the selected workflow and keeps its completed steps with the result. Game project handoffs now distinguish the signed build's device owner from a pending workflow approval.
+
 - Selecting a workflow in chat now focuses the task input and shows a labeled Run once button in the send position.
 
 - Device testers can download an Android test package stored in the project

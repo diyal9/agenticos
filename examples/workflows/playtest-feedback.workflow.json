@@ -2,7 +2,7 @@
   "format": "agenticos.workflow",
   "format_version": 1,
   "name": "试玩反馈整理",
-  "description": "把一批试玩笔记整理为带原始证据、复测动作和待补信息的清单，结果回到发起对话。",
+  "description": "粘贴试玩笔记，每位试玩者一行。",
   "tags": [
     "游戏研发",
     "试玩反馈"

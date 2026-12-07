@@ -966,6 +966,11 @@ export function ChatContainer({
         viewOnly={viewOnly}
         milestoneBinding={milestoneBinding}
         workflowName={selectedWorkflow?.name}
+        workflowHint={
+          selectedWorkflow && "description" in selectedWorkflow
+            ? (selectedWorkflow.description ?? undefined)
+            : undefined
+        }
         onClearWorkflow={() => selectWorkflow(null)}
         accessState={
           access.failed
@@ -1041,6 +1046,7 @@ interface EnvironmentControls {
 interface ChatUIProps {
   milestoneBinding?: WorkflowProjectBinding;
   workflowName?: string;
+  workflowHint?: string;
   onClearWorkflow?: () => void;
   environmentControls?: EnvironmentControls;
   composerDraft?: ComposerDraft;
@@ -1230,6 +1236,7 @@ function ChatUIContent({
   isArchived,
   viewOnly = false,
   workflowName,
+  workflowHint,
   milestoneBinding,
   onClearWorkflow,
   readOnly,
@@ -1653,7 +1660,7 @@ function ChatUIContent({
                     emptyState((picked) => sendMessage(picked))
                   ) : (
                     <ChatEmptyState
-                      showSuggestions={!drafting && homeOptions.starters}
+                      showSuggestions={!drafting && !workflowName && homeOptions.starters}
                       showGreeting={homeOptions.greeting}
                       showDiscoveryHints={homeOptions.feature_hints}
                       suggestionsSlot={!compact ? homeHintsSlot : undefined}
@@ -1984,7 +1991,7 @@ function ChatUIContent({
                           {!agentFixed && (
                             <div className="border-border bg-muted/40 hidden items-center rounded-t-2xl border-b px-3 py-1.5 has-[[data-chat-scope-label]]:flex has-[a]:flex">
                               <ProjectChip
-                                showScope={mainChat && !isEmbedded}
+                                showScope={mainChat && !isEmbedded && !workflowName}
                                 conversationId={conversationId}
                                 pickerOpen={projectPickerOpen}
                                 onPickerOpenChange={setProjectPickerOpen}
@@ -2011,6 +2018,7 @@ function ChatUIContent({
                             <ChatInput
                               composerDraft={composerDraft}
                               workflowName={workflowName}
+                              workflowHint={workflowHint}
                               onClearWorkflow={onClearWorkflow}
                               autoFocus={!compact && !onCall}
                               focusRequest={composerFocusRequest}
@@ -2061,7 +2069,10 @@ function ChatUIContent({
                               // Who answers first and largest: it is the most
                               // consequential choice in the composer.
                               controlsSlot={
-                                <>
+                                <span
+                                  hidden={Boolean(workflowName)}
+                                  className={workflowName ? undefined : "contents"}
+                                >
                                   {!agentFixed && (
                                     <AgentPicker allowWorkflows={!mainChat && !isEmbedded} />
                                   )}
@@ -2077,7 +2088,7 @@ function ChatUIContent({
                                       disabled={isProcessing || readOnly}
                                     />
                                   )}
-                                </>
+                                </span>
                               }
                               onProject={
                                 agentFixed || conversationId
@@ -2138,56 +2149,62 @@ function ChatUIContent({
                                 )
                               }
                               actionsSlot={
-                                <span className={mainChat ? "contents" : "contents max-md:hidden"}>
-                                  {/* Embedded panels keep their viewport-sized controls. */}
-                                  {!mainChat && (
-                                    <span
-                                      data-chat-files
-                                      ref={setFilesSlot}
-                                      className="hidden lg:contents"
-                                    />
-                                  )}
-                                  <div data-chat-actions>
-                                    {mainChat && (
+                                !workflowName && (
+                                  <span
+                                    className={mainChat ? "contents" : "contents max-md:hidden"}
+                                  >
+                                    {/* Embedded panels keep their viewport-sized controls. */}
+                                    {!mainChat && (
+                                      <span
+                                        data-chat-files
+                                        ref={setFilesSlot}
+                                        className="hidden lg:contents"
+                                      />
+                                    )}
+                                    <div data-chat-actions>
+                                      {mainChat && (
+                                        <ChatControls
+                                          settingsOnly
+                                          agentCapabilities={agentCapabilities}
+                                        />
+                                      )}
+                                      {mainChat && (
+                                        <ChatApprovalSelector
+                                          iconOnly
+                                          onChange={onApprovalModeChange}
+                                          disabled={isProcessing || readOnly}
+                                        />
+                                      )}
                                       <ChatControls
-                                        settingsOnly
+                                        usageSlot={
+                                          <div className="text-muted-foreground flex items-center gap-2 text-xs">
+                                            <span>{t("input.contextUsed")}</span>{" "}
+                                            <UsageMeter
+                                              key={`${conversationId ?? "new"}:${messages.length === 0}`}
+                                              iconOnly={mainChat}
+                                              beforeFirstMessage={
+                                                mainChat && conversationId === null
+                                              }
+                                              usage={lastUsage}
+                                              workspace={workspace}
+                                              total={conversationCost}
+                                              contextWindow={contextWindow}
+                                            />
+                                          </div>
+                                        }
+                                        onModelProfileChange={onModelProfileChange}
+                                        onApprovalModeChange={onApprovalModeChange}
+                                        agentModel={agentModel}
                                         agentCapabilities={agentCapabilities}
                                       />
-                                    )}
-                                    {mainChat && (
-                                      <ChatApprovalSelector
-                                        iconOnly
-                                        onChange={onApprovalModeChange}
-                                        disabled={isProcessing || readOnly}
-                                      />
-                                    )}
-                                    <ChatControls
-                                      usageSlot={
-                                        <div className="text-muted-foreground flex items-center gap-2 text-xs">
-                                          <span>{t("input.contextUsed")}</span>{" "}
-                                          <UsageMeter
-                                            key={`${conversationId ?? "new"}:${messages.length === 0}`}
-                                            iconOnly={mainChat}
-                                            beforeFirstMessage={mainChat && conversationId === null}
-                                            usage={lastUsage}
-                                            workspace={workspace}
-                                            total={conversationCost}
-                                            contextWindow={contextWindow}
-                                          />
-                                        </div>
-                                      }
-                                      onModelProfileChange={onModelProfileChange}
-                                      onApprovalModeChange={onApprovalModeChange}
-                                      agentModel={agentModel}
-                                      agentCapabilities={agentCapabilities}
-                                    />
-                                  </div>
-                                  {/* The call stands in Send's place, as one that can
+                                    </div>
+                                    {/* The call stands in Send's place, as one that can
                                   start or one that says why it cannot - except
                                   during the call, when it waits here, hidden, for
                                   focus to come back to. */}
-                                  {onCall && callButton}
-                                </span>
+                                    {onCall && callButton}
+                                  </span>
+                                )
                               }
                               // Not during a call: the box is closed then, Send with it.
                               // Nor while readiness loads, when the button draws

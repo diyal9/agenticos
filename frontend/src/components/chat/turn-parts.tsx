@@ -193,7 +193,11 @@ export function TurnParts({
     ) : run.part.type === "phone_call" && run.part.phoneCallId ? (
       <PhoneCallCard key={run.part.id} callId={run.part.phoneCallId} />
     ) : run.part.type === "workflow_run" && run.part.workflowRun ? (
-      <WorkflowRunCard key={run.part.id} run={run.part.workflowRun} />
+      <WorkflowRunCard
+        key={run.part.id}
+        run={run.part.workflowRun}
+        resultHeader={allowSetupActions}
+      />
     ) : run.part.type === "ask_user" ? (
       <QuestionTurnCard
         key={run.part.id}

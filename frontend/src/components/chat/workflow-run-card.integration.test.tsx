@@ -33,6 +33,34 @@ const question: WorkflowQuestionRead = {
 beforeEach(() => vi.clearAllMocks());
 
 describe("a reloaded workflow chat card", () => {
+  it("summarizes completed business steps beside a single link to that run", async () => {
+    const row = { scope_path: [], started_at: null, ended_at: null };
+    vi.mocked(apiClient.get).mockResolvedValue({
+      items: [
+        { ...row, id: "one", status: "succeeded" },
+        { ...row, id: "two", status: "succeeded" },
+        { ...row, id: "unused", status: "skipped" },
+      ],
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <WorkflowRunCard
+          resultHeader
+          run={{
+            runId: "run",
+            workflowId: "wf",
+            workflowName: "Playtest notes",
+            status: "succeeded",
+            error: null,
+          }}
+        />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Completed 2/2 steps")).toBeVisible();
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/workflows/wf/runs/run");
+  });
+
   it("shows the saved failure reason when polling discovers the run has ended", async () => {
     vi.mocked(apiClient.get).mockImplementation((url) =>
       Promise.resolve(

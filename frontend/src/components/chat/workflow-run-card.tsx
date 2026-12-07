@@ -16,6 +16,8 @@ import { useTranslations } from "next-intl";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { WorkflowRunQuestions } from "@/components/workflows/runs/run-questions";
 import { useWorkflowChatRun } from "@/hooks/use-workflow-questions";
+import { listWorkflowRunNodes } from "@/lib/workflows/runs-api";
+import { pythonCallOf, stepsTaken } from "@/lib/workflows/step-data";
 import { isRunTerminal } from "@/lib/workflows/types";
 import { ROUTES } from "@/lib/constants";
 import type { WorkflowRunStatus } from "@/lib/workflows/types";
@@ -30,17 +32,77 @@ import type { WorkflowRunPart } from "@/types";
  * The name is the one recorded when it answered. A live card also reads the
  * saved run so questions and later state survive a disconnected chat socket.
  */
-export function WorkflowRunCard({ run }: { run: WorkflowRunPart }) {
+export function WorkflowRunCard({
+  run,
+  resultHeader = false,
+}: {
+  run: WorkflowRunPart;
+  resultHeader?: boolean;
+}) {
+  if (resultHeader && run.runId && run.status === "succeeded") {
+    return <CompletedResultHeader run={run} runId={run.runId} />;
+  }
   if (run.runId !== null && !isRunTerminal(run.status as WorkflowRunStatus)) {
-    return <LiveWorkflowRunCard run={run} runId={run.runId} />;
+    return <LiveWorkflowRunCard run={run} runId={run.runId} resultHeader={resultHeader} />;
   }
   return <WorkflowRunCardView run={run} />;
 }
 
-function LiveWorkflowRunCard({ run, runId }: { run: WorkflowRunPart; runId: string }) {
+function CompletedResultHeader({ run, runId }: { run: WorkflowRunPart; runId: string }) {
+  const t = useTranslations("chat.workflowRun");
+  const conversationId = useConversationStore((state) => state.currentConversationId);
+  const { data } = useQuery({
+    queryKey: qk.workflows.runNodes(runId),
+    queryFn: () => listWorkflowRunNodes(runId),
+    staleTime: Infinity,
+    refetchOnMount: "always",
+  });
+  const steps = data && stepsTaken(data.items).filter((row) => pythonCallOf(row) === null);
+  return (
+    <div
+      data-workflow-result
+      className="bg-background border-border sticky top-0 z-10 flex w-full flex-wrap items-center gap-x-3 gap-y-1 border-b py-2 text-sm"
+    >
+      <Workflow aria-hidden className="text-muted-foreground size-4 shrink-0" />
+      <strong className="min-w-0 font-medium break-words">
+        {run.workflowName ?? t("unnamed")}
+      </strong>
+      {steps?.length ? (
+        <span className="text-muted-foreground text-xs tabular-nums">
+          {t("stepsCompleted", {
+            done: steps.filter((s) => s.status === "succeeded").length,
+            count: steps.length,
+          })}
+        </span>
+      ) : (
+        <WorkflowRunStatusBadge status="succeeded" />
+      )}
+      {conversationId && <RunMilestoneLink conversationId={conversationId} runId={runId} />}
+      <Link
+        className="ml-auto inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
+        href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflowId, runId)}
+      >
+        {t("viewSteps")}
+        <ArrowUpRight aria-hidden className="size-3" />
+      </Link>
+    </div>
+  );
+}
+
+function LiveWorkflowRunCard({
+  run,
+  runId,
+  resultHeader,
+}: {
+  run: WorkflowRunPart;
+  runId: string;
+  resultHeader: boolean;
+}) {
   const { data } = useWorkflowChatRun(runId);
   const status = data?.status ?? run.status;
   const error = data?.error?.message ?? run.error;
+  if (resultHeader && status === "succeeded")
+    return <CompletedResultHeader run={run} runId={runId} />;
   return (
     <WorkflowRunCardView run={{ ...run, status, error }}>
       <RunHandoff runId={runId} status={status as WorkflowRunStatus} />

@@ -2736,6 +2736,8 @@
       "startPublished": "使用已发布版本发起语音通话（当前草稿不会运行）"
     },
     "workflowRun": {
+      "runAwaitingDecision": "本次运行等待 {owner} 处理「{step}」。",
+      "stepsCompleted": "已完成 {done}/{count} 步",
       "currentStep": "当前步骤 · {step}",
       "nextOwner": "下一位处理 · {owner}",
       "separator": "、",
@@ -6870,7 +6872,7 @@
       "runDuration": "持续时间",
       "runCost": "成本",
       "runBudget": "预算为 {limit} 美元",
-      "runSteps": "已完成的步骤",
+      "runSteps": "已完成",
       "runOutput": "输出",
       "runOutputPending": "当运行到达输出步骤时，将显示输出。",
       "runOutputNone": "这次运行结束时没有输出。",
@@ -7050,7 +7052,7 @@
       "runFilterAnyMode": "任何版本",
       "runFilterAnyTrigger": "任意触发",
       "runFilterAnySince": "任何时间",
-      "runStepsOf": "{count}的{done}",
+      "runStepsOf": "{done}/{count} 步",
       "runAnswerEmpty": "运行结束了，没有任何答案。",
       "runAnswerSources": "{count, plural, one {# 来源} other {# 来源}}",
       "runAnswerSource": "{file} · {collection}",
@@ -7162,7 +7164,8 @@
       "runStepFinishedLate": "运行停止后完成。",
       "runRetryOf": "重试",
       "runDebug": "在编辑器中调试",
-      "runSeeInLogs": "参见日志",
+      "runMore": "更多操作",
+      "runSeeInLogs": "查看运行日志",
       "runDebugPinned": "{count, plural, =0 {本次运行无可固定的项目} one {已固定 # 步骤的数据} other {已固定 # 步骤的数据}}",
       "settings": "设置",
       "settingsIntro": "此工作流的运行方式。这些是工作流的设置，而非版本的：每次更改后启动的运行都将采用新设置。",
@@ -12299,7 +12302,7 @@
       "files": "文件",
       "code": "代码",
       "logic": "分支",
-      "control": "流量",
+      "control": "流程控制",
       "error": "错误",
       "http": "HTTP",
       "notification": "通知",
@@ -12456,7 +12459,7 @@
     "pickerSection": {
       "start": "开始",
       "ai": "AI",
-      "flow": "流量",
+      "flow": "流程",
       "data": "数据",
       "apps": "应用程序和网络",
       "more": "更多"
@@ -12519,7 +12522,7 @@
     "family": {
       "start": "开始",
       "ai": "AI",
-      "flow": "流量",
+      "flow": "流程",
       "data": "数据",
       "apps": "应用",
       "error": "错误"
@@ -15466,6 +15469,10 @@
       "projectOwner": "项目负责人",
       "cardComplete": "交付物已全部签收",
       "awaitingOutputReview": "已提交，待签收",
+      "developmentSigned": "正式研发已签收",
+      "buildSignedTitle": "构建已签收",
+      "deviceHandoffTo": "下一步由 {owner} 接手真机测试。",
+      "deviceHandoffYours": "轮到你接手真机测试。",
       "openDeviceTesting": "进入真机测试",
       "reviewDeviceOutputs": "核对测试产出",
       "registerDeviceOutput": "登记测试产出",
@@ -15511,6 +15518,8 @@
         "chooseRun": "请选择一次运行",
         "runDetails": "打开运行详情",
         "status": "状态：{status}",
+        "signedDuringApproval": "本次审批不阻塞已签收构建的真机测试。",
+        "buildGate": "真机交接以研发构建签收为准。",
         "backToMilestone": "返回里程碑产出",
         "output": "本次运行的产出和文件",
         "noOutput": "本次运行还没有最终产出。",
@@ -18877,7 +18886,6 @@
     "chatWorkflowRetry": "重新加载工作流",
     "chatWorkflowEmpty": "这里暂时没有支持对话触发的已发布工作流。",
     "chatWorkflowClear": "切回对话",
-    "chatWorkflowNext": "输入任务，点击「运行一次」。进度和结果会显示在这段对话里。",
     "chatWorkflowRemoveFiles": "移除附件后，可以发送文字运行这个工作流。",
     "pendingTitle": "待我处理",
     "pendingEmpty": "当前没有需要你处理的项目待办。",
@@ -18889,6 +18897,7 @@
     "viewProjects": "查看项目",
     "openWorkflows": "浏览工作流",
     "runOnce": "运行一次",
+    "activeWorkflow": "本次运行 · {name}",
     "workflowInput": "填写本次运行的输入…",
     "nodeMessage": "围绕当前里程碑讨论…",
     "sendDiscussion": "发送到节点讨论",
@@ -19870,7 +19879,7 @@
         "description": "让模型从文本中提取您指定的字段作为对象。"
       },
       "ai_prompt": {
-        "name": "询问模特",
+        "name": "调用模型",
         "description": "向您的一位模型询问一些事情，并附上该步骤自己的说明。"
       },
       "ai_rewrite": {

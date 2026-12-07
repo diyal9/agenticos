@@ -136,6 +136,7 @@ export interface ComposerDraft {
 
 interface ChatInputProps {
   workflowName?: string;
+  workflowHint?: string;
   onClearWorkflow?: () => void;
   composerDraft?: ComposerDraft;
   /** Focus once the composer becomes writable on entry to the main chat. */
@@ -296,6 +297,7 @@ export function ChatInput({
   projects,
   onPickProject,
   workflowName,
+  workflowHint,
   onClearWorkflow,
 }: ChatInputProps) {
   const minimal = useMinimalComposer();
@@ -1010,17 +1012,27 @@ export function ChatInput({
         {announcement}
       </span>
       {workflowName && (
-        <div className="border-foreground/15 bg-muted mb-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-xs">
+        <div className="border-border mb-2 flex items-center justify-between gap-2 border-b pb-2 text-sm">
           <div role="status" className="min-w-0 flex-1 break-words">
             <p className="text-foreground font-semibold">
-              {tWorkbench("workflowDestination", { name: workflowName })}
+              {tWorkbench("activeWorkflow", { name: workflowName })}
             </p>
-            <p className="text-muted-foreground mt-0.5">
-              {tWorkbench(attachedFiles.length ? "chatWorkflowRemoveFiles" : "chatWorkflowNext")}
-            </p>
+            {attachedFiles.length > 0 && (
+              <p className="text-muted-foreground mt-0.5 text-xs">
+                {tWorkbench("chatWorkflowRemoveFiles")}
+              </p>
+            )}
           </div>
           {onClearWorkflow && (
-            <Button type="button" variant="ghost" size="sm" onClick={onClearWorkflow}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onClearWorkflow();
+                editorRef.current?.focus({ preventScroll: true });
+              }}
+            >
               {tWorkbench("chatWorkflowClear")}
             </Button>
           )}
@@ -1106,7 +1118,9 @@ export function ChatInput({
             offline
               ? t("reconnecting")
               : workflowName
-                ? tWorkbench("workflowInput")
+                ? workflowHint && workflowHint.length <= 120
+                  ? workflowHint
+                  : tWorkbench("workflowInput")
                 : embedded
                   ? tWorkbench("nodeMessage")
                   : t("placeholder")
@@ -1134,23 +1148,25 @@ export function ChatInput({
           multiple
           className="hidden"
         />
-        <ComposerSheet
-          onAttach={attach}
-          // The agent's engine: the browser's recogniser, or a recording sent
-          // to its provider.
-          onVoice={server ? startDictation : toggleMic}
-          onCommand={
-            slashContext
-              ? () => {
-                  setMessage("/");
-                  editorRef.current?.focus({ preventScroll: true });
-                }
-              : undefined
-          }
-          onProject={onProject}
-          phoneRows={phoneRows}
-          disabled={disabled || isUploading}
-        />
+        {!workflowName && (
+          <ComposerSheet
+            onAttach={attach}
+            // The agent's engine: the browser's recogniser, or a recording sent
+            // to its provider.
+            onVoice={server ? startDictation : toggleMic}
+            onCommand={
+              slashContext
+                ? () => {
+                    setMessage("/");
+                    editorRef.current?.focus({ preventScroll: true });
+                  }
+                : undefined
+            }
+            onProject={onProject}
+            phoneRows={phoneRows}
+            disabled={disabled || isUploading}
+          />
+        )}
         {controlsSlot ? (
           <div className="chat-input-selection flex min-w-0 items-center gap-1">{controlsSlot}</div>
         ) : null}

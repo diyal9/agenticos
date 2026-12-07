@@ -447,11 +447,17 @@ function NodeWorkspace({
     (decision) => decision.dimension === "overall" && decision.verdict === "accepted",
   )?.reviewer_name;
   const handedOff = !!signedBuild && !!device;
+  const deviceHandoffReady = Boolean(
+    signedBuild?.external_task_id &&
+    device &&
+    !complete({ ...device, deliverables: outputsForBuild(device, signedBuild) }),
+  );
   const allowStart = !handedOff || repeatExecution;
   const prioritizeNative = Boolean(nativeRunId && !focusedBuild && !playableId && !buildId);
   const nativePanel = node.key === "production" && (
     <MilestoneNativeWorkflow
       binding={nativeWorkflow}
+      buildSigned={handedOff}
       canStart={allowStart && project.can_use}
       runId={nativeRunId}
       selectRun={(id) => {
@@ -461,12 +467,13 @@ function NodeWorkspace({
     />
   );
   const nextAction =
-    signedBuild?.external_task_id &&
-    device &&
-    !complete({ ...device, deliverables: outputsForBuild(device, signedBuild) })
+    deviceHandoffReady && signedBuild && device
       ? {
           label: t("openDeviceTesting"),
-          detail: t("deviceAssignee", { owner: deviceOwner }),
+          detail:
+            deviceOwnerId === viewerId && viewerId
+              ? t("deviceHandoffYours")
+              : t("deviceHandoffTo", { owner: deviceOwner }),
           open: () => {
             locate(
               device.key,
@@ -619,11 +626,20 @@ function NodeWorkspace({
           </p>
         )}
         {nextAction &&
-          !(workTab === "execution" && requestedRunId && nativeIds?.includes(requestedRunId)) &&
+          (deviceHandoffReady ||
+            !(workTab === "execution" && requestedRunId && nativeIds?.includes(requestedRunId))) &&
           !(executable && requestedView === "discussion") && (
             <div className={styles.next}>
               <div>
-                <h4>{t("nextAction")}</h4>
+                <h4>
+                  {t(
+                    deviceHandoffReady
+                      ? nodeStatus === "accepted"
+                        ? "developmentSigned"
+                        : "buildSignedTitle"
+                      : "nextAction",
+                  )}
+                </h4>
                 <p>{nextAction.detail}</p>
               </div>
               <Button

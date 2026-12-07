@@ -7,7 +7,15 @@ import { getWorkflowRunGraph, listWorkflowRunNodes } from "@/lib/workflows/runs-
 import { isRunTerminal, type WorkflowRunStatus } from "@/lib/workflows/types";
 
 /** Read the run's frozen graph and actual step requests in both views. */
-export function RunHandoff({ runId, status }: { runId: string; status: WorkflowRunStatus }) {
+export function RunHandoff({
+  runId,
+  status,
+  projectRun = false,
+}: {
+  runId: string;
+  status: WorkflowRunStatus;
+  projectRun?: boolean;
+}) {
   const t = useTranslations("chat.workflowRun");
   const live = !isRunTerminal(status);
   const graph = useQuery({
@@ -42,6 +50,16 @@ export function RunHandoff({ runId, status }: { runId: string; status: WorkflowR
                 : step.status === "running"
                   ? t("automatic")
                   : null;
+        if (projectRun && handler && step.approval?.status === "pending") {
+          return (
+            <p key={step.id}>
+              {t("runAwaitingDecision", {
+                owner: handler,
+                step: definition.label || definition.definition_id,
+              })}
+            </p>
+          );
+        }
         return (
           <div key={step.id}>
             <p>{t("currentStep", { step: definition.label || definition.definition_id })}</p>

@@ -508,7 +508,7 @@ it.each(["", "&build=release-2"])(
       },
     ];
     render(<ProductionWorkbench project={trackingProject} />);
-    expect(screen.getByText("Device testing owner · Device reviewer")).toBeVisible();
+    expect(screen.getByText("Next up for device testing · Device reviewer")).toBeVisible();
     const navigate = vi.spyOn(history, "pushState").mockImplementation(() => undefined);
     try {
       await userEvent.click(screen.getByRole("button", { name: "Open device testing" }));

@@ -431,6 +431,7 @@ it("offers recovery when reading the run fails instead of showing a permanent sk
   await renderPage();
   expect(await screen.findByText("run unavailable")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  fireEvent.click(await screen.findByRole("button", { name: "More options" }));
   expect(await screen.findByRole("link", { name: "See in Logs" })).toBeVisible();
 });
 
@@ -442,6 +443,7 @@ it.each(["listWorkflowRunNodes", "listWorkflowRunFiles", "getWorkflowRunGraph"] 
     await renderPage();
     expect(await screen.findByText("detail unavailable")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(await screen.findByRole("button", { name: "More options" }));
     expect(await screen.findByRole("link", { name: "See in Logs" })).toBeVisible();
   },
 );
