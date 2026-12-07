@@ -11,6 +11,7 @@ export interface EmbeddedDraft {
 export const EmbeddedChatContext = createContext<{
   draft: EmbeddedDraft;
   canWrite: boolean;
+  milestoneKey?: string;
   messageActions: (messageId: string) => ReactNode;
 } | null>(null);
 

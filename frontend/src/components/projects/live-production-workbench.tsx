@@ -73,6 +73,7 @@ function locate(node: string, kind?: string, version?: string, playable?: string
   const url = new URL(window.location.href);
   if (url.searchParams.get("node") !== node) {
     url.searchParams.delete("view");
+    url.searchParams.delete("run");
     url.searchParams.delete("playable");
     url.searchParams.delete("build");
   }
@@ -257,7 +258,12 @@ function NodeWorkspace({
       ? "execution"
       : "discussion";
   const [selectedRunId, setSelectedRunId] = useState("");
-  const [nativeRunId, setNativeRunId] = useState<string | null>(null);
+  const [requestedRunId, setNativeRunId] = useUrlState("run");
+  const nativeIds = node.key === "production" ? nativeWorkflow.query.data?.run_ids : undefined;
+  const nativeRunId =
+    requestedRunId && nativeIds?.includes(requestedRunId)
+      ? requestedRunId
+      : (nativeIds?.[0] ?? null);
   const [repeatExecution, setRepeatExecution] = useState(false);
   const [showNativeResults, setShowNativeResults] = useState(false);
   const selectedRun = workbenchRuns.find((run) => run.id === (buildId ?? selectedRunId));
@@ -442,6 +448,18 @@ function NodeWorkspace({
   )?.reviewer_name;
   const handedOff = !!signedBuild && !!device;
   const allowStart = !handedOff || repeatExecution;
+  const prioritizeNative = Boolean(nativeRunId && !focusedBuild && !playableId && !buildId);
+  const nativePanel = node.key === "production" && (
+    <MilestoneNativeWorkflow
+      binding={nativeWorkflow}
+      canStart={allowStart && project.can_use}
+      runId={nativeRunId}
+      selectRun={(id) => {
+        setNativeRunId(id);
+        setShowNativeResults(Boolean(id));
+      }}
+    />
+  );
   const nextAction =
     signedBuild?.external_task_id &&
     device &&
@@ -600,22 +618,24 @@ function NodeWorkspace({
             {t("execution.buildUnavailable")}
           </p>
         )}
-        {nextAction && !(executable && requestedView === "discussion") && (
-          <div className={styles.next}>
-            <div>
-              <h4>{t("nextAction")}</h4>
-              <p>{nextAction.detail}</p>
+        {nextAction &&
+          !(workTab === "execution" && requestedRunId && nativeIds?.includes(requestedRunId)) &&
+          !(executable && requestedView === "discussion") && (
+            <div className={styles.next}>
+              <div>
+                <h4>{t("nextAction")}</h4>
+                <p>{nextAction.detail}</p>
+              </div>
+              <Button
+                size="sm"
+                className="h-auto min-h-8 whitespace-normal"
+                onClick={nextAction.open}
+              >
+                {nextAction.label}
+                <ArrowRight aria-hidden />
+              </Button>
             </div>
-            <Button
-              size="sm"
-              className="h-auto min-h-8 whitespace-normal"
-              onClick={nextAction.open}
-            >
-              {nextAction.label}
-              <ArrowRight aria-hidden />
-            </Button>
-          </div>
-        )}
+          )}
         <Tabs value={workTab} onValueChange={setWorkTab}>
           {executable && (
             <TabsList aria-label={t("activityHeading")} className="mb-3 w-full justify-start">
@@ -635,6 +655,7 @@ function NodeWorkspace({
               forceMount
               className="space-y-3 data-[state=inactive]:hidden"
             >
+              {prioritizeNative && nativePanel}
               {handedOff && !focusedBuild && project.can_use && (
                 <button
                   type="button"
@@ -684,17 +705,7 @@ function NodeWorkspace({
                       }
                 }
               />
-              {node.key === "production" && (
-                <MilestoneNativeWorkflow
-                  binding={nativeWorkflow}
-                  canStart={allowStart && project.can_use}
-                  runId={nativeRunId}
-                  selectRun={(id) => {
-                    setNativeRunId(id || null);
-                    setShowNativeResults(Boolean(id));
-                  }}
-                />
-              )}
+              {!prioritizeNative && nativePanel}
               {nativeRunId && (
                 <Button
                   size="sm"

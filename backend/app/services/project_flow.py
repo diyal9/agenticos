@@ -22,10 +22,11 @@ from app.core.exceptions import (
 from app.core.permissions import AuthContext, Perm
 from app.core.secret_kinds import ApiKeySecret
 from app.db.models.project_flow import DeliverableVersion, FlowNode, ProjectFlow
+from app.db.models.workflow_run import WorkflowRunTrigger
 from app.repositories import conversation as conversation_repo
 from app.repositories import project_flow as flow_repo
 from app.repositories import user as user_repo
-from app.schemas.conversation import ConversationCreate
+from app.schemas.conversation import ConversationCreate, MessageCreate
 from app.schemas.project_flow import (
     BuildSignoffCreate,
     DeliverableVersionCreate,
@@ -55,7 +56,7 @@ from app.services.project_execution_provider import (
     SignedPackage,
     provider_for,
 )
-from app.services.workflow_execution import WorkflowExecutionService
+from app.services.workflow_execution import WorkflowExecutionService, delivery
 from app.services.workflow_registry import WorkflowRegistryService
 
 MOBILE_GAME_TEMPLATE: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -165,12 +166,61 @@ class ProjectFlowService:
             ],
         )
 
+    async def start_discussion_workflow(
+        self, ctx: AuthContext, conversation_id: UUID, workflow_id: UUID, brief: str
+    ) -> WorkflowRunRead:
+        """Start the published production binding from a writable project discussion."""
+        if ctx.user_id is None or ctx.api_key_id is not None:
+            raise NotFoundError(message="Conversation not found", details={})
+        conversations = ConversationService(self.db)
+        conversation = await conversations.get_conversation(
+            conversation_id,
+            organization_id=ctx.organization_id,
+            user_id=ctx.user_id,
+            for_write=True,
+            turn=True,
+            include_favourite=False,
+            ctx=ctx,
+        )
+        if conversation.project_id is None:
+            raise NotFoundError(message="Project discussion not found", details={})
+        data = MilestoneWorkflowStart(brief=brief)
+        message = await conversations.add_message(
+            conversation.id,
+            MessageCreate(role="user", content=brief),
+            organization_id=ctx.organization_id,
+            user_id=ctx.user_id,
+        )
+        run = await self.start_milestone_workflow(
+            ctx,
+            conversation.project_id,
+            "production",
+            data,
+            expected_workflow_id=workflow_id,
+            conversation_id=conversation.id,
+            message_id=message.id,
+        )
+        await delivery.deliver_started(
+            self.db, run=run, conversation_id=conversation.id, organization_id=ctx.organization_id
+        )
+        return run
+
     async def start_milestone_workflow(
-        self, ctx: AuthContext, project_id: UUID, key: str, data: MilestoneWorkflowStart
+        self,
+        ctx: AuthContext,
+        project_id: UUID,
+        key: str,
+        data: MilestoneWorkflowStart,
+        *,
+        expected_workflow_id: UUID | None = None,
+        conversation_id: UUID | None = None,
+        message_id: UUID | None = None,
     ) -> WorkflowRunRead:
         project = await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_USE)
         binding = await self.milestone_workflow(ctx, project_id, key)
-        if binding is None:
+        if binding is None or (
+            expected_workflow_id is not None and binding.id != expected_workflow_id
+        ):
             raise NotFoundError(message="Milestone workflow not found", details={"node_key": key})
         reference = data.reference.strip()
         if reference:
@@ -193,6 +243,9 @@ class ProjectFlowService:
                 "reference": reference,
             },
             from_project_milestone=True,
+            triggered_by=WorkflowRunTrigger.CHAT if conversation_id else WorkflowRunTrigger.API,
+            reply_conversation_id=conversation_id,
+            source_message_id=message_id,
         )
         await flow_repo.append_execution(
             self.db,

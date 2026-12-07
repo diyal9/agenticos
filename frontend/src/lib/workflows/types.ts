@@ -659,6 +659,7 @@ export interface ReplyExpectationEdit extends ReplyExpectationInput {
 
 /** How an approval step's request was settled. Mirrors `WorkflowStepDecision`. */
 export interface WorkflowStepDecision {
+  pending_assignees?: string[];
   status: "pending" | "approved" | "rejected" | "expired" | "cancelled";
   /** When a person decided it; null while pending, and when it expired or was cancelled. */
   decided_at: string | null;

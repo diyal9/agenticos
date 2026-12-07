@@ -17,6 +17,7 @@ from app.core.permissions import AuthContext
 from app.schemas.project_flow import (
     BuildSignoffCreate,
     DeliverableVersionCreate,
+    MilestoneWorkflowStart,
     ProjectFlowRead,
     ReviewDecisionCreate,
     WebBuildReceipt,
@@ -29,6 +30,37 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         self.org_id = uuid4()
         self.ctx = AuthContext(user_id=uuid4(), organization_id=self.org_id, role="owner")
         self.service = ProjectFlowService(AsyncMock())
+
+    async def test_discussion_cannot_run_a_different_workflow_as_the_project_binding(self):
+        project = SimpleNamespace(id=uuid4())
+        self.service.projects.get = AsyncMock(return_value=project)
+        self.service.milestone_workflow = AsyncMock(return_value=SimpleNamespace(id=uuid4()))
+        with (
+            self.assertRaises(NotFoundError),
+            patch(
+                "app.services.project_flow.WorkflowExecutionService.start", new_callable=AsyncMock
+            ) as start,
+        ):
+            await self.service.start_milestone_workflow(
+                self.ctx,
+                project.id,
+                "production",
+                MilestoneWorkflowStart(brief="Review build"),
+                expected_workflow_id=uuid4(),
+                conversation_id=uuid4(),
+                message_id=uuid4(),
+            )
+        start.assert_not_awaited()
+
+    async def test_unbound_chat_cannot_launch_a_project_workflow(self):
+        with (
+            patch(
+                "app.services.project_flow.ConversationService.get_conversation",
+                new=AsyncMock(return_value=SimpleNamespace(project_id=None)),
+            ),
+            self.assertRaises(NotFoundError),
+        ):
+            await self.service.start_discussion_workflow(self.ctx, uuid4(), uuid4(), "Review")
 
     async def test_workflow_links_require_both_resources_in_this_organization(self) -> None:
         project = SimpleNamespace(id=uuid4(), name="Project")

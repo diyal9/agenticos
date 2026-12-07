@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkflowProjectBindings } from "@/hooks/use-project-flow";
+import { useProjectOfConversation } from "@/hooks/use-projects";
+import type { WorkflowProjectBinding } from "@/lib/project-flow-api";
 import { useWorkingStore } from "@/stores/working-store";
 
 import { onRemoteChange } from "@/lib/live-updates";
@@ -19,7 +22,7 @@ import {
 } from "@/hooks";
 import type { ChatTesting, SteerDraft } from "@/hooks/use-chat";
 import { AgentPicker, isChattable } from "./agent-picker";
-import { ChatWorkflowPicker } from "./chat-workflow-picker";
+import { ChatWorkflowPicker, milestoneChoiceId } from "./chat-workflow-picker";
 import { ChatApprovalSelector } from "./chat-approval-selector";
 import { useSavedChatControls } from "@/hooks/use-saved-chat-controls";
 import { ChatControls } from "./chat-controls";
@@ -559,12 +562,33 @@ export function ChatContainer({
   const { can } = usePermissions();
   const canRunWorkflowHere = !host && can(Perm.workflowsRun);
   const { workflows } = useWorkflows({ enabled: canRunWorkflowHere });
+  const projectContext = mainChat || host?.milestoneKey === "production";
+  const persistedProject = useProjectOfConversation(projectContext ? currentConversationId : null);
+  const originProject = currentConversationId ? persistedProject.data : pendingProjectId;
+  const bindings = useWorkflowProjectBindings(
+    Boolean(originProject && projectContext && !readOnly && can(Perm.workflowsRun)),
+  );
+  const milestoneBinding =
+    projectContext &&
+    (!host || host.milestoneKey === "production") &&
+    !readOnly &&
+    can(Perm.workflowsRun)
+      ? bindings.data?.find((binding) => binding.project_id === originProject)
+      : undefined;
   const selectedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
   const selectWorkflow = useAgentSelectionStore((state) => state.selectWorkflow);
   const selectedWorkflow =
-    (canRunWorkflowHere &&
-      workflows.find((workflow) => workflow.id === selectedWorkflowId && isChattable(workflow))) ||
-    null;
+    milestoneBinding && selectedWorkflowId === milestoneChoiceId(milestoneBinding)
+      ? {
+          id: milestoneBinding.workflow_id,
+          name: milestoneBinding.workflow_name,
+          milestone: "production" as const,
+        }
+      : (canRunWorkflowHere &&
+          workflows.find(
+            (workflow) => workflow.id === selectedWorkflowId && isChattable(workflow),
+          )) ||
+        null;
   const workflowChat = useWorkflowChat({
     createConversation,
     onConversationCreated: handleConversationCreated,
@@ -940,6 +964,7 @@ export function ChatContainer({
         isArchived={isArchived}
         readOnly={readOnly}
         viewOnly={viewOnly}
+        milestoneBinding={milestoneBinding}
         workflowName={selectedWorkflow?.name}
         onClearWorkflow={() => selectWorkflow(null)}
         accessState={
@@ -1014,6 +1039,7 @@ interface EnvironmentControls {
 }
 
 interface ChatUIProps {
+  milestoneBinding?: WorkflowProjectBinding;
   workflowName?: string;
   onClearWorkflow?: () => void;
   environmentControls?: EnvironmentControls;
@@ -1204,6 +1230,7 @@ function ChatUIContent({
   isArchived,
   viewOnly = false,
   workflowName,
+  milestoneBinding,
   onClearWorkflow,
   readOnly,
   accessState,
@@ -2038,7 +2065,12 @@ function ChatUIContent({
                                   {!agentFixed && (
                                     <AgentPicker allowWorkflows={!mainChat && !isEmbedded} />
                                   )}
-                                  {mainChat && !isEmbedded && <ChatWorkflowPicker />}
+                                  {((mainChat && !isEmbedded) || milestoneBinding) && (
+                                    <ChatWorkflowPicker
+                                      binding={milestoneBinding}
+                                      milestoneOnly={isEmbedded}
+                                    />
+                                  )}
                                   {!mainChat && (
                                     <ChatApprovalSelector
                                       onChange={onApprovalModeChange}

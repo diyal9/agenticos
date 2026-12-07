@@ -1,5 +1,12 @@
 "use client";
 
+import { RunHandoff } from "@/components/workflows/runs/run-handoff";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { useProjectOfConversation } from "@/hooks/use-projects";
+import { projectFlowApi } from "@/lib/project-flow-api";
+import { milestoneHref } from "@/lib/project-flow-items";
+import { qk } from "@/lib/query-keys";
+import { useConversationStore } from "@/stores";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -36,20 +43,49 @@ function LiveWorkflowRunCard({ run, runId }: { run: WorkflowRunPart; runId: stri
   const error = data?.error?.message ?? run.error;
   return (
     <WorkflowRunCardView run={{ ...run, status, error }}>
+      <RunHandoff runId={runId} status={status as WorkflowRunStatus} />
       {!isRunTerminal(status as WorkflowRunStatus) && <WorkflowRunQuestions runId={runId} />}
     </WorkflowRunCardView>
   );
 }
 
+function RunMilestoneLink({ conversationId, runId }: { conversationId: string; runId: string }) {
+  const t = useTranslations("projects.production.stages");
+  const { data: project } = useProjectOfConversation(conversationId);
+  const { data: binding } = useQuery({
+    queryKey: qk.projects.milestoneWorkflow(project ?? "", "production"),
+    queryFn: project ? () => projectFlowApi.milestoneWorkflow(project, "production") : skipToken,
+    refetchOnMount: "always",
+    enabled: Boolean(project),
+  });
+  if (!project || !binding?.run_ids.includes(runId)) return null;
+  return (
+    <Link
+      className="underline-offset-2 hover:underline"
+      href={
+        milestoneHref(project, "production") + "&view=execution&run=" + encodeURIComponent(runId)
+      }
+    >
+      {t("production")}
+    </Link>
+  );
+}
+
 function WorkflowRunCardView({ run, children }: { run: WorkflowRunPart; children?: ReactNode }) {
   const t = useTranslations("chat.workflowRun");
+  const conversationId = useConversationStore((state) => state.currentConversationId);
   return (
     <div className="bg-card flex w-full max-w-md items-start gap-3 rounded-xl border p-3">
       <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
         <Workflow aria-hidden="true" className="size-4" />
       </span>
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-muted-foreground text-xs">{t("kind")}</p>
+        <div className="text-muted-foreground flex items-center gap-2 text-xs">
+          <span>{t("kind")}</span>
+          {conversationId && run.runId && (
+            <RunMilestoneLink conversationId={conversationId} runId={run.runId} />
+          )}
+        </div>
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-sm font-medium">{run.workflowName ?? t("unnamed")}</p>
           <WorkflowRunStatusBadge status={run.status as WorkflowRunStatus} />

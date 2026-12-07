@@ -62,7 +62,7 @@ export function useWorkflowChat({
   }, []);
 
   const send = useCallback(
-    async (workflow: { id: string; name: string }, text: string) => {
+    async (workflow: { id: string; name: string; milestone?: "production" }, text: string) => {
       let conversationId = conversationApi.getState().currentConversationId;
       if (conversationId === null) {
         const { pendingProjectId } = conversationApi.getState();
@@ -137,6 +137,7 @@ export function useWorkflowChat({
           JSON.stringify({
             type: "start",
             workflow_id: workflow.id,
+            ...(workflow.milestone ? { milestone: workflow.milestone } : {}),
             conversation_id: conversationId,
             message: text,
           }),

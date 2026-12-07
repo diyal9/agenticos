@@ -829,6 +829,7 @@ class TestNodesRoute:
             "status": "rejected",
             "decided_at": decided_at.isoformat(),
             "decided_by_name": "Ola Nowak",
+            "pending_assignees": [],
         }
 
 
@@ -892,6 +893,7 @@ class TestGraphRoute:
             "status": "approved",
             "decided_at": decided_at.isoformat(),
             "decided_by_name": None,
+            "pending_assignees": [],
         }
 
     async def test_answering_with_the_graph_a_run_executes(self, owner_client: OpenClient):

@@ -29,7 +29,7 @@ socket happens to close.
 import asyncio
 import contextlib
 import logging
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import WebSocket, WebSocketDisconnect
@@ -44,6 +44,7 @@ from app.repositories import conversation as conversation_repo
 from app.repositories import member_repo
 from app.schemas.workflow_run import WorkflowRunRead
 from app.services import rate_limit
+from app.services.project_flow import ProjectFlowService
 from app.services.workflow_execution import WorkflowExecutionService, delivery, events
 from app.services.ws_auth import authenticate_socket_key, authenticate_socket_token
 
@@ -59,6 +60,7 @@ _TERMINAL = {"succeeded", "failed", "cancelled", "budget_exceeded"}
 
 class _StartFrame(BaseModel):
     workflow_id: UUID
+    milestone: Literal["production"] | None = None
     input: dict[str, Any] = Field(default_factory=dict)
     conversation_id: UUID | None = None
     message: str | None = Field(default=None, min_length=1, max_length=20_000)
@@ -129,6 +131,12 @@ class WorkflowRunSocket:
             )
         async with get_db_context() as db:
             runs = WorkflowExecutionService(db)
+            if frame.milestone is not None:
+                if frame.conversation_id is None or not frame.message:
+                    raise NotFoundError(message="Project discussion not found", details={})
+                return await ProjectFlowService(db).start_discussion_workflow(
+                    ctx, frame.conversation_id, frame.workflow_id, frame.message
+                )
             if frame.conversation_id is None:
                 return await runs.start(
                     ctx,

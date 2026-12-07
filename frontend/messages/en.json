@@ -2736,6 +2736,13 @@
       "startPublished": "Start a voice call with the published version - the call does not run this draft"
     },
     "workflowRun": {
+      "currentStep": "Current step · {step}",
+      "nextOwner": "Next · {owner}",
+      "separator": ", ",
+      "approver": "Assigned approver",
+      "operator": "Workflow operator",
+      "respondent": "Requested participant",
+      "automatic": "Workflow engine",
       "unnamed": "Workflow",
       "kind": "Workflow run",
       "viewSteps": "View its steps"
@@ -15612,6 +15619,7 @@
       "discussionTab": "Node discussion",
       "executionTab": "Workflow execution",
       "nativeWorkflow": {
+        "steps": "Execution steps",
         "brief": "Project brief and accepted inputs",
         "reference": "Existing candidate receipt (optional)",
         "start": "Start workflow",

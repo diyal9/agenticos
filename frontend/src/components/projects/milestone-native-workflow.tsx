@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { RunHandoff } from "@/components/workflows/runs/run-handoff";
+import { WorkflowRunStatusBadge, NodeRunStatusLabel } from "@/components/workflows/runs/run-status";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -36,47 +38,45 @@ export function MilestoneNativeWorkflow({
   const [reference, setReference] = useState("");
   const workflow = binding.query.data;
   if (!workflow) return null;
+  const startForm = canStart && (
+    <form
+      className="space-y-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        binding.start.mutate(
+          { brief: brief.trim(), reference },
+          {
+            onSuccess: (run) => selectRun(run.id),
+          },
+        );
+      }}
+    >
+      <label className="block text-sm">
+        {t("brief")}
+        <Textarea
+          value={brief}
+          onChange={(e) => setBrief(e.target.value)}
+          maxLength={8000}
+          required
+        />
+      </label>
+      <label className="block text-sm">
+        {t("reference")}
+        <Textarea
+          value={reference}
+          onChange={(e) => setReference(e.target.value)}
+          maxLength={24000}
+        />
+      </label>
+      <Button type="submit" size="sm" disabled={binding.start.isPending || !brief.trim()}>
+        {t("start")}
+      </Button>
+      {binding.start.error && <p role="alert">{getErrorMessage(binding.start.error, errors)}</p>}
+    </form>
+  );
   return (
     <section className="border-border space-y-3 rounded-xl border p-4">
       <h4 className="font-semibold">{workflow.name}</h4>
-      {canStart && (
-        <form
-          className="space-y-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            binding.start.mutate(
-              { brief: brief.trim(), reference },
-              {
-                onSuccess: (run) => selectRun(run.id),
-              },
-            );
-          }}
-        >
-          <label className="block text-sm">
-            {t("brief")}
-            <Textarea
-              value={brief}
-              onChange={(e) => setBrief(e.target.value)}
-              maxLength={8000}
-              required
-            />
-          </label>
-          <label className="block text-sm">
-            {t("reference")}
-            <Textarea
-              value={reference}
-              onChange={(e) => setReference(e.target.value)}
-              maxLength={24000}
-            />
-          </label>
-          <Button type="submit" size="sm" disabled={binding.start.isPending || !brief.trim()}>
-            {t("start")}
-          </Button>
-          {binding.start.error && (
-            <p role="alert">{getErrorMessage(binding.start.error, errors)}</p>
-          )}
-        </form>
-      )}
       <label className="block text-sm">
         {t("runs")}
         <select
@@ -84,15 +84,24 @@ export function MilestoneNativeWorkflow({
           value={runId ?? ""}
           onChange={(event) => selectRun(event.target.value)}
         >
-          <option value="">{t("chooseRun")}</option>
+          {!workflow.run_ids.length && <option value="">{t("chooseRun")}</option>}
           {workflow.run_ids.map((id) => (
             <option key={id} value={id}>
-              {id}
+              {id.slice(0, 8)}
             </option>
           ))}
         </select>
       </label>
       {runId && <MilestoneNativeRun runId={runId} />}
+      {canStart &&
+        (runId ? (
+          <details>
+            <summary className="text-muted-foreground cursor-pointer text-sm">{t("start")}</summary>
+            {startForm}
+          </details>
+        ) : (
+          startForm
+        ))}
     </section>
   );
 }
@@ -105,23 +114,30 @@ function MilestoneNativeRun({ runId }: { runId: string }) {
   if (!run) return null;
   return (
     <div className="space-y-2 text-sm">
-      <Link className="underline" href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>
+      <WorkflowRunStatusBadge status={run.status} />
+      <RunHandoff runId={run.id} status={run.status} />
+      <Link
+        className="text-muted-foreground text-xs underline underline-offset-2"
+        href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}
+      >
         {t("runDetails")}
       </Link>
-      <p>{t("status", { status: run.status })}</p>
       {run.error && <p role="alert">{run.error.message}</p>}
-      <ol className="space-y-1">
-        {nodes
-          .filter((node) => node.status !== "skipped")
-          .map((node) => (
-            <li key={node.id}>
-              {graph?.nodes.find((item) => item.id === node.node_instance_id)?.label ??
-                node.node_instance_id}
-              {" · "}
-              {node.status}
-            </li>
-          ))}
-      </ol>
+      <details>
+        <summary className="text-muted-foreground cursor-pointer">{t("steps")}</summary>
+        <ol className="space-y-1">
+          {nodes
+            .filter((node) => node.status !== "skipped")
+            .map((node) => (
+              <li key={node.id}>
+                {graph?.nodes.find((item) => item.id === node.node_instance_id)?.label ??
+                  node.node_instance_id}
+                {" · "}
+                <NodeRunStatusLabel status={node.status} />
+              </li>
+            ))}
+        </ol>
+      </details>
     </div>
   );
 }

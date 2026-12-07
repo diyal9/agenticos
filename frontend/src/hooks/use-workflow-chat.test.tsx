@@ -105,7 +105,15 @@ describe("useWorkflowChat", () => {
     useConversationStore.getState().setPendingProjectId("project-1");
     const createConversation = vi.fn().mockResolvedValue({ id: "project-chat" });
     const { result } = renderHook(() => useWorkflowChat({ createConversation }));
-    await act(() => result.current.send(WORKFLOW, "Check this build"));
+    await act(() =>
+      result.current.send({ ...WORKFLOW, milestone: "production" }, "Check this build"),
+    );
+    act(() => FakeSocket.opened[0]?.onopen?.());
+    expect(FakeSocket.opened[0]?.sent[0]).toMatchObject({
+      workflow_id: WORKFLOW.id,
+      conversation_id: "project-chat",
+      milestone: "production",
+    });
     expect(createConversation).toHaveBeenCalledWith("Check this build", { projectId: "project-1" });
     expect(new URL(window.location.href).searchParams.get("id")).toBe("project-chat");
   });

@@ -202,6 +202,10 @@ class WorkflowQuestionRead(BaseSchema):
 class WorkflowStepDecision(BaseSchema):
     """How a `human.approval` step's request was settled, for the run view to say so."""
 
+    pending_assignees: list[str] = Field(
+        default_factory=list,
+        description="Named approvers and groups visible to the caller while pending",
+    )
     status: WorkflowApprovalStatus
     decided_at: datetime | None = Field(
         default=None,

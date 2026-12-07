@@ -94,6 +94,7 @@ function Discussion({
           value={{
             draft,
             canWrite: canUse,
+            milestoneKey: node.key,
             messageActions: (id) => {
               // Local streaming turns acquire stable identifiers when the transcript is saved.
               if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) return null;

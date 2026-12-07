@@ -2736,6 +2736,13 @@
       "startPublished": "使用已发布版本发起语音通话（当前草稿不会运行）"
     },
     "workflowRun": {
+      "currentStep": "当前步骤 · {step}",
+      "nextOwner": "下一位处理 · {owner}",
+      "separator": "、",
+      "approver": "工作流审批人",
+      "operator": "工作流维护人",
+      "respondent": "待回复的参与者",
+      "automatic": "系统自动执行",
       "unnamed": "工作流",
       "kind": "工作流运行",
       "viewSteps": "查看执行步骤"
@@ -15496,6 +15503,7 @@
       "discussionTab": "节点讨论",
       "executionTab": "工作流执行",
       "nativeWorkflow": {
+        "steps": "执行步骤",
         "brief": "本次目标和已确认的上阶段材料",
         "reference": "已有候选回执（选填）",
         "start": "发起工作流",
