@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Game teams can import and publish the Playtest feedback workflow to group playtest observations, retain reproduction evidence, and return retest suggestions to the originating chat.
+
 - Game project discussions can launch the published development workflow. Its current step and assigned approvers follow the same run in chat and in the production milestone.
 - Chinese workflow names now receive distinct stable handles. Concurrent creations and long names retain their numeric suffixes.
 - Project chat history opens milestone discussions directly. Chat composers distinguish messages from published workflow runs, and draft tests show each run's recorded status.
