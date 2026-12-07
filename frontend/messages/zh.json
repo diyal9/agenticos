@@ -15459,6 +15459,7 @@
       "cardComplete": "交付物已全部签收",
       "awaitingOutputReview": "已提交，待签收",
       "openDeviceTesting": "进入真机测试",
+      "reviewDeviceOutputs": "核对测试产出",
       "registerDeviceOutput": "登记测试产出",
       "deviceBuildSource": "本轮真机测试的构建",
       "deviceBuildVersion": "已签收的 Web 构建 · {version}",

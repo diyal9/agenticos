@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, expect, it, vi } from "vitest";
+import { assert, beforeEach, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/stores";
 import { trackingProject } from "@/test-utils/project-tracking";
 import type {
   DeliverableVersion,
@@ -11,6 +12,7 @@ import type {
 import {
   complete,
   buildPlaytest,
+  displayBuildVersion,
   inputFields,
   nextMilestone,
   pendingSignoffs,
@@ -99,6 +101,84 @@ it("keeps H5 retests pinned to their preview and out of physical sign-off", () =
   expect(buildPlaytest(device, { ...build, id: "other" })).toBeNull();
   expect(complete(device)).toBe(false);
 });
+it("shortens only generated build labels without changing custom release names", () => {
+  expect(displayBuildVersion("Web-8f4803b49369-2d62394e")).toBe("Web-2d62394e");
+  expect(displayBuildVersion("Release-candidate-12")).toBe("Release-candidate-12");
+});
+
+it("keeps physical handoff separate from replay and opens the exact submitted evidence", async () => {
+  const build: DeliverableVersion = {
+    ...art,
+    id: "signed-build",
+    kind: "build",
+    source: "workbench",
+    external_task_id: "run-a",
+    decisions: [
+      {
+        id: "accepted",
+        dimension: "overall",
+        verdict: "accepted",
+        note: "",
+        reviewer_user_id: "dev",
+        created_at: art.created_at,
+      },
+    ],
+  };
+  const preview: DeliverableVersion = {
+    ...art,
+    id: "h5",
+    kind: "h5_preview",
+    reference_url: "https://example.com/play/",
+    input_versions: { "production/build": build.id },
+    external_task_id: "run-a",
+  };
+  upstreamNodes = [
+    {
+      ...review,
+      id: "prod",
+      key: "production",
+      required_outputs: ["build"],
+      deliverables: [build],
+    },
+  ];
+  activeNode = {
+    ...review,
+    id: "device",
+    key: "device",
+    owner_user_id: "tester",
+    required_inputs: ["production"],
+    required_outputs: ["device_report"],
+    deliverables: [preview],
+  };
+  useAuthStore.setState({
+    user: { id: "tester", email: "test@example.com", is_active: true, created_at: art.created_at },
+  });
+  buildQuery = "&build=run-a";
+  const view = render(<ProductionWorkbench project={trackingProject} />);
+  expect(screen.getAllByText("Physical device testing pending")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "Review test outputs" })).toBeNull();
+  activeNode = {
+    ...activeNode,
+    deliverables: [
+      preview,
+      { ...preview, id: "passed", kind: "h5_passed", external_task_id: "h5" },
+    ],
+  };
+  view.rerender(<ProductionWorkbench project={trackingProject} />);
+  expect(screen.getByRole("button", { name: "Register device test output" })).toBeVisible();
+  activeNode = {
+    ...activeNode,
+    deliverables: [...activeNode.deliverables, { ...preview, id: "report", kind: "device_report" }],
+  };
+  view.rerender(<ProductionWorkbench project={trackingProject} />);
+  const action = screen.getByRole("button", { name: "Review test outputs" });
+  expect(screen.queryByRole("button", { name: "Register device test output" })).toBeNull();
+  await userEvent.click(action);
+  const dest = new URL(window.location.href);
+  expect(dest.searchParams.get("version")).toBe("report");
+  expect(dest.searchParams.get("build")).toBe("run-a");
+  expect(dest.searchParams.get("item")).toBe("device_report");
+});
 it("uses the project file download for its Android build and preserves external package links", () => {
   const path = `device-builds/agenticos-${"a".repeat(32)}/${"b".repeat(64)}.apk`;
   const version = {
@@ -152,7 +232,9 @@ it("hands a signed build only to the device owner until both outputs are submitt
   expect(pendingSignoffs(nodes, "unassigned", "owner")).toEqual([]);
   const handoff = pendingSignoffs(nodes, "tester", "owner");
   expect(handoff).toHaveLength(1);
-  expect(signoffHref("project-a", device, handoff[0].item.id)).toBe(
+  const [handoffRow] = handoff;
+  assert.isDefined(handoffRow);
+  expect(signoffHref("project-a", device, handoffRow.item.id)).toBe(
     "/projects/project-a?tab=production&node=device&build=run-a",
   );
   production.deliverables = [{ ...build, decisions: [] }];
@@ -166,7 +248,7 @@ it("hands a signed build only to the device owner until both outputs are submitt
       input_versions: { "production/build": build.id },
     },
   ];
-  expect(pendingSignoffs(nodes, "tester", "owner")[0].item.id).toBe("run-a");
+  expect(pendingSignoffs(nodes, "tester", "owner")[0]?.item.id).toBe("run-a");
   device.deliverables.push({
     ...art,
     id: "report",
@@ -179,6 +261,7 @@ it("hands a signed build only to the device owner until both outputs are submitt
 });
 beforeEach(() => {
   vi.clearAllMocks();
+  useAuthStore.setState({ user: null });
   activeNode = review;
   upstreamNodes = [];
   buildQuery = "";

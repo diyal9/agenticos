@@ -32,11 +32,13 @@ import type {
 } from "@/lib/project-flow-api";
 import {
   complete,
+  displayBuildVersion,
   buildPlaytest,
   isH5Item,
   handoffFields,
   inputFields,
   nextMilestone,
+  milestoneStatusKey,
   missingOutputs,
   outputsForBuild,
   signedWorkbenchBuild,
@@ -173,19 +175,9 @@ export function LiveProductionWorkbench({
                     </span>
                     <span>
                       <strong>{t(`stages.${n.key}`)}</strong>
-                      <small>
-                        {t(
-                          status === "attention" && !n.deliverables.length
-                            ? "missingItem"
-                            : `status.${status}`,
-                        )}
+                      <small className={status === "accepted" ? "sr-only" : undefined}>
+                        {t(milestoneStatusKey(n, flow.nodes, status))}
                       </small>
-                      {n.key === "production" && workbench.data?.enabled && (
-                        <small>{t("execution.production")}</small>
-                      )}
-                      {n.key === "production" && nativeWorkflow.query.data && (
-                        <small>{nativeWorkflow.query.data.name}</small>
-                      )}
                     </span>
                   </button>
                 </li>
@@ -249,6 +241,7 @@ function NodeWorkspace({
       drafts.set(node.id, text);
     },
   }));
+  const [recordingPreview, setRecordingPreview] = useState<string | null>(null);
   const [registering, setRegistering] = useState(false);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; visit: number } | null>(null);
@@ -333,6 +326,12 @@ function NodeWorkspace({
         : node.required_outputs.includes(kind)
           ? t(`items.${kind}`)
           : kind;
+  const signedBuild =
+    node.key === "production" && !reviewingBuild && (focusedBuild || !pendingBuild)
+      ? candidates.findLast(
+          (item) => item.kind === "build" && item.source === "workbench" && signed(item),
+        )
+      : undefined;
   const picked = candidates.find((v) => v.id === selectedVersion);
   const lastVersion = candidates.at(-1);
   const kind = picked
@@ -340,7 +339,7 @@ function NodeWorkspace({
     : selectedKind &&
         (kinds.includes(selectedKind) || (deviceBuild && selectedKind === "h5_preview"))
       ? selectedKind
-      : playtest
+      : playtest || (signedBuild && !focusedBuild)
         ? ""
         : focusedBuild
           ? "build"
@@ -378,13 +377,15 @@ function NodeWorkspace({
     (key) => !flow.nodes.some((n) => n.key === key && complete(n)),
   );
   const openVersion = (v: DeliverableVersion) => {
-    locate(node.key, groupOf(v), v.id);
+    locate(node.key, groupOf(v), v.id, undefined, deviceBuild?.external_task_id ?? undefined);
     setPanel("outputs");
     setRegistering(false);
     setOutputFocus((current) => current + 1);
   };
-  const openForm = (id: string | null) => {
-    if (!node.required_outputs.includes(kind)) locate(node.key, node.required_outputs[0]);
+  const openForm = (id: string | null, outputKind?: string) => {
+    const formKind =
+      outputKind ?? (node.required_outputs.includes(kind) ? kind : node.required_outputs[0]);
+    locate(node.key, formKind, undefined, undefined, deviceBuild?.external_task_id ?? undefined);
     setSourceId(id);
     setRegistering(true);
     setPanel("outputs");
@@ -418,12 +419,17 @@ function NodeWorkspace({
     nodeStatus !== "accepted" && !isExecutionNode && !deviceBuild && !releasable && canRegister;
   const registerDeviceInWork =
     !!deviceBuild && assignedToMe && missingDeviceOutputs.length > 0 && canRegister;
-  const signedBuild =
-    node.key === "production" && !reviewingBuild && (focusedBuild || !pendingBuild)
-      ? candidates.findLast(
-          (item) => item.kind === "build" && item.source === "workbench" && signed(item),
-        )
-      : undefined;
+  const deviceWorkReady = !playtest || playtest.status === "passed";
+  const showDeviceAction =
+    deviceBuild &&
+    deviceWorkReady &&
+    recordingPreview !== playtest?.preview.id &&
+    assignedToMe &&
+    !registering &&
+    nodeStatus !== "accepted";
+  const buildSigner = deviceBuild?.decisions.find(
+    (decision) => decision.dimension === "overall" && decision.verdict === "accepted",
+  )?.reviewer_name;
   const handedOff = !!signedBuild && !!device;
   const allowStart = !handedOff || repeatExecution;
   const nextAction =
@@ -495,43 +501,40 @@ function NodeWorkspace({
         <header className={styles.stageHeader}>
           <div className={styles.stageTitle}>
             <h3>{t(`stages.${node.key}`)}</h3>
-            <Badge variant={reviewingBuild ? "secondary" : statusVariants[nodeStatus]}>
-              {reviewingBuild
-                ? t("execution.awaitingSignoff")
-                : t(
-                    nodeStatus === "attention" && !node.deliverables.length
-                      ? "missingItem"
-                      : `status.${nodeStatus}`,
-                  )}
-            </Badge>
+            {!deviceBuild && (
+              <Badge variant={reviewingBuild ? "secondary" : statusVariants[nodeStatus]}>
+                {reviewingBuild
+                  ? t("execution.awaitingSignoff")
+                  : t(
+                      nodeStatus === "attention" && !node.deliverables.length
+                        ? "missingItem"
+                        : `status.${nodeStatus}`,
+                    )}
+              </Badge>
+            )}
           </div>
-          <p>{t(`guidance.${node.key}`)}</p>
-          {assignedToMe && !deviceBuild && <p className={styles.assigned}>{t("assignedToYou")}</p>}
-        </header>
-        {deviceBuild && playtest && (
-          <DevicePlaytest
-            projectId={project.id}
-            key={playtest.preview.id}
-            playtest={playtest}
-            build={deviceBuild}
-            node={node}
-            owner={deviceOwner}
-            deviceComplete={nodeStatus === "accepted"}
-            canRecord={assignedToMe && project.can_use}
-            save={actions.addDeliverable}
-            onSelect={(id) =>
-              locate(node.key, undefined, id, undefined, deviceBuild.external_task_id ?? undefined)
-            }
-          />
-        )}
-        {deviceBuild && !playtest && (
-          <div className={styles.next}>
-            <div>
-              <h4>
-                {nodeStatus === "accepted"
-                  ? t("deviceBuildSource")
-                  : t("deviceAssignee", { owner: deviceOwner })}
-              </h4>
+          {deviceBuild ? (
+            <div className="mt-2 space-y-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span className="font-semibold">
+                  {t(nodeStatus === "accepted" ? "h5.deviceDone" : "h5.devicePending")}
+                </span>
+                <span className="text-muted-foreground">
+                  {t("deviceAssignee", { owner: deviceOwner })}
+                </span>
+              </div>
+              <details className="text-muted-foreground text-xs">
+                <summary className="w-fit max-w-full cursor-pointer rounded-sm py-1 break-words focus-visible:outline-2">
+                  {t("deviceBuildVersion", { version: displayBuildVersion(deviceBuild.version) })}
+                  {buildSigner && <> · {t("h5.signedBy", { name: buildSigner })}</>}
+                </summary>
+                <div className="mt-1 space-y-1 border-s ps-3">
+                  <span className="block break-all">
+                    {t("deviceBuildSource")} · {deviceBuild.version}
+                  </span>
+                  <CandidateReference projectId={project.id} version={deviceBuild} />
+                </div>
+              </details>
               {missingDeviceOutputs.length > 0 && (
                 <p>
                   {t("missingOutputList", {
@@ -539,30 +542,48 @@ function NodeWorkspace({
                   })}
                 </p>
               )}
-              <p>{t("deviceBuildVersion", { version: deviceBuild.version })}</p>
-              <CandidateReference projectId={project.id} version={deviceBuild} />
+              {showDeviceAction && registerDeviceInWork && (
+                <Button
+                  size="sm"
+                  className="pointer-coarse:min-h-11"
+                  onClick={() => openForm(null, missingDeviceOutputs[0])}
+                >
+                  {t("registerDeviceOutput")}
+                </Button>
+              )}
+              {showDeviceAction && !registerDeviceInWork && releasable && (
+                <Button
+                  size="sm"
+                  className="pointer-coarse:min-h-11"
+                  onClick={() => openVersion(releasable)}
+                >
+                  {t("reviewDeviceOutputs")}
+                  <ArrowRight aria-hidden />
+                </Button>
+              )}
             </div>
-            {registerDeviceInWork && !registering && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  locate(
-                    node.key,
-                    missingDeviceOutputs[0],
-                    undefined,
-                    undefined,
-                    deviceBuild.external_task_id ?? undefined,
-                  );
-                  setSourceId(null);
-                  setRegistering(true);
-                  setPanel("outputs");
-                  setOutputFocus((current) => current + 1);
-                }}
-              >
-                {t("registerDeviceOutput")}
-              </Button>
-            )}
-          </div>
+          ) : (
+            <>
+              <p>{t(`guidance.${node.key}`)}</p>
+              {assignedToMe && nodeStatus !== "accepted" && (
+                <p className={styles.assigned}>{t("assignedToYou")}</p>
+              )}
+            </>
+          )}
+        </header>
+        {deviceBuild && playtest && (
+          <DevicePlaytest
+            key={playtest.preview.id}
+            playtest={playtest}
+            node={node}
+            canRecord={assignedToMe && project.can_use}
+            recording={recordingPreview === playtest.preview.id}
+            onRecordingChange={(open) => setRecordingPreview(open ? playtest.preview.id : null)}
+            save={actions.addDeliverable}
+            onSelect={(id) =>
+              locate(node.key, undefined, id, undefined, deviceBuild.external_task_id ?? undefined)
+            }
+          />
         )}
         {node.key === "device" && buildId && !deviceBuild && (
           <p role="status" className="text-muted-foreground text-sm">
@@ -683,7 +704,7 @@ function NodeWorkspace({
             forceMount
             className="space-y-3 data-[state=inactive]:hidden"
           >
-            {!isExecutionNode && (
+            {!isExecutionNode && node.conversation_id && (
               <h4 className="text-sm font-semibold">{t("continueDiscussion")}</h4>
             )}
             {node.conversation_id ? (
@@ -697,12 +718,12 @@ function NodeWorkspace({
                 target={target}
               />
             ) : (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3 py-2.5">
-                <p className="text-muted-foreground flex-1 basis-48 text-sm">{t("firstMessage")}</p>
-                {project.can_use && (
+              project.can_use && (
+                <div className="border-t pt-2">
                   <Button
                     size="sm"
-                    variant={nextAction || deviceBuild ? "outline" : "default"}
+                    variant="ghost"
+                    className="-ms-2 px-2"
                     disabled={actions.openDiscussion.isPending}
                     onClick={() =>
                       actions.openDiscussion.mutate({
@@ -711,13 +732,14 @@ function NodeWorkspace({
                       })
                     }
                   >
+                    <MessageSquare aria-hidden />
                     {t("startNodeChat")}
                   </Button>
-                )}
-              </div>
+                </div>
+              )
             )}
             {activity.length > 0 && (
-              <details className="rounded-lg border p-3">
+              <details className="border-t py-2">
                 <summary className="cursor-pointer text-sm font-medium">
                   {t("reviewLog", { count: activity.length })}
                 </summary>
@@ -998,6 +1020,10 @@ function NodeWorkspace({
               </p>
             )}
             {canRegister &&
+              ((!playtest && !signedBuild) ||
+                registering ||
+                !!kind ||
+                (registerDeviceInWork && deviceWorkReady)) &&
               (registering ? (
                 <RegisterDelivery
                   onSelectKind={(next) =>
@@ -1034,7 +1060,7 @@ function NodeWorkspace({
                   size="sm"
                   variant="ghost"
                   className={
-                    (registerIsPrimary && !playableId) || (registerDeviceInWork && !playtest)
+                    (registerIsPrimary && !playableId) || (registerDeviceInWork && deviceWorkReady)
                       ? styles.mobileRegister
                       : undefined
                   }

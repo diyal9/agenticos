@@ -20,14 +20,14 @@
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(12rem, 0.85fr) minmax(0, 2.4fr) minmax(13rem, 1fr);
+  grid-template-columns: clamp(12rem, 18cqi, 14rem) minmax(0, 1fr) clamp(14rem, 22cqi, 17.5rem);
 }
 
 .milestones,
 .stage,
 .outputs {
   min-width: 0;
-  padding: 1rem;
+  padding: clamp(1rem, 2cqi, 1.5rem) 1rem;
 }
 
 .milestones {
@@ -312,6 +312,31 @@
   }
   .mobileRegister {
     display: inline-flex;
+  }
+}
+@container (min-width: 42rem) and (max-width: 54rem) {
+  .columns {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+  }
+  .columns > .milestones {
+    display: block;
+    grid-column: 1;
+  }
+  .columns > .stage,
+  .columns > .outputs {
+    grid-column: 2;
+    border-inline-start: 1px solid var(--color-border);
+  }
+  .columns:has(.milestones[data-mobile-active="true"]) > .stage {
+    display: block;
+  }
+  .switcher {
+    margin-inline-start: 11.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .switcher button:first-child {
+    display: none;
   }
 }
 @container (max-width: 36rem) {

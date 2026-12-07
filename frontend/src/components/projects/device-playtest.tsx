@@ -5,41 +5,35 @@ import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge, Button, Textarea } from "@/components/ui";
 import type { useProjectFlow } from "@/hooks/use-project-flow";
-import type { DeliverableVersion, FlowNode } from "@/lib/project-flow-api";
+import type { FlowNode } from "@/lib/project-flow-api";
 import { buildPlaytest } from "@/lib/project-flow-items";
-import { CandidateReference } from "./flow-delivery";
 
 type Playtest = NonNullable<ReturnType<typeof buildPlaytest>>;
 
 export function DevicePlaytest({
   playtest,
-  projectId,
-  build,
   node,
-  owner,
-  deviceComplete,
   canRecord,
+  recording,
+  onRecordingChange,
   save,
   onSelect,
 }: {
   playtest: Playtest;
-  projectId: string;
-  build: DeliverableVersion;
   node: FlowNode;
-  owner: string;
-  deviceComplete: boolean;
   canRecord: boolean;
+  recording: boolean;
+  onRecordingChange: (open: boolean) => void;
   save: ReturnType<typeof useProjectFlow>["addDeliverable"];
   onSelect: (id: string) => void;
 }) {
   const t = useTranslations("projects.production");
-  const [recording, setRecording] = useState(false);
+  const common = useTranslations("common");
   const [passed, setPassed] = useState(true);
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState(false);
-  const signer = build.decisions.find((d) => d.dimension === "overall" && d.verdict === "accepted");
   return (
-    <section aria-label={t("h5.title")} className="mb-4 space-y-3 rounded-lg border p-4">
+    <section aria-label={t("h5.title")} className="mb-4 space-y-3 border-t pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -56,20 +50,19 @@ export function DevicePlaytest({
               {t(`h5.status.${playtest.status}`)}
             </Badge>
           </div>
-          <p className="text-sm">{t("deviceBuildVersion", { version: build.version })}</p>
-          {signer?.reviewer_name && (
-            <p className="text-muted-foreground text-xs">
-              {t("h5.signedBy", { name: signer.reviewer_name })}
-            </p>
-          )}
         </div>
-        <Button asChild size="sm">
+        <Button
+          asChild
+          size="sm"
+          className="pointer-coarse:min-h-11"
+          variant={canRecord && !recording && playtest.status !== "passed" ? "default" : "outline"}
+        >
           <a
             href={playtest.url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              setRecording(canRecord);
+              onRecordingChange(canRecord);
               setSaved(false);
             }}
           >
@@ -116,7 +109,7 @@ export function DevicePlaytest({
               {
                 onSuccess: () => {
                   setNote("");
-                  setRecording(false);
+                  onRecordingChange(false);
                   setSaved(true);
                 },
               },
@@ -145,15 +138,28 @@ export function DevicePlaytest({
           <Button size="sm" type="submit" disabled={!note.trim() || save.isPending}>
             {t("h5.record")}
           </Button>
+          <Button
+            size="sm"
+            type="button"
+            variant="ghost"
+            disabled={save.isPending}
+            onClick={() => onRecordingChange(false)}
+          >
+            {common("cancel")}
+          </Button>
         </form>
       ) : (
         playtest.note && (
-          <p
-            className="text-muted-foreground line-clamp-3 text-sm whitespace-pre-wrap"
-            title={playtest.note}
+          <details
+            className="text-muted-foreground text-sm"
+            key={playtest.status}
+            open={playtest.status === "issue"}
           >
-            {playtest.note}
-          </p>
+            <summary className="w-fit cursor-pointer rounded-sm focus-visible:outline-2">
+              {t("h5.result")}
+            </summary>
+            <p className="mt-2 max-w-prose break-words whitespace-pre-wrap">{playtest.note}</p>
+          </details>
         )
       )}
       {saved && (
@@ -161,14 +167,6 @@ export function DevicePlaytest({
           {t("h5.saved")}
         </p>
       )}
-      <details className="text-muted-foreground text-xs">
-        <summary className="cursor-pointer">{t("deviceBuildSource")}</summary>
-        <CandidateReference projectId={projectId} version={build} />
-      </details>
-      <p className="text-muted-foreground border-t pt-2 text-xs">
-        {t(deviceComplete ? "h5.deviceDone" : "h5.devicePending")} ·{" "}
-        {t("deviceAssignee", { owner })}
-      </p>
     </section>
   );
 }

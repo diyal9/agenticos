@@ -21,6 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Game project handoffs now show the device owner and current action above the H5 result. Employees can follow the same signed build from their task list or the workflow canvas.
 - Game project workflows show the signed build's H5 playtest. Its device
   owner can record a browser result while physical testing stays open.
 - Device testing owners can open the same signed Web build from their home, inbox, and game project card. The development milestone names the next owner, and project cards show which outputs are still due.

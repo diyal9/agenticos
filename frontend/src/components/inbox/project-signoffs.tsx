@@ -5,7 +5,7 @@ import { ArrowRight, ClipboardCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import type { useProjectSignoffs } from "@/hooks/use-project-flow";
-import { isDeviceHandoff, signoffHref } from "@/lib/project-flow-items";
+import { displayBuildVersion, isDeviceHandoff, signoffHref } from "@/lib/project-flow-items";
 import styles from "./inbox-row.module.css";
 
 export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProjectSignoffs> }) {
@@ -55,9 +55,9 @@ export function ProjectSignoffs({ queue }: { queue: ReturnType<typeof useProject
                   </span>
                   <span className={styles.metadata}>
                     {deviceHandoff
-                      ? `${project.name} · ${item.version}`
+                      ? `${project.name} · ${displayBuildVersion(item.version)}`
                       : isBuildSignoff
-                        ? item.version
+                        ? displayBuildVersion(item.version)
                         : t("projectSignoffDetail", {
                             stage: flow(`stages.${node.key}`),
                             item: flow(

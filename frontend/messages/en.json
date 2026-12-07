@@ -15575,6 +15575,7 @@
       "cardComplete": "All outputs accepted",
       "awaitingOutputReview": "Outputs submitted, awaiting sign-off",
       "openDeviceTesting": "Open device testing",
+      "reviewDeviceOutputs": "Review test outputs",
       "registerDeviceOutput": "Register device test output",
       "deviceBuildSource": "Build used for device testing",
       "deviceBuildVersion": "Signed Web build · {version}",

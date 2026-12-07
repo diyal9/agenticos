@@ -113,25 +113,25 @@ it("uses the same action and signed run on the device owner's home and inbox", (
       item: {
         id: "run-24",
         kind: "build",
-        version: "Web-24",
+        version: "Web-123456789abc-00000024",
         created_at: "2026-12-07",
         legacy_whole_node: false,
       },
     },
   ];
-  render(<EmployeeWorkbench />);
-  expect(screen.getByRole("link", { name: "Take over device testing" })).toHaveAttribute(
-    "href",
-    "/projects/launch?tab=production&node=device&build=run-24",
-  );
-  expect(screen.getByText(/Signed Web build · Web-24/)).toBeVisible();
+  const home = render(<EmployeeWorkbench />);
+  expect(
+    screen.getByRole("link", { name: /Take over device testing.*Launch.*Web-00000024/ }),
+  ).toHaveAttribute("href", "/projects/launch?tab=production&node=device&build=run-24");
+  expect(screen.getByText(/Signed Web build · Web-00000024/)).toBeVisible();
+  home.unmount();
   render(
     <ProjectSignoffs
-      queue={{ items: signoffs.items, error: null, isLoading: false, refetch: vi.fn() }}
+      queue={{ items: signoffs.items, error: false, isLoading: false, refetch: vi.fn() }}
     />,
   );
   expect(
-    screen.getByRole("link", { name: /Take over device testing.*Launch.*Web-24/ }),
+    screen.getByRole("link", { name: /Take over device testing.*Launch.*Web-00000024/ }),
   ).toHaveAttribute("href", "/projects/launch?tab=production&node=device&build=run-24");
 });
 

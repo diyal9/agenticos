@@ -13,7 +13,9 @@ import { usePermissions } from "@/hooks";
 import { useProjectSignoffs, useRecentProjectFlows } from "@/hooks/use-project-flow";
 import { useProjects } from "@/hooks/use-projects";
 import {
+  displayBuildVersion,
   milestoneHref,
+  milestoneStatusKey,
   nextMilestone,
   isDeviceHandoff,
   signoffHref,
@@ -39,7 +41,13 @@ export function EmployeeWorkbench() {
   const projectsWithProgress = recent.map((project, index) => {
     const nodes = flows[index]?.data?.nodes ?? [];
     const node = nextMilestone(nodes);
-    return { project, node, status: node ? statusFor(node, nodes) : null };
+    const status = node ? statusFor(node, nodes) : undefined;
+    return {
+      project,
+      node,
+      status,
+      statusKey: node ? milestoneStatusKey(node, nodes, status) : null,
+    };
   });
   const pendingFlows = flows.some((flow) => flow.isPending);
   const failedFlows = flows.filter((flow) => flow.isError);
@@ -52,7 +60,7 @@ export function EmployeeWorkbench() {
     ? {
         title: first.project.name,
         detail: deviceHandoff
-          ? flowCopy("deviceBuildVersion", { version: first.item.version })
+          ? flowCopy("deviceBuildVersion", { version: displayBuildVersion(first.item.version) })
           : t("priorityVersion", {
               item: flowCopy(
                 first.item.legacy_whole_node ? "legacyItem" : `items.${first.item.kind}`,
@@ -63,10 +71,10 @@ export function EmployeeWorkbench() {
         href: signoffHref(first.project.id, first.node, first.item.id),
         label: deviceHandoff ? flowCopy("takeDeviceTesting") : t("reviewPriority"),
       }
-    : next?.node
+    : next?.node && next.statusKey
       ? {
           title: next.project.name,
-          detail: flowCopy(`status.${next.status}`),
+          detail: flowCopy(next.statusKey),
           stage: next.node.key,
           href: milestoneHref(next.project.id, next.node.key),
           label: t("resumeWorkflow"),
@@ -74,11 +82,20 @@ export function EmployeeWorkbench() {
       : null;
 
   return (
-    <section id="project-workbench" className={styles.home} aria-label={t("employeeTitle")}>
+    <section
+      id="project-workbench"
+      className={styles.home}
+      aria-labelledby="employee-workbench-title"
+      aria-describedby="employee-workbench-description"
+    >
       <header className={styles.header}>
         <div>
-          <h2 className={styles.title}>{t("employeeTitle")}</h2>
-          <p className={styles.intro}>{t("employeeIntro")}</p>
+          <h2 id="employee-workbench-title" className={styles.title}>
+            {t("employeeTitle")}
+          </h2>
+          <p id="employee-workbench-description" className="sr-only">
+            {t("employeeIntro")}
+          </p>
         </div>
         <div className={styles.shortcuts}>
           {canViewProjects && (
@@ -109,19 +126,18 @@ export function EmployeeWorkbench() {
       </header>
       {priority && (
         <div className={styles.priority}>
-          <span className={styles.priorityIcon}>
-            {first ? <ClipboardCheck aria-hidden /> : <Workflow aria-hidden />}
-          </span>
-          <div className={styles.priorityText}>
-            <p className={styles.kicker}>{t(first ? "pendingTitle" : "continueTitle")}</p>
-            <p className={styles.priorityTitle}>{priority.title}</p>
-            <p className={styles.priorityDetail}>
-              {flowCopy(`stages.${priority.stage}`)} · {priority.detail}
-            </p>
-          </div>
-          <Link href={priority.href} className={styles.priorityAction}>
-            {priority.label}
-            <ArrowRight aria-hidden />
+          <h3 className={styles.groupTitle}>{t(first ? "pendingTitle" : "continueTitle")}</h3>
+          <Link href={priority.href} className={styles.task}>
+            <span className={styles.priorityIcon}>
+              {first ? <ClipboardCheck aria-hidden /> : <Workflow aria-hidden />}
+            </span>
+            <span className={styles.rowCopy}>
+              <strong>{priority.label}</strong>
+              <small>
+                {priority.title} · {flowCopy(`stages.${priority.stage}`)} · {priority.detail}
+              </small>
+            </span>
+            <ArrowRight aria-hidden className="text-muted-foreground ms-auto size-4 shrink-0" />
           </Link>
         </div>
       )}
@@ -140,7 +156,7 @@ export function EmployeeWorkbench() {
                     <strong>{project.name}</strong>
                     <small>
                       {isDeviceHandoff(node, item.id)
-                        ? `${flowCopy("takeDeviceTesting")} · ${item.version}`
+                        ? `${flowCopy("takeDeviceTesting")} · ${displayBuildVersion(item.version)}`
                         : t("priorityVersion", {
                             item: flowCopy(
                               item.legacy_whole_node ? "legacyItem" : `items.${item.kind}`,
@@ -167,7 +183,7 @@ export function EmployeeWorkbench() {
           )}
           <section className={styles.queue}>
             <h3>{t("recentProjects")}</h3>
-            {projectsWithProgress.map(({ project, node, status }) => (
+            {projectsWithProgress.map(({ project, node, statusKey }) => (
               <Link
                 key={project.id}
                 className={styles.row}
@@ -177,9 +193,9 @@ export function EmployeeWorkbench() {
               >
                 <span className={styles.rowCopy}>
                   <strong>{project.name}</strong>
-                  {node && (
+                  {node && statusKey && (
                     <small>
-                      {flowCopy(`stages.${node.key}`)} · {flowCopy(`status.${status}`)}
+                      {flowCopy(`stages.${node.key}`)} · {flowCopy(statusKey)}
                     </small>
                   )}
                 </span>

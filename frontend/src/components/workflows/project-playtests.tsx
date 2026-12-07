@@ -7,6 +7,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useRecentProjectFlows, useWorkflowProjectBindings } from "@/hooks/use-project-flow";
 import {
   buildPlaytest,
+  displayBuildVersion,
   milestoneHref,
   signedWorkbenchBuild,
   statusFor,
@@ -60,38 +61,49 @@ export function ProjectPlaytests({
     ];
   });
   if (!rows.length) return null;
+  const projectRows = rows.map((row) => (
+    <div key={row.project_id} className="min-w-0 border-t first:border-t-0">
+      <Link
+        href={row.href}
+        className="hover:bg-muted/50 focus-visible:ring-ring flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-3 py-2 text-sm focus-visible:ring-2"
+      >
+        <Gamepad2 className="text-muted-foreground size-4 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1 basis-36">
+          <span className="font-medium break-words">{row.project_name}</span>
+          <span
+            className="text-muted-foreground ms-2 inline-block text-xs"
+            title={row.build.version}
+          >
+            {!workflowId && row.workflow_name + " · "}
+            {displayBuildVersion(row.build.version)}
+          </span>
+        </span>
+        <span className="text-muted-foreground text-xs">
+          {t(`h5.status.${row.preview.status}`)} ·{" "}
+          {t(row.deviceDone ? "h5.deviceDone" : "h5.devicePending")}
+        </span>
+        <ArrowRight className="text-muted-foreground size-4 shrink-0" aria-hidden />
+      </Link>
+      {workflowId && row.preview.note && (
+        <details className="text-muted-foreground mx-3 ms-10 mb-2 text-xs">
+          <summary className="w-fit cursor-pointer">{t("h5.result")}</summary>
+          <p className="mt-1 max-w-prose break-words whitespace-pre-wrap">{row.preview.note}</p>
+        </details>
+      )}
+    </div>
+  ));
   return (
-    <section aria-label={t("h5.workflowHeading")} className="shrink-0 space-y-1">
-      <h2 className="text-muted-foreground text-xs font-medium">{t("h5.workflowHeading")}</h2>
-      {rows.map((row) => (
-        <Link
-          key={row.project_id}
-          href={row.href}
-          className="bg-card hover:bg-muted/50 flex items-center gap-3 rounded-lg border px-3 py-2.5"
-        >
-          <Gamepad2 className="text-muted-foreground size-4 shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1">
-            <strong className="block truncate text-sm font-medium">{row.project_name}</strong>
-            <span className="text-muted-foreground block truncate text-xs">
-              {!workflowId && row.workflow_name + " · "}
-              {row.build.version}
-            </span>
-            {workflowId && row.preview.note && (
-              <span className="mt-1 block truncate text-xs" title={row.preview.note}>
-                {row.preview.note}
-              </span>
-            )}
-          </span>
-          <span className="text-right text-xs">
-            {t(`h5.status.${row.preview.status}`)}
-            <br />
-            <span className="text-muted-foreground">
-              {t(row.deviceDone ? "h5.deviceDone" : "h5.devicePending")}
-            </span>
-          </span>
-          <ArrowRight className="size-4 shrink-0" aria-hidden />
-        </Link>
-      ))}
+    <section aria-label={t("h5.workflowHeading")} className="bg-card shrink-0 rounded-lg border">
+      {rows.length > 1 ? (
+        <details>
+          <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
+            {t("h5.workflowHeading")} ({rows.length})
+          </summary>
+          <div className="max-h-48 overflow-auto border-t">{projectRows}</div>
+        </details>
+      ) : (
+        projectRows
+      )}
     </section>
   );
 }

@@ -7,6 +7,11 @@ export function milestoneHref(projectId: string, node: string, version?: string)
   return `${ROUTES.PROJECT_DETAIL(projectId)}?${params}`;
 }
 
+/** Keep human-authored labels intact; the generated Web label ends with the run suffix. */
+export function displayBuildVersion(version: string): string {
+  return version.replace(/^Web-[a-f0-9]{12}-([a-f0-9]{8})$/i, "Web-$1");
+}
+
 export function isDeviceHandoff(node: FlowNode, itemId: string) {
   return node.key === "device" && !node.deliverables.some((item) => item.id === itemId);
 }
@@ -130,6 +135,23 @@ export function statusFor(node: FlowNode, nodes: FlowNode[], buildId?: string | 
   if (Array.from(groups.values()).some((v) => v.decisions.some((d) => d.verdict === "returned")))
     return "returned";
   return "attention";
+}
+
+export function milestoneStatusKey(
+  node: FlowNode,
+  nodes: FlowNode[],
+  status = statusFor(node, nodes),
+) {
+  if (
+    status === "attention" &&
+    node.key === "device" &&
+    signedWorkbenchBuild(nodes.find((n) => n.key === "production"))
+  ) {
+    return "h5.devicePending";
+  }
+  return status === "attention" && !node.deliverables.length
+    ? "missingItem"
+    : (`status.${status}` as const);
 }
 
 export function nextMilestone(nodes: FlowNode[]) {
