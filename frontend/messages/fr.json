@@ -19530,6 +19530,10 @@
         "name": "Lever une erreur",
         "description": "Fait échouer cette branche avec une erreur que vous définissez."
       },
+      "file_checksum": {
+        "name": "Calculer la somme de contrôle d’un fichier",
+        "description": "Calcule l’empreinte SHA-256 et la taille en octets d’un fichier de cette exécution."
+      },
       "file_read": {
         "name": "Lire un fichier",
         "description": "Lit un fichier du run comme texte UTF-8, valeur JSON ou lignes CSV."
@@ -19797,6 +19801,10 @@
       "workflow_run": {
         "name": "Exécuter un workflow",
         "description": "Exécute un autre workflow comme étape, et transmet ce qu’il répond."
+      },
+      "workflow_verify_handoff": {
+        "name": "Vérifier le passage de relais entre workflows",
+        "description": "Compare un paquet de données à l’entrée enregistrée du workflow appelant ou à la sortie d’un workflow terminé appelé par la même exécution."
       },
       "code_python_actions": {
         "name": "Python avec actions",
@@ -21052,6 +21060,28 @@
           "retryable": {
             "title": "Réessayable",
             "description": "Si la politique de nouvelle tentative de l’étape peut réessayer."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Nombre maximal d’octets",
+            "description": "Taille maximale, en octets, d’un fichier que cette étape peut lire."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Type"
+          },
+          "file__file_id": {
+            "title": "ID du fichier"
+          },
+          "file__content_type": {
+            "title": "Type de contenu"
+          },
+          "file__byte_size": {
+            "title": "Taille en octets"
           }
         }
       },
@@ -22740,6 +22770,24 @@
         "input": {
           "input": {
             "title": "Entrée"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Workflow appelant",
+            "description": "Ce workflow doit avoir appelé l’exécution en cours."
+          },
+          "predecessor_workflow_id": {
+            "title": "Workflow précédent",
+            "description": "Workflow terminé qui a fourni le paquet et qui dépend de la même exécution parente. Laissez ce champ vide pour vérifier l’entrée du workflow appelant."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Paquet de données",
+            "description": "Le paquet structuré à comparer à l’historique des exécutions."
           }
         }
       },

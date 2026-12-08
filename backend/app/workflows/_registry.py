@@ -130,6 +130,7 @@ def load_builtins() -> None:
         email_send,
         error_handle,
         error_raise,
+        file_checksum,
         file_read,
         file_write,
         flow_await_reply,
@@ -181,6 +182,7 @@ def load_builtins() -> None:
         webhook_respond,
         workbench_nodes,
         workflow_run,
+        workflow_verify_handoff,
     )
 
     _builtins_loaded = True

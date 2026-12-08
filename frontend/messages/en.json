@@ -21763,6 +21763,10 @@
         "name": "Raise error",
         "description": "Fail this branch with an error you define."
       },
+      "file_checksum": {
+        "name": "Calculate a file checksum",
+        "description": "Calculate the SHA-256 digest and byte size of one of the run's files."
+      },
       "file_read": {
         "name": "Read a file",
         "description": "Read one of the run's files as UTF-8 text, a JSON value or CSV rows."
@@ -22030,6 +22034,10 @@
       "workflow_run": {
         "name": "Run a workflow",
         "description": "Run another workflow as a step, and hand on what it answers."
+      },
+      "workflow_verify_handoff": {
+        "name": "Verify a workflow handoff",
+        "description": "Verify a packet against the stored caller input or a completed sibling workflow output."
       },
       "integration_gmail_search_threads": {
         "name": "Gmail: search threads",
@@ -23304,6 +23312,28 @@
           "retryable": {
             "title": "Retryable",
             "description": "Whether the step's retry policy may try again."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Maximum bytes",
+            "description": "The largest file this step may read, in bytes."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Kind"
+          },
+          "file__file_id": {
+            "title": "File Id"
+          },
+          "file__content_type": {
+            "title": "Content Type"
+          },
+          "file__byte_size": {
+            "title": "Byte Size"
           }
         }
       },
@@ -25004,6 +25034,24 @@
         "input": {
           "input": {
             "title": "Input"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Caller workflow",
+            "description": "The workflow that must have called this run."
+          },
+          "predecessor_workflow_id": {
+            "title": "Predecessor workflow",
+            "description": "The completed sibling workflow that supplied the packet. Leave empty to check the caller input."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Packet",
+            "description": "The structured packet to compare with the stored run history."
           }
         }
       },

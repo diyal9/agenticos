@@ -21648,6 +21648,10 @@
         "name": "引发错误",
         "description": "因您定义的错误而使该分支失败。"
       },
+      "file_checksum": {
+        "name": "文件校验摘要",
+        "description": "计算本次运行可读取文件的 SHA-256 摘要和实际字节数。"
+      },
       "file_read": {
         "name": "读取文件",
         "description": "将运行中的一个文件读取为 UTF-8 文本、JSON 值或 CSV 行。"
@@ -21915,6 +21919,10 @@
       "workflow_run": {
         "name": "运行工作流",
         "description": "作为步骤运行另一个工作流，并传递其返回结果。"
+      },
+      "workflow_verify_handoff": {
+        "name": "核验工作流交接",
+        "description": "将交接包与已记录的调用方输入或同一父运行下已完成的前序工作流输出比对。"
       },
       "integration_gmail_search_threads": {
         "name": "Gmail：搜索会话",
@@ -23189,6 +23197,28 @@
           "retryable": {
             "title": "可重试",
             "description": "该步骤的重试策略是否可以重试。"
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "最大字节数",
+            "description": "此步骤可读取的最大文件大小，以字节为单位。"
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "种类"
+          },
+          "file__file_id": {
+            "title": "文件编号"
+          },
+          "file__content_type": {
+            "title": "内容类型"
+          },
+          "file__byte_size": {
+            "title": "字节大小"
           }
         }
       },
@@ -24889,6 +24919,24 @@
         "input": {
           "input": {
             "title": "输入参数"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "调用方工作流",
+            "description": "必须由此工作流调用本次运行。"
+          },
+          "predecessor_workflow_id": {
+            "title": "前序工作流",
+            "description": "提供交接包的前序工作流，须已在同一父运行下完成。留空则核对调用方输入。"
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "交接包",
+            "description": "与已记录的运行历史比对的结构化交接包。"
           }
         }
       },

@@ -197,6 +197,49 @@ async def get_run(db: AsyncSession, run_id: UUID, *, organization_id: UUID) -> W
     return result.scalar_one_or_none()
 
 
+async def handoff_parent(
+    db: AsyncSession, *, organization_id: UUID, child_id: UUID, workflow_id: UUID
+) -> WorkflowRun | None:
+    """Find the verifying run's actual caller using both server-written call links."""
+    child = aliased(WorkflowRun)
+    result = await db.execute(
+        select(WorkflowRun)
+        .select_from(child)
+        .join(NodeRun, NodeRun.id == child.parent_node_run_id)
+        .join(WorkflowRun, WorkflowRun.id == NodeRun.workflow_run_id)
+        .where(
+            child.id == child_id,
+            child.organization_id == organization_id,
+            NodeRun.organization_id == organization_id,
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.id == child.causation_run_id,
+            WorkflowRun.workflow_id == workflow_id,
+        )
+    )
+    return result.scalar_one_or_none()
+
+
+async def handoff_predecessor(
+    db: AsyncSession, *, organization_id: UUID, parent_id: UUID, workflow_id: UUID
+) -> WorkflowRun | None:
+    """Only one successful direct call to the requested workflow qualifies as a source."""
+    result = await db.execute(
+        select(WorkflowRun)
+        .join(NodeRun, NodeRun.id == WorkflowRun.parent_node_run_id)
+        .where(
+            WorkflowRun.causation_run_id == parent_id,
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.workflow_id == workflow_id,
+            WorkflowRun.status == WorkflowRunStatus.SUCCEEDED.value,
+            NodeRun.organization_id == organization_id,
+            NodeRun.workflow_run_id == parent_id,
+        )
+        .limit(2)
+    )
+    matches = result.scalars().all()
+    return matches[0] if len(matches) == 1 else None
+
+
 async def workflows_for_runs(
     db: AsyncSession, *, run_ids: set[UUID], organization_id: UUID, public_only: bool
 ) -> dict[UUID, Workflow]:

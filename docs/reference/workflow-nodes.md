@@ -1317,6 +1317,7 @@ grants nothing. A run's files are listed and downloaded from its page.
 | `http.download` | Fetches a file over HTTP, streamed, and stores it | write |
 | `http.upload` | Sends a file to an HTTP endpoint, streamed from storage | write |
 | `file.read` | Reads a file as text, a JSON value or CSV rows | read |
+| `file.checksum` | Hashes the stored bytes of an authorized `FileRef` and returns `sha256`, `byte_size` and `file_id`. Set `max_bytes` from 1 to 25,000,000 bytes (default 25,000,000). A larger file raises `FILE_TOO_LARGE`. | read |
 | `file.write` | Stores text, a JSON value or rows as a file | write |
 | `text.extract` | The text of a TXT, JSON, CSV, text PDF or DOCX file | read |
 | `convert.csv_to_json` | A CSV file as a JSON file of rows | write |
@@ -1480,6 +1481,20 @@ real.
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+Set `caller_workflow_id` to the workflow that must have called this run. The step follows the
+recorded parent in the current organization. With no `predecessor_workflow_id`, it compares the
+entire input `packet` with the caller’s stored input. With a predecessor, it requires one
+successful run of that workflow under the same parent and compares the packet with
+`structured.packet` in that run’s stored output.
+
+On a match, the step returns `packet`, `parent_run_id` and `parent_workflow_version_id`. It also
+returns `predecessor_run_id` and `predecessor_workflow_version_id` when a predecessor is
+configured. Version IDs are null for unversioned runs. A missing or wrong caller, an absent or
+ambiguous predecessor, or different packet content fails the step with
+`WORKFLOW_HANDOFF_UNVERIFIED`.
 
 ## Adding a node { #adding-a-node }
 

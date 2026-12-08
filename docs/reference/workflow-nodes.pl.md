@@ -1,5 +1,5 @@
 ---
-source_sha: "2072e15f3de9"
+source_sha: "7844a51a79d3"
 ---
 
 # Węzły workflow { #workflow-nodes }
@@ -1360,6 +1360,7 @@ znajomość id niczego nie daje. Pliki runa są wymienione i do pobrania na jego
 | `http.download` | Pobiera plik przez HTTP, strumieniowo, i go zapisuje | write |
 | `http.upload` | Wysyła plik do endpointu HTTP, strumieniowo z magazynu | write |
 | `file.read` | Czyta plik jako tekst, wartość JSON albo wiersze CSV | read |
+| `file.checksum` | Oblicza skrót SHA-256 z zapisanych bajtów pliku dostępnego dla przebiegu (`FileRef`) i zwraca `sha256`, `byte_size` oraz `file_id`. Zakres `max_bytes` wynosi od 1 do 25 000 000 bajtów (domyślnie 25 000 000). Większy plik powoduje błąd `FILE_TOO_LARGE`. | read |
 | `file.write` | Zapisuje tekst, wartość JSON albo wiersze jako plik | write |
 | `text.extract` | Tekst pliku TXT, JSON, CSV, tekstowego PDF albo DOCX | read |
 | `convert.csv_to_json` | Plik CSV jako plik JSON z wierszami | write |
@@ -1525,6 +1526,21 @@ opublikowany workflow.
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+W polu `caller_workflow_id` podaj workflow, który ma wywołać bieżący przebieg. Krok sprawdza
+zapisany przebieg nadrzędny w bieżącej organizacji. Bez `predecessor_workflow_id` porównuje cały
+pakiet wejściowy `packet` z zapisaną treścią wejścia wywołującego workflow. Po wskazaniu
+poprzednika wymaga dokładnie jednego pomyślnie zakończonego przebiegu tego workflow w ramach
+tego samego przebiegu nadrzędnego i porównuje pakiet z polem `structured.packet` zapisanego
+wyniku tego przebiegu.
+
+Gdy dane są zgodne, krok zwraca `packet`, `parent_run_id` i `parent_workflow_version_id`. Po
+wskazaniu poprzednika zwraca również `predecessor_run_id` i `predecessor_workflow_version_id`.
+Identyfikatory wersji są puste, jeśli przebieg nie ma wersji. Brak wywołującego workflow,
+niewłaściwy workflow, brak jednoznacznego poprzednika lub niezgodna treść pakietu powodują błąd
+`WORKFLOW_HANDOFF_UNVERIFIED`.
 
 ## Dodawanie węzła { #adding-a-node }
 

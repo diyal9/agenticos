@@ -20758,6 +20758,10 @@
         "name": "Fehler auslösen",
         "description": "Diesen Zweig mit einem von Ihnen definierten Fehler fehlschlagen lassen."
       },
+      "file_checksum": {
+        "name": "Dateiprüfsumme berechnen",
+        "description": "Berechnet den SHA-256-Hash und die Größe in Byte für eine Datei dieses Laufs."
+      },
       "file_read": {
         "name": "Datei lesen",
         "description": "Eine der Dateien des Runs als UTF-8-Text, JSON-Wert oder CSV-Zeilen lesen."
@@ -21025,6 +21029,10 @@
       "workflow_run": {
         "name": "Workflow ausführen",
         "description": "Einen anderen Workflow als Schritt ausführen und weitergeben, was er antwortet."
+      },
+      "workflow_verify_handoff": {
+        "name": "Workflow-Übergabe prüfen",
+        "description": "Vergleicht ein Datenpaket mit der gespeicherten Eingabe des aufrufenden Workflows oder der Ausgabe eines abgeschlossenen Geschwisterlaufs."
       },
       "integration_gmail_search_threads": {
         "name": "Gmail: Threads suchen",
@@ -22299,6 +22307,28 @@
           "retryable": {
             "title": "Wiederholbar",
             "description": "Ob die Wiederholungsrichtlinie des Schritts es erneut versuchen darf."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Maximale Byteanzahl",
+            "description": "Maximale Größe einer Datei, die dieser Schritt lesen darf, in Byte."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Art"
+          },
+          "file__file_id": {
+            "title": "Datei-ID"
+          },
+          "file__content_type": {
+            "title": "Inhaltstyp"
+          },
+          "file__byte_size": {
+            "title": "Größe in Bytes"
           }
         }
       },
@@ -23999,6 +24029,24 @@
         "input": {
           "input": {
             "title": "Eingabe"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Aufrufender Workflow",
+            "description": "Dieser Workflow muss den aktuellen Lauf aufgerufen haben."
+          },
+          "predecessor_workflow_id": {
+            "title": "Vorgänger-Workflow",
+            "description": "Der abgeschlossene Geschwisterlauf dieses Workflows hat das Datenpaket geliefert. Leer lassen, um die Eingabe des aufrufenden Workflows zu prüfen."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Datenpaket",
+            "description": "Das strukturierte Datenpaket für den Vergleich mit dem gespeicherten Laufverlauf."
           }
         }
       },

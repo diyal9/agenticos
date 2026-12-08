@@ -1,5 +1,5 @@
 ---
-source_sha: "2072e15f3de9"
+source_sha: "7844a51a79d3"
 ---
 
 # Workflow-Knoten { #workflow-nodes }
@@ -1428,6 +1428,7 @@ Herunterladen bereit.
 | `http.download` | Holt eine Datei per HTTP, gestreamt, und speichert sie | write |
 | `http.upload` | Sendet eine Datei an einen HTTP-Endpunkt, gestreamt aus dem Speicher | write |
 | `file.read` | Liest eine Datei als Text, JSON-Wert oder CSV-Zeilen | read |
+| `file.checksum` | Berechnet den SHA-256-Hash aus den gespeicherten Bytes einer für den Lauf freigegebenen `FileRef` und gibt `sha256`, `byte_size` und `file_id` zurück. `max_bytes` liegt zwischen 1 und 25.000.000 Byte (Standard 25.000.000). Größere Dateien führen zu `FILE_TOO_LARGE`. | read |
 | `file.write` | Speichert Text, einen JSON-Wert oder Zeilen als Datei | write |
 | `text.extract` | Der Text einer TXT-, JSON-, CSV-, Text-PDF- oder DOCX-Datei | read |
 | `convert.csv_to_json` | Eine CSV-Datei als JSON-Datei mit Zeilen | write |
@@ -1596,6 +1597,21 @@ Testlauf des Entwurfs ruft den veröffentlichten Workflow wirklich auf.
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+Setze `caller_workflow_id` auf den Workflow, der diesen Lauf aufgerufen haben muss. Der Schritt
+ermittelt den aufgezeichneten Elternlauf innerhalb der aktuellen Organisation. Ohne
+`predecessor_workflow_id` vergleicht er das gesamte Eingabepaket `packet` mit der gespeicherten
+Eingabe des aufrufenden Workflows. Bei angegebenem Vorgänger muss genau ein erfolgreicher Lauf
+dieses Workflows zum selben Elternlauf gehören. Verglichen wird mit `structured.packet` in der
+gespeicherten Ausgabe dieses Laufs.
+
+Bei Übereinstimmung gibt der Schritt `packet`, `parent_run_id` und `parent_workflow_version_id`
+zurück. Bei angegebenem Vorgänger kommen `predecessor_run_id` und
+`predecessor_workflow_version_id` hinzu. Bei Läufen ohne Version sind die Versions-IDs null.
+Fehlt der Aufrufer oder ist er falsch, fehlt ein eindeutiger Vorgänger oder weicht das Paket ab,
+schlägt der Schritt mit `WORKFLOW_HANDOFF_UNVERIFIED` fehl.
 
 ## Einen Knoten hinzufügen { #adding-a-node }
 

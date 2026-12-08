@@ -21679,6 +21679,10 @@
         "name": "Phát sinh lỗi",
         "description": "Làm nhánh này thất bại với một lỗi do bạn định nghĩa."
       },
+      "file_checksum": {
+        "name": "Tính mã kiểm tra của tệp",
+        "description": "Tính giá trị băm SHA-256 và kích thước theo byte của một tệp trong lần chạy này."
+      },
       "file_read": {
         "name": "Đọc tệp",
         "description": "Đọc một tệp của run dưới dạng văn bản UTF-8, giá trị JSON hoặc các dòng CSV."
@@ -21946,6 +21950,10 @@
       "workflow_run": {
         "name": "Chạy một quy trình",
         "description": "Chạy một quy trình khác như một bước, và chuyển tiếp câu trả lời của nó."
+      },
+      "workflow_verify_handoff": {
+        "name": "Xác minh bàn giao giữa các quy trình",
+        "description": "Đối chiếu gói dữ liệu với đầu vào đã lưu của quy trình gọi hoặc đầu ra của một quy trình đã hoàn tất trong cùng lượt chạy cha."
       },
       "code_python_actions": {
         "name": "Python với hành động",
@@ -23201,6 +23209,28 @@
           "retryable": {
             "title": "Có thể thử lại",
             "description": "Liệu chính sách thử lại của bước có được phép thử lại hay không."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Số byte tối đa",
+            "description": "Kích thước tối đa, tính bằng byte, của tệp mà bước này được phép đọc."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Loại"
+          },
+          "file__file_id": {
+            "title": "ID tệp"
+          },
+          "file__content_type": {
+            "title": "Kiểu nội dung"
+          },
+          "file__byte_size": {
+            "title": "Kích thước byte"
           }
         }
       },
@@ -24889,6 +24919,24 @@
         "input": {
           "input": {
             "title": "Đầu vào"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Quy trình gọi",
+            "description": "Quy trình phải là nguồn gọi lượt chạy hiện tại."
+          },
+          "predecessor_workflow_id": {
+            "title": "Quy trình trước đó",
+            "description": "Quy trình đã hoàn tất trong cùng lượt chạy cha và cung cấp gói dữ liệu. Để trống để kiểm tra đầu vào của quy trình gọi."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Gói dữ liệu",
+            "description": "Gói dữ liệu có cấu trúc cần đối chiếu với lịch sử chạy đã lưu."
           }
         }
       },

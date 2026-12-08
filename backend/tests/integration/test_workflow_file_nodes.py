@@ -6,6 +6,7 @@ lookup, stores what it makes as a file of the run, and fails with a typed code
 - never a parser's exception - on a file it cannot read.
 """
 
+import hashlib
 import io
 import itertools
 import json
@@ -192,6 +193,60 @@ def _one_step(definition_id: str, config: dict[str, Any] | None = None):
         return _chain(step, bindings=[_literal(step, "file", ref.model_dump(mode="json"))])
 
     return graph_for
+
+
+class TestFileChecksum:
+    async def test_a_binary_file_yields_the_digest_length_and_id_of_its_bytes(
+        self, engine: AsyncEngine, storage: LocalFileStorage
+    ):
+        content = bytes(range(256))
+        earlier = await seed_run(engine, _chain(_node("debug.echo"), bindings=[]))
+        ref = await _stored(
+            engine, storage, earlier.run, content, content_type="application/octet-stream"
+        )
+        # The input reference's byte count is just a declaration.
+        claimed = ref.model_copy(update={"byte_size": 1})
+        graph = _one_step("file.checksum", {"max_bytes": len(content)})(claimed)
+        current = await seed_run(engine, graph, member=(earlier.principal, earlier.org))
+        await _import(current, ref)
+        run = await drive(current)
+        assert run.status == WorkflowRunStatus.SUCCEEDED.value, run.error
+        assert run.output["structured"] == {
+            "file_id": str(ref.file_id),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "byte_size": len(content),
+        }
+
+    @pytest.mark.security
+    @pytest.mark.parametrize("same_organization", [True, False])
+    async def test_a_checksum_cannot_reveal_another_runs_file(
+        self, engine: AsyncEngine, storage: LocalFileStorage, same_organization: bool
+    ):
+        earlier = await seed_run(engine, _chain(_node("debug.echo"), bindings=[]))
+        ref = await _stored(engine, storage, earlier.run, b"private", content_type="text/plain")
+        member = (earlier.principal, earlier.org) if same_organization else await _member(engine)
+        untrusted = await seed_run(engine, _one_step("file.checksum")(ref), member=member)
+        with patch.object(storage, "load", side_effect=AssertionError("Unauthorized storage read")):
+            await drive(untrusted)
+        assert (await _error(untrusted))["code"] == files.FILE_NOT_FOUND
+
+    @pytest.mark.parametrize("larger_object", [False, True])
+    async def test_limits_apply_to_the_row_and_to_actual_storage(
+        self, engine: AsyncEngine, storage: LocalFileStorage, larger_object: bool
+    ):
+        content = b"x" if larger_object else b"xx"
+        with patch.object(storage, "load", return_value=b"xx") as read:
+            _, seeded = await _run_on(
+                engine,
+                storage,
+                _one_step("file.checksum", {"max_bytes": 1}),
+                content,
+                content_type="application/octet-stream",
+            )
+        error = await _error(seeded)
+        assert error["code"] == files.FILE_TOO_LARGE
+        assert error["details"] == {"byte_size": 2, "max_bytes": 1}
+        assert read.await_count == int(larger_object)
 
 
 class TestWritingAndReading:
@@ -721,6 +776,7 @@ class TestAStepGivenNothing:
         from app.workflows.nodes.convert_json_to_csv import _handler as json_to_csv
         from app.workflows.nodes.convert_pdf_to_png import _handler as pdf_to_png
         from app.workflows.nodes.convert_text_to_file import _handler as text_to_file
+        from app.workflows.nodes.file_checksum import _handler as file_checksum
         from app.workflows.nodes.file_read import _handler as file_read
         from app.workflows.nodes.file_write import _handler as file_write
         from app.workflows.nodes.image_transform import _handler as image_transform
@@ -731,6 +787,7 @@ class TestAStepGivenNothing:
             json_to_csv,
             pdf_to_png,
             text_to_file,
+            file_checksum,
             file_read,
             file_write,
             image_transform,

@@ -21146,6 +21146,10 @@
         "name": "Zgłoś błąd",
         "description": "Zakończ tę gałąź niepowodzeniem z błędem, który sam zdefiniujesz."
       },
+      "file_checksum": {
+        "name": "Oblicz sumę kontrolną pliku",
+        "description": "Oblicza skrót SHA-256 i rozmiar w bajtach jednego z plików tego przebiegu."
+      },
       "file_read": {
         "name": "Odczytaj plik",
         "description": "Odczytaj jeden z plików runa jako tekst UTF-8, wartość JSON lub wiersze CSV."
@@ -21413,6 +21417,10 @@
       "workflow_run": {
         "name": "Uruchom workflow",
         "description": "Uruchom inny workflow jako krok i przekaż dalej jego odpowiedź."
+      },
+      "workflow_verify_handoff": {
+        "name": "Sprawdź przekazanie danych między workflow",
+        "description": "Porównuje pakiet z zapisanymi danymi wejściowymi wywołującego workflow lub wynikiem zakończonego workflow z tego samego przebiegu nadrzędnego."
       },
       "integration_gmail_search_threads": {
         "name": "Gmail: Wyszukaj wątki",
@@ -22687,6 +22695,28 @@
           "retryable": {
             "title": "Można ponowić",
             "description": "Czy polityka ponowień kroku może spróbować ponownie."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Maksymalna liczba bajtów",
+            "description": "Maksymalny rozmiar pliku w bajtach, który może odczytać ten krok."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Rodzaj"
+          },
+          "file__file_id": {
+            "title": "Identyfikator pliku"
+          },
+          "file__content_type": {
+            "title": "Typ zawartości"
+          },
+          "file__byte_size": {
+            "title": "Rozmiar w bajtach"
           }
         }
       },
@@ -24387,6 +24417,24 @@
         "input": {
           "input": {
             "title": "Wejście"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Wywołujący workflow",
+            "description": "Ten workflow musi być źródłem wywołania bieżącego przebiegu."
+          },
+          "predecessor_workflow_id": {
+            "title": "Poprzedni workflow",
+            "description": "Zakończony workflow, który w tym samym przebiegu nadrzędnym dostarczył pakiet. Pozostaw pole puste, aby sprawdzić dane wejściowe wywołującego workflow."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Pakiet",
+            "description": "Ustrukturyzowany pakiet do porównania z zapisaną historią przebiegów."
           }
         }
       },
