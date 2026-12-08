@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Edit a workflow step in a side panel, insert a compatible step directly on a connection, and open short workflows with every step in view.
+
 - Game teams can import and publish the Playtest feedback workflow to group playtest observations, retain reproduction evidence, and return retest suggestions to the originating chat.
 
 - Game project discussions can launch the published development workflow. Its current step and assigned approvers follow the same run in chat and in the production milestone.

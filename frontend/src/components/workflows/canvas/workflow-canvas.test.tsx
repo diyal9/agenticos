@@ -222,7 +222,7 @@ describe("WorkflowCanvas", () => {
     expect(store.getState().graph).toEqual(before);
   });
 
-  it("selects a step on a click and opens it on a double click", () => {
+  it("opens quick edit on click, switches cards and expands on double click", () => {
     seedTwoActions();
     const { container } = render(<WorkflowCanvas workflow={workflow()} catalog={CATALOG} />);
     const card = container.querySelector('.react-flow__node[data-id="a"]')!;
@@ -230,6 +230,14 @@ describe("WorkflowCanvas", () => {
     fireEvent.click(card);
     expect(store.getState().editingNodeId).toBeNull();
     expect(store.getState().selection.nodeIds).toEqual(["a"]);
+
+    const panel = () => container.querySelector("[data-quick-editor]");
+    expect(panel()).not.toBeNull();
+    fireEvent.click(container.querySelector('.react-flow__node[data-id="b"]')!);
+    expect(store.getState().selection.nodeIds).toEqual(["b"]);
+    expect(panel()).not.toBeNull();
+    fireEvent.click(panel()!.querySelector('button[aria-label="Close"]')!);
+    expect(panel()).toBeNull();
 
     fireEvent.dblClick(card);
     expect(store.getState().editingNodeId).toBe("a");
@@ -243,6 +251,7 @@ describe("WorkflowCanvas", () => {
 
     fireEvent.click(container.querySelector('.react-flow__node[data-id="b"]')!);
     expect(store.getState().editingNodeId).toBe("b");
+    expect(container.querySelector("[data-quick-editor]")).toBeNull();
   });
 
   it("marks a step publishing would refuse, and nothing on a read-only version", () => {

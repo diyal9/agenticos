@@ -81,7 +81,7 @@ the same list.
 
 The app picker includes catalog MCP servers before they are connected; its generic Call an MCP tool entry is hidden, and those nobody has connected wait under **more apps to connect** at the end of their section. Connect a service in place, then choose one of its discovered tools. The connection's allowlist remains enforced.
 
-The canvas starts with colored steps and a minimap. On a phone it opens with the whole flow in view and the minimap hidden; **Canvas options** shows it again.
+On first opening a workflow with up to six steps, the canvas fits the whole flow and hides the minimap by default. Phones start with an overview for flows of any size. **Canvas options** toggles the minimap. The tab remembers manual pan and zoom for the draft. **Fit entire workflow** restores the overview.
 
 AI model steps expose instructions, temperature and reasoning effort; unset controls retain provider defaults. **Decisions** steps, answered by the Jev decision model, expose their model, question and confidence threshold. Send an email uses the platform sender, or connects Gmail or Outlook and switches to that mailbox's actual MCP tool after confirmation. Switching clears incompatible input mappings and is undoable.
 
@@ -211,8 +211,7 @@ editor always opens in edit mode. A save still under way finishes either way.
 markdown, written on a double-click or with its pencil, moved by dragging and resized
 from its corners; selected, its palette button rolls out swatches to tint it - grey,
 yellow, green, blue, purple or red - so a warning reads apart from a to-do. A note is kept in the graph, so versions, restores and copies of the
-workflow keep it, but nothing runs or checks it. Selecting a connection offers a **+**
-that puts the next step picked into its middle, wired on both sides where the ports fit.
+workflow keep it, but nothing runs or checks it. Hover over or focus a connection to reveal **+**. The picker names both ends and offers steps with compatible ports. One undo restores the original connection.
 The toolbar's **Tidy up** lines the steps in view up left to right as one undoable edit,
 the map button shows a minimap, the palette button switches the steps between colour and Simple (see [How a step is drawn](#how-a-step-is-drawn)), and the keyboard button - or **?** - lists every
 shortcut; **Tab** opens the step picker. None of them fires while you type in a field.
@@ -284,7 +283,7 @@ the [node reference](reference/workflow-nodes.md). The console names each step, 
 its settings in the reader's language; the reference, the API and an exported workflow keep
 the English names.
 
-A click selects a step; a double click opens it over the canvas. In a published version or **View only**, one click opens it. The header names the step and folds unfinished setup into one expandable summary. Open it to see what is missing; choosing a field takes you to its input. After a test or publish attempt, the summary opens with validation details.
+Click a step to edit it in the right panel. Select another step to switch. Double-click a step or choose **Open full editor** to work with its complete settings, inputs and outputs. In a published version or **View only**, one click opens it. The header names the step and folds unfinished setup into one expandable summary. Open it to see what is missing; choosing a field takes you to its input. After a test or publish attempt, the summary opens with validation details.
 
 **Connect account** in a step or the app picker opens the existing account setup above the workflow. Connect an organization account, finish setup and select it in the step. A secret selector offers **Add API key** or **New secret**, selects the stored secret automatically and keeps only its id in the draft. A trigger missing OAuth app credentials offers **Add credentials** in place; the same vault form stores them for the organization.
 

@@ -1,7 +1,13 @@
 import { getViewportForBounds } from "@xyflow/react";
 import { describe, expect, it } from "vitest";
 
-import { fitViewOptions, minZoomFor } from "./fit-view";
+import {
+  fitViewOptions,
+  isShortFlow,
+  minZoomFor,
+  rememberViewport,
+  savedViewport,
+} from "./fit-view";
 
 describe("fitViewOptions", () => {
   it.each([false, true])("fits a twenty-step flow on a phone (readOnly=%s)", (readOnly) => {
@@ -33,4 +39,16 @@ describe("fitViewOptions", () => {
     expect(minZoomFor(false)).toBeLessThanOrEqual(fitViewOptions(true, false).minZoom!);
     expect(minZoomFor(true)).toBeLessThanOrEqual(fitViewOptions(false, true).minZoom!);
   });
+});
+
+it("frames six or fewer steps and restores only a valid manual viewport", () => {
+  expect([0, 1, 4, 6, 7].map(isShortFlow)).toEqual([false, true, true, true, false]);
+  const view = { x: -40, y: 20, zoom: 0.8 };
+  rememberViewport("scope-a", view);
+  expect(savedViewport("scope-a")).toEqual(view);
+  expect(savedViewport("scope-b")).toBeNull();
+  sessionStorage.setItem("scope-a", "invalid");
+  expect(savedViewport("scope-a")).toBeNull();
+  rememberViewport("scope-a", null);
+  expect(sessionStorage.getItem("scope-a")).toBeNull();
 });

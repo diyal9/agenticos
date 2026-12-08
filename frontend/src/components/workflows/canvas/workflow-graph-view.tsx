@@ -7,6 +7,9 @@ import {
   ReactFlow,
   SelectionMode,
   useReactFlow,
+  getNodesBounds,
+  getViewportForBounds,
+  useStore,
   useStoreApi,
 } from "@xyflow/react";
 import {
@@ -35,7 +38,14 @@ import { CanvasInteractionProvider, type ConnectEndpoint } from "./canvas-contex
 import { WorkflowMinimap } from "./workflow-minimap";
 import { CanvasContextMenu } from "./canvas-context-menu";
 import { CanvasToolbar } from "./canvas-toolbar";
-import { fitViewOptions, minZoomFor } from "./fit-view";
+import { QuickStepEditor } from "../node-editor/quick-step-editor";
+import {
+  fitViewOptions,
+  isShortFlow,
+  minZoomFor,
+  savedViewport,
+  rememberViewport,
+} from "./fit-view";
 import { PanePicker, type PanePoint } from "./pane-picker";
 import {
   autoBindings,
@@ -105,7 +115,10 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
   const t = useTranslations("workflows");
   const colorMode = useResolvedTheme();
   const narrow = useNarrowScreen();
-  const fitOptions = useMemo(() => fitViewOptions(readOnly, narrow), [readOnly, narrow]);
+  const viewportReady = useStore(
+    (state) => state.width > 0 && state.height > 0 && state.panZoom !== null,
+  );
+  const [quickId, setQuickId] = useState<string | null>(null);
 
   const graph = useWorkflowEditorStore((state) => state.graph);
   const tableDrift = useWorkflowEditorStore((state) => state.tableDrift);
@@ -118,7 +131,8 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
   const clearReveal = useWorkflowEditorStore((state) => state.clearReveal);
   const insert = useInsertNode(catalog, readOnly);
 
-  const { screenToFlowPosition, fitView, getZoom, flowToScreenPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView, getZoom, flowToScreenPosition, getViewport, setViewport } =
+    useReactFlow();
   const flowStore = useStoreApi();
 
   const [connectSource, setConnectSource] = useState<ConnectEndpoint | null>(null);
@@ -138,6 +152,35 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
     () => definitionsByNode(activeGraph, catalogMap),
     [activeGraph, catalogMap],
   );
+  const short = isShortFlow(activeGraph.nodes.length);
+  const overview = narrow || short;
+  const fitOptions = useMemo(() => fitViewOptions(readOnly, overview), [readOnly, overview]);
+  const quickNode =
+    !readOnly &&
+    selection.nodeIds.length === 1 &&
+    selection.edgeIds.length === 0 &&
+    selection.nodeIds[0] === quickId
+      ? activeGraph.nodes.find((node) => node.id === quickId)
+      : undefined;
+  const quickNodeId = quickNode?.id;
+  // Make room for the inspector without changing the scale or moving a visible card.
+  useEffect(() => {
+    if (!quickNodeId || narrow) return;
+    const region = regionRef.current;
+    const card = region?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(quickNodeId)}"]`);
+    if (!region || !card) return;
+    const bounds = region.getBoundingClientRect();
+    const panelLeft =
+      region.parentElement?.querySelector("[data-quick-editor]")?.getBoundingClientRect().left ??
+      bounds.right;
+    const box = card.getBoundingClientRect();
+    const dx = Math.max(0, bounds.left + 12 - box.left) - Math.max(0, box.right - panelLeft + 12);
+    if (dx !== 0) {
+      const viewport = getViewport();
+      void setViewport({ ...viewport, x: viewport.x + dx });
+    }
+  }, [quickNodeId, narrow, getViewport, setViewport]);
+
   const selectedNodeIds = useMemo(() => new Set(selection.nodeIds), [selection.nodeIds]);
   const selectedEdgeIds = useMemo(() => new Set(selection.edgeIds), [selection.edgeIds]);
   const nodes = useMemo(() => {
@@ -168,8 +211,8 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
     return [...notes, ...steps];
   }, [activeGraph, definitions, readOnly, selectedNodeIds, scopePath, graph, flowStore]);
   const edges = useMemo(
-    () => toFlowEdges(activeGraph, definitions, selectedEdgeIds),
-    [activeGraph, definitions, selectedEdgeIds],
+    () => toFlowEdges(activeGraph, definitions, readOnly ? undefined : selectedEdgeIds, !readOnly),
+    [activeGraph, definitions, selectedEdgeIds, readOnly],
   );
 
   const isValid = useCallback(
@@ -284,13 +327,41 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
 
   // A different scope is a different drawing: frame it, or entering a loop body
   // leaves the viewport where the outer graph was and the body off-screen.
-  const scopeKey = scopePath.join("/");
+  const workflowId = useWorkflowEditorStore((state) => state.workflowId);
+  const scopeKey = JSON.stringify([workflowId, scopePath, narrow, readOnly]);
+  const viewKey = `workflow-viewport:${scopeKey}`;
+  const zoomControl = useRef(false);
+  const framedScope = useRef<string | null>(null);
   useEffect(() => {
+    if (!viewportReady || nodes.length === 0 || framedScope.current === scopeKey) return;
     const frame = requestAnimationFrame(() => {
-      void fitView(fitOptions);
+      const { width, height } = flowStore.getState();
+      const previous = !readOnly && workflowId ? savedViewport(viewKey) : null;
+      const initial =
+        previous ??
+        getViewportForBounds(
+          getNodesBounds(nodes),
+          width,
+          height,
+          fitOptions.minZoom!,
+          fitOptions.maxZoom!,
+          fitOptions.padding!,
+        );
+      void setViewport(initial);
+      framedScope.current = scopeKey;
     });
     return () => cancelAnimationFrame(frame);
-  }, [scopeKey, fitView, fitOptions]);
+  }, [
+    scopeKey,
+    viewportReady,
+    nodes,
+    flowStore,
+    fitOptions,
+    readOnly,
+    workflowId,
+    viewKey,
+    setViewport,
+  ]);
 
   const onKeyDown = useCanvasShortcuts(readOnly, cancelConnect, catalog);
 
@@ -361,7 +432,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
   const moveNodes = useWorkflowEditorStore((state) => state.moveNodes);
   // A phone has its own minimap choice, off until made: it covers a fifth of the canvas.
   const minimapShown = useWorkflowEditorStore((state) =>
-    narrow ? state.phoneMinimapShown : state.minimapShown,
+    narrow ? state.phoneMinimapShown : (state.minimapShown ?? !short),
   );
   const setSelection = useWorkflowEditorStore((state) => state.setSelection);
 
@@ -462,6 +533,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
           // leaves focus on the page and Cmd+C, Cmd+V and Cmd+Z do nothing.
           tabIndex={-1}
           aria-label={t("canvasTitle")}
+          data-inspecting={Boolean(quickNode)}
           data-workflow-region="canvas"
           data-connecting={connectSource !== null}
           onKeyDown={onKeyDown}
@@ -476,6 +548,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
             catalog={catalog}
             problems={problems}
             readOnly={readOnly}
+            short={short}
             empty={activeGraph.nodes.length === 0}
             onAdd={(definition, config) => {
               // The "+" on a connection opened the picker: the step goes into it.
@@ -508,11 +581,15 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
               onNodesChange={applyNodeChanges}
               onEdgesChange={applyEdgeChanges}
               onConnect={connect}
-              // A click selects a step, to move, copy or delete it; a double click
-              // opens its settings over the canvas. A drag never counts as either.
-              // Read-only, nothing is selected and xyflow gives a card pointer events
-              // only for a click handler, so one click opens it there.
-              onNodeClick={readOnly ? openNode : undefined}
+              onNodeClick={(event, node) => {
+                if (readOnly) return openNode(event, node);
+                if (node.type === "note" || event.shiftKey || event.metaKey || event.ctrlKey) {
+                  setQuickId(null);
+                  return;
+                }
+                setQuickId(node.id);
+              }}
+              onPaneClick={() => setQuickId(null)}
               onNodeDoubleClick={openNode}
               isValidConnection={isValid}
               nodesDraggable={!readOnly}
@@ -531,16 +608,36 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
               zoomOnScroll={false}
               zoomOnPinch
               zoomOnDoubleClick={false}
-              fitView
+              onMoveEnd={(event, view) => {
+                if ((event || zoomControl.current) && !readOnly && workflowId)
+                  rememberViewport(viewKey, view);
+                zoomControl.current = false;
+              }}
               fitViewOptions={fitOptions}
-              minZoom={minZoomFor(narrow)}
+              minZoom={minZoomFor(overview)}
               proOptions={{ hideAttribution: true }}
+              ariaLabelConfig={{ "controls.fitView.ariaLabel": t("fitWholeWorkflow") }}
               aria-label={t("canvasGraphLabel")}
             >
               <Background gap={28} size={1} />
               {/* Bottom-left, in a row with the minimap above it: the bottom-right
                   corner is the assistant's launcher on every dashboard page. */}
-              <Controls showInteractive={false} position="bottom-left" orientation="horizontal" />
+              <Controls
+                onZoomIn={() => {
+                  zoomControl.current = true;
+                }}
+                onZoomOut={() => {
+                  zoomControl.current = true;
+                }}
+                onFitView={() => {
+                  setQuickId(null);
+                  if (!readOnly && workflowId) rememberViewport(viewKey, null);
+                }}
+                fitViewOptions={fitOptions}
+                showInteractive={false}
+                position="bottom-left"
+                orientation="horizontal"
+              />
               {minimapShown && <WorkflowMinimap />}
             </ReactFlow>
           </CanvasInteractionProvider>
@@ -548,6 +645,20 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
       </ContextMenuTrigger>
       {!readOnly && menuNodeId !== null && (
         <CanvasContextMenu nodeId={menuNodeId} catalog={catalog} />
+      )}
+      {quickNode && graph && (
+        <QuickStepEditor
+          key={quickNode.id}
+          node={quickNode}
+          graph={graph}
+          catalog={catalog}
+          problems={problems}
+          onExpand={() => editNode(quickNode.id)}
+          onClose={() => {
+            setQuickId(null);
+            focusRegion();
+          }}
+        />
       )}
     </ContextMenu>
   );
