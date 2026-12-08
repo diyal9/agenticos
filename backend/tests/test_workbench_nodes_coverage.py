@@ -55,13 +55,13 @@ def workbench(monkeypatch: pytest.MonkeyPatch) -> Iterator[Workbench]:
     monkeypatch.setenv("GAME_WB_ORG", str(org))
     monkeypatch.setenv("GAME_WB_ENDPOINT", "https://workbench.invalid/")
     monkeypatch.setenv("GAME_WB_SECRET", str(uuid4()))
+    monkeypatch.setattr(nodes.context, "current", lambda: dispatch)
 
     @asynccontextmanager
     async def database() -> AsyncIterator[AsyncMock]:
         yield db
 
     with (
-        patch.object(nodes.context, "current", return_value=dispatch),
         patch.object(nodes, "get_worker_db_context", database),
         patch.object(nodes, "ProjectService", return_value=projects),
         patch.object(nodes, "OrganizationSecretService", return_value=secrets),
@@ -71,6 +71,25 @@ def workbench(monkeypatch: pytest.MonkeyPatch) -> Iterator[Workbench]:
     ):
         yield Workbench(dispatch, projects, secrets, db, project_id)
         outbound.assert_not_called()
+
+
+def test_workbench_fixture_restores_the_real_dispatch_context() -> None:
+    original = context.current
+    changes = pytest.MonkeyPatch()
+    fixture = workbench.__wrapped__(changes)
+    try:
+        rig = next(fixture)
+        changes.setattr(nodes.context, "current", lambda: rig.dispatch)
+        with pytest.raises(StopIteration):
+            next(fixture)
+        changes.undo()
+        fresh = replace(rig.dispatch, node_run_id=uuid4())
+        with context.dispatching_as(fresh):
+            assert context.current() is fresh
+    finally:
+        fixture.close()
+        changes.undo()
+        nodes.context.current = original
 
 
 @pytest.mark.security

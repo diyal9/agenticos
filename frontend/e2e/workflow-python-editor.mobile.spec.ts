@@ -26,7 +26,9 @@ async function openStep(page: Page): Promise<Locator> {
   const step = detail.draft_graph?.nodes.find((node) => node.label === PYTHON_EDITOR_STEP);
   expect(step, "the seeded script step").toBeDefined();
   await page.goto(`/workflows/${detail.id}`);
-  await page.locator(`[data-node-id="${step!.id}"]`).dblclick();
+  await page.locator(`[data-node-id="${step!.id}"] [data-slot="node-header"]`).tap();
+  const quickEdit = page.getByRole("complementary", { name: "Quick edit" });
+  await quickEdit.getByRole("button", { name: "Open full editor" }).tap();
   const dialog = page.getByRole("dialog", { name: PYTHON_EDITOR_STEP, exact: true });
   await expect(dialog.getByRole("textbox", { name: "Code", exact: true })).toHaveValue(
     PYTHON_EDITOR_CODE,

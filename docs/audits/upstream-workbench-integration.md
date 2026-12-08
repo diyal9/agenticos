@@ -74,3 +74,15 @@ and database effects use isolated fixtures. Coverage thresholds and production
 behavior remain unchanged. Combining the four original CI coverage databases
 with these focused regressions covers all 143,273 statements and 39,556 branches
 across 1,501 platform modules. Final remote CI still determines acceptance.
+
+The next remote run exposed a teardown leak in a new Workbench test fixture.
+Mixing `patch.object` and the shared pytest `monkeypatch` on `context.current`
+restored a stale mock after the fixture exited. One patch stack now owns that
+attribute, and a teardown sentinel exercises a fresh real dispatch context.
+The old fixture reproduced downstream table-trigger and model-step failures;
+the repaired fixture passed the same sequence without runtime changes.
+
+The mobile Python editor journey now taps a node, opens its quick editor and
+selects the full editor explicitly. A mouse double-click could have its second
+click intercepted by the new quick editor at phone width. The original script
+and character-placement assertions remain in the test.
