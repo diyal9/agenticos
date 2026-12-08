@@ -75,19 +75,41 @@ def fixture(owner: str, batch: str) -> dict:
             strict=True,
         )
     )
-    criterion = {
-        "id": "AC-01",
-        "given": "样本进入结算状态",
-        "when": "选择重新开始",
-        "then": "样本计数归零并显示初始状态",
-        "evidence": source,
+    clause = (
+        "演练协议 RESTART 接收 state 与 count：settled 时回到 idle 并将 count 归零（含已为零）；"
+        "idle 收到重复请求保持零，active 收到提前请求保留原状态与计数。"
+        "服务端清理计数，客户端显示状态，美术用「初始/进行/结算」区分三个状态标签。"
+    )
+
+    def state(name: str, count: int) -> dict:
+        return {"state": name, "count": count}
+
+    pairs = [
+        ("AC-01", "正常", state("settled", 3), state("idle", 0)),
+        ("AC-02", "边界", state("settled", 0), state("idle", 0)),
+        ("AC-03", "重复", state("idle", 0), state("idle", 0)),
+        ("AC-04", "拒绝提前重开", state("active", 2), state("active", 2)),
+    ]
+    traces = {
+        key: {"case": label, "before": before, "action": "RESTART", "after": after}
+        for key, label, before, after in pairs
     }
+    criteria = [
+        {
+            "id": key,
+            "given": compact(before),
+            "when": "RESTART",
+            "then": compact(after),
+            "evidence": source.partition("#")[0] + "#" + key,
+        }
+        for key, _label, before, after in pairs
+    ]
     intake = {
         "five": {k: dict(statement(v), quote=v) for k, v in zip(FIVE, five, strict=True)},
         "player": statement("流程演练操作者"),
         "hypothesis": statement("交接时可以追溯每项交付的版本与出处"),
         "pace": statement("每次演练只覆盖一次结算与重开"),
-        "acceptance": [dict(criterion, source=source)],
+        "acceptance": [dict(c, source=source) for c in criteria],
     }
     scope = {
         "choices": [
@@ -101,7 +123,15 @@ def fixture(owner: str, batch: str) -> dict:
         ],
         "loop": steps,
     }
-    body = "REHEARSAL ONLY / NON-PLAYABLE FIXTURE / " + batch
+    body = compact(
+        {
+            "kind": "non-playable rehearsal evidence",
+            "round": batch,
+            "version": version,
+            "protocol": clause,
+            "synthetic_cases": traces,
+        }
+    )
     manifest = {
         "project_id": project,
         "build_id": "rehearsal-" + batch,
@@ -136,7 +166,7 @@ def fixture(owner: str, batch: str) -> dict:
         "美术工单描述初始态与结算态",
         "服务端工单描述重开状态清理",
         "客户端工单描述重开后的显示",
-        "按 AC-01 复核计数和初态",
+        "按 AC-01 至 AC-04 核对正常、零边界、重复、提前请求。",
     ]
     prd = {
         "version": version,
@@ -144,16 +174,31 @@ def fixture(owner: str, batch: str) -> dict:
         "requirements": [
             {
                 "id": "REQ-01",
-                "text": "重开后归零并显示初始状态。",
+                "text": clause,
                 "sources": [source],
                 "teams": list(TEAMS),
-                "acceptance_ids": ["AC-01"],
+                "acceptance_ids": [c["id"] for c in criteria],
             }
         ],
-        "acceptance": [dict(criterion, covers=["REQ-01"])],
+        "acceptance": [dict(c, covers=["REQ-01"]) for c in criteria],
     }
     brief = {
         "description": objective,
+        "source_registry": {
+            source: {
+                "version": version,
+                "project_id": project,
+                "source_kind": "发起人提供的合成委托原文",
+                "requirement_id": "REQ-01",
+                "quote": clause,
+                "protocol": "RESTART",
+                "labels": {"idle": "初始", "active": "进行", "settled": "结算"},
+            },
+            **{
+                c["evidence"]: {"sample_type": "非游戏状态表的声明式验收算例", "version": version, **traces[c["id"]]}
+                for c in criteria
+            },
+        },
         "source_note": source + " 为本轮发起人提供的封闭演练资料。URL 为占位，不存在真实可玩版本或真人反馈。",
         "provided_records": {
             "intake": intake,
@@ -165,6 +210,21 @@ def fixture(owner: str, batch: str) -> dict:
                 "rationale": statement(objective),
             },
             "prd": prd,
+            "review": {
+                "kind": "独立审查用输入证据，不含校审结论",
+                "version": version,
+                "original_requirement": {"id": "REQ-01", "text": clause, "source": source},
+                "test_protocol": "对照本轮输入所附的四行 before/action/after 数据和签版文件，独立判断条款可观测性与双向覆盖。本轮没有真实游戏运行。",
+                "acceptance_source_refs": [c["evidence"] for c in criteria],
+                "fixture_file_sha256": manifest["artifact_sha256"],
+                "fixture_bytes_text": body,
+            },
+            "orders": {
+                "current_task": "签版后的拆单前置核对：核对版本、真实签版、三方接收人、条款和AC-01至AC-04。工单与真人独立回执分别由后续步骤产生，本步骤没有回执。",
+                "handoff_recipients": dict.fromkeys(TEAMS, owner),
+                "version": version,
+                "delegation": "单一owner仅作流程演练。",
+            },
         },
     }
     return {

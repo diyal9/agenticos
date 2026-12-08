@@ -201,7 +201,9 @@ def prompt_for(packet, action, args):
             raise ValueError("Review must identify the exact exported PRD file")
         context["document_checksum"] = actual
         context["preview_text"] = preview
-        # The preview already contains the entire PRD. Avoid a second full copy.
+        # The reviewer compares the frozen structured original with the exact exported bytes.
+        context["authored_prd"] = {"agent": records["prd"]["agent"], "draft": records["prd"]["data"]}
+
         sources = [k for k in ("intake", "scope", "play", "pack", "prd_entry") if k in records]
         context["predecessors"] = {k: records[k]["data"] for k in sources}
         context["hashes"] = {k: packet["hashes"][k] for k in sources}
@@ -228,7 +230,15 @@ def prompt_for(packet, action, args):
             "发现不一致或缺项时如实返回 blockers。"
         )
     if action == "review":
-        instructions += "独立检查每条需求与验收项的双向关系及可观察性。仅在实际通过时填写 verdict=pass。"
+        instructions += (
+            "独立校审的输入已经分栏。authored_prd.draft 是作者交来的冻结原稿，agent 字段是服务器记录的作者及真实运行号。"
+            "document_checksum 标明本次实际待签文件 ID、字节数和 SHA-256，preview_text 是它的完整正文；互相对照条款原文。"
+            "从 brief、provided_record 和 predecessors 查找来源原文与证据，逐项复算或推演，区分实测、合成算例、没有证据。"
+            "draft_template 中空白 checks 是留给你填写的输出格式，空值不构成输入缺件。"
+            "按 authored_prd.draft.requirements 每条生成一项 checks，填写相应 acceptance_ids、可定位 source 和独立 verdict。"
+            "subject_sha256 填 document_checksum.sha256；仅在实际核对通过时写 pass，发现问题照实写 blockers。"
+            "平台会在本次调用结束时校验你的实际运行号与作者不同；无需制作人提供尚在执行的校审运行号。"
+        )
     prompt = instructions + "\n" + dump(context)
     if len(prompt) > 32000:
         raise ValueError("Role prompt exceeds 32000 characters; shorten the source excerpts and keep their references")
