@@ -387,7 +387,7 @@ describe("a node card", () => {
     for (const port of ports) expect(port.style.top).toBe(`${PORT_Y}px`);
   });
 
-  it("keeps a wired output and its + level with the name, beside a quick log too", () => {
+  it("keeps the wired output on the log strip and its branch button inside the card", () => {
     seed(
       [
         instance("a", "data.map", { quick_log: { message: "m", outputs: null } }),
@@ -413,7 +413,8 @@ describe("a node card", () => {
     expect(output?.style.top).toBe(`${PORT_Y}px`);
     expect(output?.style.right).toBe("-21px");
     const add = card.querySelector('button[aria-label^="Add a step or a branch after"]');
-    expect(add?.closest<HTMLElement>("[style]")?.style.top).toBe(`${PORT_Y}px`);
+    expect(card.querySelector('[data-slot="node-body"]')).toContainElement(add as HTMLElement);
+    expect(add?.parentElement).not.toHaveClass("absolute");
   });
 
   it("starts a connection without selecting the step it starts from", () => {

@@ -492,15 +492,14 @@ function WorkflowCard({
       { edgeId: edge.id, name: targetName },
     ]);
   }
-  // `beyondStrip`: placed against the card itself, so past a docked quick-log strip.
-  const quickAdd = (port: Port, beyondStrip = false) =>
+  // Keep a wired port's branch control inside the card so a short wire can receive hover and clicks.
+  const quickAdd = (port: Port) =>
     !readOnly &&
     !connecting && (
       <span
-        className={cn(
-          "absolute top-1/2 -translate-y-1/2",
-          beyondStrip ? "-right-[53px]" : "-right-8",
-        )}
+        className={
+          nextByPort.has(port.id) ? "inline-flex" : "absolute top-1/2 -right-8 -translate-y-1/2"
+        }
       >
         <QuickAdd
           catalog={catalog}
@@ -741,7 +740,12 @@ function WorkflowCard({
                   <WarningBadge warnings={warnings} onOpen={() => editNode(instance.id)} />
                 )}
                 {!labelledOutputs &&
-                  outputs.map((port) => <span key={port.id}>{connectButton(port)}</span>)}
+                  outputs.map((port) => (
+                    <span key={port.id} className="inline-flex items-center gap-1">
+                      {connectButton(port)}
+                      {!addsStep && quickAdd(port)}
+                    </span>
+                  ))}
               </span>
             </div>
             {(summary !== null || pin !== null) && (
@@ -943,12 +947,6 @@ function WorkflowCard({
       {!labelledOutputs &&
         outputs.map((port) => (
           <span key={port.id}>
-            {!addsStep && (
-              // A line across the card at the handle's height, so the "+" sits level with it.
-              <span className="absolute inset-x-0 h-0" style={{ top: PORT_Y }}>
-                {quickAdd(port, logged !== null)}
-              </span>
-            )}
             <Handle
               id={port.id}
               type="source"
