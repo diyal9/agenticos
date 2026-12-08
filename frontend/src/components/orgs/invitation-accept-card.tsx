@@ -64,15 +64,15 @@ export function InvitationAcceptCard({
   /** Replaces navigation after the accepted organization becomes active. */
   onAccepted?: (organizationId: string) => void;
   /**
-   * Accept on arrival. For the staged landing: the visitor followed the link and
-   * signed in or up after a page naming the organization, which is the confirmation.
-   * A person who was already signed in is asked instead - a link handed to them must
-   * not join them to an organization on its own.
+   * Accept an organization-only invitation on arrival after the visitor followed
+   * its link and signed in or up. Project invitations require explicit confirmation
+   * of the project and grant. A person already signed in is also asked first.
    */
   automatic?: boolean;
 }) {
   const t = useTranslations("pages.invitations");
   const invitations = useTranslations("invitations");
+  const project = useTranslations("invitations.project");
   const nav = useTranslations("nav");
   const orgs = useTranslations("pages.orgs");
   const router = useRouter();
@@ -177,13 +177,20 @@ export function InvitationAcceptCard({
               align: "right",
               className: "w-0 pe-5 @max-md/table:w-full @max-md/table:px-5",
               cell: () => (
-                <Button
-                  onClick={handleAccept}
-                  disabled={status.phase === "loading"}
-                  className="@max-md/table:w-full"
-                >
-                  {acceptLabel}
-                </Button>
+                <div className="flex flex-wrap gap-2 @max-md/table:w-full">
+                  <Button
+                    onClick={handleAccept}
+                    disabled={status.phase === "loading"}
+                    className="@max-md/table:flex-1"
+                  >
+                    {acceptLabel}
+                  </Button>
+                  {invitation?.project_id && (
+                    <Button variant="outline" onClick={() => router.push(ROUTES.PROJECTS)}>
+                      {project("notNow")}
+                    </Button>
+                  )}
+                </div>
               ),
             },
           ]}
@@ -249,6 +256,11 @@ export function InvitationAcceptCard({
           >
             {acceptLabel}
           </Button>
+          {invitation?.project_id && (
+            <Button variant="outline" onClick={() => router.push(ROUTES.PROJECTS)}>
+              {project("notNow")}
+            </Button>
+          )}
         </>
       )}
     </InvitationFrame>

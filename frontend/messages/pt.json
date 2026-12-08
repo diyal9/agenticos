@@ -4549,7 +4549,9 @@
       "title": "Entrar em {organization}",
       "signUp": "Você foi convidado como {role}. Crie sua conta e você já entra no workspace.",
       "signIn": "Você foi convidado como {role}. Faça login e você já entra no workspace.",
-      "joining": "Entrando em {organization}…"
+      "joining": "Entrando em {organization}…",
+      "projectSignIn": "Foi convidado como {role}. Inicie sessão para rever o projeto e decidir se pretende aderir.",
+      "projectSignUp": "Foi convidado como {role}. Crie uma conta para rever o projeto e decidir se pretende aderir."
     },
     "failure": {
       "wrongAccountTitle": "Este convite é para outra conta",
@@ -4581,7 +4583,11 @@
       "read": "Pode visualizar",
       "use": "Pode utilizar",
       "edit": "Pode editar",
-      "unknownGrant": "Acesso por confirmar"
+      "unknownGrant": "Acesso por confirmar",
+      "notNow": "Agora não",
+      "previewLoading": "A carregar os detalhes do convite…",
+      "previewFailed": "Não foi possível carregar os detalhes do convite. Tente novamente antes de aceitar.",
+      "tryAgain": "Tentar novamente"
     }
   },
   "kb": {

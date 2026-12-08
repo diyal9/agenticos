@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { invitationFlowFrom } from "@/lib/invitation-links";
 import { previewStagedInvitation } from "@/lib/invitation-staging";
@@ -21,16 +21,20 @@ export const STAGED_INVITATION_KEEPALIVE_MS = 10 * 60 * 1000;
  * time over the sign-up form still has the invitation when they submit; the window
  * used to run from the staging, and a slow sign-up arrived to a lapsed handle.
  */
-export function useStagedInvitation(returnTo: string | null) {
+export function useStagedInvitationQuery(returnTo: string | null) {
   const flow = invitationFlowFrom(returnTo);
   const query = useQuery({
     queryKey: qk.invitations.staged(flow ?? ""),
-    queryFn: () => previewStagedInvitation(flow as string),
-    enabled: flow !== null,
+    queryFn: flow ? () => previewStagedInvitation(flow) : skipToken,
     staleTime: Infinity,
     refetchInterval: STAGED_INVITATION_KEEPALIVE_MS,
     refetchIntervalInBackground: true,
     retry: false,
   });
-  return flow === null ? undefined : (query.data ?? undefined);
+  return query;
+}
+
+export function useStagedInvitation(returnTo: string | null) {
+  const query = useStagedInvitationQuery(returnTo);
+  return query.data ?? undefined;
 }

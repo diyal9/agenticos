@@ -4510,7 +4510,9 @@
       "title": "Tham gia {organization}",
       "signUp": "Bạn được mời với vai trò {role}. Hãy tạo tài khoản và bạn sẽ vào workspace ngay.",
       "signIn": "Bạn được mời với vai trò {role}. Hãy đăng nhập và bạn sẽ vào workspace ngay.",
-      "joining": "Đang tham gia {organization}…"
+      "joining": "Đang tham gia {organization}…",
+      "projectSignIn": "Bạn được mời với vai trò {role}. Đăng nhập để xem dự án và quyết định có tham gia hay không.",
+      "projectSignUp": "Bạn được mời với vai trò {role}. Tạo tài khoản để xem dự án và quyết định có tham gia hay không."
     },
     "failure": {
       "wrongAccountTitle": "Lời mời này dành cho một tài khoản khác",
@@ -4542,7 +4544,11 @@
       "read": "Có thể xem",
       "use": "Có thể sử dụng",
       "edit": "Có thể chỉnh sửa",
-      "unknownGrant": "Quyền truy cập đang chờ xác nhận"
+      "unknownGrant": "Quyền truy cập đang chờ xác nhận",
+      "notNow": "Để sau",
+      "previewLoading": "Đang tải thông tin lời mời…",
+      "previewFailed": "Không thể tải thông tin lời mời. Hãy thử lại trước khi chấp nhận.",
+      "tryAgain": "Thử lại"
     }
   },
   "kb": {

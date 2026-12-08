@@ -4549,7 +4549,9 @@
       "title": "加入 {organization}",
       "signUp": "您被邀请以 {role} 身份加入。创建账户后，您将立即进入工作区。",
       "signIn": "您被邀请以 {role} 身份加入。登录后，您将立即进入工作区。",
-      "joining": "正在加入 {organization}…"
+      "joining": "正在加入 {organization}…",
+      "projectSignIn": "您受邀担任{role}。登录后请核对项目与权限，再决定是否加入。",
+      "projectSignUp": "您受邀担任{role}。注册后请核对项目与权限，再决定是否加入。"
     },
     "failure": {
       "wrongAccountTitle": "该邀请适用于其他账号",
@@ -4581,7 +4583,11 @@
       "read": "可查看",
       "use": "可使用",
       "edit": "可编辑",
-      "unknownGrant": "权限待确认"
+      "unknownGrant": "权限待确认",
+      "notNow": "暂不接受",
+      "previewLoading": "正在加载邀请详情…",
+      "previewFailed": "无法加载邀请详情。请重试并核对后再接受。",
+      "tryAgain": "重试"
     }
   },
   "kb": {

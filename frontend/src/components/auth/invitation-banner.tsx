@@ -3,6 +3,7 @@
 import { Building2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ProjectInvitationOffer } from "@/components/orgs/project-invitation-offer";
 import type { StagedInvitationPreview } from "@/types";
 
 /**
@@ -35,7 +36,23 @@ export function InvitationBanner({
         <p className="text-foreground text-sm font-medium">
           {t("staged.title", { organization: invitation.organization_name })}
         </p>
-        <p className="text-foreground/65 text-xs leading-5">{t(`staged.${action}`, { role })}</p>
+        <p className="text-foreground/65 text-xs leading-5">
+          {t(
+            invitation.project_id
+              ? `staged.project${action === "signIn" ? "SignIn" : "SignUp"}`
+              : `staged.${action}`,
+            { role },
+          )}
+        </p>
+        {invitation.project_id && (
+          <p className="text-foreground/80 text-xs leading-5">
+            <ProjectInvitationOffer
+              projectId={invitation.project_id}
+              projectName={invitation.project_name}
+              grant={invitation.grant}
+            />
+          </p>
+        )}
       </div>
     </section>
   );

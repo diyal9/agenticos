@@ -4549,7 +4549,9 @@
       "title": "Lid worden van {organization}",
       "signUp": "Je bent uitgenodigd als {role}. Maak je account aan en je zit meteen in de workspace.",
       "signIn": "Je bent uitgenodigd als {role}. Meld je aan en je zit meteen in de workspace.",
-      "joining": "Lid worden van {organization}…"
+      "joining": "Lid worden van {organization}…",
+      "projectSignIn": "Je bent uitgenodigd als {role}. Meld je aan om het project te bekijken en te kiezen of je wilt deelnemen.",
+      "projectSignUp": "Je bent uitgenodigd als {role}. Maak een account om het project te bekijken en te kiezen of je wilt deelnemen."
     },
     "failure": {
       "wrongAccountTitle": "Deze uitnodiging is voor een ander account",
@@ -4581,7 +4583,11 @@
       "read": "Kan bekijken",
       "use": "Kan gebruiken",
       "edit": "Kan bewerken",
-      "unknownGrant": "Toegang wordt nog bevestigd"
+      "unknownGrant": "Toegang wordt nog bevestigd",
+      "notNow": "Nu niet",
+      "previewLoading": "Uitnodigingsgegevens worden geladen…",
+      "previewFailed": "De uitnodigingsgegevens konden niet worden geladen. Probeer het opnieuw voordat je accepteert.",
+      "tryAgain": "Opnieuw proberen"
     }
   },
   "kb": {

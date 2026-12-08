@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as renderBare, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as renderBare, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useOrgStore } from "@/stores/org-store";
@@ -74,6 +74,7 @@ describe("closing a staged invitation after sign-in", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     searchParams.value = new URLSearchParams({ flow: "0123456789abcdef0123456789abcdef" });
     acceptStaged.mockResolvedValue("org-acme");
+    preview.mockResolvedValue({ organization_name: "Acme", role: "member", email: null });
 
     render(<AcceptStagedInvitation />);
 
@@ -85,6 +86,51 @@ describe("closing a staged invitation after sign-in", () => {
 
     vi.advanceTimersByTime(2000);
     expect(push).toHaveBeenCalledWith("/onboarding?welcome=1&entry=joined");
+  });
+
+  it("holds a project invitation until the invitee confirms its name and grant", async () => {
+    searchParams.value = new URLSearchParams({ flow: "0123456789abcdef0123456789abcdef" });
+    preview.mockResolvedValue({
+      organization_name: "Acme",
+      role: "member",
+      email: null,
+      project_id: "project-mars",
+      project_name: "Mars",
+      grant: "use",
+    });
+    acceptStaged.mockResolvedValue({ organization_id: "org-acme", project_id: "project-mars" });
+
+    render(<AcceptStagedInvitation />);
+    expect(await screen.findByText("Project: Mars · Can use")).toBeVisible();
+    expect(acceptStaged).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Not now" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Accept invitation" }));
+    await waitFor(() => expect(acceptStaged).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/projects/project-mars"));
+  });
+
+  it("lets the invitee leave a project invitation without accepting it", async () => {
+    searchParams.value = new URLSearchParams({ flow: "0123456789abcdef0123456789abcdef" });
+    preview.mockResolvedValue({
+      organization_name: "Acme",
+      role: "member",
+      email: null,
+      project_id: "project-mars",
+      project_name: "Mars",
+      grant: "read",
+    });
+    render(<AcceptStagedInvitation />);
+    fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
+    expect(push).toHaveBeenCalledWith("/projects");
+    expect(acceptStaged).not.toHaveBeenCalled();
+  });
+
+  it("does not redeem an invitation when its preview cannot be checked", async () => {
+    searchParams.value = new URLSearchParams({ flow: "0123456789abcdef0123456789abcdef" });
+    preview.mockResolvedValue(null);
+    render(<AcceptStagedInvitation />);
+    expect(await screen.findByText(/Invitation details could not be loaded/)).toBeVisible();
+    expect(acceptStaged).not.toHaveBeenCalled();
   });
 
   it("says a refused or expired invitation was refused", async () => {
