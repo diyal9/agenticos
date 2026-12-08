@@ -46,15 +46,20 @@ async function expectReachableButtons(page: Page): Promise<number> {
   await settleEntrances(page);
   const inspected = await page.getByRole("button").evaluateAll((buttons) =>
     buttons.flatMap((button) => {
-      if (button.matches(":disabled, [aria-disabled='true']")) return [];
+      if (
+        button.matches(":disabled, [aria-disabled='true']") ||
+        getComputedStyle(button).opacity === "0"
+      )
+        return [];
       const rect = button.getBoundingClientRect();
       const x = rect.x + rect.width / 2;
       const y = rect.y + rect.height / 2;
       if (!rect.width || !rect.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight)
         return [];
-      // Overflow-clipped descendants of collapsed groups are still in the DOM.
+      // Hidden hover controls and clipped descendants still occupy DOM geometry.
       for (let parent = button.parentElement; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
+        if (style.opacity === "0") return [];
         const bounds = parent.getBoundingClientRect();
         if (
           (style.overflowX !== "visible" && (x < bounds.left || x >= bounds.right)) ||

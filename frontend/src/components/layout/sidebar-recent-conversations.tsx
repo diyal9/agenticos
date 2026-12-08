@@ -207,7 +207,7 @@ function RecentHistory({
           />
         </button>
         <div className="touch:end-9 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none pointer-events-none absolute inset-y-0 end-7 flex items-center">
-          <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+          <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:pointer-events-auto group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
             <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
             <ConversationFilters
               agentId={agentId}
