@@ -477,28 +477,19 @@ def review(data, packet, reviewer, document_sha256):
         "Author cannot review their own PRD",
     )
     reqs = indexed(authored["data"]["requirements"], "reviewed requirements")
-    require(
-        isinstance(data["checks"], list) and len(data["checks"]) == len(reqs),
-        "Independent review is incomplete",
-    )
+    require(isinstance(data["checks"], list), "Independent review is incomplete")
+    expected = {(req_id, case_id) for req_id, row in reqs.items() for case_id in row["acceptance_ids"]}
     seen = set()
     for check in data["checks"]:
-        shape(
-            check,
-            ("requirement_id", "acceptance_ids", "source", "verdict"),
-            "review check",
-        )
-        key = check["requirement_id"]
-        require(
-            key in reqs and key not in seen and check["verdict"] == "pass",
-            "Missing, repeated or failed independent check",
-        )
-        seen.add(key)
-        require(
-            set(distinct(check["acceptance_ids"], "review acceptance IDs")) == set(reqs[key]["acceptance_ids"]),
-            "Independent check omitted an acceptance case",
-        )
+        shape(check, ("requirement_id", "acceptance_ids", "source", "verdict"), "review check")
+        require(check["verdict"] == "pass", "Failed independent check")
         located(check["source"], "review evidence")
+        for case_id in distinct(check["acceptance_ids"], "review acceptance IDs"):
+            edge = (check["requirement_id"], case_id)
+            require(edge in expected, "Unknown requirement or acceptance link in independent review")
+            require(edge not in seen, "Repeated requirement and acceptance link in independent review")
+            seen.add(edge)
+    require(seen == expected, "Independent review is incomplete: omitted requirement and acceptance link")
 
 
 def split_orders(packet):

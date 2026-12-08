@@ -350,6 +350,38 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(final["records"]["signature"]["data"]["subject_sha256"], actual)
         self.assertNotEqual(actual, final["hashes"]["prd"])
 
+    def test_independent_review_covers_each_requirement_case_link_once(self):
+        prd_args = next(args for action, args, _ in examples() if action == "prd")
+        draft = prd_args["draft"]
+        draft["requirements"][0]["acceptance_ids"] = ["C1", "C2"]
+        draft["requirements"].append(dict(draft["requirements"][0], id="R2", acceptance_ids=["C2"]))
+        draft["acceptance"].append(dict(draft["acceptance"][0], id="C2", covers=["R1", "R2"]))
+        packet = run_action("prd", prd_args)
+        args = sample("review", packet)
+
+        def row(req, cases, source):
+            return {"requirement_id": req, "acceptance_ids": cases, "source": source, "verdict": "pass"}
+
+        first = row("R1", ["C1"], "record/trace#one")
+        second = row("R1", ["C2"], "record/trace#two")
+        shared = row("R2", ["C2"], "record/trace#shared")
+        grouped = row("R1", ["C1", "C2"], "record/trace#grouped")
+        for checks in ([first, second, shared], [grouped, shared]):
+            with self.subTest(accepted=checks):
+                result = run_action("review", args | {"draft": dict(args["draft"], checks=checks)})
+                self.assertEqual(result["records"]["review"]["data"]["checks"], checks)
+        for checks in (
+            [first, shared],
+            [grouped, first, shared],
+            [grouped, shared, row("R2", ["C1"], "record/trace#unexpected")],
+            [first, second, dict(shared, verdict="fail")],
+            [grouped, dict(shared, requirement_id="unknown")],
+            [grouped, dict(shared, acceptance_ids=["unknown"])],
+            [grouped, dict(shared, acceptance_ids=["C2", "C2"])],
+        ):
+            with self.subTest(refused=checks), self.assertRaises(ValueError):
+                run_action("review", args | {"draft": dict(args["draft"], checks=checks)})
+
     def test_production_alternative_entry_refuses_unverified_items(self):
         args = sample("prd_entry", root("production"))
         with self.assertRaisesRegex(ValueError, "Resolve unverified items"):

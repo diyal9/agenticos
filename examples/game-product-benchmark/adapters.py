@@ -208,6 +208,10 @@ def prompt_for(packet, action, args):
         context["predecessors"] = {k: records[k]["data"] for k in sources}
         context["hashes"] = {k: packet["hashes"][k] for k in sources}
         context["draft_template"]["subject_sha256"] = actual["sha256"]
+        context["draft_template"]["checks"] = [
+            {"requirement_id": req["id"], "acceptance_ids": req["acceptance_ids"], "source": "", "verdict": ""}
+            for req in records["prd"]["data"]["requirements"]
+        ]
     if action == "orders":
         context["recipients"] = packet["recipient_user_ids"]
         context["signature"] = records["signature"]["approval"]
@@ -235,7 +239,7 @@ def prompt_for(packet, action, args):
             "document_checksum 标明本次实际待签文件 ID、字节数和 SHA-256，preview_text 是它的完整正文；互相对照条款原文。"
             "从 brief、provided_record 和 predecessors 查找来源原文与证据，逐项复算或推演，区分实测、合成算例、没有证据。"
             "draft_template 中空白 checks 是留给你填写的输出格式，空值不构成输入缺件。"
-            "按 authored_prd.draft.requirements 每条生成一项 checks，填写相应 acceptance_ids、可定位 source 和独立 verdict。"
+            "按草稿所列需求与验收的每个关联独立核验一次，每行填写可定位 source 和真实 verdict。证据来源不同可按验收项分行。"
             "subject_sha256 填 document_checksum.sha256；仅在实际核对通过时写 pass，发现问题照实写 blockers。"
             "平台会在本次调用结束时校验你的实际运行号与作者不同；无需制作人提供尚在执行的校审运行号。"
         )
