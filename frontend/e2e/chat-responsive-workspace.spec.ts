@@ -33,7 +33,7 @@ test("sidebars yield in order before a workspace can cover the conversation", as
     const panel = page.locator("[data-workspace-panel]:visible");
     await expect(panel).toBeVisible();
     const nav = page.locator("[data-app-sidebar]");
-    const list = page.locator("[data-conversation-sidebar]:visible");
+    const list = page.getByRole("main").locator("[data-conversation-sidebar]:visible");
     await page.setViewportSize({ width: 1600, height: 900 });
     for (const [width, navigationCollapsed] of [
       [1600, false],
