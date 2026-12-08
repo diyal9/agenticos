@@ -47,6 +47,7 @@ PREVIEW_LINES: dict[PreviewLocale, str] = {
     "pt": "Olá, esta é a minha voz. Pergunte-me qualquer coisa e eu responderei em voz alta.",
     "uk": "Вітаю! Це мій голос. Поставте мені будь-яке запитання, і я відповім уголос.",  # noqa: RUF001 - Ukrainian Cyrillic
     "vi": "Xin chào, đây là giọng của tôi. Hãy hỏi tôi bất cứ điều gì, tôi sẽ trả lời thành tiếng.",
+    "zh": "你好！这就是我的声音。有什么问题都可以问我，我会用语音回答。",  # noqa: RUF001 - Chinese punctuation
 }
 
 CACHE_SECONDS = 7 * 24 * 3600

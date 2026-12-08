@@ -1401,7 +1401,7 @@ class TestTheRunSaysWhoDecided:
             "status": "pending",
             "decided_at": None,
             "decided_by_name": None,
-            "pending_assignees": [],
+            "pending_assignees": [seeded.principal.full_name or seeded.principal.email],
         }
 
     async def test_an_approval_names_the_decider_and_the_time(self, engine: AsyncEngine, wakes):
