@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "5ee525ea0209"
+source_sha: "cf8cafd3f0d9"
 ---
 
 # Projekty { #projects }
@@ -413,7 +413,9 @@ sięgał do niego już tylko projekt, więc znika razem z nim.
   wszystkich. Ikona nowej odpowiedzi oznacza projekt z nieprzeczytaną odpowiedzią w chacie.
 - Sekcja **Czaty** tego samego panelu pokazuje ostatnie czaty w projektach, które
   widzisz - twoje i współpracowników - pod nazwą projektu, nad zwykłymi czatami
-  spoza projektów. Starsze rozmowy znajdziesz w pełnej historii. Strona czatu nie dodaje drugiej kolumny historii.
+  spoza projektów. Czaty udostępnione, projektowe i zwykłe mają jeden początkowy
+  limit ośmiu; **Pokaż więcej** dodaje po osiem w tym samym miejscu. Strona czatu
+  nie dodaje drugiej kolumny historii.
 - Karta **Projekty** na dashboardzie pokazuje ich rząd, z czatami w każdym.
 - `GET /api/v1/projects` i trasy pod nim należą do publicznego API, więc skrypt
   może utworzyć projekt i wypełnić go plikami. Zobacz [API](api.md).

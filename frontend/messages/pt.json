@@ -2011,10 +2011,10 @@
       "searchKeys": "↑ ↓ para navegar · Enter para abrir · Esc para fechar",
       "groupedView": "Agrupar chats por projeto",
       "board": "Quadro",
-      "recentOrdinary": "Conversas comuns",
       "allHistory": "Todo o histórico de conversas",
-      "loadingHistory": "A carregar o histórico de conversas…",
-      "historyFailed": "Não foi possível carregar o histórico de conversas."
+      "historyFailed": "Não foi possível carregar o histórico de conversas.",
+      "recentHistory": "Histórico recente",
+      "moreHistory": "Mais"
     },
     "skipComment": "Pular comentário",
     "sourceCount": "{count, plural, =1 {1 fonte} other {# fontes}}",

@@ -1,5 +1,5 @@
 ---
-source_sha: "b3fbb55f390e"
+source_sha: "75d3b48e5899"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -54,6 +54,14 @@ Die Chatseite verwendet die Anwendungsseitenleiste für Projektchats und gewöhn
 Chats. Neben dem Gespräch öffnet sich keine zweite Verlaufsspalte. Die Seitenleiste
 lässt sich auf eine Symbolleiste einklappen; auf schmalen Bildschirmen öffnet
 eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
+
+Der Bereich **Chats** behält vollständige Gesprächszeilen mit Avatar, Agent,
+Zeit der letzten Aktivität und Run-Status. Projekt- und Datumsgruppen behalten
+ihre Überschriften; der aktive Chat bleibt markiert. Suche, Filter und Listenmenü
+stehen in seiner Werkzeugleiste. Du kannst nur den Verlauf oder die ganze
+Seitenleiste zur Symbolleiste einklappen. Anfangs erscheinen insgesamt acht
+geteilte, projektbezogene und gewöhnliche Chats. **Mehr anzeigen** fügt die
+nächsten acht an derselben Stelle hinzu, ohne eine andere Seite zu öffnen.
 
 Workspace bleibt deaktiviert, bis das Gespräch eine Nachricht enthält; das Öffnen erstellt kein leeres Gespräch. Danach öffnet oder schließt die Ordnerschaltfläche das Panel und stellt den letzten Tab wieder her. Ist Desktop im Chat verfügbar, öffnet ein Klick auf einen Computer-use-Screenshot dieses Desktop-Panel.
 
@@ -187,9 +195,15 @@ Sekundäre Schaltflächen und Filter teilen eine deutlichere Füllfläche, kontr
 
 Persönliche Einstellungen verwenden am Desktop horizontale Tabs und am Telefon ein Abschnittsmenü. Erläuterungen öffnen sich über Informationsschaltflächen; Feldanforderungen, Validierungsfehler und Warnungen vor Löschaktionen bleiben sichtbar. Konto enthält Passwortänderungen und aktive Sitzungen.
 
-Gesprächstitel stehen in der Chatliste zuerst, Agentennamen und Aktivität darunter. Suche, Filter und Neuer Chat teilen sich die Kopfzeile. Kopfzeilenfilter öffnen sich unter ihrer Schaltfläche, Filter der eingeklappten Leiste daneben. Die Begrüßung im Hauptchat zeigt den aktiven Agenten.
+Die Verlaufszeilen in der Seitenleiste zeigen zuerst den Titel sowie
+zeigen Avatar, Agent, Aktivitätszeit und Run-Status. Suche, Filter und Listenmenü
+stehen in der Verlaufsleiste; **Neuer Chat** bleibt über der Navigation. Die
+Begrüßung im Hauptchat zeigt den aktiven Agenten.
 
-Wenn die Gesprächsliste freien Platz hat, öffnet sie ältere Datumsgruppen, bis der Bereich gefüllt ist. Projektgruppen beachten ebenfalls die gespeicherten manuellen Entscheidungen: Eine eingeklappte Gruppe bleibt geschlossen, bis du sie wieder öffnest, auch beim Wechsel des aktiven Gesprächs.
+Ältere Gespräche erscheinen mit **Mehr anzeigen**, jeweils acht im selben
+Seitenbereich. Projektgruppen beachten ebenfalls die gespeicherten manuellen
+Entscheidungen: Eine eingeklappte Gruppe bleibt geschlossen, bis du sie wieder
+öffnest, auch beim Wechsel des aktiven Gesprächs.
 
 Profilfelder stehen bei genügend Platz nebeneinander.
 

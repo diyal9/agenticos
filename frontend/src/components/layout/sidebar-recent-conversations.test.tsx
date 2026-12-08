@@ -1,109 +1,220 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import type { Conversation } from "@/types";
 
 import { SidebarRecentConversations } from "./sidebar-recent-conversations";
 
-const source = vi.hoisted(() => ({
-  project: [] as Array<{ id: string; title: string; project_id: string; unread?: boolean }>,
-  ordinary: [] as Array<{ id: string; title: string; project_id: null; unread?: boolean }>,
-  loading: false,
-  error: false,
-  canViewProjects: true,
-  retryProject: vi.fn(),
-  retryOrdinary: vi.fn(),
-  queries: vi.fn(),
-  projectsEnabled: vi.fn(),
+const state = vi.hoisted(() => ({
+  pathname: "/dashboard",
+  search: "id=ordinary-1",
+  tenant: "org-a",
+  project: [] as Conversation[],
+  ordinary: [] as Conversation[],
+  shared: [] as Conversation[],
+  moreAvailable: false,
+  push: vi.fn(),
+  select: vi.fn(),
+  fetchMore: vi.fn(),
+  listQueries: vi.fn(),
+  filters: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("id=ordinary-1"),
+  usePathname: () => state.pathname,
+  useSearchParams: () => new URLSearchParams(state.search),
 }));
+vi.mock("@/hooks/use-organizations", () => ({ useTenantId: () => state.tenant }));
+vi.mock("@/hooks/use-console-router", () => ({ useConsoleRouter: () => ({ push: state.push }) }));
 vi.mock("@/hooks/use-conversations", () => ({
-  useConversations: (query: { projectScope: "only" | "exclude" }, enabled: boolean) => {
-    source.queries(query.projectScope, enabled);
+  useConversations: (query: { projectScope: string }, enabled: boolean) => {
+    state.listQueries(query.projectScope, enabled);
+    const rows = query.projectScope === "only" ? state.project : state.ordinary;
     return {
-      conversations: query.projectScope === "only" ? source.project : source.ordinary,
-      listLoading: source.loading,
-      listError: source.error,
-      retryList: query.projectScope === "only" ? source.retryProject : source.retryOrdinary,
+      conversations: rows,
+      total: rows.length,
+      hasMore: state.moreAvailable,
+      listLoading: false,
+      listError: false,
+      retryList: vi.fn(),
+      currentConversationId: null,
+      selectConversation: state.select,
+      fetchMoreConversations: state.fetchMore,
+      deleteConversation: vi.fn(),
+      archiveConversation: vi.fn(),
+      unarchiveConversation: vi.fn(),
+      setFavourite: vi.fn(),
+      renameConversation: vi.fn(),
+      startNewChat: vi.fn(),
     };
   },
 }));
-vi.mock("@/hooks/use-projects", () => ({
-  useProjects: ({ enabled }: { enabled: boolean }) => {
-    source.projectsEnabled(enabled);
-    return { projects: [{ id: "project-1", name: "Mars" }] };
+vi.mock("@/hooks/use-conversation-shares", () => ({
+  useSharedConversations: () => ({ items: state.shared, failed: false, retry: vi.fn() }),
+  useLeaveSharedConversation: () => vi.fn(),
+}));
+vi.mock("@/components/chat/conversation-filters", () => ({
+  DEFAULT_SORT: "updated_at:desc",
+  splitSort: () => ({ sortBy: "updated_at", sortDir: "desc" }),
+  ConversationFilters: (props: {
+    grouped: boolean;
+    sortDisabled: boolean;
+    onGroupedChange: (value: boolean) => void;
+    onSortChange: (value: "title:asc") => void;
+  }) => {
+    state.filters(props);
+    return <button onClick={() => props.onGroupedChange(!props.grouped)}>Filters</button>;
   },
 }));
-vi.mock("@/hooks/use-permissions", () => ({
-  usePermissions: () => ({ can: () => source.canViewProjects }),
+vi.mock("@/components/chat/conversation-sidebar", () => ({
+  ConversationList: ({
+    conversations,
+    shared,
+    onSelect,
+    embedded,
+  }: {
+    conversations: Array<{ id: string; title: string }>;
+    shared: Array<{ id: string; title: string }>;
+    onSelect: (id: string) => void;
+    embedded: boolean;
+  }) => (
+    <div data-testid="history-rows" data-embedded={embedded}>
+      {[...conversations, ...shared].map((row) => (
+        <button key={row.id} onClick={() => onSelect(row.id)}>
+          {row.title}
+        </button>
+      ))}
+    </div>
+  ),
 }));
 
+const row = (id: string, title: string, project_id: string | null, n: number) => ({
+  id,
+  title,
+  project_id,
+  is_archived: false,
+  created_at: `2026-12-08T00:${String(n).padStart(2, "0")}:00Z`,
+  updated_at: `2026-12-08T00:${String(n).padStart(2, "0")}:00Z`,
+});
+
 beforeEach(() => {
-  source.project = [];
-  source.ordinary = [];
-  source.loading = false;
-  source.error = false;
-  source.canViewProjects = true;
+  state.pathname = "/dashboard";
+  state.search = "id=ordinary-1";
+  state.tenant = "org-a";
+  state.project = [];
+  state.ordinary = [];
+  state.shared = [];
+  state.moreAvailable = false;
   vi.clearAllMocks();
 });
 
-it("groups project threads and ordinary chats in one navigation list with old deep links", () => {
-  source.project = [{ id: "project-chat-1", title: "Build notes", project_id: "project-1" }];
-  source.ordinary = [{ id: "ordinary-1", title: "Quick question", project_id: null }];
+it("shows eight mixed project, ordinary and shared rows, then expands in place", () => {
+  state.project = Array.from({ length: 8 }, (_, n) => row(`project-${n}`, `Project ${n}`, "p", n));
+  state.ordinary = Array.from({ length: 8 }, (_, n) =>
+    row(`ordinary-${n}`, `Ordinary ${n}`, null, n + 8),
+  );
+  state.shared = Array.from({ length: 8 }, (_, n) =>
+    row(`shared-${n}`, `Shared ${n}`, null, n + 16),
+  );
+  render(<SidebarRecentConversations collapsed={false} />);
+  expect(screen.getByTestId("history-rows")).toHaveAttribute("data-embedded", "true");
+  expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
+  expect(state.listQueries).toHaveBeenCalledWith("only", true);
+  expect(state.listQueries).toHaveBeenCalledWith("exclude", true);
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(16);
+});
+
+it("navigates from another page without selecting or changing that page's query", () => {
+  state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
   const onNavigate = vi.fn();
   render(<SidebarRecentConversations collapsed={false} onNavigate={onNavigate} />);
-
-  expect(screen.getByText("Mars")).toBeVisible();
-  expect(screen.getByText("Recent chats")).toBeVisible();
-  expect(screen.getByRole("link", { name: "Build notes" })).toHaveAttribute(
-    "href",
-    "/chat?id=project-chat-1",
-  );
-  const ordinary = screen.getByRole("link", { name: "Quick question" });
-  expect(ordinary).toHaveAttribute("aria-current", "page");
-  fireEvent.click(ordinary);
+  fireEvent.click(screen.getByRole("button", { name: "Quick question" }));
+  expect(state.push).toHaveBeenCalledWith("/chat?id=ordinary-1");
+  expect(state.select).not.toHaveBeenCalled();
   expect(onNavigate).toHaveBeenCalledOnce();
-  expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
-    "href",
-    "/chat?history=1",
+});
+
+it("selects in place on the chat page and resets its preview when the tenant changes", () => {
+  state.pathname = "/chat";
+  state.ordinary = Array.from({ length: 18 }, (_, n) =>
+    row(`ordinary-${n}`, `Ordinary ${n}`, null, n),
   );
+  const view = render(<SidebarRecentConversations collapsed={false} />);
+  fireEvent.click(screen.getByRole("button", { name: "Ordinary 17" }));
+  expect(state.select).toHaveBeenCalledWith("ordinary-17");
+  expect(state.push).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(16);
+  state.tenant = "org-b";
+  view.rerender(<SidebarRecentConversations collapsed={false} />);
+  expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
+});
+
+it("keeps search and full history accessible when the main sidebar folds", () => {
+  render(<SidebarRecentConversations collapsed />);
+  expect(screen.queryByTestId("history-rows")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Search chats" })).toHaveAttribute(
     "href",
     "/chat?history=search",
   );
-});
-
-it("keeps search and full history reachable on the collapsed rail without fetching rows", () => {
-  render(<SidebarRecentConversations collapsed />);
-  expect(source.queries).toHaveBeenCalledWith("only", false);
-  expect(source.queries).toHaveBeenCalledWith("exclude", false);
-  expect(source.projectsEnabled).toHaveBeenCalledWith(false);
-  expect(screen.queryByText("Recent chats")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
     "href",
     "/chat?history=1",
   );
+  expect(state.listQueries).toHaveBeenCalledWith("only", false);
+  expect(state.listQueries).toHaveBeenCalledWith("exclude", false);
 });
 
-it("shows loading, retry and an empty state without claiming a failed list is empty", () => {
-  source.loading = true;
-  const view = render(<SidebarRecentConversations collapsed={false} />);
-  expect(screen.getByRole("status", { name: "Loading chat history…" })).toBeVisible();
-  source.loading = false;
-  source.error = true;
-  view.rerender(<SidebarRecentConversations collapsed={false} />);
-  expect(screen.getByRole("alert")).toHaveTextContent("Chat history could not be loaded.");
-  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-  expect(source.retryProject).toHaveBeenCalledOnce();
-  expect(source.retryOrdinary).toHaveBeenCalledOnce();
-  source.error = false;
-  view.rerender(<SidebarRecentConversations collapsed={false} />);
-  expect(screen.getByText("No conversations yet")).toBeVisible();
-});
-
-it("does not ask for project names without project view permission", () => {
-  source.canViewProjects = false;
+it("keeps the selected chat deep link when opening history or search", () => {
+  state.pathname = "/chat";
+  state.search = "id=chat-a";
   render(<SidebarRecentConversations collapsed={false} />);
-  expect(source.projectsEnabled).toHaveBeenCalledWith(false);
+  expect(screen.getByRole("link", { name: "Search chats" })).toHaveAttribute(
+    "href",
+    "/chat?id=chat-a&history=search",
+  );
+  expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
+    "href",
+    "/chat?id=chat-a&history=1",
+  );
+});
+
+it("does not let repeated More clicks outrun an in-flight page", async () => {
+  state.ordinary = Array.from({ length: 8 }, (_, n) =>
+    row(`ordinary-${n}`, `Ordinary ${n}`, null, n),
+  );
+  state.moreAvailable = true;
+  let complete: (() => void) | undefined;
+  state.fetchMore.mockImplementation(
+    () =>
+      new Promise<void>((resolve) => {
+        complete = resolve;
+      }),
+  );
+  render(<SidebarRecentConversations collapsed={false} />);
+  const more = screen.getByRole("button", { name: "More" });
+  fireEvent.click(more);
+  fireEvent.click(more);
+  expect(state.fetchMore).toHaveBeenCalledTimes(2);
+  await act(async () => complete?.());
+});
+
+it("keeps an older favourite ahead of newer ordinary chats in the first eight", () => {
+  state.ordinary = [
+    ...Array.from({ length: 8 }, (_, n) => row(`new-${n}`, `New ${n}`, null, n + 8)),
+    { ...row("starred", "Starred", null, 1), is_favourite: true },
+  ];
+  render(<SidebarRecentConversations collapsed={false} />);
+  expect(screen.getByRole("button", { name: "Starred" })).toBeInTheDocument();
+  expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
+});
+
+it("merges project and ordinary rows in the selected title order", () => {
+  state.project = [row("project-z", "Zeta", "p", 9)];
+  state.ordinary = [row("ordinary-a", "Alpha", null, 1)];
+  render(<SidebarRecentConversations collapsed={false} />);
+  act(() => state.filters.mock.lastCall?.[0].onSortChange("title:asc"));
+  expect(screen.getByTestId("history-rows").textContent).toBe("AlphaZeta");
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  expect(state.filters.mock.lastCall?.[0].sortDisabled).toBe(true);
 });

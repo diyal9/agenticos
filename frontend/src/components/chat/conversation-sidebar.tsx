@@ -119,6 +119,8 @@ interface ConversationItemProps {
   shared?: boolean;
   /** Take a shared thread out of the reader's chats. */
   onLeave?: () => void;
+  /** Project teammates can read a thread without owning its destructive actions. */
+  canManage?: boolean;
 }
 
 /** How long a thread left mid-answer keeps its mark when the listing never shows
@@ -194,12 +196,15 @@ function ConversationItem({
   onFavourite,
   shared = false,
   onLeave,
+  canManage = true,
 }: ConversationItemProps) {
   const t = useTranslations("chat");
   const tTime = useTranslations("time");
   const inSheet = useContext(ConversationSheetContext);
   const userId = useAuthStore((state) => state.user?.id);
-  const statusEditable = mayChangeStatus(conversation, userId);
+  const statusEditable =
+    canManage &&
+    (mayChangeStatus(conversation, userId) || (!!conversation.project_id && !conversation.user_id));
   const locale = useLocale();
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(conversation.title || "");
@@ -494,6 +499,8 @@ function ConversationItem({
                 {t("leaveShared")}
               </DropdownMenuItem>
             </>
+          ) : !canManage ? (
+            favouriteItem
           ) : (
             <>
               <DropdownMenuItem
@@ -571,7 +578,9 @@ function ConversationItem({
 
 type ConversationView = "active" | "archived";
 
-interface ConversationListProps {
+export interface ConversationListProps {
+  /** Fit the main navigation's own scroller; paging is controlled by its More button. */
+  embedded?: boolean;
   flat?: boolean;
   layout?: SidebarLayout;
   conversations: Conversation[];
@@ -876,7 +885,8 @@ function useBandFolds(bands: Band[], loaded: number, scroller: RefObject<HTMLEle
   return { isFolded, flip: (key: string) => toggle(key, isFolded(key)) };
 }
 
-function ConversationList({
+export function ConversationList({
+  embedded = false,
   layout = "workspace",
   conversations = [],
   total,
@@ -901,6 +911,11 @@ function ConversationList({
 }: ConversationListProps) {
   const t = useTranslations("chat");
   const ts = useTranslations("chat.sidebar");
+  const userId = useAuthStore((state) => state.user?.id);
+  const { projects } = useProjects({ limit: 100, enabled: !flat });
+  const editableProjects = new Set(
+    projects.filter((project) => project.can_edit).map((project) => project.id),
+  );
   const [shareConversationId, setShareConversationId] = useState<string | null>(null);
   const inSheet = useContext(ConversationSheetContext);
   const savedScrollTop = useRef(0);
@@ -963,12 +978,12 @@ function ConversationList({
   const pagedAtHeight = useRef<number | null>(null);
   useEffect(() => {
     const scroller = scrollerRef.current;
-    if (scroller === null || isLoading) return;
+    if (embedded || scroller === null || isLoading) return;
     const height = scroller.scrollHeight;
     if (height - scroller.clientHeight >= 100 || pagedAtHeight.current === height) return;
     pagedAtHeight.current = height;
     onLoadMore?.();
-  }, [conversations.length, foldedKeys, isLoading, onLoadMore]);
+  }, [conversations.length, embedded, foldedKeys, isLoading, onLoadMore]);
 
   // Reveal an active thread in an automatic fold; explicit user folds always win.
   const unfoldedFor = useRef<string | null>(null);
@@ -1018,14 +1033,21 @@ function ConversationList({
 
       <div
         ref={scrollerRef}
-        className="min-h-0 flex-1 scrollbar-thin overflow-y-auto px-3 pb-3"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          savedScrollTop.current = el.scrollTop;
-          if (!isLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
-            onLoadMore?.();
-          }
-        }}
+        className={cn(
+          "min-h-0 flex-1 scrollbar-thin overflow-y-auto px-3 pb-3",
+          embedded && "flex-none overflow-visible px-0 pb-0",
+        )}
+        onScroll={
+          embedded
+            ? undefined
+            : (e) => {
+                const el = e.currentTarget;
+                savedScrollTop.current = el.scrollTop;
+                if (!isLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
+                  onLoadMore?.();
+                }
+              }
+        }
       >
         {isLoading && conversations.length === 0 ? (
           <div className="space-y-2 py-2">
@@ -1133,6 +1155,17 @@ function ConversationList({
                         setShareConversationId(conversation.id);
                       }}
                       shared={shared?.some((entry) => entry.id === conversation.id) === true}
+                      canManage={
+                        conversation.origin !== "routine" &&
+                        conversation.origin !== "workflow" &&
+                        (conversation.project_id
+                          ? conversation.user_id
+                            ? conversation.user_id === userId
+                            : editableProjects.has(conversation.project_id)
+                          : !conversation.user_id ||
+                            conversation.user_id === userId ||
+                            conversation.share_permission === "edit")
+                      }
                       onLeave={() => onLeaveShared?.(conversation.id)}
                     />
                   ))}

@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "5ee525ea0209"
+source_sha: "cf8cafd3f0d9"
 ---
 
 # Proyectos { #projects }
@@ -435,8 +435,9 @@ borró su cuenta: solo el proyecto llegaba a él, así que se va con el proyecto
   encima del enlace a todos. Un icono indica los proyectos con una respuesta de chat que todavía no has leído.
 - La sección **Chats** de la misma barra agrupa los chats recientes de los proyectos que
   puedes ver - los tuyos y los de tus compañeros - bajo el nombre del proyecto,
-  encima de los chats normales sin proyecto. La página de chat no añade otra
-  columna de historial.
+  encima de los chats normales sin proyecto. Los chats compartidos, de proyecto
+  y normales tienen un límite inicial conjunto de ocho; **Mostrar más** añade
+  otros ocho en el mismo lugar. La página de chat no añade otra columna de historial.
 - La tarjeta **Proyectos** del dashboard muestra una fila de ellos, con los chats
   en cada uno.
 - `GET /api/v1/projects` y sus subrutas forman parte de la API pública, así que un

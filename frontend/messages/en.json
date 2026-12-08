@@ -2011,10 +2011,10 @@
       "searchKeys": "↑ ↓ to navigate · Enter to open · Esc to close",
       "groupedView": "Group chats by project",
       "board": "Board",
-      "recentOrdinary": "Recent chats",
       "allHistory": "All chat history",
-      "loadingHistory": "Loading chat history…",
-      "historyFailed": "Chat history could not be loaded."
+      "historyFailed": "Chat history could not be loaded.",
+      "recentHistory": "Recent history",
+      "moreHistory": "More"
     },
     "skipComment": "Skip comment",
     "sourceCount": "{count, plural, =1 {1 source} other {# sources}}",

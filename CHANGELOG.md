@@ -21,10 +21,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
-- Project and ordinary chat history now share the application sidebar, leaving
-  more room for the conversation. Organization switching remains in the account
-  menu. Simplified Chinese navigation calls routines **自动任务** and external
-  channels **消息渠道**; in-platform rooms remain **频道**.
+- Shared, project and ordinary chat history now share the application sidebar,
+  retaining conversation avatars, agents, times, run states, search and filters;
+  eight rows show at first, with eight more added in place. Organization switching
+  remains in the account menu. Simplified Chinese navigation calls routines
+  **自动任务** and external channels **消息渠道**; in-platform rooms remain **频道**.
 
 - Organization invitations can include a project grant. A project's default agent
   and main workflow show named members' effective access before use.
