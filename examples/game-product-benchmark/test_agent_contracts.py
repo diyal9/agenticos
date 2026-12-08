@@ -4,7 +4,7 @@ import copy
 import json
 import unittest
 
-from adapters import agent_schema
+from adapters import agent_schema, prepare
 from jsonschema import Draft202012Validator
 from test_validators import examples
 
@@ -28,6 +28,26 @@ class AgentSchemaTest(unittest.TestCase):
                 if action == "prd":
                     answer["draft"]["requirements"][0]["invented_field"] = "out of contract"
                     self.assertFalse(check.is_valid(answer))
+
+    def test_reviewer_gets_the_pinned_identity_and_exact_document_before_it_runs(self):
+        args = next(arguments for action, arguments, _ in examples() if action == "review")
+        packet = args["packet"]
+        author = packet["records"]["prd"]["agent"]
+        reviewer = {"agent_id": args["agent_id"], "version_id": "published-reviewer-version"}
+        bound = {
+            "packet": packet,
+            "reviewer": reviewer,
+            "document_checksum": {k: args["document_" + k] for k in ("sha256", "file_id", "byte_size")},
+            "preview_text": prepare("export", {"packet": packet})["documents"]["prd_md"],
+        }
+        context = json.loads(prepare("agent:review", bound)["prompt"].split("\n", 1)[1])
+        self.assertEqual(context["assigned_reviewer"], reviewer)
+        self.assertEqual(context["authored_prd"]["agent"], author)
+        self.assertEqual(context["review_scope"], "document_and_contract_only")
+        with self.assertRaisesRegex(ValueError, "pinned independent reviewer"):
+            prepare("agent:review", bound | {"reviewer": dict(reviewer, agent_id=author["agent_id"])})
+        with self.assertRaisesRegex(ValueError, "pinned independent reviewer"):
+            prepare("agent:review", bound | {"reviewer": dict(reviewer, version_id="")})
 
     def test_coordinator_must_return_per_team_checks_and_preserve_blockers(self):
         check = Draft202012Validator(agent_schema("orders"))

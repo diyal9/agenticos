@@ -42,6 +42,14 @@ def sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def execute_document_case(before: dict, action: str) -> dict:
+    """Evaluate the submitted RESTART document examples. This does not run a game."""
+    require(action == "RESTART" and before["state"] in {"settled", "idle", "active"}, "Unspecified sample protocol")
+    if before["state"] == "active":
+        return dict(before)
+    return {"state": "idle", "count": 0}
+
+
 def fixture(owner: str, batch: str) -> dict:
     """Every source here is an explicitly synthetic excerpt embedded in this round's input."""
     project = "benchmark-rehearsal-" + batch
@@ -90,10 +98,19 @@ def fixture(owner: str, batch: str) -> dict:
         ("AC-03", "重复", state("idle", 0), state("idle", 0)),
         ("AC-04", "拒绝提前重开", state("active", 2), state("active", 2)),
     ]
-    traces = {
-        key: {"case": label, "before": before, "action": "RESTART", "after": after}
-        for key, label, before, after in pairs
-    }
+    traces = {}
+    for key, label, before, expected in pairs:
+        observed = execute_document_case(before, "RESTART")
+        require(observed == expected, "Document protocol execution differs from the supplied case " + key)
+        traces[key] = {
+            "case": label,
+            "before": before,
+            "action": "RESTART",
+            "expected": expected,
+            "observed": observed,
+            "matches_expected": observed == expected,
+            "executed_by": "examples/game-product-benchmark/tools/rehearse.py#execute_document_case/v1",
+        }
     criteria = [
         {
             "id": key,
@@ -160,12 +177,12 @@ def fixture(owner: str, batch: str) -> dict:
         "manifest_text": original,
     }
     chapters = [
-        "验证同一轮的输入与交付范围",
-        "结算后可重开，重复操作沿用同一规则",
-        "演练样本初始化计数为零",
-        "美术工单描述初始态与结算态",
-        "服务端工单描述重开状态清理",
-        "客户端工单描述重开后的显示",
+        "仅按 document_and_contract_only 核对同轮文档与合同，验收依据是 RESTART 协议算例，不构成真实游戏试玩。",
+        clause,
+        "本协议只约定 RESTART、state、count；state 枚举 idle、active、settled。idle 的 count 为 0。",
+        "美术交付的文字标签为 idle=初始、active=进行、settled=结算。",
+        "服务端负责 RESTART 的状态更新：settled 时 count 归零并置 idle；idle 重复请求保持零；active 的提前请求保留原 state 与 count。",
+        "客户端按服务端返回的 state 与 count 展示初始、进行或结算标签及计数，不自行改变计数。",
         "按 AC-01 至 AC-04 核对正常、零边界、重复、提前请求。",
     ]
     prd = {
@@ -184,6 +201,7 @@ def fixture(owner: str, batch: str) -> dict:
     }
     brief = {
         "description": objective,
+        "review_scope": "document_and_contract_only",
         "source_registry": {
             source: {
                 "version": version,
@@ -195,7 +213,11 @@ def fixture(owner: str, batch: str) -> dict:
                 "labels": {"idle": "初始", "active": "进行", "settled": "结算"},
             },
             **{
-                c["evidence"]: {"sample_type": "非游戏状态表的声明式验收算例", "version": version, **traces[c["id"]]}
+                c["evidence"]: {
+                    "sample_type": "文档协议解释器已执行的合成输入，非实机游戏",
+                    "version": version,
+                    **traces[c["id"]],
+                }
                 for c in criteria
             },
         },
@@ -214,7 +236,7 @@ def fixture(owner: str, batch: str) -> dict:
                 "kind": "独立审查用输入证据，不含校审结论",
                 "version": version,
                 "original_requirement": {"id": "REQ-01", "text": clause, "source": source},
-                "test_protocol": "对照本轮输入所附的四行 before/action/after 数据和签版文件，独立判断条款可观测性与双向覆盖。本轮没有真实游戏运行。",
+                "test_protocol": "对照实际执行文档解释器的四行 before/action/observed/expected 记录和待签文件，自行复算、核对。仅评文档及协议，不主张真实游戏运行。",
                 "acceptance_source_refs": [c["evidence"] for c in criteria],
                 "fixture_file_sha256": manifest["artifact_sha256"],
                 "fixture_bytes_text": body,

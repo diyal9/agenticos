@@ -105,6 +105,8 @@ class Flow:
     def agent(self, key: str, action: str, role: str, packet: str, label: str, *, after: str | None = None) -> str:
         prompt = self.adapter(key + "_prompt", "agent:" + action, "整理任务与依据 · " + label)
         self.bind(prompt, "args/packet", packet, ["result"])
+        if action == "review":
+            self.literal(prompt, "args/reviewer", {"$agent": role})
         self.edge(after or packet, prompt)
         agent = self.node(
             key,

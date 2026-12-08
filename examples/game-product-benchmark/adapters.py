@@ -202,7 +202,23 @@ def prompt_for(packet, action, args):
         context["document_checksum"] = actual
         context["preview_text"] = preview
         # The reviewer compares the frozen structured original with the exact exported bytes.
-        context["authored_prd"] = {"agent": records["prd"]["agent"], "draft": records["prd"]["data"]}
+        author = records["prd"]["agent"]
+        reviewer = obj(args["reviewer"])
+        if (
+            set(reviewer) != {"agent_id", "version_id"}
+            or not reviewer["agent_id"]
+            or not reviewer["version_id"]
+            or reviewer["agent_id"] == author["agent_id"]
+        ):
+            raise ValueError("Review needs a pinned independent reviewer different from the actual author")
+        context["authored_prd"] = {"agent": author, "draft": records["prd"]["data"]}
+        context["assigned_reviewer"] = reviewer
+        context["identity_proof"] = {
+            "distinct_agent_ids": True,
+            "author_run_id": author["agent_run_id"],
+            "reviewer_run_id_check": "workflow validates the actual returned run after this call",
+        }
+        context["review_scope"] = "document_and_contract_only" if packet["mode"] == "rehearsal" else "production"
 
         sources = [k for k in ("intake", "scope", "play", "pack", "prd_entry") if k in records]
         context["predecessors"] = {k: records[k]["data"] for k in sources}
@@ -241,8 +257,15 @@ def prompt_for(packet, action, args):
             "draft_template 中空白 checks 是留给你填写的输出格式，空值不构成输入缺件。"
             "按草稿所列需求与验收的每个关联独立核验一次，每行填写可定位 source 和真实 verdict。证据来源不同可按验收项分行。"
             "subject_sha256 填 document_checksum.sha256；仅在实际核对通过时写 pass，发现问题照实写 blockers。"
-            "平台会在本次调用结束时校验你的实际运行号与作者不同；无需制作人提供尚在执行的校审运行号。"
+            "assigned_reviewer 是本次执行节点固定的校审 Agent 和版本。identity_proof 来自平台配置和已记录作者，校审身份已在调用前校验不同；本次调用结束后，工作流再核对返回的真实校审运行号，不由模型或制作人填写。"
         )
+        if packet["mode"] == "rehearsal":
+            instructions += (
+                "本轮授权 document_and_contract_only，仅审查文档和交付合同。"
+                "可独立复算带 observed/expected 的协议解释器记录；不得据此声称真实游戏或设备已通过。"
+            )
+        else:
+            instructions += "正式项目的任何试玩、手感或可玩性结论都必须追溯到真实同版游戏证据。"
     prompt = instructions + "\n" + dump(context)
     if len(prompt) > 32000:
         raise ValueError("Role prompt exceeds 32000 characters; shorten the source excerpts and keep their references")
