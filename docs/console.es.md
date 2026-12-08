@@ -1,5 +1,5 @@
 ---
-source_sha: "61251a390e2f"
+source_sha: "1d9bc4604b3e"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -57,12 +57,14 @@ proyectos y los normales. No abre una segunda columna de historial junto a la
 conversación. La barra puede contraerse a iconos; en pantallas estrechas, su
 panel permite abrir proyectos y chats sin reducir el espacio de la conversación.
 
-La sección **Chats** conserva las filas completas: avatar, agente, hora de la
-última actividad y estado de ejecución. Los grupos por proyecto y fecha
+La sección **Chats** muestra el título en una sola línea y un punto para indicar
+si hay novedades. Al pasar el puntero o enfocar la fila con el teclado, aparecen
+el título completo, el avatar, el agente, la última actividad y el estado disponible. Los grupos por proyecto y fecha
 mantienen sus títulos, y el chat activo queda señalado.
 
-La fila **Chat** abre
-la página de chat. La búsqueda y los filtros aparecen al pasar el puntero o
+La fila **Chat** despliega
+o pliega el historial. Selecciona una conversación para reabrirla o pulsa **Nuevo chat**
+para iniciar otra. La búsqueda y los filtros aparecen al pasar el puntero o
 enfocar la fila con el teclado. En pantallas táctiles siempre se ven. La flecha
 pliega el historial inferior, y el navegador guarda el estado para tu cuenta y
 organización. También puedes plegar toda la barra lateral hasta dejar los iconos.
@@ -211,8 +213,8 @@ Los botones secundarios y los filtros comparten un relleno más visible, etiquet
 
 Los ajustes personales usan pestañas horizontales en el escritorio y un menú de secciones en el teléfono. Las explicaciones se abren desde los botones de información; los requisitos de los campos, los errores de validación y las advertencias de eliminación siguen visibles. Cuenta contiene los cambios de contraseña y las sesiones activas.
 
-Las filas del historial lateral muestran primero el título, además del avatar,
-el agente, la hora de actividad y el estado de ejecución. La búsqueda y los
+Las filas del historial lateral muestran el título. La información emergente
+muestra el avatar, el agente, la hora de actividad y el estado disponible. La búsqueda y los
 filtros están en la fila **Chat**. **Nuevo chat** permanece
 encima de la navegación. El saludo del chat principal muestra el agente activo.
 

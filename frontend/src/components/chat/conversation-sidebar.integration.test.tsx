@@ -26,7 +26,8 @@ import type { Conversation } from "@/types/conversation";
 import type { User } from "@/types";
 import { MainChatContext } from "./main-chat-context";
 import { ResponsiveChatShell } from "@/components/layout/responsive-chat-shell";
-import { ConversationSidebar } from "./conversation-sidebar";
+import { ConversationList, ConversationSidebar } from "./conversation-sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { apiClient } from "@/lib/api-client";
 import { ChatWorkspaceProvider, useRequiredChatWorkspace } from "./chat-workspace-context";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
@@ -173,6 +174,45 @@ function list(): HTMLElement {
 }
 
 afterEach(() => vi.useRealTimers());
+
+it("keeps navigation records single-line and reveals their details on keyboard focus", async () => {
+  const title = "Review the full project conversation title";
+  const onSelect = vi.fn();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <TooltipProvider>
+        <ConversationList
+          embedded
+          flat
+          conversations={[{ ...conversation("review", title), work_status: "done" }]}
+          total={1}
+          view="active"
+          onViewChange={vi.fn()}
+          isFiltered={false}
+          onClearFilters={vi.fn()}
+          currentConversationId={null}
+          isLoading={false}
+          onSelect={onSelect}
+          onDelete={vi.fn()}
+          onArchive={vi.fn()}
+          onUnarchive={vi.fn()}
+          onFavourite={vi.fn()}
+          onRename={vi.fn()}
+          datedOrder
+        />
+      </TooltipProvider>
+    </QueryClientProvider>,
+  );
+  expect(screen.queryByText("Done")).not.toBeInTheDocument();
+  const row = screen.getByRole("button", { name: title });
+  await userEvent.tab();
+  expect(row).toHaveFocus();
+  expect(await screen.findByRole("tooltip")).toHaveTextContent(title);
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Done");
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).toHaveBeenCalledWith("review");
+});
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -41,6 +41,7 @@ import {
 } from "@/components/ui";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from "@/components/ui";
 import { IconButton } from "@/components/ui";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useConversationAgentLabel } from "@/hooks/use-conversation-agent-label";
 import { ConversationAgents } from "@/components/agents/conversation-agents";
 import { BrandMark } from "@/components/branding/brand-mark";
@@ -65,6 +66,7 @@ import {
   ChevronDown,
   PanelLeftOpen,
   GitBranch,
+  Folder,
   LogOut,
   Users,
   Loader2,
@@ -107,6 +109,7 @@ interface ConversationItemProps {
   ambiguous?: boolean;
   layout?: SidebarLayout;
   embedded?: boolean;
+  projectName?: string;
   conversation: Conversation;
   isActive: boolean;
   onSelect: () => void;
@@ -187,6 +190,7 @@ function ConversationItem({
   ambiguous,
   layout = "workspace",
   embedded = false,
+  projectName,
   conversation,
   isActive,
   onSelect,
@@ -329,6 +333,20 @@ function ConversationItem({
       </div>
     );
 
+  const activityTime = timeAgo(conversation.updated_at || conversation.created_at, tTime, locale);
+  const rowButton = (
+    <button
+      type="button"
+      aria-label={context ? displayTitle + " · " + context : displayTitle}
+      title={embedded ? undefined : displayTitle}
+      aria-current={isActive ? "page" : undefined}
+      className={cn(
+        "focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
+        embedded && "rounded-lg",
+      )}
+    />
+  );
+
   return (
     <div
       data-conversation-layout={layout}
@@ -340,57 +358,112 @@ function ConversationItem({
         layout === "compact" && "gap-2 rounded-lg py-2",
         layout === "comfortable" && "my-1 gap-3 rounded-xl py-3",
         inSheet && "min-h-12 py-1",
-        embedded && "touch:min-h-12 min-h-11 gap-1.5 rounded-lg py-1 pe-0",
+        embedded && "touch:min-h-11 min-h-8 gap-2.5 rounded-lg py-0 pe-0",
       )}
       onClick={onSelect}
     >
-      <button
-        type="button"
-        aria-label={context ? displayTitle + " · " + context : displayTitle}
-        title={displayTitle}
-        aria-current={isActive ? "page" : undefined}
-        className={cn(
-          "focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
-          embedded && "rounded-lg",
-        )}
-      />
+      {embedded ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{rowButton}</TooltipTrigger>
+          <TooltipContent
+            side="right"
+            align="start"
+            sideOffset={28}
+            collisionPadding={8}
+            className="bg-popover text-popover-foreground border-border w-80 space-y-2 rounded-xl border p-3 shadow-md"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
+                {displayTitle}
+              </div>
+              <span className="text-muted-foreground shrink-0 whitespace-nowrap">
+                {activityTime}
+              </span>
+            </div>
+            <div className="text-muted-foreground flex min-w-0 items-center gap-2">
+              {agents.length > 0 || conversation.coding_agents?.length ? (
+                <ConversationAgents
+                  agents={agents}
+                  codingAgents={conversation.coding_agents}
+                  showName={false}
+                  compact
+                />
+              ) : (
+                <BrandMark size={24} />
+              )}
+              {agentLabel && <span className="truncate">{agentLabel}</span>}
+              {conversation.origin === "api" && <span>{t("sidebar.apiBadge")}</span>}
+            </div>
+            {projectName && (
+              <div className="text-muted-foreground flex items-center gap-1.5">
+                <Folder className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{projectName}</span>
+              </div>
+            )}
+            {context && <p className="text-muted-foreground">{context}</p>}
+            {waiting || running || conversation.work_status ? (
+              <p className="text-muted-foreground">
+                {waiting ? (
+                  tTools("toolState", { status: waiting })
+                ) : running ? (
+                  <RunningFor key={runningSince} since={runningSince} />
+                ) : (
+                  conversation.work_status && t(`workStatus.${conversation.work_status}`)
+                )}
+              </p>
+            ) : null}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        rowButton
+      )}
       {/* Agent faces identify who took part; the title leads the text. */}
-      <span className={cn("relative flex shrink-0 items-center", embedded && "w-8")}>
-        {layout === "compact" && !inSheet ? (
-          <MessageSquare className="text-muted-foreground size-4" aria-hidden />
-        ) : agents.length > 0 || conversation.coding_agents?.length ? (
-          <ConversationAgents
-            agents={agents}
-            codingAgents={conversation.coding_agents}
-            showName={false}
-            size={embedded ? "sm" : "md"}
-            compact={inSheet || embedded}
-            unframed
-          />
-        ) : (
-          <BrandMark size={embedded ? 24 : 36} />
-        )}
-        {/* An answer arrived while the reader was elsewhere: a badge on the face,
+      {embedded ? (
+        <span
+          role={unread ? "status" : undefined}
+          aria-label={unread ? t("sidebar.unread") : undefined}
+          aria-hidden={!unread || undefined}
+          className={cn(
+            "pointer-events-none size-1.5 shrink-0 rounded-full",
+            unread ? "bg-destructive" : "bg-muted-foreground/50",
+          )}
+        />
+      ) : (
+        <span className="relative flex shrink-0 items-center">
+          {layout === "compact" && !inSheet ? (
+            <MessageSquare className="text-muted-foreground size-4" aria-hidden />
+          ) : agents.length > 0 || conversation.coding_agents?.length ? (
+            <ConversationAgents
+              agents={agents}
+              codingAgents={conversation.coding_agents}
+              showName={false}
+              size="md"
+              compact={inSheet}
+              unframed
+            />
+          ) : (
+            <BrandMark size={36} />
+          )}
+          {/* An answer arrived while the reader was elsewhere: a badge on the face,
             as a count sits on an app icon - part of the row's own mark rather
             than a stray dot at its far edge. Not on the open row, which is being
             read as it arrives. */}
-        {unread && (
-          <span
-            role="status"
-            aria-label={t("sidebar.unread")}
-            className={cn(
-              "unread-dot ring-background absolute -top-px -right-px h-2 w-2 rounded-full ring-2",
-              embedded && "end-1",
-            )}
-          />
-        )}
-      </span>
+          {unread && (
+            <span
+              role="status"
+              aria-label={t("sidebar.unread")}
+              className="unread-dot ring-background absolute -top-px -right-px h-2 w-2 rounded-full ring-2"
+            />
+          )}
+        </span>
+      )}
       {/* Titles lead scanning; identity and activity share the quieter second line. */}
       <div className="pointer-events-none relative min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
           {/* A fork keeps its source's title and agent, so without this the
                 two rows differ only in their time. */}
-          {conversation.forked_from && (
+          {!embedded && conversation.forked_from && (
             <span
               role="img"
               aria-label={t("sidebar.forkOf", {
@@ -406,7 +479,7 @@ function ConversationItem({
           )}
           {/* Only work under way is marked: To do drawn as a hollow circle read as
               a radio button, and the Done band already says what its rows are. */}
-          {conversation.work_status === "in_progress" && (
+          {!embedded && conversation.work_status === "in_progress" && (
             <span
               role="img"
               aria-label={t("workStatus.mark", {
@@ -431,34 +504,36 @@ function ConversationItem({
             {displayTitle}
           </span>
           {/* Opened by a script through an API key, not typed here (#2122). */}
-          {conversation.origin === "api" && (
+          {!embedded && conversation.origin === "api" && (
             <span className="border-border text-muted-foreground shrink-0 rounded border px-1 font-mono text-[10px] leading-4">
               {t("sidebar.apiBadge")}
             </span>
           )}
         </div>
-        <p
-          className={cn(
-            "text-muted-foreground mt-0.5 truncate text-xs leading-4",
-            layout === "compact" && !context && !waiting && !running && "hidden",
-          )}
-        >
-          {/* At work, the line says so and for how long, in place of who and
+        {!embedded && (
+          <p
+            className={cn(
+              "text-muted-foreground mt-0.5 truncate text-xs leading-4",
+              layout === "compact" && !context && !waiting && !running && "hidden",
+            )}
+          >
+            {/* At work, the line says so and for how long, in place of who and
                 when: beside the agent's name it was cut to nothing. The face
                 still says who. */}
-          {waiting ? (
-            tTools("toolState", { status: waiting })
-          ) : running ? (
-            <RunningFor key={runningSince} since={runningSince} />
-          ) : context ? (
-            context
-          ) : (
-            <>
-              {agentLabel && <>{agentLabel} · </>}
-              {timeAgo(conversation.updated_at || conversation.created_at, tTime, locale)}
-            </>
-          )}
-        </p>
+            {waiting ? (
+              tTools("toolState", { status: waiting })
+            ) : running ? (
+              <RunningFor key={runningSince} since={runningSince} />
+            ) : context ? (
+              context
+            ) : (
+              <>
+                {agentLabel && <>{agentLabel} · </>}
+                {activityTime}
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       <DropdownMenu>
@@ -1168,6 +1243,11 @@ export function ConversationList({
                       )}
                       layout={layout}
                       embedded={embedded}
+                      projectName={
+                        embedded && conversation.project_id
+                          ? projects.find((project) => project.id === conversation.project_id)?.name
+                          : undefined
+                      }
                       key={conversation.id}
                       conversation={conversation}
                       isActive={conversation.id === currentConversationId}

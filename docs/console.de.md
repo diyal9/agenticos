@@ -1,5 +1,5 @@
 ---
-source_sha: "61251a390e2f"
+source_sha: "1d9bc4604b3e"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -55,12 +55,14 @@ Chats. Neben dem Gespräch öffnet sich keine zweite Verlaufsspalte. Die Seitenl
 lässt sich auf eine Symbolleiste einklappen; auf schmalen Bildschirmen öffnet
 eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
 
-Der Bereich **Chats** behält vollständige Gesprächszeilen mit Avatar, Agent,
-Zeit der letzten Aktivität und Run-Status. Projekt- und Datumsgruppen behalten
+Im Bereich **Chats** steht jeder Gesprächstitel in einer Zeile mit einem Punkt
+für den Ungelesen-Status. Beim Zeigen oder Tastaturfokus erscheinen der volle Titel,
+Avatar, Agent, Aktivitätszeit und verfügbarer Status. Projekt- und Datumsgruppen behalten
 ihre Überschriften; der aktive Chat bleibt markiert.
 
 Der Navigationseintrag **Chat**
-öffnet die Chatseite. Suche und Filter erscheinen beim Zeigen auf die Zeile oder
+klappt den Verlauf auf oder zu. Wähle ein Gespräch aus, um es wieder zu öffnen,
+oder starte mit **Neuer Chat** ein Gespräch. Suche und Filter erscheinen beim Zeigen auf die Zeile oder
 beim Tastaturfokus. Auf Touchscreens sind beide immer sichtbar. Der Pfeil klappt
 den Verlauf darunter ein. Der Browser merkt sich diese Einstellung für dein Konto
 und deine Organisation. Die ganze Seitenleiste lässt sich zur Symbolleiste
@@ -201,8 +203,8 @@ Sekundäre Schaltflächen und Filter teilen eine deutlichere Füllfläche, kontr
 
 Persönliche Einstellungen verwenden am Desktop horizontale Tabs und am Telefon ein Abschnittsmenü. Erläuterungen öffnen sich über Informationsschaltflächen; Feldanforderungen, Validierungsfehler und Warnungen vor Löschaktionen bleiben sichtbar. Konto enthält Passwortänderungen und aktive Sitzungen.
 
-Die Verlaufszeilen in der Seitenleiste zeigen zuerst den Titel sowie
-zeigen Avatar, Agent, Aktivitätszeit und Run-Status. Suche und Filter stehen im
+Die Verlaufszeile zeigt den Titel. Der Tooltip zeigt Avatar, Agent,
+Aktivitätszeit und verfügbaren Status. Suche und Filter stehen im
 Navigationseintrag **Chat**. **Neuer Chat** bleibt über der Navigation. Die
 Begrüßung im Hauptchat zeigt den aktiven Agenten.
 
