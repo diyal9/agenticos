@@ -1,5 +1,5 @@
 ---
-source_sha: "d7f9478a9a37"
+source_sha: "f180bc5f82b0"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -58,11 +58,14 @@ eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
 Der Bereich **Chats** behält vollständige Gesprächszeilen mit Avatar, Agent,
 Zeit der letzten Aktivität und Run-Status. Projekt- und Datumsgruppen behalten
 ihre Überschriften; der aktive Chat bleibt markiert. Der Navigationseintrag **Chat**
-öffnet die Chatseite und enthält Suche, Filter, Listenmenü und einen Pfeil zum
-Einklappen des Verlaufs darunter. Die ganze Seitenleiste lässt sich ebenfalls
-zur Symbolleiste einklappen. Anfangs erscheinen insgesamt acht
+öffnet die Chatseite. Suche und Filter erscheinen beim Zeigen auf die Zeile oder
+beim Tastaturfokus. Auf Touchscreens sind beide immer sichtbar. Der Pfeil klappt
+den Verlauf darunter ein. Der Browser merkt sich diese Einstellung für dein Konto
+und deine Organisation. Die ganze Seitenleiste lässt sich zur Symbolleiste
+einklappen. Anfangs erscheinen insgesamt acht
 geteilte, projektbezogene und gewöhnliche Chats. **Mehr anzeigen** fügt die
-nächsten acht an derselben Stelle hinzu, ohne eine andere Seite zu öffnen.
+nächsten acht an derselben Stelle hinzu. Der gesamte Chatverlauf ist im
+Filterfeld verfügbar.
 
 Workspace bleibt deaktiviert, bis das Gespräch eine Nachricht enthält; das Öffnen erstellt kein leeres Gespräch. Danach öffnet oder schließt die Ordnerschaltfläche das Panel und stellt den letzten Tab wieder her. Ist Desktop im Chat verfügbar, öffnet ein Klick auf einen Computer-use-Screenshot dieses Desktop-Panel.
 
@@ -197,8 +200,8 @@ Sekundäre Schaltflächen und Filter teilen eine deutlichere Füllfläche, kontr
 Persönliche Einstellungen verwenden am Desktop horizontale Tabs und am Telefon ein Abschnittsmenü. Erläuterungen öffnen sich über Informationsschaltflächen; Feldanforderungen, Validierungsfehler und Warnungen vor Löschaktionen bleiben sichtbar. Konto enthält Passwortänderungen und aktive Sitzungen.
 
 Die Verlaufszeilen in der Seitenleiste zeigen zuerst den Titel sowie
-zeigen Avatar, Agent, Aktivitätszeit und Run-Status. Suche, Filter und Listenmenü
-stehen im Navigationseintrag **Chat**. **Neuer Chat** bleibt über der Navigation. Die
+zeigen Avatar, Agent, Aktivitätszeit und Run-Status. Suche und Filter stehen im
+Navigationseintrag **Chat**. **Neuer Chat** bleibt über der Navigation. Die
 Begrüßung im Hauptchat zeigt den aktiven Agenten.
 
 Ältere Gespräche erscheinen mit **Mehr anzeigen**, jeweils acht im selben

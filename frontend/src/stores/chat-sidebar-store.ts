@@ -75,8 +75,11 @@ interface ChatListPreferences {
   groupedByUser: Record<string, boolean>;
   /** Who opened the conversation list by hand; everybody else gets the rail. */
   expandedByUser: Record<string, boolean>;
+  /** Whether a workspace's history is folded in the global navigation, by reader and tenant. */
+  historyCollapsedByUser: Record<string, Record<string, boolean>>;
   setGrouped: (userId: string, grouped: boolean) => void;
   setExpanded: (userId: string, expanded: boolean) => void;
+  setHistoryCollapsed: (userId: string, tenantId: string, collapsed: boolean) => void;
 }
 
 /**
@@ -91,6 +94,7 @@ export const useChatListPreferencesStore = create<ChatListPreferences>()(
     (set) => ({
       groupedByUser: {},
       expandedByUser: {},
+      historyCollapsedByUser: {},
       setGrouped: (userId, grouped) =>
         set((state) => ({
           groupedByUser: { ...state.groupedByUser, [userId]: grouped },
@@ -99,12 +103,20 @@ export const useChatListPreferencesStore = create<ChatListPreferences>()(
         set((state) => ({
           expandedByUser: { ...state.expandedByUser, [userId]: expanded },
         })),
+      setHistoryCollapsed: (userId, tenantId, collapsed) =>
+        set((state) => ({
+          historyCollapsedByUser: {
+            ...state.historyCollapsedByUser,
+            [userId]: { ...state.historyCollapsedByUser[userId], [tenantId]: collapsed },
+          },
+        })),
     }),
     {
       name: "chat-list-preferences",
       partialize: (state) => ({
         groupedByUser: state.groupedByUser,
         expandedByUser: state.expandedByUser,
+        historyCollapsedByUser: state.historyCollapsedByUser,
       }),
     },
   ),

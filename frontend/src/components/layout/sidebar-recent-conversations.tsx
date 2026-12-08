@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, Ellipsis, History, Search, SquareKanban } from "lucide-react";
+import { ChevronRight, History, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ConversationList } from "@/components/chat/conversation-sidebar";
@@ -15,12 +15,6 @@ import {
 } from "@/components/chat/conversation-filters";
 import { CONTROL_FOCUS, SIDEBAR_ICON_ACTION } from "@/components/ui/control-styles";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   useLeaveSharedConversation,
   useSharedConversations,
 } from "@/hooks/use-conversation-shares";
@@ -31,6 +25,8 @@ import type { BoardColumn } from "@/hooks/use-conversation-board";
 import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/stores/auth-store";
+import { useChatListPreferencesStore } from "@/stores/chat-sidebar-store";
 
 const PAGE = 8;
 const FOOTER_ACTION = `${CONTROL_FOCUS} text-muted-foreground hover:bg-foreground/5 hover:text-foreground touch:min-h-11 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:-outline-offset-2`;
@@ -44,10 +40,24 @@ interface SidebarRecentConversationsProps {
 /** Puts the chat destination and its history in one navigation section. */
 export function SidebarRecentConversations(props: SidebarRecentConversationsProps) {
   const tenant = useTenantId();
-  return <RecentHistory key={tenant ?? "unselected"} {...props} />;
+  const userId = useAuthStore((state) => state.user?.id);
+  return (
+    <RecentHistory
+      key={`${userId ?? ""}:${tenant ?? ""}`}
+      {...props}
+      userId={userId}
+      tenant={tenant}
+    />
+  );
 }
 
-function RecentHistory({ children, collapsed, onNavigate }: SidebarRecentConversationsProps) {
+function RecentHistory({
+  children,
+  collapsed,
+  onNavigate,
+  userId,
+  tenant,
+}: SidebarRecentConversationsProps & { userId: string | undefined; tenant: string | null }) {
   const t = useTranslations("chat.sidebar");
   const common = useTranslations("common");
   const isChat = stripLocale(usePathname()) === ROUTES.CHAT;
@@ -61,7 +71,12 @@ function RecentHistory({ children, collapsed, onNavigate }: SidebarRecentConvers
   const [sort, setSort] = useState<ConversationSort>(DEFAULT_SORT);
   const [workStatus, setWorkStatus] = useState<BoardColumn | null>(null);
   const [grouped, setGrouped] = useState(true);
-  const [open, setOpen] = useState(true);
+  const identityReady = !!userId && !!tenant;
+  const historyCollapsed = useChatListPreferencesStore((state) =>
+    userId && tenant ? state.historyCollapsedByUser[userId]?.[tenant] : undefined,
+  );
+  const setHistoryCollapsed = useChatListPreferencesStore((state) => state.setHistoryCollapsed);
+  const open = identityReady && !historyCollapsed;
   const foldLabel = t(open ? "collapseHistory" : "expandHistory");
   const [moreLoading, setMoreLoading] = useState(false);
   const moreBusy = useRef(false);
@@ -156,12 +171,6 @@ function RecentHistory({ children, collapsed, onNavigate }: SidebarRecentConvers
     return (
       <div className="flex flex-col items-center gap-0.5">
         {children}
-        <HistoryLink
-          search
-          collapsed
-          onNavigate={onNavigate}
-          conversationId={historyConversationId}
-        />
         <HistoryLink collapsed onNavigate={onNavigate} conversationId={historyConversationId} />
       </div>
     );
@@ -170,61 +179,41 @@ function RecentHistory({ children, collapsed, onNavigate }: SidebarRecentConvers
     <div data-conversation-sidebar="workspace" className="min-w-0 pb-0.5">
       <div
         className={cn(
-          "touch:gap-0 flex min-w-0 items-center gap-0.5 rounded-lg",
+          "group/chat-nav touch:gap-0 flex min-w-0 items-center gap-0.5 rounded-lg",
           isChat && "bg-accent",
         )}
       >
         {children}
-        <div className="touch:gap-0 touch:[&>*]:w-9 touch:[&>*]:after:content-none flex shrink-0 items-center gap-0.5">
-          <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
-          <ConversationFilters
-            agentId={agentId}
-            onAgentChange={(value) => change(() => setAgentId(value))}
-            sort={grouped ? sort : DEFAULT_SORT}
-            sortDisabled={!grouped}
-            onSortChange={(value) => change(() => setSort(value))}
-            hideApi={hideApi}
-            onHideApiChange={(value) => change(() => setHideApi(value))}
-            workStatus={workStatus}
-            onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
-            view={view}
-            onViewChange={(value) => change(() => setView(value))}
-            grouped={grouped}
-            onGroupedChange={(value) => change(() => setGrouped(value))}
-            navigation
-          />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                title={t("listOptions")}
-                aria-label={t("listOptions")}
-                className={SIDEBAR_ICON_ACTION}
-              >
-                <Ellipsis aria-hidden />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link href={historyHref("1", historyConversationId)} onClick={onNavigate}>
-                  <History className="size-4" aria-hidden />
-                  {t("allHistory")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={ROUTES.CHAT_BOARD} onClick={onNavigate}>
-                  <SquareKanban className="size-4" aria-hidden />
-                  {t("board")}
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="touch:gap-0 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none flex shrink-0 items-center gap-0.5">
+          <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+            <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
+            <ConversationFilters
+              agentId={agentId}
+              onAgentChange={(value) => change(() => setAgentId(value))}
+              sort={grouped ? sort : DEFAULT_SORT}
+              sortDisabled={!grouped}
+              onSortChange={(value) => change(() => setSort(value))}
+              hideApi={hideApi}
+              onHideApiChange={(value) => change(() => setHideApi(value))}
+              workStatus={workStatus}
+              onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
+              view={view}
+              onViewChange={(value) => change(() => setView(value))}
+              grouped={grouped}
+              onGroupedChange={(value) => change(() => setGrouped(value))}
+              navigation
+              historyLink={{ href: historyHref("1", historyConversationId), onNavigate }}
+            />
+          </div>
           <button
             type="button"
             aria-label={foldLabel}
             title={foldLabel}
             aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
+            disabled={!identityReady}
+            onClick={() => {
+              if (userId && tenant) setHistoryCollapsed(userId, tenant, open);
+            }}
             className={SIDEBAR_ICON_ACTION}
           >
             <ChevronRight
@@ -297,21 +286,15 @@ function RecentHistory({ children, collapsed, onNavigate }: SidebarRecentConvers
           }}
         />
       )}
-      {open && (
-        <div className="mt-0.5 flex min-w-0 flex-wrap items-center justify-end gap-x-1">
-          {hasMore && !list.listLoading && !projectList.listLoading && !list.listError && (
-            <button
-              type="button"
-              disabled={moreLoading}
-              onClick={() => void more()}
-              className={cn(FOOTER_ACTION, "me-auto disabled:opacity-50")}
-            >
-              {t("moreHistory")}
-              <ChevronDown className="size-3 shrink-0" aria-hidden />
-            </button>
-          )}
-          <HistoryLink onNavigate={onNavigate} conversationId={historyConversationId} />
-        </div>
+      {open && hasMore && !list.listLoading && !projectList.listLoading && !list.listError && (
+        <button
+          type="button"
+          disabled={moreLoading}
+          onClick={() => void more()}
+          className={cn(FOOTER_ACTION, "ms-[38px] disabled:opacity-50")}
+        >
+          {t("moreHistory")}
+        </button>
       )}
     </div>
   );
@@ -330,19 +313,15 @@ function HistoryLink({
 }) {
   const t = useTranslations("chat.sidebar");
   const label = t(search ? "searchLabel" : "allHistory");
-  const iconOnly = search || collapsed;
   return (
     <Link
       href={historyHref(search ? "search" : "1", conversationId)}
       onClick={onNavigate}
-      aria-label={iconOnly ? label : undefined}
-      title={iconOnly ? label : undefined}
-      className={cn(
-        iconOnly ? SIDEBAR_ICON_ACTION : FOOTER_ACTION,
-        collapsed && "touch:size-11 size-9 [&_svg]:size-4",
-      )}
+      aria-label={label}
+      title={label}
+      className={cn(SIDEBAR_ICON_ACTION, collapsed && "touch:size-11 size-9 [&_svg]:size-4")}
     >
-      {search ? <Search aria-hidden /> : collapsed ? <History aria-hidden /> : label}
+      {search ? <Search aria-hidden /> : <History aria-hidden />}
     </Link>
   );
 }

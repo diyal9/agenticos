@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from "vitest";
 import { useChatListPreferencesStore as store } from "./chat-sidebar-store";
 beforeEach(() => {
-  store.setState({ groupedByUser: {}, expandedByUser: {} });
+  store.setState({ groupedByUser: {}, expandedByUser: {}, historyCollapsedByUser: {} });
   localStorage.removeItem("chat-list-preferences");
 });
 it("defaults to grouped without carrying another signed-in user's choice", () => {
@@ -29,5 +29,33 @@ it("folds the list for everybody until they open it, and keeps that per account"
   store.setState({ expandedByUser: {} });
   localStorage.setItem("chat-list-preferences", saved!);
   await store.persist.rehydrate();
+  expect(store.getState().expandedByUser.alice).toBe(true);
+});
+
+it("restores the navigation history disclosure per account and workspace", async () => {
+  store.getState().setHistoryCollapsed("alice", "org-a", true);
+  store.getState().setHistoryCollapsed("alice", "org-b", false);
+  store.getState().setHistoryCollapsed("bob", "org-a", false);
+  const saved = localStorage.getItem("chat-list-preferences");
+  store.setState({ historyCollapsedByUser: {} });
+  localStorage.setItem("chat-list-preferences", saved!);
+  await store.persist.rehydrate();
+  expect(store.getState().historyCollapsedByUser).toEqual({
+    alice: { "org-a": true, "org-b": false },
+    bob: { "org-a": false },
+  });
+});
+
+it("keeps existing list preferences when loading storage from before the navigation disclosure", async () => {
+  localStorage.setItem(
+    "chat-list-preferences",
+    JSON.stringify({
+      state: { groupedByUser: { alice: false }, expandedByUser: { alice: true } },
+      version: 0,
+    }),
+  );
+  await store.persist.rehydrate();
+  expect(store.getState().historyCollapsedByUser).toEqual({});
+  expect(store.getState().groupedByUser.alice).toBe(false);
   expect(store.getState().expandedByUser.alice).toBe(true);
 });

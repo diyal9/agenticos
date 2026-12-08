@@ -78,6 +78,7 @@ interface ConversationFiltersProps {
   /** Icon trigger in a toolbar, independently of where its panel opens. */
   compact?: boolean;
   navigation?: boolean;
+  historyLink?: { href: string; onNavigate?: () => void };
   /** The phone puts board navigation in the same popover as the list filters. */
   onBoardNavigate?: () => void;
 }
@@ -118,6 +119,7 @@ export function ConversationFilters({
   beside = false,
   compact = false,
   navigation = false,
+  historyLink,
   onBoardNavigate,
 }: ConversationFiltersProps) {
   const viewLabelId = useId();
@@ -178,11 +180,18 @@ export function ConversationFilters({
         aria-label={label}
         className="w-80 max-w-[calc(100vw-1.5rem)] space-y-4 p-4"
       >
-        {phone && (
+        {(phone || navigation) && (
           <Button asChild variant="ghost" className="min-h-11 w-full justify-start gap-2 px-2">
-            <Link href={ROUTES.CHAT_BOARD} onNavigate={onBoardNavigate}>
+            <Link href={ROUTES.CHAT_BOARD} onClick={onBoardNavigate ?? historyLink?.onNavigate}>
               <SquareKanban className="text-muted-foreground" aria-hidden />
               {t("board")}
+            </Link>
+          </Button>
+        )}
+        {historyLink && (
+          <Button asChild variant="ghost" className="min-h-11 w-full justify-start px-2">
+            <Link href={historyLink.href} onClick={historyLink.onNavigate}>
+              {t("allHistory")}
             </Link>
           </Button>
         )}

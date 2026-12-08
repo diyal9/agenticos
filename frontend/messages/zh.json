@@ -2015,7 +2015,7 @@
       "historyFailed": "无法加载聊天历史。",
       "collapseHistory": "收起对话记录",
       "expandHistory": "展开对话记录",
-      "moreHistory": "更多"
+      "moreHistory": "展开显示"
     },
     "skipComment": "跳过评论",
     "sourceCount": "{count, plural, =1 {1 个来源} other {# 个来源}}",

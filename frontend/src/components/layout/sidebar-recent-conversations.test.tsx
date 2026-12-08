@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Link from "next/link";
 import { beforeEach, expect, it, vi } from "vitest";
+import { useChatListPreferencesStore } from "@/stores/chat-sidebar-store";
 import type { Conversation } from "@/types";
 
 import { SidebarRecentConversations } from "./sidebar-recent-conversations";
@@ -17,6 +18,7 @@ const state = vi.hoisted(() => ({
   pathname: "/dashboard",
   search: "id=ordinary-1",
   tenant: "org-a",
+  userId: "user-a",
   project: [] as Conversation[],
   ordinary: [] as Conversation[],
   shared: [] as Conversation[],
@@ -33,6 +35,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(state.search),
 }));
 vi.mock("@/hooks/use-organizations", () => ({ useTenantId: () => state.tenant }));
+vi.mock("@/stores/auth-store", () => ({
+  useAuthStore: (select: (state: { user: { id: string } }) => string) =>
+    select({ user: { id: state.userId } }),
+}));
 vi.mock("@/hooks/use-console-router", () => ({ useConsoleRouter: () => ({ push: state.push }) }));
 vi.mock("@/hooks/use-conversations", () => ({
   useConversations: (query: { projectScope: string }, enabled: boolean) => {
@@ -109,10 +115,12 @@ beforeEach(() => {
   state.pathname = "/dashboard";
   state.search = "id=ordinary-1";
   state.tenant = "org-a";
+  state.userId = "user-a";
   state.project = [];
   state.ordinary = [];
   state.shared = [];
   state.moreAvailable = false;
+  useChatListPreferencesStore.setState({ historyCollapsedByUser: {} });
   vi.clearAllMocks();
 });
 
@@ -159,13 +167,10 @@ it("selects in place on the chat page and resets its preview when the tenant cha
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
 });
 
-it("keeps search and full history accessible when the main sidebar folds", () => {
+it("keeps full history accessible when the main sidebar folds", () => {
   render(<ChatSection collapsed />);
   expect(screen.queryByTestId("history-rows")).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Search chats" })).toHaveAttribute(
-    "href",
-    "/chat?history=search",
-  );
+  expect(screen.queryByRole("link", { name: "Search chats" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
     "href",
     "/chat?history=1",
@@ -180,20 +185,50 @@ it("folds just the rows from the chat navigation header", () => {
   const destination = screen.getByRole("link", { name: "Chat" });
   const header = within(destination.parentElement!);
   const disclosure = header.getByRole("button", { name: "Collapse chat history" });
-  expect(header.getByRole("button", { name: "Chat list options" })).toBeVisible();
+  expect(header.queryByRole("button", { name: "Chat list options" })).not.toBeInTheDocument();
   expect(screen.queryByText("Recent history")).not.toBeInTheDocument();
   expect(disclosure).toHaveAttribute("aria-expanded", "true");
 
   fireEvent.click(disclosure);
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("button", { name: "Quick question" })).not.toBeInTheDocument();
-  expect(header.getByRole("link", { name: "Search chats" })).toBeVisible();
+  expect(header.getByRole("link", { name: "Search chats" })).toBeInTheDocument();
   expect(destination).toHaveAttribute("href", "/chat");
   fireEvent.click(header.getByRole("button", { name: "Filters" }));
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
 
   fireEvent.click(header.getByRole("button", { name: "Expand chat history" }));
   expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
+});
+
+it("remembers the fold across page changes and keeps separate accounts and tenants", () => {
+  state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
+  state.pathname = "/chat";
+  const chat = render(<ChatSection collapsed={false} />);
+  fireEvent.click(screen.getByRole("button", { name: "Collapse chat history" }));
+  chat.unmount();
+
+  state.pathname = "/projects";
+  const project = render(<ChatSection collapsed={false} />);
+  expect(screen.getByRole("button", { name: "Expand chat history" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  expect(screen.queryByTestId("history-rows")).not.toBeInTheDocument();
+
+  state.tenant = "org-b";
+  project.rerender(<ChatSection collapsed={false} />);
+  expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
+
+  state.tenant = "org-a";
+  state.userId = "user-b";
+  project.rerender(<ChatSection collapsed={false} />);
+  expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
+
+  state.pathname = "/chat";
+  state.userId = "user-a";
+  project.rerender(<ChatSection collapsed={false} />);
+  expect(screen.queryByTestId("history-rows")).not.toBeInTheDocument();
 });
 
 it("keeps the selected chat deep link when opening history or search", () => {
@@ -204,9 +239,11 @@ it("keeps the selected chat deep link when opening history or search", () => {
     "href",
     "/chat?id=chat-a&history=search",
   );
-  expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
-    "href",
-    "/chat?id=chat-a&history=1",
+  expect(screen.queryByRole("link", { name: "All chat history" })).not.toBeInTheDocument();
+  expect(state.filters).toHaveBeenCalledWith(
+    expect.objectContaining({
+      historyLink: expect.objectContaining({ href: "/chat?id=chat-a&history=1" }),
+    }),
   );
 });
 

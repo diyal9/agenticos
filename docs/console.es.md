@@ -1,5 +1,5 @@
 ---
-source_sha: "d7f9478a9a37"
+source_sha: "f180bc5f82b0"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -60,11 +60,14 @@ panel permite abrir proyectos y chats sin reducir el espacio de la conversación
 La sección **Chats** conserva las filas completas: avatar, agente, hora de la
 última actividad y estado de ejecución. Los grupos por proyecto y fecha
 mantienen sus títulos, y el chat activo queda señalado. La fila **Chat** abre
-la página de chat e incluye la búsqueda, los filtros, el menú de la lista y una
-flecha para plegar el historial que aparece debajo. También puedes plegar toda
-la barra lateral hasta dejar los iconos. Al principio aparecen
+la página de chat. La búsqueda y los filtros aparecen al pasar el puntero o
+enfocar la fila con el teclado. En pantallas táctiles siempre se ven. La flecha
+pliega el historial inferior, y el navegador guarda el estado para tu cuenta y
+organización. También puedes plegar toda la barra lateral hasta dejar los iconos.
+Al principio aparecen
 ocho chats en total entre compartidos, de proyecto y normales. **Mostrar más**
-añade otros ocho en el mismo lugar, sin abrir otra página.
+añade otros ocho en el mismo lugar. Todo el historial está disponible en el
+panel de filtros.
 
 Workspace permanece desactivado hasta que la conversación contiene un mensaje; abrirlo no crea una conversación vacía. Después, el botón de carpeta abre o cierra el panel y recupera su última pestaña. Si Desktop está disponible en el chat, pulsar una captura de Computer use abre ese panel Desktop.
 
@@ -207,8 +210,8 @@ Los botones secundarios y los filtros comparten un relleno más visible, etiquet
 Los ajustes personales usan pestañas horizontales en el escritorio y un menú de secciones en el teléfono. Las explicaciones se abren desde los botones de información; los requisitos de los campos, los errores de validación y las advertencias de eliminación siguen visibles. Cuenta contiene los cambios de contraseña y las sesiones activas.
 
 Las filas del historial lateral muestran primero el título, además del avatar,
-el agente, la hora de actividad y el estado de ejecución. Búsqueda, filtros y
-menú de la lista están en la fila **Chat**. **Nuevo chat** permanece
+el agente, la hora de actividad y el estado de ejecución. La búsqueda y los
+filtros están en la fila **Chat**. **Nuevo chat** permanece
 encima de la navegación. El saludo del chat principal muestra el agente activo.
 
 Las conversaciones anteriores aparecen con **Mostrar más**, de ocho en ocho
