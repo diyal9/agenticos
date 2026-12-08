@@ -2007,9 +2007,7 @@
       "searchMatches": "{count, plural, one {# 条匹配消息} other {# 条匹配消息}}",
       "searchKeys": "↑ ↓ 导航 · Enter 打开 · Esc 关闭",
       "groupedView": "按项目分组聊天",
-      "board": "看板",
-      "railWaiting": "正在等待您",
-      "railWorking": "运行中"
+      "board": "看板"
     },
     "skipComment": "跳过评论",
     "sourceCount": "{count, plural, =1 {1 个来源} other {# 个来源}}",
@@ -4549,9 +4547,7 @@
       "title": "加入 {organization}",
       "signUp": "您被邀请以 {role} 身份加入。创建账户后，您将立即进入工作区。",
       "signIn": "您被邀请以 {role} 身份加入。登录后，您将立即进入工作区。",
-      "joining": "正在加入 {organization}…",
-      "projectSignIn": "您受邀担任{role}。登录后请核对项目与权限，再决定是否加入。",
-      "projectSignUp": "您受邀担任{role}。注册后请核对项目与权限，再决定是否加入。"
+      "joining": "正在加入 {organization}…"
     },
     "failure": {
       "wrongAccountTitle": "该邀请适用于其他账号",
@@ -6913,7 +6909,6 @@
       "createFirst": "创建一个工作流以将步骤链接到自动化中。",
       "nobodyHasShared": "尚未与您分享任何工作流。",
       "nothingMatches": "没有匹配项",
-      "noWorkflowHereMatches": "这里没有工作流具有该状态。",
       "clearFilter": "清除过滤器",
       "filterByStatus": "按状态过滤",
       "filter": {
@@ -13461,7 +13456,6 @@
     "problemTableDependenciesChanged": "在更新表架构前，请删除或替换此步骤中已更改的过滤器、排序和值绑定。",
     "knowledgeReadFailed": "暂时无法读取知识库列表。",
     "firstStepHint": "从触发器添加第一个处理步骤，再打开步骤配置输入和输出。",
-    "quickPredecessors": "前置步骤",
     "fitWholeWorkflow": "查看全流程",
     "quickInputSources": "读取自",
     "quickOutputConsumers": "结果交给",
@@ -20323,11 +20317,8 @@
     "historyDescription": "已完成的任务及其结果将显示在此处。",
     "priorityVersion": "{item} · {version} 待签收",
     "reviewPriority": "处理签收",
-    "remainingSignoffs": "其他待办",
-    "recentProjects": "最近项目",
     "employeeTitle": "我的工作台",
     "employeeIntro": "继续项目工作流，查看需要你处理的交接与签收。",
-    "resumeWorkflow": "继续项目工作流",
     "chatWorkflowAction": "临时运行一次工作流",
     "chatWorkflowShort": "工作流",
     "chatWorkflowHint": "选择工作流后，在对话框填写任务并点击「运行一次」。",
@@ -20338,12 +20329,9 @@
     "chatWorkflowRemoveFiles": "移除附件后，可以发送文字运行这个工作流。",
     "pendingTitle": "待我处理",
     "pendingEmpty": "当前没有需要你处理的项目待办。",
-    "continueTitle": "继续项目",
-    "projectsEmpty": "可以先发起对话，或查看可参与的项目。",
     "loadingProjects": "正在加载项目…",
     "projectReadFailed": "部分项目信息加载失败。",
     "retryProjects": "重新加载项目",
-    "viewProjects": "查看项目",
     "openWorkflows": "浏览工作流",
     "runOnce": "运行一次",
     "activeWorkflow": "本次运行 · {name}",

@@ -1980,9 +1980,7 @@
       "searchMatches": "{count, plural, other {# tin nhắn khớp}}",
       "searchKeys": "↑ ↓ để di chuyển · Enter để mở · Esc để đóng",
       "groupedView": "Nhóm cuộc trò chuyện theo dự án",
-      "board": "Bảng",
-      "railWaiting": "Đang chờ bạn",
-      "railWorking": "Đang làm việc"
+      "board": "Bảng"
     },
     "skipComment": "Bỏ qua nhận xét",
     "sourceCount": "{count, plural, =1 {1 nguồn} other {# nguồn}}",
@@ -4510,9 +4508,7 @@
       "title": "Tham gia {organization}",
       "signUp": "Bạn được mời với vai trò {role}. Hãy tạo tài khoản và bạn sẽ vào workspace ngay.",
       "signIn": "Bạn được mời với vai trò {role}. Hãy đăng nhập và bạn sẽ vào workspace ngay.",
-      "joining": "Đang tham gia {organization}…",
-      "projectSignIn": "Bạn được mời với vai trò {role}. Đăng nhập để xem dự án và quyết định có tham gia hay không.",
-      "projectSignUp": "Bạn được mời với vai trò {role}. Tạo tài khoản để xem dự án và quyết định có tham gia hay không."
+      "joining": "Đang tham gia {organization}…"
     },
     "failure": {
       "wrongAccountTitle": "Lời mời này dành cho một tài khoản khác",
@@ -6990,7 +6986,6 @@
       "createFirst": "Tạo một quy trình để nối các bước thành một tự động hoá.",
       "nobodyHasShared": "Chưa có quy trình nào được chia sẻ cho bạn.",
       "nothingMatches": "Không có kết quả phù hợp",
-      "noWorkflowHereMatches": "Không có quy trình nào ở đây có trạng thái đó.",
       "clearFilter": "Xoá bộ lọc",
       "filterByStatus": "Lọc theo trạng thái",
       "filter": {
@@ -13536,7 +13531,6 @@
     "pythonResultFields": "Trường kết quả: {fields}",
     "knowledgeReadFailed": "Danh sách cơ sở tri thức không thể tải.",
     "firstStepHint": "Thêm hành động đầu tiên sau bộ kích hoạt. Mở một bước để thiết lập đầu vào và đầu ra của nó.",
-    "quickPredecessors": "Các bước trước đó",
     "fitWholeWorkflow": "Vừa khít toàn bộ quy trình làm việc",
     "quickStepEditor": "Chỉnh sửa nhanh",
     "expandStepEditor": "Mở trình soạn thảo đầy đủ",
@@ -20398,12 +20392,9 @@
     "noHistory": "Chưa có công việc nền",
     "historyDescription": "Các tác vụ đã hoàn thành và kết quả của chúng sẽ xuất hiện tại đây.",
     "pendingEmpty": "Chưa có hành động dự án nào được giao cho bạn.",
-    "continueTitle": "Tiếp tục một dự án",
-    "projectsEmpty": "Bắt đầu một cuộc trò chuyện hoặc duyệt các dự án để tham gia.",
     "loadingProjects": "Đang tải các dự án…",
     "projectReadFailed": "Một số thông tin dự án không thể tải được.",
     "retryProjects": "Tải lại các dự án",
-    "viewProjects": "Xem các dự án",
     "openWorkflows": "Duyệt các quy trình làm việc",
     "runOnce": "Chạy một lần",
     "activeWorkflow": "Cho lần chạy này · {name}",
@@ -20413,11 +20404,8 @@
     "workflowDestination": "Chạy {name} một lần",
     "priorityVersion": "{item} · {version} đã sẵn sàng để xác nhận",
     "reviewPriority": "Mở xác nhận",
-    "remainingSignoffs": "Các hành động dự án khác",
-    "recentProjects": "Các dự án gần đây",
     "employeeTitle": "Bàn làm việc của tôi",
     "employeeIntro": "Tiếp tục một quy trình làm việc hoặc xem lại bản giao hàng đang chờ bạn.",
-    "resumeWorkflow": "Tiếp tục quy trình làm việc dự án",
     "chatWorkflowAction": "Sử dụng một quy trình làm việc một lần",
     "chatWorkflowShort": "Quy trình làm việc",
     "chatWorkflowHint": "Chọn một quy trình làm việc, nhập tác vụ vào khung trò chuyện, sau đó chọn 'Chạy một lần'.",

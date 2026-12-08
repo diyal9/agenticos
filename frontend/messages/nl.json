@@ -2007,9 +2007,7 @@
       "searchMatches": "{count, plural, one {# overeenkomend bericht} other {# overeenkomende berichten}}",
       "searchKeys": "↑ ↓ om te navigeren · Enter om te openen · Esc om te sluiten",
       "groupedView": "Chats groeperen per project",
-      "board": "Bord",
-      "railWaiting": "Wacht op jou",
-      "railWorking": "Bezig"
+      "board": "Bord"
     },
     "skipComment": "Opmerking overslaan",
     "sourceCount": "{count, plural, =1 {1 bron} other {# bronnen}}",
@@ -4549,9 +4547,7 @@
       "title": "Lid worden van {organization}",
       "signUp": "Je bent uitgenodigd als {role}. Maak je account aan en je zit meteen in de workspace.",
       "signIn": "Je bent uitgenodigd als {role}. Meld je aan en je zit meteen in de workspace.",
-      "joining": "Lid worden van {organization}…",
-      "projectSignIn": "Je bent uitgenodigd als {role}. Meld je aan om het project te bekijken en te kiezen of je wilt deelnemen.",
-      "projectSignUp": "Je bent uitgenodigd als {role}. Maak een account om het project te bekijken en te kiezen of je wilt deelnemen."
+      "joining": "Lid worden van {organization}…"
     },
     "failure": {
       "wrongAccountTitle": "Deze uitnodiging is voor een ander account",
@@ -6913,7 +6909,6 @@
       "createFirst": "Maak een workflow aan om stappen aan elkaar te koppelen tot een automatisering.",
       "nobodyHasShared": "Er is nog geen workflow met je gedeeld.",
       "nothingMatches": "Geen resultaten",
-      "noWorkflowHereMatches": "Hier heeft geen enkele workflow die status.",
       "clearFilter": "Filter wissen",
       "filterByStatus": "Filteren op status",
       "filter": {
@@ -13459,7 +13454,6 @@
     "pythonResultFields": "Resultaatvelden: {fields}",
     "knowledgeReadFailed": "De lijst met kennisbases kon niet worden geladen.",
     "firstStepHint": "Voeg de eerste actie toe na de trigger. Open een stap om de invoer- en uitvoergegevens ervan in te stellen.",
-    "quickPredecessors": "Vorige stappen",
     "fitWholeWorkflow": "Hele workflow weergeven",
     "quickStepEditor": "Snel bewerken",
     "expandStepEditor": "Open volledige editor",
@@ -20321,12 +20315,9 @@
     "noHistory": "Nog geen werk op de achtergrond",
     "historyDescription": "Afgeronde taken en hun resultaten verschijnen hier.",
     "pendingEmpty": "Er zijn geen projectacties aan u toegewezen.",
-    "continueTitle": "Een project voortzetten",
-    "projectsEmpty": "Start een gesprek of blader door projecten om eraan deel te nemen.",
     "loadingProjects": "Projecten worden geladen…",
     "projectReadFailed": "Sommige projectgegevens konden niet worden geladen.",
     "retryProjects": "Projecten opnieuw laden",
-    "viewProjects": "Projecten weergeven",
     "openWorkflows": "Werkstromen doorbladeren",
     "runOnce": "Eén keer uitvoeren",
     "activeWorkflow": "Voor deze uitvoering · {name}",
@@ -20336,11 +20327,8 @@
     "workflowDestination": "{name} één keer uitvoeren",
     "priorityVersion": "{item} · {version} is klaar voor goedkeuring",
     "reviewPriority": "Open goedkeuring",
-    "remainingSignoffs": "Andere projectacties",
-    "recentProjects": "Recente projecten",
     "employeeTitle": "Mijn werkbank",
     "employeeIntro": "Ga een workflow verder of beoordeel een levering die op u wacht.",
-    "resumeWorkflow": "Projectworkflow voortzetten",
     "chatWorkflowAction": "Een workflow één keer gebruiken",
     "chatWorkflowShort": "Workflow",
     "chatWorkflowHint": "Kies een workflow, voer een taak in het chatvak in en selecteer vervolgens 'Eén keer uitvoeren'.",

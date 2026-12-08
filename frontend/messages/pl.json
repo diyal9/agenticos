@@ -934,9 +934,7 @@
       "searchMatches": "{count, plural, one {# pasująca wiadomość} few {# pasujące wiadomości} many {# pasujących wiadomości} other {# pasującej wiadomości}}",
       "searchKeys": "↑ ↓ nawigacja · Enter otwiera · Esc zamyka",
       "groupedView": "Grupuj chaty według projektu",
-      "board": "Tablica",
-      "railWaiting": "Czeka na Ciebie",
-      "railWorking": "Pracuje"
+      "board": "Tablica"
     },
     "skipComment": "Pomiń komentarz",
     "sourceCount": "{count, plural, one {1 źródło} few {# źródła} many {# źródeł} other {# źródła}}",
@@ -4540,7 +4538,6 @@
       "createFirst": "Utwórz workflow, żeby połączyć kroki w automatyzację.",
       "nobodyHasShared": "Nikt jeszcze nie udostępnił Ci żadnego workflow.",
       "nothingMatches": "Nic nie pasuje",
-      "noWorkflowHereMatches": "Żaden workflow tutaj nie ma tego statusu.",
       "clearFilter": "Wyczyść filtr",
       "filterByStatus": "Filtruj według statusu",
       "filter": {
@@ -13781,7 +13778,6 @@
     "toolbarTablesChanged": "{count, plural, one {# krok czyta tabelę, której kolumny się zmieniły.} few {# kroki czytają tabele, których kolumny się zmieniły.} many {# kroków czyta tabele, których kolumny się zmieniły.} other {# kroku czyta tabele, których kolumny się zmieniły.}} Aktualizacja zachowa wszystkie wybrane kolumny, które nadal istnieją.",
     "toolbarRebindTables": "Zaktualizuj do bieżącego schematu",
     "nodeEditorDelete": "Usuń krok",
-    "quickPredecessors": "Poprzednie kroki",
     "fitWholeWorkflow": "Pokaż cały przepływ",
     "quickStepEditor": "Szybka edycja",
     "expandStepEditor": "Otwórz pełny edytor",

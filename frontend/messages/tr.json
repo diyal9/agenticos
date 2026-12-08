@@ -4394,7 +4394,6 @@
       "createFirst": "Adımları zincirleyerek otomasyon oluşturun.",
       "nobodyHasShared": "Henüz sizinle workflow paylaşılmadı.",
       "nothingMatches": "Eşleşme yok",
-      "noWorkflowHereMatches": "Burada bu duruma uyan workflow yok.",
       "clearFilter": "Filtreyi temizle",
       "filterByStatus": "Duruma göre filtrele",
       "filter": {
@@ -10992,8 +10991,6 @@
       "searchKeys": "↑ ↓ gezin · Enter aç · Esc kapat",
       "groupedView": "Sohbetleri projeye göre grupla",
       "board": "Pano",
-      "railWaiting": "Sizi bekliyor",
-      "railWorking": "Çalışıyor",
       "apiFilterLabel": "API chat'lerini gizle"
     },
     "skipComment": "Yorumu atla",

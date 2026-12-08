@@ -1957,9 +1957,7 @@
       "searchMatches": "{count, plural, one {# message correspondant} other {# messages correspondants}}",
       "searchKeys": "↑ ↓ pour naviguer · Entrée pour ouvrir · Échap pour fermer",
       "groupedView": "Grouper les chats par projet",
-      "board": "Tableau",
-      "railWaiting": "Vous attend",
-      "railWorking": "En cours"
+      "board": "Tableau"
     },
     "skipComment": "Passer le commentaire",
     "sourceCount": "{count, plural, =1 {1 source} other {# sources}}",
@@ -6660,7 +6658,6 @@
       "createFirst": "Créez un workflow pour enchaîner des étapes en une automatisation.",
       "nobodyHasShared": "Aucun workflow n’a encore été partagé avec vous.",
       "nothingMatches": "Aucun résultat",
-      "noWorkflowHereMatches": "Aucun workflow ici n’a ce statut.",
       "clearFilter": "Effacer le filtre",
       "filterByStatus": "Filtrer par statut",
       "filter": {

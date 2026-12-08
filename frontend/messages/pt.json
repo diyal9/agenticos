@@ -2007,9 +2007,7 @@
       "searchMatches": "{count, plural, one {# mensagem correspondente} other {# mensagens correspondentes}}",
       "searchKeys": "↑ ↓ para navegar · Enter para abrir · Esc para fechar",
       "groupedView": "Agrupar chats por projeto",
-      "board": "Quadro",
-      "railWaiting": "À sua espera",
-      "railWorking": "A trabalhar"
+      "board": "Quadro"
     },
     "skipComment": "Pular comentário",
     "sourceCount": "{count, plural, =1 {1 fonte} other {# fontes}}",
@@ -4549,9 +4547,7 @@
       "title": "Entrar em {organization}",
       "signUp": "Você foi convidado como {role}. Crie sua conta e você já entra no workspace.",
       "signIn": "Você foi convidado como {role}. Faça login e você já entra no workspace.",
-      "joining": "Entrando em {organization}…",
-      "projectSignIn": "Foi convidado como {role}. Inicie sessão para rever o projeto e decidir se pretende aderir.",
-      "projectSignUp": "Foi convidado como {role}. Crie uma conta para rever o projeto e decidir se pretende aderir."
+      "joining": "Entrando em {organization}…"
     },
     "failure": {
       "wrongAccountTitle": "Este convite é para outra conta",
@@ -6913,7 +6909,6 @@
       "createFirst": "Crie um workflow para encadear etapas em uma automação.",
       "nobodyHasShared": "Nenhum workflow foi compartilhado com você ainda.",
       "nothingMatches": "Nada corresponde",
-      "noWorkflowHereMatches": "Nenhum workflow aqui tem esse status.",
       "clearFilter": "Limpar filtro",
       "filterByStatus": "Filtrar por status",
       "filter": {
@@ -13459,7 +13454,6 @@
     "pythonResultFields": "Campos do resultado: {fields}",
     "knowledgeReadFailed": "Não foi possível carregar a lista da base de conhecimento.",
     "firstStepHint": "Adicione a primeira ação após o gatilho. Abra uma etapa para definir suas entradas e saídas.",
-    "quickPredecessors": "Etapas anteriores",
     "fitWholeWorkflow": "Ajustar todo o fluxo de trabalho",
     "quickStepEditor": "Edição rápida",
     "expandStepEditor": "Abrir editor completo",
@@ -20321,12 +20315,9 @@
     "noHistory": "Nenhum trabalho em segundo plano ainda",
     "historyDescription": "Tarefas concluídas e seus resultados aparecerão aqui.",
     "pendingEmpty": "Nenhuma ação de projeto foi atribuída a você.",
-    "continueTitle": "Continuar um projeto",
-    "projectsEmpty": "Inicie uma conversa ou navegue pelos projetos para participar.",
     "loadingProjects": "Carregando projetos…",
     "projectReadFailed": "Algumas informações do projeto não puderam ser carregadas.",
     "retryProjects": "Recarregar projetos",
-    "viewProjects": "Visualizar projetos",
     "openWorkflows": "Navegar pelos fluxos de trabalho",
     "runOnce": "Executar uma vez",
     "activeWorkflow": "Para esta execução · {name}",
@@ -20336,11 +20327,8 @@
     "workflowDestination": "Executar {name} uma vez",
     "priorityVersion": "{item} · {version} está pronta para aprovação",
     "reviewPriority": "Abrir aprovação",
-    "remainingSignoffs": "Outras ações do projeto",
-    "recentProjects": "Projetos recentes",
     "employeeTitle": "Minha bancada de trabalho",
     "employeeIntro": "Continue um fluxo de trabalho ou revise uma entrega que está aguardando você.",
-    "resumeWorkflow": "Continuar fluxo de trabalho do projeto",
     "chatWorkflowAction": "Usar um fluxo de trabalho uma vez",
     "chatWorkflowShort": "Fluxo de trabalho",
     "chatWorkflowHint": "Escolha um fluxo de trabalho, insira uma tarefa na caixa de bate-papo e selecione Executar uma vez.",

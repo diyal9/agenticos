@@ -2007,9 +2007,7 @@
       "searchMatches": "{count, plural, one {# matching message} other {# matching messages}}",
       "searchKeys": "↑ ↓ to navigate · Enter to open · Esc to close",
       "groupedView": "Group chats by project",
-      "board": "Board",
-      "railWaiting": "Waiting for you",
-      "railWorking": "Working"
+      "board": "Board"
     },
     "skipComment": "Skip comment",
     "sourceCount": "{count, plural, =1 {1 source} other {# sources}}",
@@ -4561,9 +4559,7 @@
       "title": "Join {organization}",
       "signUp": "You were invited as {role}. Create your account and you will be in the workspace right away.",
       "signIn": "You were invited as {role}. Sign in and you will be in the workspace right away.",
-      "joining": "Joining {organization}…",
-      "projectSignIn": "You were invited as {role}. Sign in to review the project and choose whether to join.",
-      "projectSignUp": "You were invited as {role}. Create an account to review the project and choose whether to join."
+      "joining": "Joining {organization}…"
     },
     "failure": {
       "wrongAccountTitle": "This invitation is for a different account",
@@ -7029,7 +7025,6 @@
       "createFirst": "Create a workflow to chain steps into an automation.",
       "nobodyHasShared": "No workflow has been shared with you yet.",
       "nothingMatches": "Nothing matches",
-      "noWorkflowHereMatches": "No workflow here has that status.",
       "clearFilter": "Clear filter",
       "filterByStatus": "Filter by status",
       "filter": {
@@ -13576,7 +13571,6 @@
     "problemTableDependenciesChanged": "Remove or replace changed filter, sort and value bindings in this step before updating its table schema.",
     "knowledgeReadFailed": "The knowledge base list could not load.",
     "firstStepHint": "Add the first action after the trigger. Open a step to set its inputs and output.",
-    "quickPredecessors": "Previous steps",
     "fitWholeWorkflow": "Fit entire workflow",
     "quickInputSources": "Reads from",
     "quickOutputConsumers": "Result used by",
@@ -20438,11 +20432,8 @@
     "historyDescription": "Completed tasks and their results will appear here.",
     "priorityVersion": "{item} · {version} is ready for sign-off",
     "reviewPriority": "Open sign-off",
-    "remainingSignoffs": "Other project actions",
-    "recentProjects": "Recent projects",
     "employeeTitle": "My workbench",
     "employeeIntro": "Continue a workflow or review a delivery that is waiting for you.",
-    "resumeWorkflow": "Continue project workflow",
     "chatWorkflowAction": "Use a workflow once",
     "chatWorkflowShort": "Workflow",
     "chatWorkflowHint": "Choose a workflow, enter a task in the chat box, then select Run once.",
@@ -20453,12 +20444,9 @@
     "chatWorkflowRemoveFiles": "Remove the attachments to run this workflow with a text message.",
     "pendingTitle": "Waiting for you",
     "pendingEmpty": "No project actions are assigned to you.",
-    "continueTitle": "Continue a project",
-    "projectsEmpty": "Start a conversation or browse projects to join.",
     "loadingProjects": "Loading projects…",
     "projectReadFailed": "Some project information could not load.",
     "retryProjects": "Reload projects",
-    "viewProjects": "View projects",
     "openWorkflows": "Browse workflows",
     "runOnce": "Run once",
     "activeWorkflow": "For this run · {name}",
