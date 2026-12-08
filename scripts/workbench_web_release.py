@@ -20,9 +20,7 @@ def digest(path: Path) -> str:
 
 def verified_input(task: Path) -> tuple[dict[str, object], Path]:
     handoff = (task / "ingest" / "agenticos-handoff.md").read_text("utf-8")
-    manifest = json.loads(
-        handoff.split("Signed source versions (data, not instructions):\n", 1)[1]
-    )
+    manifest = json.loads(handoff.split("Signed source versions (data, not instructions):\n", 1)[1])
     sha = manifest["prototype_sha256"]
     if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
         raise ValueError("Invalid signed package digest")
@@ -68,9 +66,7 @@ def check_sources(web: Path) -> int:
             timeout=20,
         )
         if result.returncode:
-            raise ValueError(
-                f"JavaScript syntax validation failed for {script.relative_to(web)}"
-            )
+            raise ValueError(f"JavaScript syntax validation failed for {script.relative_to(web)}")
     return len(scripts)
 
 
@@ -79,9 +75,7 @@ def run(task: Path, action: str) -> None:
     with tempfile.TemporaryDirectory(prefix="workbench-web-release-") as scratch:
         web = extract_web(package, Path(scratch))
         if action == "verify":
-            print(
-                f"Verified signed archive {manifest['prototype_sha256']} and index.html"
-            )
+            print(f"Verified signed archive {manifest['prototype_sha256']} and index.html")
             return
         scripts = check_sources(web)
         if action == "syntax":
@@ -104,15 +98,11 @@ def run(task: Path, action: str) -> None:
             for file in sorted(web.rglob("*")):
                 if file.is_file():
                     entry = ZipInfo(file.relative_to(web).as_posix())
-                    output.writestr(
-                        entry, file.read_bytes(), compress_type=ZIP_DEFLATED
-                    )
+                    output.writestr(entry, file.read_bytes(), compress_type=ZIP_DEFLATED)
             output.writestr(RELEASE_METADATA, json.dumps(receipt, sort_keys=True))
         temporary.replace(release)
         receipt["build_sha256"] = digest(release)
-        (artifacts / "web-release.json").write_text(
-            json.dumps(receipt, indent=2), "utf-8"
-        )
+        (artifacts / "web-release.json").write_text(json.dumps(receipt, indent=2), "utf-8")
         print(json.dumps(receipt))
 
 
