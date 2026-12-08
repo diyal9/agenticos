@@ -541,7 +541,7 @@ def main() -> None:
     root_id = record["root_run_id"]
     data = fixture(owner, record["round"])
     if record.get("outcome") == "rehearsal_completed":
-        require(set(k for k in record["runs"] if k != "main") == set(GATES), "Saved phase history incomplete")
+        require((set(record["runs"]) - {"main"}) == set(GATES), "Saved phase history incomplete")
         result = client.call("GET", "/workflow-runs/" + root_id)
         require(
             result["status"] == "succeeded" and result["mode"] == "test" and result["workflow_id"] == ids["main"],
