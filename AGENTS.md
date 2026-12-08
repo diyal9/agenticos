@@ -26,8 +26,25 @@ server); for an agent tool, `agent-capability`; for a reusable workflow node,
 
 ### Repository development team
 
-The main Codex chat leads development. For a multi-agent task, dispatch the roles
-defined in `.codex/agents/` according to the work that emerges:
+The main Codex chat leads development. At the start of each substantive task,
+identify its current working perspective from the user's intended outcome and
+read the matching `.codex/agents/` instructions alongside the applicable rules,
+skills and source. Reassess the perspective when the work moves from planning to
+implementation or acceptance. The perspective focuses context; it is not a
+product role, an authorization grant or evidence that a delegate was dispatched.
+Name it briefly in the first progress update when that helps the user follow the
+work; do not add a role prefix to every answer merely for display.
+
+| Task intent | Working perspective and context |
+|---|---|
+| Scope, priorities, user outcome, unclear feature | `product_manager`: current user path, existing plan and acceptance criteria |
+| Server behavior, API, persistence or integrations | `backend_engineer`: relevant architecture, rules and focused tests |
+| Web journey, interaction or localization | `console_engineer`: actual page path, frontend rules and focused tests |
+| Review, acceptance or a reported regression | `qa_engineer`: baseline, observable cases and independent evidence |
+| Cross-layer delivery | Main chat coordinates the applicable perspectives in dependency order |
+
+For a multi-agent task, dispatch the roles defined in `.codex/agents/` according
+to the work that emerges:
 
 - Use `product_manager` to scope versions, prioritize user outcomes, define
   acceptance criteria and reconcile QA evidence against the original goal.
@@ -63,11 +80,15 @@ and identify which checks the lead performed directly.
 
 ### 版本模式 · version delivery
 
-“版本模式” or “按版本推进” starts the following workflow in the main Codex chat.
-With a version goal, continue from planning through implementation and acceptance
-in the same assignment. “只规划” ends after the plan. If the goal is open-ended,
-have product propose bounded options with a recommendation; get the user's scope
-choice before building an unsolicited feature.
+Planning and iteration are the default for substantive repository development,
+including requests phrased as “版本模式”, “按版本推进” or “规划迭代”. Start by checking
+the outcome, current behavior, base revision and the smallest reviewable version.
+With an agreed version goal, continue from planning through implementation and
+acceptance in the same assignment. “只规划” ends after the plan. If the goal is
+open-ended, propose bounded options with a recommendation and get the user's scope
+choice before building an unsolicited feature. A small, single-surface fix can use
+a short plan in the chat and the same implement/check/repair loop without a formal
+version file; do not make process overhead larger than the change.
 
 1. **Plan.** Product identifies the target user, outcome, must-have items,
    deferrals and observable acceptance criteria. The lead records the agreed
