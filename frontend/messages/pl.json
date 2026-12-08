@@ -8654,8 +8654,8 @@
         "body": "Opis, instrukcje i pliki, które pokazana linia serwuje teraz, do przeczytania bez otwierania edytora."
       },
       "organization-switcher": {
-        "title": "Twoja organizacja",
-        "body": "Tutaj widać firmę lub organizację, w której pracujesz. Zmień organizację w menu konta. Otwieraj projekty z panelu bocznego; bieżący projekt widać na stronie projektu lub w czacie."
+        "title": "Zmień organizację",
+        "body": "Otwórz menu konta, aby zobaczyć bieżącą organizację lub przełączyć się na inną. Projekty i czaty są w lewym panelu."
       },
       "workflow-run-id": {
         "title": "Identyfikacja runu",

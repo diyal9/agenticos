@@ -55,6 +55,7 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
+          data-tour="organization-switcher"
           type="button"
           aria-label={compact ? user.full_name || user.email : undefined}
           title={compact ? user.email : undefined}

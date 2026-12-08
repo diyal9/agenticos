@@ -31,6 +31,7 @@ import { useTranslations } from "next-intl";
 import { ChevronRight, Ellipsis, Loader2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { ProjectRows } from "@/components/layout/project-rows";
+import { SidebarRecentConversations } from "@/components/layout/sidebar-recent-conversations";
 import { SidebarMore } from "@/components/layout/sidebar-more";
 
 import { BrandLink } from "@/components/layout/brand-link";
@@ -292,7 +293,10 @@ function NavGroupBlock({
           {group.items.map((item) => (
             <Fragment key={item.href}>
               <NavLink item={item} onNavigate={onNavigate} collapsed={collapsed} />
-              {item.labelKey === "allProjects" && isActive(pathname, item.href) && (
+              {item.labelKey === "chat" && (
+                <SidebarRecentConversations onNavigate={onNavigate} collapsed={collapsed} />
+              )}
+              {item.labelKey === "allProjects" && (
                 <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />
               )}
             </Fragment>

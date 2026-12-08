@@ -1,5 +1,5 @@
 ---
-source_sha: "e19f5c291dd4"
+source_sha: "da2cf3b1d6ad"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -14,11 +14,13 @@ Los títulos, los controles de listas y los encabezados de tablas comparten una 
 
 # La consola { #the-console }
 
-La parte superior de la barra lateral muestra la organización activa. Abre
-proyectos recientes desde **Proyectos** o busca en la página completa. La
-página o el chat del proyecto muestra su contexto sin otro selector encima de
-la navegación. Si perteneces a varias organizaciones, cambia desde el menú de
-la cuenta. Ambas acciones usan la misma cuenta y sesión.
+Debajo de la marca, la barra lateral empieza con **Nuevo chat**. La sección
+**Proyectos** abre proyectos recientes o la página completa con búsqueda.
+Los chats de proyectos y los normales comparten esta barra; los del proyecto
+aparecen bajo su nombre. La página o el chat del proyecto muestra su contexto,
+mientras que un chat normal no tiene proyecto. Si perteneces a varias
+organizaciones, cambia desde el menú de la cuenta. Ambas acciones usan la misma
+cuenta y sesión.
 
 Las nuevas propuestas generadas de Inbox incluyen una solicitud de acción lista para enviar, en lugar de una pregunta con el ID del elemento. El trabajo repetido conserva las solicitudes originales y sus fechas locales, días de la semana y zona horaria para basar el horario sugerido en pruebas. Seleccionar una propuesta prepara un borrador editable y nunca lo envía automáticamente. El chat del teléfono muestra dos mensajes iniciales; las pantallas más anchas conservan cuatro.
 
@@ -50,7 +52,10 @@ Browser, Desktop y Archivos comparten el ancho del workspace: inicialmente el 55
 
 Plegada a su barra de iconos, la navegación conserva abajo la campana, los ajustes y tu avatar y deja la versión de la consola a la columna completa; una actualización sigue apareciendo como una flecha verde. Un grupo plegado es un solo ⋯ que lo abre, y uno abierto, una simple línea.
 
-La lista de conversaciones de /chat empieza plegada en su barra, con el control para desplegarla, el chat nuevo y la búsqueda arriba. Desplegarla se recuerda para tu cuenta en este navegador hasta que vuelvas a plegarla. Al estrechar la ventana, primero se contrae la lista de conversaciones y después la navegación de la aplicación. Una barra contraída automáticamente se abre como panel superpuesto para conservar espacio para el chat y el workspace. Al ampliar la ventana se restaura la distribución sin cambiar las preferencias guardadas.
+La página de chat usa la misma barra lateral de la aplicación para los chats de
+proyectos y los normales. No abre una segunda columna de historial junto a la
+conversación. La barra puede contraerse a iconos; en pantallas estrechas, su
+panel permite abrir proyectos y chats sin reducir el espacio de la conversación.
 
 Workspace permanece desactivado hasta que la conversación contiene un mensaje; abrirlo no crea una conversación vacía. Después, el botón de carpeta abre o cierra el panel y recupera su última pestaña. Si Desktop está disponible en el chat, pulsar una captura de Computer use abre ese panel Desktop.
 
@@ -448,12 +453,10 @@ notificación y un mensaje directo de cada uno de sus bots de Slack, Teams y
 Mattermost que te conoce enumeran lo nuevo. Cada hallazgo entra en un solo
 briefing.
 
-El selector de organización está debajo del logotipo, en la parte superior de la
-barra lateral, y muestra el nombre y el avatar de la organización activa. Ábrelo
-para cambiar de organización, gestionar organizaciones o crear una nueva. En la
-barra lateral contraída, el avatar sigue siendo el selector; el menú del teléfono
-ofrece el mismo control. Los ajustes de cuenta permanecen en el menú de cuenta
-de la parte inferior.
+Ya no hay una fila de organización debajo de la marca. Abre el menú de la cuenta
+para ver la organización activa y cambiar a otra a la que perteneces. El mismo
+menú está disponible en la barra contraída y en el teléfono. La gestión y la
+creación de organizaciones conservan sus permisos actuales.
 
 La búsqueda está encima de los destinos de navegación, con su atajo de teclado
 visible en el ordenador. Las notificaciones y el menú de cuenta permanecen debajo
@@ -1548,7 +1551,7 @@ En el escritorio, las pestañas identifican cada destino. En el teléfono, el me
 
 Los grupos de la barra lateral se expanden y contraen con suavidad. Los destinos ocultos no reciben el foco y, al contraer la barra, el destino actual sigue visible. Las animaciones respetan los ajustes de apariencia; el movimiento reducido mantiene estos controles estáticos.
 
-**API y MCP** abre las claves API desde la pestaña principal. Los enlaces de MCP siguen abriendo los clientes MCP. La configuración móvil está en **Cuenta y seguridad**. En **Administración → Usuarios**, abre un usuario para revisar sus organizaciones, sesiones y conversaciones recientes en **Resumen**. **Acciones de la cuenta** reúne el restablecimiento de contraseña y los cambios de acceso con sus consecuencias. El perfil es una columna de tarjetas - identidad, contexto de agentes, apariencia, inicio del chat, cuentas de chat y de programación, claves de modelo personales y olvidar tu memoria - cuyos formularios comparten una barra de guardado. Las listas ocupan la altura disponible. Organizaciones y grupos se abren desde **Gestionar organizaciones** en el selector de espacio. Las páginas, listas y tablas vacías comparten ilustración. Directory espera permisos y datos antes de mostrar una única acción para crear una asignación.
+**API y MCP** abre las claves API desde la pestaña principal. Los enlaces de MCP siguen abriendo los clientes MCP. La configuración móvil está en **Cuenta y seguridad**. En **Administración → Usuarios**, abre un usuario para revisar sus organizaciones, sesiones y conversaciones recientes en **Resumen**. **Acciones de la cuenta** reúne el restablecimiento de contraseña y los cambios de acceso con sus consecuencias. El perfil es una columna de tarjetas - identidad, contexto de agentes, apariencia, inicio del chat, cuentas de chat y de programación, claves de modelo personales y olvidar tu memoria - cuyos formularios comparten una barra de guardado. Las listas ocupan la altura disponible. Organizaciones y grupos se abren desde **Gestionar organizaciones** en el menú de la cuenta. Las páginas, listas y tablas vacías comparten ilustración. Directory espera permisos y datos antes de mostrar una única acción para crear una asignación.
 
 Los ajustes personales ya no tienen una pestaña Assistant independiente. Los consejos de página están en **Account**; la antigua URL `/settings/assistant` redirige allí. **Inbox preferences** contiene el interruptor personal para recibir sugerencias nocturnas; el historial y la restauración permanecen en Inbox. Los modelos, presupuestos, mantenimiento de memoria y Voice de la organización permanecen en **AI & services**. Las etiquetas de formulario comparten una altura mínima, incluida la ayuda contextual. Los campos y selectores estándar tienen la misma altura, con objetivos táctiles mayores en dispositivos de puntero impreciso. Los filtros compactos conservan su tamaño. La configuración MCP utiliza su propio marco sin un segundo contenedor con borde.
 

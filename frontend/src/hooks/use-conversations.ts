@@ -262,7 +262,12 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
   // In the apps a listing without a search is kept on the device, and read from
   // there when the server cannot be reached (#2097) - so the query runs offline
   // too, rather than waiting for a network to try.
-  const { data, isLoading: listLoading } = useQuery({
+  const {
+    data,
+    isLoading: listLoading,
+    isError: listError,
+    refetch: retryList,
+  } = useQuery({
     queryKey: listKey,
     enabled,
     queryFn: async () => {
@@ -984,6 +989,9 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     currentConversationId,
     currentMessages,
     isLoading,
+    listLoading,
+    listError,
+    retryList,
     error,
     fetchConversations,
     /**

@@ -6622,8 +6622,8 @@
         "body": "Beschreibung, Anweisungen und Dateien, die die gezeigte Linie jetzt ausliefert, zum Lesen ohne den Editor zu öffnen."
       },
       "organization-switcher": {
-        "title": "Ihre Organisation",
-        "body": "Hier sehen Sie die Firma oder Organisation, in der Sie arbeiten. Wechseln Sie die Organisation im Kontomenü. Öffnen Sie Projekte über die Seitenleiste; die Projektseite oder der Chat zeigt das aktuelle Projekt."
+        "title": "Organisation wechseln",
+        "body": "Öffnen Sie das Kontomenü, um die aktuelle Organisation zu sehen oder zu einer anderen zu wechseln. Projekte und Chats stehen in der linken Seitenleiste."
       },
       "workflow-run-id": {
         "title": "Diesen Run identifizieren",

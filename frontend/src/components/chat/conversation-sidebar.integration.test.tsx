@@ -138,7 +138,7 @@ function WorkspaceControls() {
   );
 }
 
-function mount(withWorkspace = false, responsive = false) {
+function mount(withWorkspace = false, responsive = false, historyOnly = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
@@ -155,11 +155,11 @@ function mount(withWorkspace = false, responsive = false) {
     ...render(
       withWorkspace ? (
         <ChatWorkspaceProvider shared environmentPanels={["browser", "desktop"]}>
-          <ConversationSidebar />
+          <ConversationSidebar historyOnly={historyOnly} />
           <WorkspaceControls />
         </ChatWorkspaceProvider>
       ) : (
-        <ConversationSidebar />
+        <ConversationSidebar historyOnly={historyOnly} />
       ),
       { wrapper },
     ),
@@ -197,6 +197,28 @@ beforeEach(() => {
 });
 
 describe("the list the URL asks for", () => {
+  it("opens complete history from a deep link without a second desktop column or refresh loop", async () => {
+    urlParams = new URLSearchParams("history=1");
+    window.history.replaceState({}, "", "/chat?history=1");
+    const view = mount(false, false, true);
+    expect(document.querySelector("[data-conversation-sidebar]")).not.toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Chats" })).toBeVisible();
+    expect(window.location.search).not.toContain("history=1");
+    act(() => useChatSidebarStore.getState().close());
+    view.unmount();
+    urlParams = new URLSearchParams(window.location.search);
+    mount(false, false, true);
+    expect(screen.queryByRole("dialog", { name: "Chats" })).not.toBeInTheDocument();
+  });
+
+  it("opens conversation search from the shared sidebar route", async () => {
+    urlParams = new URLSearchParams("history=search");
+    window.history.replaceState({}, "", "/chat?history=search");
+    mount(false, false, true);
+    expect(await screen.findByRole("dialog", { name: "Search chats" })).toBeVisible();
+    expect(window.location.search).not.toContain("history=search");
+  });
+
   it("opens a routine run log supplied by the authorized chat listing", async () => {
     serve([conversation("routine-log", "Weekly routine report")]);
     mount();
@@ -330,6 +352,17 @@ describe("a sidebar that leaves while refreshing", () => {
 });
 
 describe("a link to another thread followed from this page", () => {
+  it("opens an old chat deep link even with the desktop history column removed", async () => {
+    urlParams = new URLSearchParams("id=c-1");
+    window.history.replaceState({}, "", "/chat?id=c-1");
+    serve([conversation("c-1", "First one"), conversation("c-2", "Earlier conversation")]);
+    const { rerender } = mount(false, false, true);
+    await waitFor(() => expect(useConversationStore.getState().currentConversationId).toBe("c-1"));
+    urlParams = new URLSearchParams("id=c-2");
+    rerender(<ConversationSidebar historyOnly />);
+    await waitFor(() => expect(useConversationStore.getState().currentConversationId).toBe("c-2"));
+  });
+
   it("opens the thread the address now names", async () => {
     // A notification's link is a same-page navigation: nothing remounts (#2108).
     urlParams = new URLSearchParams("id=c-1");

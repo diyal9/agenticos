@@ -1156,9 +1156,11 @@ function ConversationList({
 
 interface ConversationSidebarProps {
   className?: string;
+  /** Keep the complete history sheet without drawing a second desktop column. */
+  historyOnly?: boolean;
 }
 
-export function ConversationSidebar({ className }: ConversationSidebarProps) {
+export function ConversationSidebar({ className, historyOnly = false }: ConversationSidebarProps) {
   const ts = useTranslations("chat.sidebar");
   const tc = useTranslations("common");
   const automatic = useResponsiveChatShell()?.collapseConversations ?? false;
@@ -1182,6 +1184,19 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   // `setUrlParam` - a `replaceState`, like `?id=` beside it - because a router
   // navigation per keystroke would re-render the whole chat.
   const searchParams = useSearchParams();
+  const historyRequest = searchParams.get("history");
+  useEffect(() => {
+    if (historyRequest === "1") useChatSidebarStore.getState().open();
+    else if (historyRequest === "search") {
+      const timer = setTimeout(() => {
+        setSearchOpen(true);
+        setUrlParam("history", null);
+      }, 0);
+      return () => clearTimeout(timer);
+    } else return;
+    // A reload after closing must not reopen the sheet or search dialog.
+    setUrlParam("history", null);
+  }, [historyRequest]);
   const [view, setView] = useState<ConversationView>(
     searchParams.get("view") === "archived" ? "archived" : "active",
   );
@@ -1428,7 +1443,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
 
   return (
     <>
-      {(isCollapsed || automatic) && (
+      {!historyOnly && (isCollapsed || automatic) && (
         <Button
           data-conversation-expand
           variant="ghost"
@@ -1442,7 +1457,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
           {ts("title")}
         </Button>
       )}
-      {!isCollapsed && (
+      {!historyOnly && !isCollapsed && (
         <aside
           hidden={automatic}
           inert={automatic}

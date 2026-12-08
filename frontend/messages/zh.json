@@ -97,7 +97,7 @@
     "markEmailConfirmed": "标记地址为已确认",
     "markEmailUnconfirmed": "标记地址为未确认",
     "markEmailUnconfirmedNamed": "将 {email} 标记为未确认？",
-    "markEmailUnconfirmedHint": "此人下次打开的登录链接即视为该邮箱地址的首次确认。该确认操作会暂停以该账号身份运行的所有例行任务、触发器、监听器及 MCP 连接，直至此人完成审核。",
+    "markEmailUnconfirmedHint": "此人下次打开的登录链接即视为该邮箱地址的首次确认。该确认操作会暂停以该账号身份运行的所有自动任务、触发器、监听器及 MCP 连接，直至此人完成审核。",
     "emailMarkedConfirmed": "地址已标记为已确认",
     "emailMarkedUnconfirmed": "地址已标记为未确认"
   },
@@ -178,7 +178,7 @@
     "approvalHintDefaultSideEffecting": "未经批准即可执行，尽管此功能会改变智能体之外的某些内容。选择始终询问某人是否应该首先看到每个呼叫。",
     "approvalHintNeverReadOnly": "没有批准，这就是该功能无论如何都会做的事情。",
     "approvalHintNeverSideEffecting": "智能体在无人值守的情况下运行。仅适用于您的组织认为安全的操作。",
-    "approvalHintRequired": "每个调用在运行前都需要人工批准。例行任务和频道也可暂停以等待批准。提供者执行的工具需先在本地执行方法后才能发起请求；发布时会检查此要求。即使选择从不询问，强制批准仍适用。",
+    "approvalHintRequired": "每个调用在运行前都需要人工批准。自动任务和频道也可暂停以等待批准。提供者执行的工具需先在本地执行方法后才能发起请求；发布时会检查此要求。即使选择从不询问，强制批准仍适用。",
     "approvalNever": "从不问",
     "approvalParksTheRun": "请求批准的工具会暂停运行，直到有人在此仪表板中作出回应为止。因此，在聊天平台上，该线程会保持悬停状态——这会被读作机器人出现故障。对于通过渠道与人们交互的智能体，可行的设置是使用一个无访问控制的外壳，置于无网络连接的容器内。",
     "archive": "归档",
@@ -271,7 +271,7 @@
     "delegateUnreachableDetail": "该智能体已不在本组织中，或您无权查看。无论何种原因，发布操作均会拒绝该委托 —— 请移除此项，或申请相应访问权限。",
     "delegatesDetail": "该智能体可委派任务的目标智能体列表，每个委托均绑定至特定版本。",
     "allPublishedDelegates": "所有可访问的已发布智能体",
-    "allPublishedDelegatesDetail": "向此人开放本组织内所有可发布的智能体（无需逐个选择）。下方显式指定的委托仍保持其固定版本。无人值守例行任务仅使用显式委托。",
+    "allPublishedDelegatesDetail": "向此人开放本组织内所有可发布的智能体（无需逐个选择）。下方显式指定的委托仍保持其固定版本。无人值守自动任务仅使用显式委托。",
     "delegatesHeading": "受委派的智能体",
     "delegatingNeedsRunPermission": "委托操作需具备运行智能体的权限，而您当前不具备。发布时将按发布者自身权限逐项校验各委托，因此该拒绝会在更早阶段发生。",
     "delegation": "子智能体",
@@ -844,7 +844,7 @@
     "toolsSearch": "搜索工具",
     "toolsAddNew": "添加服务器稍后获得的工具",
     "toolsAddNewHint": "{state, select, on {服务器稍后添加的工具会自行到达该智能体。} narrowed {智能体仅保留此处选择的工具。选择每个工具来打开它。} other {智能体只保留这里列出的工具；服务器稍后添加的工具被遗漏。}}",
-    "eachPersonsOwnAccountShort": "每个人都连接自己的；不适用于 API 键、小部件或例行任务。",
+    "eachPersonsOwnAccountShort": "每个人都连接自己的；不适用于 API 键、小部件或自动任务。",
     "connectYours": "连接你的",
     "cardOrganizationsAccount": "组织的·{name}",
     "cardOrganizationConnected": "组织连接",
@@ -916,7 +916,7 @@
     "platformUseIt": "在这个智能体中使用它",
     "toolChangesSomething": "执行变更操作",
     "platformSomeRunFreely": "有些工具无需询问即可运行",
-    "platformToolGroup": "{group, select, tables {数据表} tasks {任务与收件箱} workflows {工作流} agents {智能体} knowledge {知识库与上下文} skills {技能} projects {项目} automations {例行任务与监控任务} apps {应用} runs {运行记录、对话与支出} connections {连接} account {组织与账号} administration {管理} other {其他}}",
+    "platformToolGroup": "{group, select, tables {数据表} tasks {任务与收件箱} workflows {工作流} agents {智能体} knowledge {知识库与上下文} skills {技能} projects {项目} automations {自动任务与监控任务} apps {应用} runs {运行记录、对话与支出} connections {连接} account {组织与账号} administration {管理} other {其他}}",
     "platformRemove": "从此智能体中删除",
     "voiceTitle": "语音",
     "voiceDescription": "配置用户与本智能体的语音交互方式：实时语音通话，或语音转文字听写。设置在智能体发布后生效。",
@@ -1190,7 +1190,7 @@
       "conversation": "当前对话",
       "conversationHint": "在此频道中接听时可用。这些工具仅使用当前对话。",
       "connection": "从任何运行",
-      "connectionHint": "可用于网络聊天、链接频道对话和例行任务。每个启用的操作都可以到达该机器人已加入的每个频道。发送遵循批准政策。"
+      "connectionHint": "可用于网络聊天、链接频道对话和自动任务。每个启用的操作都可以到达该机器人已加入的每个频道。发送遵循批准政策。"
     },
     "channelToolDetails": "工具详情",
     "channelActionNames": {
@@ -1732,7 +1732,7 @@
       "capabilitiesPrompt": "您能在这里帮我做什么？请结合我的工作场景，举一个具体示例。",
       "capabilitiesTitle": "我能帮您做什么？",
       "routinePrompt": "每周一 9:00 给我发一份简报，汇总上周最重要的 AI 新闻。",
-      "routineTitle": "设置例行任务",
+      "routineTitle": "设置自动任务",
       "docsPrompt": "总结我最新文档的关键要点",
       "docsTitle": "总结我的文档",
       "greeting": "{name}，有什么可以帮您的？",
@@ -2007,7 +2007,11 @@
       "searchMatches": "{count, plural, one {# 条匹配消息} other {# 条匹配消息}}",
       "searchKeys": "↑ ↓ 导航 · Enter 打开 · Esc 关闭",
       "groupedView": "按项目分组聊天",
-      "board": "看板"
+      "board": "看板",
+      "recentOrdinary": "普通聊天",
+      "allHistory": "查看全部聊天",
+      "loadingHistory": "正在加载聊天历史…",
+      "historyFailed": "无法加载聊天历史。"
     },
     "skipComment": "跳过评论",
     "sourceCount": "{count, plural, =1 {1 个来源} other {# 个来源}}",
@@ -2840,13 +2844,13 @@
       "label": "为你推荐",
       "agentAsk": "请为我创建一个可执行此操作的智能体，避免每次重复提问：{request}",
       "profileSaved": "已保存至你的个人资料 —— 下一条消息起，你的所有智能体将自动知晓该信息。",
-      "packInstalling": "正在安装例行任务 —— 稍后将在「例行任务」中显示。",
+      "packInstalling": "正在安装自动任务 —— 稍后将在「自动任务」中显示。",
       "notNow": "暂不处理",
       "take": {
         "routine": "设置一下",
         "agent": "与 Architect 一起构建它",
         "profile": "保存到我的个人资料",
-        "role_pack": "添加这些例行任务",
+        "role_pack": "添加这些自动任务",
         "finding": "完成",
         "personal": "知道了"
       },
@@ -2989,7 +2993,7 @@
     },
     "queuedPaused": "队列已暂停",
     "resumeQueue": "恢复队列",
-    "routineHistoryReadOnly": "这是只读的例行任务历史记录。分叉答案以继续新的聊天。",
+    "routineHistoryReadOnly": "这是只读的自动任务历史记录。分叉答案以继续新的聊天。",
     "routineContinueChat": "在新聊天中继续",
     "approvalOthersWait": "您的答案仅涵盖您自己的平台调用。其他人等待可以决定批准​​的人。",
     "approvalNeedsItsPerson": "只有此运行的代表人才能批准此操作。你可以拒绝它。",
@@ -3641,9 +3645,9 @@
         "paused": "已暂停"
       },
       "routines": {
-        "title": "例行任务",
+        "title": "自动任务",
         "description": "按下次运行时间列出自动执行的任务，同时显示上次运行的结果。",
-        "unnamed": "未命名的例行任务",
+        "unnamed": "未命名的自动任务",
         "cost": "${cost}",
         "nextFire": "下一个 {at} ( {zone} )",
         "paused": "已暂停",
@@ -3681,7 +3685,7 @@
         }
       },
       "channels": {
-        "title": "渠道",
+        "title": "消息渠道",
         "description": "查看用户可以通过哪些消息渠道联系智能体，以及各渠道是否可用。",
         "platforms": {
           "telegram": "Telegram",
@@ -4153,7 +4157,7 @@
         "channel": "在团队聊天的地方放置智能体",
         "profile": "向智能体介绍您的情况",
         "chat": "开始对话",
-        "routine": "设置例行任务",
+        "routine": "设置自动任务",
         "connection": "连接服务"
       },
       "agentAsk": "帮助我构建我的第一个智能体。问我想要它做什么。",
@@ -4254,8 +4258,8 @@
         },
         "routines": {
           "title": "按计划运行智能体",
-          "body": "例行任务可在每日清晨、接收到 Webhook 或邮件时启动智能体，并将结果发送至团队成员查阅的位置。",
-          "cta": "创建例行任务"
+          "body": "自动任务可在每日清晨、接收到 Webhook 或邮件时启动智能体，并将结果发送至团队成员查阅的位置。",
+          "cta": "创建自动任务"
         },
         "channels": {
           "title": "在团队常用的聊天平台中与智能体对接",
@@ -5299,7 +5303,7 @@
     "agents": "智能体",
     "apiDocs": "API 文档",
     "build": "构建与管理",
-    "channels": "渠道",
+    "channels": "消息渠道",
     "chat": "聊天",
     "commandPalette": "命令面板",
     "conversations": "对话",
@@ -5346,7 +5350,7 @@
     "allOrganizations": "所有组织",
     "context": "上下文",
     "deploymentSettings": "部署",
-    "routines": "例行任务",
+    "routines": "自动任务",
     "collapseSidebar": "收起侧边栏",
     "expandSidebar": "展开侧边栏",
     "workflows": "工作流",
@@ -5430,8 +5434,8 @@
         "body": "通过群组，您可以一步与多人共享智能体、一项技能或一个集合。现在想创建一个吗？我们将引导您完成它。"
       },
       "create-routine": {
-        "title": "设置你的第一个例行任务？",
-        "body": "例行任务会按计划或在事件发生时运行智能体，而无需任何人操作键盘。现在想设置一个吗？我们将引导您完成整个过程并一起启动第一次运行。"
+        "title": "设置你的第一个自动任务？",
+        "body": "自动任务会按计划或在事件发生时运行智能体，而无需任何人操作键盘。现在想设置一个吗？我们将引导您完成整个过程并一起启动第一次运行。"
       },
       "create-workflow": {
         "title": "建立工作流？",
@@ -5471,7 +5475,7 @@
       },
       "create-event-source": {
         "title": "创建新源",
-        "body": "每个事件源都有一个 Webhook URL。工作流和例行任务订阅源。"
+        "body": "每个事件源都有一个 Webhook URL。工作流和自动任务订阅源。"
       }
     },
     "steps": {
@@ -5785,7 +5789,7 @@
       },
       "flow-routine-run-now": {
         "title": "立即运行一次",
-        "body": "立即运行会立刻执行该例行任务——使用相同的智能体、提示词和运行日志，无需等待预定时间。这是您在定时触发前验证提示词是否准确表达意图的方式。"
+        "body": "立即运行会立刻执行该自动任务——使用相同的智能体、提示词和运行日志，无需等待预定时间。这是您在定时触发前验证提示词是否准确表达意图的方式。"
       },
       "flow-skill-create": {
         "title": "添加你的技能",
@@ -6301,7 +6305,7 @@
         "body": "选择创建表。一旦它存在，我们就会继续前进。"
       },
       "flow-routine-create": {
-        "title": "创建例行任务",
+        "title": "创建自动任务",
         "body": "选择“新计划”以按时运行智能体，或选择“新事件触发器”以在发生事件时运行它。一旦它存在，我们就会继续前进。"
       },
       "workflows-runs": {
@@ -6554,7 +6558,7 @@
       },
       "routine-access": {
         "title": "审查日常访问",
-        "body": "使用例行任务旁的盾牌图标检查其源账户和资源，然后单独配置任何常设操作例外。"
+        "body": "使用自动任务旁的盾牌图标检查其源账户和资源，然后单独配置任何常设操作例外。"
       },
       "project-tracking": {
         "title": "让项目步入正轨",
@@ -6598,7 +6602,7 @@
       },
       "routine-advanced": {
         "title": "保留默认值或进行微调",
-        "body": "例行任务与监控表单默认启用标准执行与通知设置。展开「高级选项」可配置版本、环境、预算或交付策略。"
+        "body": "自动任务与监控表单默认启用标准执行与通知设置。展开「高级选项」可配置版本、环境、预算或交付策略。"
       },
       "workspace-background": {
         "title": "后台任务",
@@ -6721,8 +6725,8 @@
         "body": "当前该行提供的描述、说明和文件内容，无需打开编辑器即可阅读。"
       },
       "organization-switcher": {
-        "title": "当前组织",
-        "body": "这里显示您当前工作的公司或组织。需要切换组织时，请打开账号菜单；项目从侧栏进入，当前项目会显示在项目页面或聊天中。"
+        "title": "切换组织",
+        "body": "打开账号菜单，查看当前组织或切换到其他组织。项目和聊天历史都在左侧栏。"
       },
       "workflow-run-id": {
         "title": "标识本次运行",
@@ -6746,7 +6750,7 @@
       },
       "event-sources-header": {
         "title": "事件源",
-        "body": "每个事件源都有一个 Webhook URL。工作流和例行任务订阅源。"
+        "body": "每个事件源都有一个 Webhook URL。工作流和自动任务订阅源。"
       },
       "event-sources-create": {
         "title": "创建新源",
@@ -7992,7 +7996,7 @@
       "modelCredentialMode": "模型访问权限",
       "organizationModelKey": "使用组织密钥",
       "personalModelKey": "每位用户连接自己的密钥",
-      "personalModelLimits": "模型和端点保持固定。仅限已登录的 Web 聊天。发布前请禁用所有活动通道、小部件、托管页面及例行任务。不支持 HTTP API 运行、背景主题、语音、审阅者、独立步骤模型及模型回退。在已登录的 Web 聊天中启用委派时，每个个人模式智能体均按原始调用者身份解析。",
+      "personalModelLimits": "模型和端点保持固定。仅限已登录的 Web 聊天。发布前请禁用所有活动通道、小部件、托管页面及自动任务。不支持 HTTP API 运行、背景主题、语音、审阅者、独立步骤模型及模型回退。在已登录的 Web 聊天中启用委派时，每个个人模式智能体均按原始调用者身份解析。",
       "draftChanged": "该草案已在别处更改。您的编辑仍保留，但保存已暂停。请复制所需内容后，重新加载最新草案。",
       "reloadDraft": "重新加载最新草稿",
       "discardDraft": "放弃草稿",
@@ -8057,7 +8061,7 @@
       "respondToBroadcastsHint": "关闭：仅响应对本机器人的直接调用。开启：同时响应 @all、@here 及受支持的群组提及。直接消息无需提及。",
       "broadcastsTeamsHint": "启用后，下载更新的 Teams 应用程序包并在目标团队或聊天中重新安装或升级。其所有者必须同意接收对话消息。",
       "broadcastsTelegramHint": "Telegram 使用文字 @all、@here、@channel 或 @everyone 别名。它不会通知整个组。机器人必须接收群组消息；检查 BotFather 中的隐私模式。",
-      "addChannel": "添加频道",
+      "addChannel": "添加消息渠道",
       "addChannelDescription": "为您的组织连接消息传递渠道。凭据已加密并且不会再次显示。",
       "addOneBecomesBindable": "注册一个，然后可以从“可用性”选项卡上使用智能体。",
       "appLevelToken": "应用级令牌",
@@ -8085,7 +8089,7 @@
       "botUpdated": "{bot} 已更新",
       "bots": "机器人",
       "cancel": "取消",
-      "channels": "渠道",
+      "channels": "消息渠道",
       "columnActions": "操作",
       "columnAnswering": "在此处回复",
       "columnBot": "Bot",
@@ -8094,7 +8098,7 @@
       "credentialStored": "已保存。留空以保留原有内容。",
       "credentialUnset": "未设置。",
       "editBot": "编辑{bot}",
-      "editChannel": "编辑频道",
+      "editChannel": "编辑消息渠道",
       "editChannelDescription": "更改此机器人的名称，或替换其凭据之一。凭据不会被读回，因此留空的字段将保留原有值。",
       "mattermostServerUrl": "服务器URL",
       "mattermostServerUrlHint": "您在浏览器中打开 Mattermost 的地址，不包含路径",
@@ -8104,10 +8108,10 @@
       "mattermostWebhookTokenHint": "Mattermost 为传出 Webhook 显示的令牌",
       "name": "名称",
       "nameHint": "此机器人在此处的称呼。他人无法看到。",
-      "needChannelsManage": "管理组织的频道需要 channels:manage 权限。",
+      "needChannelsManage": "管理组织的消息渠道需要 channels:manage 权限。",
       "noAgentBound": "未绑定智能体 - 此机器人不会回答任何问题",
       "noAppToken": "无应用级令牌",
-      "noChannelsYet": "尚未注册频道",
+      "noChannelsYet": "尚未注册消息渠道",
       "noSigningSecret": "无签名密钥",
       "pageDescription": "可访问该组织的聊天平台。机器人作为单一智能体进行应答 - 可在此处或智能体的“可用性”选项卡上绑定。",
       "pauseBot": "暂停{bot}",
@@ -9387,10 +9391,10 @@
       "status": "暂时不可用"
     },
     "routines": {
-      "title": "例行任务",
+      "title": "自动任务",
       "description": "任务和监控集中在一处。选择何时运行以及何时需要关注结果。",
       "newWatch": "监控并通知",
-      "newRoutine": "新建例行任务",
+      "newRoutine": "新建自动任务",
       "scheduledTask": "按计划运行",
       "eventTask": "事件触发时运行",
       "watchNeedsEnabling": "请在组织设置中启用监控。",
@@ -10838,9 +10842,9 @@
       "unsavedChanges": "您有未保存的更改",
       "discardChanges": "放弃更改",
       "title": "助理建议和监控",
-      "description": "基于对话的建议和只读监控是独立的。计划的例行任务和事件例行任务不需要启用建议。",
+      "description": "基于对话的建议和只读监控是独立的。计划的自动任务和事件自动任务不需要启用建议。",
       "nightly": "每日简报和建议",
-      "nightlyHint": "根据最近的对话和记忆建议例行任务、智能体和个人资料更新。不扫描邮箱。创建建议的例行公事仍然需要该人的确认。",
+      "nightlyHint": "根据最近的对话和记忆建议自动任务、智能体和个人资料更新。不扫描邮箱。创建建议的例行公事仍然需要该人的确认。",
       "model": "模型",
       "modelHint": "仅用于从对话中提出改进建议。监控使用每个选定的智能体的模型。",
       "modelRequired": "在打开之前选择它运行的模型。",
@@ -10862,7 +10866,7 @@
       "welcomeTextHint": "留空时，系统会按每个人的语言显示内置问候语。'{organization}'、'{bot}' 和 '{url}' 将自动替换为对应内容。",
       "welcomeTextPlaceholder": "欢迎来到 '{organization}'！你可以直接在这里向我提问。",
       "welcomeSaved": "欢迎留言已保存",
-      "watches": "允许只读监控例行任务",
+      "watches": "允许只读监控自动任务",
       "watchesHint": "成员需在自己的账户中明确选择智能体并批准数据源。相关变更将报告至其收件箱；请求的草稿将在工作聊天中打开。",
       "watchMinutes": "最小检查间隔",
       "watchMinutesHint": "同一监控任务两次检查之间的最短间隔。检查频率越高，费用越高。",
@@ -10901,12 +10905,12 @@
       },
       "starterAgentMissing": "该角色当前无法运行：其所属的 AgenticOS 入门智能体已丢失、未发布或被重命名。请在 agenticos 句柄下重新发布。"
     },
-    "routineTrust": "例行任务可信任其智能体",
-    "routineTrustDescription": "例行任务是否可在不经过创建者再次审核的情况下，使用其智能体未来新增的工具与数据源。",
-    "routineTrustHint": "启用后，具备审批权限的人员可允许计划型例行任务跟随其智能体：智能体后续获得的组织账号、工具及数据源将自动被采用，无需重新审核；但其个人账号仍需单独审核，且权限范围扩大时将向其发送通知。默认关闭。",
-    "routineTrustAllowed": "例行任务现已可信任其智能体",
-    "routineTrustForbidden": "例行任务不再可信任其智能体",
-    "routineTrustFailed": "无法更改例行任务是否可信任其智能体"
+    "routineTrust": "自动任务可信任其智能体",
+    "routineTrustDescription": "自动任务是否可在不经过创建者再次审核的情况下，使用其智能体未来新增的工具与数据源。",
+    "routineTrustHint": "启用后，具备审批权限的人员可允许计划型自动任务跟随其智能体：智能体后续获得的组织账号、工具及数据源将自动被采用，无需重新审核；但其个人账号仍需单独审核，且权限范围扩大时将向其发送通知。默认关闭。",
+    "routineTrustAllowed": "自动任务现已可信任其智能体",
+    "routineTrustForbidden": "自动任务不再可信任其智能体",
+    "routineTrustFailed": "无法更改自动任务是否可信任其智能体"
   },
   "theme": {
     "darkMode": "深色模式",
@@ -11217,8 +11221,8 @@
     },
     "attemptReason": {
       "platform_identity_required": "打开“像我一样运行”或从智能体及其代表中删除内置平台 MCP 绑定。",
-      "source_review_required": "在重试之前，请检查例行任务的来源并检查不可用的连接。",
-      "agent_unavailable": "在再次启用此例行任务之前，请检查智能体的已发布版本、配置和访问权限。",
+      "source_review_required": "在重试之前，请检查自动任务的来源并检查不可用的连接。",
+      "agent_unavailable": "在再次启用此自动任务之前，请检查智能体的已发布版本、配置和访问权限。",
       "preparation_failed": "在创建智能体运行之前准备工作失败。请操作员检查本次的工作日志。",
       "previous_run_active": "由于先前的运行仍在运行或等待响应而被跳过。打开该运行以继续它，或在此处停止等待的运行。"
     },
@@ -11227,7 +11231,7 @@
     "runAsMeScheduleHint": "每次运行都会使用您的内存和您自己的连接 - 您的邮箱、您的日历 - 就像您自己的聊天一样。它可以为你保存笔记；它永远不会搜索您过去的对话。",
     "runAsMeEventHint": "每次运行都会使用您的内存和您自己的连接，就像您自己的聊天一样。它会读取你的笔记，但从不保存任何内容，因为事件携带的内容来自外部；它永远不会搜索您过去的对话。",
     "runAsCreatorOthersHint": "每次运行都使用该用户自己的记忆和连接。只有该用户本人可以开启此设置。更改消息、环境、筛选条件或 Teams 频道后，此设置会自动关闭。",
-    "limitsCreatorOnly": "虽然此例行任务以创建者的身份运行，但只有他们可以恢复它、更改其结束日期或提高其限制。首先清除“以创造者的身份运行”才能做到这一点。",
+    "limitsCreatorOnly": "虽然此自动任务以创建者的身份运行，但只有他们可以恢复它、更改其结束日期或提高其限制。首先清除“以创造者的身份运行”才能做到这一点。",
     "actsAsCreator": "作为它的创造者",
     "personalReachHint": "这个智能体使用记忆、对话搜索或个人联系。日程表或事件只有当它以制定者的身份运行时才能进入记忆和个人联系，而不是他们的对话。",
     "cadence": {
@@ -11273,7 +11277,7 @@
       "imap_mail": "IMAP",
       "odoo": "Odoo"
     },
-    "panelTitle": "例行任务",
+    "panelTitle": "自动任务",
     "panelDescription": "当此智能体按计划自动运行，或有事件触发时。",
     "empty": "此智能体仅在收到消息时运行。",
     "paused": "已暂停",
@@ -11394,13 +11398,13 @@
     "noMessagesDescription": "该触发器尚未运行。一旦触发，其运行记录将显示在此处。",
     "runsCouldNotBeRead": "无法读取该触发器的运行记录。",
     "unit": "单位",
-    "activityTitle": "例行任务",
-    "activityEmptyTitle": "暂无智能体例行任务",
-    "searchRoutines": "搜索例行任务",
-    "noRoutineMatches": "无匹配的例行任务",
-    "routineCount": "{count, plural, =1 {1 个例行任务} other {# 个例行任务}}",
+    "activityTitle": "自动任务",
+    "activityEmptyTitle": "暂无智能体自动任务",
+    "searchRoutines": "搜索自动任务",
+    "noRoutineMatches": "无匹配的自动任务",
+    "routineCount": "{count, plural, =1 {1 个自动任务} other {# 个自动任务}}",
     "schedulePreview": "计划：{cadence}",
-    "activityEmptyDescription": "安排每周报告、响应传入事件或监控连接服务的变化。例行任务显示下次将运行的内容，并支持暂停。",
+    "activityEmptyDescription": "安排每周报告、响应传入事件或监控连接服务的变化。自动任务显示下次将运行的内容，并支持暂停。",
     "agent": "智能体",
     "chooseAgent": "选择智能体",
     "sourceWebhook": "API（您自己的代码）",
@@ -11419,7 +11423,7 @@
     "copy": "复制",
     "copied": "已复制",
     "createdTitle": "又一步",
-    "createdDescriptionShared": "此例行任务复用事件源的现有 URL 和凭据，无需向服务商另行注册 Webhook。",
+    "createdDescriptionShared": "此自动任务复用事件源的现有 URL 和凭据，无需向服务商另行注册 Webhook。",
     "createdDescription": "将此 Webhook URL 添加至您的服务商，并使用您设定的密钥进行签名。在首次成功交付前不会触发任何操作。",
     "createdDescriptionLinear": "在 Linear 中使用此 URL 和相同签名密钥创建 Webhook。Linear API 在创建 Webhook 时同时接受两者。",
     "createdSecretNote": "请立即复制 — 此后不再显示。提供方将使用该密钥对每次交付进行签名。",
@@ -11477,27 +11481,27 @@
       "sandbox": "智能体的沙箱",
       "pick": "选择一个文件夹...",
       "useSandbox": "使用沙箱",
-      "routineHint": "选择文件夹和操作。第一次，这台计算机会要求一次让您的所有例行任务在那里运行；该文件夹中的后续例行任务无需批准。",
+      "routineHint": "选择文件夹和操作。第一次，这台计算机会要求一次让您的所有自动任务在那里运行；该文件夹中的后续自动任务无需批准。",
       "read": "读取",
       "write": "写入",
       "execute": "运行命令",
-      "reviewRequired": "该文件夹需获得本地系统授权，例行任务方可运行。",
-      "permissionFailed": "无法更新例行任务权限。请检查此计算机的网络连接状态。",
-      "savedPaused": "例行任务已保存并暂停。请在本机批准对应文件夹权限，以完成设置。",
+      "reviewRequired": "该文件夹需获得本地系统授权，自动任务方可运行。",
+      "permissionFailed": "无法更新自动任务权限。请检查此计算机的网络连接状态。",
+      "savedPaused": "自动任务已保存并暂停。请在本机批准对应文件夹权限，以完成设置。",
       "permissionsTitle": "日常权限",
-      "permissionsDescription": "只有这些例行任务可以使用该计算机上其批准的文件夹。撤销将停止未来的操作。",
-      "noPermissions": "没有例行任务具有此组织中的文件夹访问权限。",
+      "permissionsDescription": "只有这些自动任务可以使用该计算机上其批准的文件夹。撤销将停止未来的操作。",
+      "noPermissions": "没有自动任务具有此组织中的文件夹访问权限。",
       "revoke": "撤销权限",
       "waitingDevice": "等待电脑（{count})"
     },
     "budgetLabel": "每月预算（{currency}，可选）",
-    "budgetCreatorOnly": "只有制定此例行任务的人才能在例行任务按照他们的方式运行时提高或删除其限制。",
-    "budgetHint": "该例行任务每月预算上限。用尽后自动暂停，并于每月首日重置重启。此预算会收紧智能体及组织级用量限额，但不会突破原有上限。",
+    "budgetCreatorOnly": "只有制定此自动任务的人才能在自动任务按照他们的方式运行时提高或删除其限制。",
+    "budgetHint": "该自动任务每月预算上限。用尽后自动暂停，并于每月首日重置重启。此预算会收紧智能体及组织级用量限额，但不会突破原有上限。",
     "budgetPlaceholder": "没有自己的限制",
-    "loadingRoutine": "正在加载例行任务...",
-    "routineLoadError": "无法加载例行任务。",
+    "loadingRoutine": "正在加载自动任务...",
+    "routineLoadError": "无法加载自动任务。",
     "retryRoutine": "重试",
-    "routineUnavailable": "此例行任务已不可用。",
+    "routineUnavailable": "此自动任务已不可用。",
     "nextActivation": "下次激活：{at}",
     "versionPolicy": "版本政策",
     "followPublishedVersion": "关注已发布版本",
@@ -11512,7 +11516,7 @@
     "endsAtInvalid": "选择一个有效的未来时间，或清除该字段以删除结束时间。",
     "sourceConsents": {
       "reviewBeforeActivation": "启用前检查访问权限",
-      "reviewBeforeActivationHint": "可选：暂存为暂停状态，检查智能体资源的快照，再启用例行任务。",
+      "reviewBeforeActivationHint": "可选：暂存为暂停状态，检查智能体资源的快照，再启用自动任务。",
       "runsAsYou": "以您的身份运行。您的权限及所需审批仍适用。",
       "agentIdentity": "使用智能体自身的访问权限。个人账户访问已关闭。"
     },
@@ -11520,7 +11524,7 @@
     "advancedOptionsHint": "默认值：当前已发布的版本、标准故障保护以及您的通知偏好设置。",
     "budgetInvalid": "输入正数，或留空以删除此限制。",
     "clearSearch": "清除搜索",
-    "noRoutineMatchesHint": "尝试输入智能体名称、例行任务标题或消息中的关键词。",
+    "noRoutineMatchesHint": "尝试输入智能体名称、自动任务标题或消息中的关键词。",
     "filteredEventTitle": "最新过滤的 GitHub 事件",
     "filteredEventHint": "显示经验证的过滤器拒绝的最新保留样本，最多每分钟更新一次。该事件未触发运行。不存储有效负载内容。",
     "filteredEventEmpty": "尚未记录任何已过滤的事件。这并不能确认 Webhook 已到达。",
@@ -11544,7 +11548,7 @@
       "shared": "共享历史记录 — 只读"
     },
     "chatModeHint": {
-      "per_run": "每次运行后继续对话。后续消息不会更改此例行任务。",
+      "per_run": "每次运行后继续对话。后续消息不会更改此自动任务。",
       "shared": "将运行保留在一份只读历史记录中。分叉答案以在新聊天中继续。"
     },
     "openExecutionChat": "打开聊天",
@@ -11556,36 +11560,36 @@
       "ownerOnly": "只有它的创造者才能解决这个问题。",
       "creator_inactive": "它的创建者不再是活跃成员，因此它无法运行。",
       "creator_cannot_run": "它的创建者无法再运行这个智能体。",
-      "agent_unavailable": "智能体没有发布此例行任务可以运行的版本。",
+      "agent_unavailable": "智能体没有发布此自动任务可以运行的版本。",
       "ended": "它的结束日期已经过去了。",
       "sources_setup": "其来源尚未经过审查。",
       "sources_review": "自上次审查以来，智能体或其来源发生了变化。再次审查它们。",
-      "routine_changed": "自上次审查以来，例行任务的设置发生了变化，例如它以谁的身份运行或在哪里读取和传递。再次检查其访问权限。",
-      "platform_identity": "平台 MCP 服务器需要此例行任务作为其创建者。",
+      "routine_changed": "自上次审查以来，自动任务的设置发生了变化，例如它以谁的身份运行或在哪里读取和传递。再次检查其访问权限。",
+      "platform_identity": "平台 MCP 服务器需要此自动任务作为其创建者。",
       "awaiting_approval": "{held, select, yes {之前的运行正在等待批准。在决定之前不会启动新的运行。} other {之前的运行正在等待批准。}}",
       "awaiting_answer": "{held, select, yes {之前的运行正在等待答案。在获得答案之前不会启动新的运行。} other {之前的运行正在等待答案。}}",
       "budget_exhausted": "这个月的预算已经花完了。它在该月的第一天再次运行。",
       "actions_need_approval": "{count, plural, =1 {1 项操作没有长期同意，若使用则需审批。} other {# 项操作没有长期同意，若使用则需审批。}}",
-      "readiness_checking": "检查该例行任务是否可以运行...",
-      "readiness_unavailable": "无法检查该例行任务是否可以运行。现在运行仍会检查其权限。",
-      "trust_not_allowed": "该例行任务信任其智能体，但其创建者或组织已不再允许此信任关系。请重新审核其访问权限。"
+      "readiness_checking": "检查该自动任务是否可以运行...",
+      "readiness_unavailable": "无法检查该自动任务是否可以运行。现在运行仍会检查其权限。",
+      "trust_not_allowed": "该自动任务信任其智能体，但其创建者或组织已不再允许此信任关系。请重新审核其访问权限。"
     },
     "access": {
-      "label": "例行任务访问权限",
-      "title": "{named, select, yes {例行任务访问权限：{name}} other {例行任务访问权限}}",
-      "description": "选择该例行任务在无需您确认的情况下可执行的操作，并审核其可访问的资源。",
+      "label": "自动任务访问权限",
+      "title": "{named, select, yes {自动任务访问权限：{name}} other {自动任务访问权限}}",
+      "description": "选择该自动任务在无需您确认的情况下可执行的操作，并审核其可访问的资源。",
       "retry": "重试",
-      "stale": "您审核期间，该例行任务、其智能体的来源或工具已发生变更。请检查当前审核内容并再次保存。",
+      "stale": "您审核期间，该自动任务、其智能体的来源或工具已发生变更。请检查当前审核内容并再次保存。",
       "tabTools": "工具",
       "tabSources": "来源",
       "banner": {
-        "setup": "该例行任务尚未完成审核。请选择其可执行的操作，然后保存以启用。",
-        "sources": "自上次审核以来，该智能体的工具或来源已变更。请重新审核并保存，再运行该例行任务。",
-        "routine_changed": "自上次审核以来，该例行任务已变更（例如提示词、执行身份或交付位置）。请重新审核其访问权限并保存，再运行。",
-        "platform_identity": "平台 MCP 服务器要求该例行任务以创建者身份运行。请在例行任务设置中开启‘以您身份运行’。",
-        "unavailable": "该例行任务使用的部分来源不可用：{names}。请检查智能体的连接状态，然后重新保存审核。",
-        "requiredUnavailable": "该例行任务依赖的来源不可用：{names}。请先恢复这些来源，再保存。",
-        "trustNotAllowed": "{reason, select, permission {您已无权决定审批，因此该例行任务无法再信任其智能体。} organization {您的组织已禁止例行任务信任其智能体。} event {由事件触发的例行任务不能信任其智能体。} other {仅已登录控制台的您本人，可授权该例行任务信任其智能体。}} 保存审核后方可再次运行。",
+        "setup": "该自动任务尚未完成审核。请选择其可执行的操作，然后保存以启用。",
+        "sources": "自上次审核以来，该智能体的工具或来源已变更。请重新审核并保存，再运行该自动任务。",
+        "routine_changed": "自上次审核以来，该自动任务已变更（例如提示词、执行身份或交付位置）。请重新审核其访问权限并保存，再运行。",
+        "platform_identity": "平台 MCP 服务器要求该自动任务以创建者身份运行。请在自动任务设置中开启‘以您身份运行’。",
+        "unavailable": "该自动任务使用的部分来源不可用：{names}。请检查智能体的连接状态，然后重新保存审核。",
+        "requiredUnavailable": "该自动任务依赖的来源不可用：{names}。请先恢复这些来源，再保存。",
+        "trustNotAllowed": "{reason, select, permission {您已无权决定审批，因此该自动任务无法再信任其智能体。} organization {您的组织已禁止自动任务信任其智能体。} event {由事件触发的自动任务不能信任其智能体。} other {仅已登录控制台的您本人，可授权该自动任务信任其智能体。}} 保存审核后方可再次运行。",
         "allowBlocked": "{reason, select, permission {您无权决定审批，因此所有可能产生变更的工具均需事先询问。} organization {您的组织已关闭长期授权，因此所有可能产生变更的工具均需事先询问。} other {仅已登录控制台的您本人，可授权工具免询问运行。}}"
       },
       "openApprovalSettings": "打开审批设置",
@@ -11596,7 +11600,7 @@
       "setAllAsk": "全部询问",
       "setAllAllow": "在允许范围内自由运行",
       "unlisted": "请检查以下连接以列出其工具：{names}。",
-      "noTools": "当前智能体版本未向该例行任务提供任何工具。",
+      "noTools": "当前智能体版本未向该自动任务提供任何工具。",
       "noMatches": "未找到匹配的工具。",
       "capabilities": "能力",
       "personalAccount": "{name} · 您的账号",
@@ -11608,21 +11612,21 @@
       "changes": "可修改",
       "locked": "始终询问（智能体要求）",
       "effectiveNow": "{state, select, run {当前无需询问即可运行} ask {当前首次运行前会询问} consent {当前基于您的长期授权运行} other {当前已关闭}}",
-      "grandfathered": "该例行任务仍按其智能体原有权限运行工具，与启用例行任务访问控制前一致。保存后将改用下方设置。",
+      "grandfathered": "该自动任务仍按其智能体原有权限运行工具，与启用自动任务访问控制前一致。保存后将改用下方设置。",
       "allowRefused": "{reason, select, permission {需获得审批决策权限。} organization {您的组织已禁用长期授权。} other {仅您本人登录控制台后，才可允许工具免询问运行。}}",
       "delegates": "委托智能体",
       "delegatesHint": "影响本智能体所委托的智能体中各项内容的工具。",
-      "noSources": "该例行任务未访问任何数据源。",
+      "noSources": "该自动任务未访问任何数据源。",
       "kindCount": "{name}（{count}）",
       "unavailableMark": "不可用",
       "requiredMark": "不可用，但为必需项",
       "dangerZone": "危险区域",
       "trust": "信任该智能体",
       "trustWarning": "此后该智能体新增的任意工具与数据源（包括他人后续连接的组织账号）均将免询问使用。您的个人账号仍需人工审核，且当访问权限扩大时您将收到通知。设为“首次询问”或“关闭”的工具保持原设置不变。",
-      "trustRefused": "{reason, select, permission {开启此选项需获得审批决策权限。} organization {您的组织不允许例行任务信任其智能体。} event {由事件触发的例行任务无法信任其智能体。} other {仅您本人登录控制台后，才可开启此选项。}}",
+      "trustRefused": "{reason, select, permission {开启此选项需获得审批决策权限。} organization {您的组织不允许自动任务信任其智能体。} event {由事件触发的自动任务无法信任其智能体。} other {仅您本人登录控制台后，才可开启此选项。}}",
       "trustSetting": "打开审批设置",
       "trustConfirmTitle": "是否信任该智能体？",
-      "trustConfirmDescription": "该例行任务将自动使用该智能体未来获得的所有权限（含他人后续连接的组织账号），无需再次询问。您的个人账号仍需人工审核，且当其访问权限扩大时您将收到通知。",
+      "trustConfirmDescription": "该自动任务将自动使用该智能体未来获得的所有权限（含他人后续连接的组织账号），无需再次询问。您的个人账号仍需人工审核，且当其访问权限扩大时您将收到通知。",
       "summary": "{allow} 免询问运行，{ask} 首次运行前询问，{off} 关闭",
       "save": "保存更改",
       "saveAndEnable": "保存并启用",
@@ -11712,7 +11716,7 @@
     "mailLabelFilter": "Gmail 标签 ID",
     "mailFolderFilter": "邮箱文件夹",
     "sharedMailboxFilter": "共享邮箱",
-    "githubAuthorsLabel": "哪些事件可以启动此例行任务",
+    "githubAuthorsLabel": "哪些事件可以启动此自动任务",
     "githubAuthors": {
       "members": "存储库成员（默认）",
       "contributors": "成员和贡献者",
@@ -11924,7 +11928,7 @@
           "folders": "批准的文件夹",
           "services": "本地服务",
           "consents": "全机与屏幕访问",
-          "routines": "例行任务的文件夹权限",
+          "routines": "自动任务的文件夹权限",
           "sessions": "已保存的本地智能体会话"
         },
         "unlinkCancel": "取消",
@@ -12449,7 +12453,7 @@
       "answerFailed": "{agent} 无法完成回答：{error}",
       "runFailed": "{agent} 的运行失败。",
       "runFailedError": "{agent} 的运行失败：{error}",
-      "routineBudgetPaused": "{named, select, yes {{routine}} other {你的例行任务}} 正在等待：{kind, select, watch {您每月的主动工作预算} other {其每月例行预算}} 的 {limit} 已用完（{spent} 花费）。{kind, select, watch {请管理员审核限制} other {增加限制}}，或等待下个月恢复。",
+      "routineBudgetPaused": "{named, select, yes {{routine}} other {你的自动任务}} 正在等待：{kind, select, watch {您每月的主动工作预算} other {其每月例行预算}} 的 {limit} 已用完（{spent} 花费）。{kind, select, watch {请管理员审核限制} other {增加限制}}，或等待下个月恢复。",
       "routineBlocked": "{named, select, yes {{routine}} other {你的日常}} 需要关注：{detail}",
       "routineDetail": {
         "run_failed": "运行未成功完成。重试前请检查活动记录。",
@@ -12458,10 +12462,10 @@
         "run_partial": "本次运行以部分结果结束：{reason, select, request_limit {达到步骤上限} tool_calls_limit {达到工具调用上限} goal_unmet {未达成目标} unverified {工作未获验证} other {请参阅活动记录了解详情}}。",
         "trigger_auto_stopped": "运行已自动暂停：连续 {failures, plural, one {# 次执行失败} other {# 次执行失败}}。请查看活动记录，并在准备就绪后恢复。",
         "computer_start_failed": "在模型准入前，其计算机三次启动尝试均失败。恢复前请检查故障原因。",
-        "review_sources": "再次运行该例行任务前，请在其设置中审查其数据源。",
+        "review_sources": "再次运行该自动任务前，请在其设置中审查其数据源。",
         "desktop_review": "请在桌面应用中检查其设备、文件夹及操作，然后继续执行。",
-        "computer_waiting": "正在等待其已批准的计算机。请重新连接，或在桌面应用中检查该例行任务的文件夹权限。",
-        "source_changed": "已审核的来源不可用或已更改。检查其连接和例行任务的来源。",
+        "computer_waiting": "正在等待其已批准的计算机。请重新连接，或在桌面应用中检查该自动任务的文件夹权限。",
+        "source_changed": "已审核的来源不可用或已更改。检查其连接和自动任务的来源。",
         "agent_misconfigured": "智能体无法以其当前配置运行。查看其已发布的版本和常规设置。",
         "chat_unavailable": "答案在“活动”中，但所选聊天不可用。",
         "needs_agent": "选择智能体并批准来源。",
@@ -12535,7 +12539,7 @@
         "configurationChanged": "一分钟内部署设置的变更次数超过此收件箱单独列出的次数，每次变更均记录在审计日志中。",
         "backgroundTaskPaused": "一分钟内暂停的后台任务类型数量超过此收件箱单独列出的数量，所有任务均位于后台任务页面。"
       },
-      "routineAccessExpanded": "{named, select, yes {{routine}} other {您的例行任务}} 已信任其智能体，并新增可访问来源：{sources}"
+      "routineAccessExpanded": "{named, select, yes {{routine}} other {您的自动任务}} 已信任其智能体，并新增可访问来源：{sources}"
     },
     "needsAttention": "需要关注",
     "repeated": "重复 {count} 次"
@@ -14560,7 +14564,7 @@
     "couldNotLoad": "无法加载您的 API 密钥",
     "emptyTitle": "还没有 API 密钥",
     "emptyWhy": "创建一个从脚本、Postman 或 Claude Code 调用 API。",
-    "personalConsentWhy": "预设不包括个人同意。要让此密钥或应用程序批准使用您的个人连接和数据的例行任务与监控任务，请在“自定义”中选择 personal:consent。",
+    "personalConsentWhy": "预设不包括个人同意。要让此密钥或应用程序批准使用您的个人连接和数据的自动任务与监控任务，请在“自定义”中选择 personal:consent。",
     "search": "搜索 API 键...",
     "noMatches": "没有匹配的 API 密钥",
     "searchHint": "尝试使用密钥名称、前缀或其颁发者的电子邮件。",
@@ -14629,7 +14633,7 @@
     "greeting": "你好，我是{assistant}。接下来我们该做什么？",
     "greetingNamed": "嗨，{person}，我是{assistant}。接下来我们该做什么？",
     "welcomeLead": "我将与您协作构建智能体，查找您拥有的资源并解释问题所在——全程使用您的权限。所有修改均需您确认后方可执行。",
-    "welcomeLeadMember": "我已为您配置好任务、例行任务和项目。所有变更待您审批确认。",
+    "welcomeLeadMember": "我已为您配置好任务、自动任务和项目。所有变更待您审批确认。",
     "tiles": {
       "build": {
         "label": "跟我一起打造智能体",
@@ -14653,8 +14657,8 @@
         "ask": "请帮我将工作添加到任务看板上。一次只问我一个问题——我在处理什么？然后自动为我创建对应任务。"
       },
       "routine": {
-        "label": "设置例行任务",
-        "ask": "我希望按计划自动执行某项操作。请先问我具体要做什么、频率如何，再为我配置该例行任务。"
+        "label": "设置自动任务",
+        "ask": "我希望按计划自动执行某项操作。请先问我具体要做什么、频率如何，再为我配置该自动任务。"
       },
       "project": {
         "label": "启动一个项目",
@@ -15061,7 +15065,7 @@
       "name": "背景主题",
       "does": "当你继续说话的时候，开始独立研究一个新的话题；将其结果返回给原来的智能体。",
       "needs": "已发布的控制台智能体、活跃成员以及经过批准的本地工作文件夹。",
-      "never": "不复制完整的对话、放弃批准、重新启动中断的操作或启动监视和例行任务。",
+      "never": "不复制完整的对话、放弃批准、重新启动中断的操作或启动监视和自动任务。",
       "example1": "在我们继续计划发布的同时，调查新主题中的导出错误。"
     },
     "drafts": {
@@ -15086,7 +15090,7 @@
       "does": "使用明确授予此智能体的机器人查找频道、搜索其消息并发送请求的报告。",
       "example1": "通过网络聊天将报告发送到团队频道",
       "example2": "安排每周更新商定的主题",
-      "needs": "每个目标位置需具备活动的机器人绑定、已选定的操作权限以及成员资格。例行任务需经过来源和操作的审查。",
+      "needs": "每个目标位置需具备活动的机器人绑定、已选定的操作权限以及成员资格。自动任务需经过来源和操作的审查。",
       "never": "切勿加入频道、借用另一个智能体的机器人或默默地重试不确定的发送。"
     },
     "external_acp": {
@@ -15125,7 +15129,7 @@
       "name": "完成度校验",
       "does": "在无人值守运行结束前，依据您的标准校验答案是否完备；若不满足，则将缺失项反馈给智能体并令其重试。",
       "example1": "夜间报告智能体：答案必须列出全部客户名称，并以欧元标注各项总额",
-      "example2": "信息录入例行任务：每个主张都必须附有来源，否则不得完成",
+      "example2": "信息录入自动任务：每个主张都必须附有来源，否则不得完成",
       "needs": "校验需依赖评审智能体（judge model）及其推理开销（reasoning effort）。适用于 API 调用、定时任务及工作流运行，不适用于聊天交互。",
       "never": "绝不会阻塞运行：若评审智能体无法作答，则答案保持原样并标记为“未验证”；低开销（low effort）模式下的评审智能体会错误拒绝正确答案。"
     },
@@ -16856,8 +16860,8 @@
     },
     "tracking": {
       "title": "自动更新任务",
-      "description": "创建一个智能体和一个计划例行任务，使用您批准的来源检查进度并更新该项目的共享任务表。您也可以自己编辑同一个表。",
-      "audience": "该例行任务充当您的角色，并在该项目的共享对话中编写其报告。源智能体保持不变。",
+      "description": "创建一个智能体和一个计划自动任务，使用您批准的来源检查进度并更新该项目的共享任务表。您也可以自己编辑同一个表。",
+      "audience": "该自动任务充当您的角色，并在该项目的共享对话中编写其报告。源智能体保持不变。",
       "baseAgent": "可以编辑的智能体源码",
       "chooseAgent": "选择已发布的智能体",
       "agentDefault": "{name}追踪器",
@@ -16871,7 +16875,7 @@
       "sources": "审查资源和账户",
       "tableRights": "新任务表授予读取、创建和更新访问权限。包括所有任务、看板、未完成的任务和阻止的视图。外部行动批准仍然适用。",
       "unavailable": "首先检查这些来源：{names}",
-      "confirm": "我批准这些来源并希望发布私人跟踪器并开始其例行任务。",
+      "confirm": "我批准这些来源并希望发布私人跟踪器并开始其自动任务。",
       "publish": "发布并启动",
       "cancel": "取消",
       "retry": "重试",
@@ -17354,7 +17358,7 @@
     "exclusionsHint": "每行一项：您不希望再次报告的内容。",
     "cancel": "取消",
     "save": "保存",
-    "create": "创建例行任务",
+    "create": "创建自动任务",
     "saved": "监控设置已保存",
     "created": "已开始监控，首次检查将在一分钟内进行",
     "cadence": {
@@ -17465,7 +17469,7 @@
     "rowFirst": "{cadence} · 一分钟内首次检查",
     "waiting": "{count, plural, =1 {收件箱中有 1 个} other {# 在您的收件箱中}}",
     "accountNamed": "{server} ({account})",
-    "createdWhere": "可在「例行任务」中查看此任务，在收件箱中查看其发现的内容。",
+    "createdWhere": "可在「自动任务」中查看此任务，在收件箱中查看其发现的内容。",
     "seeIt": "看到它",
     "attemptedAt": "最后一次尝试{when}",
     "attempt": {
@@ -17509,7 +17513,7 @@
     "empty": {
       "title": "这里没有什么等待",
       "description": "相关常规任务和助手建议会在此处出现。",
-      "watches": "设置例行任务"
+      "watches": "设置自动任务"
     },
     "doneEmpty": "暂无回复",
     "waiting": "{count, plural, =0 {暂无待办} =1 {1 项待办} other {# 项待办}}",
@@ -17519,17 +17523,17 @@
       "agent": "AI助理理念",
       "profile": "个人资料",
       "role_pack": "常规包",
-      "finding": "例行任务",
+      "finding": "自动任务",
       "personal": "个人建议"
     },
     "discuss": "与智能体讨论",
     "moreActions": "{title} 的更多操作",
     "chatDraft": {
       "agent": "帮我为这个请求创建一个智能体：{text}",
-      "routine": "帮我设置这个例行任务：{text}",
+      "routine": "帮我设置这个自动任务：{text}",
       "finding": "帮助我处理这一发现并确定下一步行动：{text}",
       "profile": "使用此提案帮助我查看和更新我的个人资料：{text}",
-      "role_pack": "帮我设置这套建议的例行任务：{text}",
+      "role_pack": "帮我设置这套建议的自动任务：{text}",
       "topic": "主题：{text}",
       "schedule": "建议时间表：{text}",
       "personal": "帮我解决这个问题：{text}"
@@ -20106,7 +20110,7 @@
     "reviewApproval": "审核批准"
   },
   "routineNotifications": {
-    "label": "本例行任务的通知",
+    "label": "本自动任务的通知",
     "hint": "您的通知偏好设置仍然适用。这些选择仅用于缩小通知的送达范围；相关结果仍可在应用中查看。",
     "inherit": "使用我的偏好",
     "none": "仅在应用程序中",
@@ -20306,7 +20310,7 @@
     "nothingRunning": "当前没有正在运行的任务",
     "backgroundDescription": "关注智能体在对话之外继续进行的工作。",
     "backgroundEmpty": "让智能体在后台处理任务。您可在此处查看进度，并在需要时随时打开对话。",
-    "routines": "例行任务和监控任务",
+    "routines": "自动任务和监控任务",
     "backToChat": "开始对话",
     "prompt": "我们正在做什么？",
     "lead": "提出问题、创作内容，或把任务交给智能体。",
@@ -30159,7 +30163,7 @@
     "vaultCredentialHelp": "从 Vault 中选择组织凭据。源使用其当前值，包括未来的轮换。",
     "manageSources": "管理事件源",
     "title": "事件源",
-    "description": "每个事件源都有一个 Webhook URL。工作流和例行任务订阅源。",
+    "description": "每个事件源都有一个 Webhook URL。工作流和自动任务订阅源。",
     "name": "名称",
     "provider": "提供商",
     "providers": {
@@ -30218,7 +30222,7 @@
     "sampleTooLarge": "此示例超出了 {limit} 字节编辑器限制。",
     "useExample": "使用示例",
     "noView": "您无权查看事件源。",
-    "empty": "尚无事件源。创建一个源以接收例行任务和工作流的事件。",
+    "empty": "尚无事件源。创建一个源以接收自动任务和工作流的事件。",
     "edit": "编辑",
     "done": "完成",
     "pause": "暂停源",
@@ -30230,13 +30234,13 @@
     "actions": "操作",
     "usageError": "无法加载订阅者。",
     "usage": "{count, plural, =0 {没有订阅者} =1 {1 位订户} other {# 订户}}",
-    "routine": "例行任务",
+    "routine": "自动任务",
     "workflow": "工作流",
     "delete": "删除源",
     "confirmDelete": "确认删除",
     "deleteBlocked": "在删除此源之前先分离订阅者。",
-    "sourceRoutine": "从事件源创建例行任务",
-    "privateRoutine": "私有例行任务",
+    "sourceRoutine": "从事件源创建自动任务",
+    "privateRoutine": "私有自动任务",
     "privateWorkflow": "私有工作流",
     "filters": {
       "event_types": "事件类型",
@@ -30245,10 +30249,10 @@
       "property_names": "属性名称",
       "help": "用逗号分隔值。将过滤器留空以匹配任何值。"
     },
-    "eventPreset": "此例行任务的事件",
+    "eventPreset": "此自动任务的事件",
     "currentFilters": "当前或默认过滤器",
     "presetError": "无法加载事件预设。",
-    "emptyDescription": "创建一个事件源，以便在例行任务和工作流中接收事件。"
+    "emptyDescription": "创建一个事件源，以便在自动任务和工作流中接收事件。"
   },
   "personalModelKeys": {
     "title": "您的模型连接",
@@ -30682,20 +30686,20 @@
   },
   "actingCredentials": {
     "title": "你的行为是什么",
-    "description": "API 密钥、连接的应用程序、链接的聊天账户以及在您注销后仍持续运行的例行任务，这些都在您退出所有会话后继续代表您工作。",
+    "description": "API 密钥、连接的应用程序、链接的聊天账户以及在您注销后仍持续运行的自动任务，这些都在您退出所有会话后继续代表您工作。",
     "kind": {
       "api_key": "API 密钥",
       "connected_app": "连接的应用程序",
       "chat_account": "聊天帐号",
-      "routine_secret": "例行任务签名密钥",
+      "routine_secret": "自动任务签名密钥",
       "workflow_secret": "工作流签名密钥",
       "event_source": "事件源",
-      "source_subscription": "共享源上的例行任务"
+      "source_subscription": "共享源上的自动任务"
     },
     "inOrganization": "在{organization}",
     "revokeAll": "全部撤销",
     "confirmTitle": "撤销所有充当您的角色的内容？",
-    "confirmDescription": "密钥和应用程序将停止工作，聊天账户将被断开连接，每个例行任务将获得一个新的签名密钥，您需再次轮换以读取。您使用它们设置的任何内容都必须重新配置。",
+    "confirmDescription": "密钥和应用程序将停止工作，聊天账户将被断开连接，每个自动任务将获得一个新的签名密钥，您需再次轮换以读取。您使用它们设置的任何内容都必须重新配置。",
     "cancel": "取消",
     "revoked": "{count, plural, =0 {无可撤销的内容} =1 {已撤销1个凭据} other {已撤销 # 个凭据}}",
     "failedRevoke": "无法撤销。请重试。",
@@ -30752,7 +30756,7 @@
     "done": "完成",
     "nothingLeft": "无需再审核任何项目。",
     "kind": {
-      "routine": "例行任务",
+      "routine": "自动任务",
       "workflow_trigger": "工作流触发器",
       "table_trigger": "表格触发器",
       "watch": "监听器",
@@ -30766,7 +30770,7 @@
     "deleteNamed": "确定要删除 {name} 吗？",
     "deleteHint": "此操作不可撤销。",
     "cancel": "取消",
-    "reviewSources": "在该例行任务再次运行前，请先审核其数据源。<link>打开例行任务</link>",
+    "reviewSources": "在该自动任务再次运行前，请先审核其数据源。<link>打开自动任务</link>",
     "resumed": "已重新启用",
     "deleted": "已删除"
   }

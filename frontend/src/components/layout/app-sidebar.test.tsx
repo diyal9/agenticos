@@ -29,6 +29,11 @@ const recentProjects = vi.fn<() => { id: string; name: string; has_unread_chats?
 vi.mock("@/hooks/use-projects", () => ({
   useProjects: () => ({ projects: recentProjects() }),
 }));
+vi.mock("@/components/layout/sidebar-recent-conversations", () => ({
+  SidebarRecentConversations: ({ collapsed }: { collapsed: boolean }) => (
+    <div data-testid="recent-conversations" data-collapsed={collapsed} />
+  ),
+}));
 const waiting = vi.fn<() => { id: string }[]>(() => []);
 vi.mock("@/hooks/use-suggestions", () => ({ useSuggestions: () => ({ suggestions: waiting() }) }));
 const approvals = vi.fn<() => number>(() => 0);
@@ -282,6 +287,19 @@ describe("SidebarNav", () => {
     // The list entry lights on its own page only, not under every project.
     expect(screen.getByRole("link", { name: "projects" })).not.toHaveAttribute("aria-current");
     expect(screen.getByText("T")).toBeInTheDocument();
+    recentProjects.mockReturnValue([]);
+  });
+
+  it("keeps recent projects and chats in the shared sidebar outside their pages", () => {
+    can.mockReturnValue(true);
+    currentPath.mockReturnValue("/dashboard");
+    recentProjects.mockReturnValue([{ id: "p-1", name: "Q3 launch" }]);
+    renderNav();
+    expect(screen.getByRole("link", { name: "Q3 launch" })).toHaveAttribute(
+      "href",
+      "/projects/p-1",
+    );
+    expect(screen.getByTestId("recent-conversations")).toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
 

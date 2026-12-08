@@ -1,10 +1,11 @@
 # The console
 
-The top of the sidebar names the active organization. Open recent projects from
-the **Projects** section, or search the full Projects page; the project page or
-chat shows its own context without a second picker above the navigation. Switch
-organizations from the account menu when you belong to more than one. The same
-account and session serve both actions.
+The sidebar starts with **New chat** below the brand. Its **Projects** section
+opens recent projects or the full searchable Projects page. Project and ordinary
+chat history share this sidebar; project conversations appear under their project
+names. A project page or chat shows its own context, while an ordinary chat has
+no project. Switch organizations from the account menu when you belong to more
+than one. The same account and session serve both actions.
 
 The model picker keeps its header, provider tabs and search in place while the model and provider lists scroll independently. Dashboard tab changes retain their short transition; entering the dashboard or restoring browser history does not animate the entire panel. The avatar carousel remains available beside an uploaded photo, with a hint that color changes affect the avatar shown when the photo is unavailable.
 
@@ -42,7 +43,10 @@ Browser, Desktop and Files share one workspace width: initially 55%, adjustable 
 
 Collapsed to its icon rail, the navigation keeps the bell, settings and your avatar at the foot and leaves the console version to the full column, where an update still shows as a green arrow; a folded group is a single ⋯ that opens it, an open one a plain rule.
 
-The /chat conversation list starts folded to its rail, with its expand control, New chat and search at the top. Expanding it is remembered for your account in this browser until you fold it again. As space narrows, the conversation list collapses before application navigation. Opening an automatically collapsed sidebar uses a drawer, keeping room for the chat and workspace. Widening the window restores the layout without changing saved preferences.
+The chat page uses the same application sidebar for project and ordinary chat
+history. It does not open a second history column beside the conversation.
+The sidebar can collapse to its icon rail; on narrow screens, open its drawer
+to reach projects and chats without reducing the conversation width.
 
 Workspace stays disabled until the conversation has a message; opening it never creates an empty conversation. The folder button then opens or closes the panel, restoring its last tab. In a chat with Desktop available, clicking a Computer use screenshot opens that Desktop panel.
 
@@ -415,11 +419,10 @@ the hour your organization's proactivity keeps, one notification and one direct
 message from each of its Slack, Teams and Mattermost bots that knows you list
 what is new. Each finding is in one briefing only.
 
-The organization switcher sits below the brand at the top of the sidebar and shows
-the active organization's name and avatar. Open it to switch organizations or
-reach the organization management and creation actions. The collapsed sidebar
-keeps the avatar as the switcher; the phone menu offers the same control. Account
-settings stay in the account menu at the bottom.
+The sidebar has no organization row below the brand. Open the account menu to
+see the active organization and switch to another one you belong to. The same
+menu is available from the collapsed sidebar and phone navigation. Organization
+management and creation remain subject to their existing permissions.
 
 Search stays above the sidebar's destinations, with its keyboard shortcut visible
 on a computer. Notifications and the account menu stay below the scrolling list.
@@ -1460,7 +1463,7 @@ On desktop, tabs label each destination. On phones, the section menu describes e
 
 Sidebar groups expand and collapse smoothly. Hidden destinations cannot receive focus, and collapsing the sidebar keeps the current destination visible. Motion follows your Appearance settings; reduced motion keeps these controls static.
 
-**API & MCP** opens API keys from the main settings tab. Existing MCP links still open MCP clients. Mobile setup is linked from **Account & security**. Under **Admin → Users**, open a user to review organizations, sessions and recent conversations in **Overview**. **Account actions** contains password reset and access changes, with their consequences beside each action. Profile is one column of cards - identity, agent context, appearance, chat home, chat and coding accounts, personal model keys and forgetting your memory - whose forms share one save bar. List workspaces stretch to the available height. Organizations and Groups are reached through **Manage organizations** in the workspace switcher rather than duplicated in the sidebar. Page, list and table empty states share the same decorative illustration. Directory waits for permissions and list data before presenting its single empty-state creation action.
+**API & MCP** opens API keys from the main settings tab. Existing MCP links still open MCP clients. Mobile setup is linked from **Account & security**. Under **Admin → Users**, open a user to review organizations, sessions and recent conversations in **Overview**. **Account actions** contains password reset and access changes, with their consequences beside each action. Profile is one column of cards - identity, agent context, appearance, chat home, chat and coding accounts, personal model keys and forgetting your memory - whose forms share one save bar. List workspaces stretch to the available height. Organizations and Groups are reached through **Manage organizations** in the account menu rather than duplicated in the sidebar. Page, list and table empty states share the same decorative illustration. Directory waits for permissions and list data before presenting its single empty-state creation action.
 
 Personal settings have no separate Assistant tab. Page tips live in **Account**; the old `/settings/assistant` URL redirects there. **Inbox preferences** contains the personal nightly-suggestion delivery switch, while suggestion history and restoration remain in Inbox. Organization models, budgets, memory maintenance and Voice stay in **AI & services**. Form labels share a minimum row height, including inline help; standard inputs and selects use the same height, with larger touch targets on coarse pointers. Compact table filters retain their own size. MCP setup owns its frame rather than being wrapped in a second bordered container.
 

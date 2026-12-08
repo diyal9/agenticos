@@ -1,5 +1,5 @@
 ---
-source_sha: "e19f5c291dd4"
+source_sha: "da2cf3b1d6ad"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -14,11 +14,12 @@ Tytuły stron, kontrolki list i nagłówki tabel mają wspólną, zwartą hierar
 
 # Konsola { #the-console }
 
-Górna część panelu bocznego pokazuje aktywną organizację. Otwórz ostatnie
-projekty z sekcji **Projekty** albo przeszukaj pełną stronę projektów. Strona
-projektu lub czat pokazuje własny kontekst bez drugiego selektora nad nawigacją.
-Jeśli należysz do kilku organizacji, zmienisz ją w menu konta. Obie czynności
-używają tego samego konta i sesji.
+Pod logo w panelu bocznym znajduje się **Nowy czat**. Sekcja **Projekty** otwiera
+ostatnie projekty lub pełną stronę projektów z wyszukiwarką. Historia czatów
+projektowych i zwykłych znajduje się w tym samym panelu; rozmowy projektowe
+są grupowane pod nazwą projektu. Strona projektu lub czat pokazuje swój kontekst,
+a zwykły czat nie ma projektu. Jeśli należysz do kilku organizacji, zmienisz
+ją w menu konta. Obie czynności używają tego samego konta i sesji.
 
 Nowe generowane propozycje Inbox zawierają gotową prośbę o konkretne działanie zamiast pytania z identyfikatorem wpisu. Powtarzalna praca zachowuje źródłowe prośby oraz ich lokalne daty, dni tygodnia i strefę czasową, dzięki czemu sugerowany harmonogram może wynikać z dowodów. Wybór propozycji przygotowuje edytowalny szkic i nigdy nie wysyła go automatycznie. Chat na telefonie pokazuje dwa startery; szersze ekrany zachowują cztery.
 
@@ -46,7 +47,10 @@ Browser, Desktop i Files mają wspólną szerokość workspace: początkowo 55%,
 
 Zwinięta do paska ikon nawigacja zostawia na dole dzwonek, ustawienia i twój awatar, a wersję konsoli pokazuje tylko w pełnej kolumnie; dostępna aktualizacja nadal widać jako zieloną strzałkę. Zwinięta grupa to jedno ⋯, które ją rozwija, a rozwinięta - zwykła linia.
 
-Lista rozmów w /chat startuje zwinięta do paska, z przyciskiem rozwinięcia, nowym czatem i wyszukiwaniem na górze. Rozwinięcie jest zapamiętywane dla twojego konta w tej przeglądarce, dopóki znowu jej nie zwiniesz. Gdy okno się zwęża, najpierw zwija się lista rozmów, a potem nawigacja aplikacji. Rozwinięcie automatycznie zwiniętego paska otwiera szufladę, zachowując miejsce na czat i workspace. Poszerzenie okna przywraca układ bez zmiany zapisanych preferencji.
+Strona czatu korzysta z tego samego panelu aplikacji dla historii czatów
+projektowych i zwykłych. Nie otwiera drugiej kolumny historii obok rozmowy.
+Panel można zwinąć do paska ikon; na wąskim ekranie jego szuflada daje dostęp
+do projektów i czatów bez zwężania rozmowy.
 
 Workspace jest nieaktywny, dopóki w rozmowie nie pojawi się wiadomość; jego otwarcie nie tworzy pustej konwersacji. Potem przycisk folderu otwiera lub zamyka panel i przywraca ostatnią zakładkę. Jeśli w czacie dostępny jest Desktop, kliknięcie zrzutu z Computer use otwiera ten panel.
 
@@ -422,11 +426,10 @@ powiadomienie i jedna wiadomość prywatna od każdego jej bota w Slacku, Teams 
 Mattermost, który cię zna, wymieniają to, co nowe. Każde znalezisko trafia tylko
 do jednego briefingu.
 
-Przełącznik organizacji znajduje się pod logo u góry paska bocznego i pokazuje
-nazwę oraz awatar aktywnej organizacji. Otwórz go, aby zmienić organizację,
-zarządzać organizacjami lub utworzyć nową. W zwiniętym pasku bocznym przełącznik
-ma postać awatara; menu telefonu udostępnia ten sam element. Ustawienia konta
-pozostają w menu konta na dole.
+Pod logo nie ma już wiersza organizacji. Otwórz menu konta, aby sprawdzić
+aktywną organizację i przełączyć się na inną, do której należysz. To samo menu
+jest dostępne ze zwiniętego panelu i na telefonie. Zarządzanie organizacjami
+i ich tworzenie nadal wymaga odpowiednich uprawnień.
 
 Wyszukiwanie znajduje się nad pozycjami nawigacji, ze skrótem klawiaturowym
 widocznym na komputerze. Powiadomienia i menu konta pozostają pod przewijaną listą.
@@ -1485,7 +1488,7 @@ Grupy paska bocznego rozwijają się i zwijają płynnie. Ukryte miejsca nie prz
 
 Główna zakładka **API i MCP** otwiera klucze API. Dotychczasowe linki do MCP nadal otwierają klientów MCP. Konfiguracja telefonu jest w **Konto i bezpieczeństwo**. W **Administracja → Użytkownicy** otwórz użytkownika, aby sprawdzić organizacje, sesje i ostatnie rozmowy w **Przeglądzie**. **Działania na koncie** zawierają reset hasła i zmiany dostępu wraz z opisem skutków każdej akcji.
 
-Profil to jedna kolumna kart - dane osobowe, kontekst agentów, wygląd, strona startowa czatu, konta czatu i kodowania, osobiste klucze modeli oraz zapominanie twojej pamięci - których formularze mają wspólny pasek zapisu. Kontenery list wypełniają dostępną wysokość. Organizacje i grupy otwiera się przez **Manage organizations** w przełączniku workspace, bez powielania ich w sidebarze. Puste strony, listy i tabele korzystają ze wspólnej ilustracji. Directory czeka na uprawnienia i dane, zanim pokaże pojedynczą akcję utworzenia mapowania.
+Profil to jedna kolumna kart - dane osobowe, kontekst agentów, wygląd, strona startowa czatu, konta czatu i kodowania, osobiste klucze modeli oraz zapominanie twojej pamięci - których formularze mają wspólny pasek zapisu. Kontenery list wypełniają dostępną wysokość. Organizacje i grupy otwiera się przez **Manage organizations** w menu konta, bez powielania ich w sidebarze. Puste strony, listy i tabele korzystają ze wspólnej ilustracji. Directory czeka na uprawnienia i dane, zanim pokaże pojedynczą akcję utworzenia mapowania.
 
 Ustawienia osobiste nie mają osobnej zakładki Assistant. Wskazówki stron znajdują się w **Account**, a stary adres `/settings/assistant` przekierowuje do tej zakładki. **Inbox preferences** zawiera osobisty przełącznik dostarczania nocnych sugestii; historia sugestii i ich przywracanie pozostają w Inbox. Modele organizacji, budżety, utrzymanie pamięci i Voice pozostają w **AI & services**. Etykiety formularzy mają wspólną minimalną wysokość, również przy przycisku pomocy. Standardowe pola tekstowe i selecty mają jednakową wysokość oraz większe obszary dotykowe przy niedokładnym wskaźniku. Kompaktowe filtry tabel zachowują własny rozmiar. Konfiguracja MCP ma jedną własną ramkę zamiast dodatkowego obramowanego kontenera.
 
