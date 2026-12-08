@@ -2193,7 +2193,7 @@ function ChatUIContent({
                                       milestoneOnly={isEmbedded}
                                     />
                                   )}
-                                  {!mainChat && (
+                                  {!minimalComposer && (
                                     <ChatApprovalSelector
                                       onChange={onApprovalModeChange}
                                       disabled={isProcessing || readOnly}
