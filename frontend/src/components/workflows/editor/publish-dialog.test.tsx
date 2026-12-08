@@ -463,6 +463,21 @@ describe("PublishDialog", () => {
 });
 
 describe("the version a publish makes", () => {
+  it("summarizes step changes against the frozen version", async () => {
+    seed(VALID_GRAPH, 0);
+    hooks.versions = [{ version: 1 }];
+    hooks.version = { version: 1, graph: EMPTY_GRAPH };
+    render(
+      <PublishDialog
+        workflow={{ ...WORKFLOW, current_version_id: "v1" }}
+        catalog={[DEBUG_ECHO]}
+        publish={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Publish/ }));
+    expect(screen.getByText(/1 added.*0 changed.*0 removed/i)).toBeVisible();
+  });
+
   it("names the next version, and says when nothing changed since the live one", async () => {
     seed(VALID_GRAPH, 0);
     hooks.versions = [{ version: 2 }, { version: 1 }];

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuthStore, useOrgStore } from "@/stores";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -82,11 +84,14 @@ export function useWorkflowRuns(
 
 /** A filtered page of runs, one workflow's or every workflow's, read again while any is live. */
 export function useRunHistory(query: RunHistoryQuery) {
+  const userId = useAuthStore((state) => state.user?.id);
+  const orgId = useOrgStore((state) => state.activeOrgId);
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: qk.workflows.runHistory(query),
+    queryKey: [...qk.workflows.runHistory(query), ...(query.mine ? [orgId, userId] : [])],
+    enabled: !query.mine || Boolean(userId && orgId),
     refetchOnMount: "always",
     queryFn: () => listRunHistory(query),
-    placeholderData: (previous) => previous,
+    placeholderData: query.mine ? undefined : (previous) => previous,
     refetchInterval: (current) =>
       current.state.data?.items.some((run) => !isRunTerminal(run.status)) ? LIVE_POLL_MS : false,
   });

@@ -794,6 +794,7 @@ export interface WorkflowRunStart {
 
 /** What a run history is narrowed to, and which page of it. */
 export interface RunHistoryQuery {
+  mine?: boolean;
   /** One workflow's runs; every workflow the caller may see when unset. */
   workflowId?: Uuid;
   status?: WorkflowRunStatus;

@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { toast } from "sonner";
+import { useAuthStore, useOrgStore } from "@/stores";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 
 import { qk } from "@/lib/query-keys";
@@ -223,6 +224,29 @@ describe("useCausingRun", () => {
 });
 
 describe("useRunHistory", () => {
+  it("clears the previous employee's personal result when switching accounts", async () => {
+    const priorUser = useAuthStore.getState().user;
+    const priorOrg = useOrgStore.getState().activeOrgId;
+    const user = { id: "A", email: "a@example.test", is_active: true, created_at: "2026-01-01" };
+    useAuthStore.setState({ user });
+    useOrgStore.setState({ activeOrgId: "team" });
+    vi.mocked(api.listRunHistory)
+      .mockResolvedValueOnce({ items: [{ ...run("succeeded"), id: "run-A" }], total: 1 })
+      .mockResolvedValueOnce({ items: [{ ...run("succeeded"), id: "run-B" }], total: 1 });
+    const query = { mine: true, mode: "real", page: 0 } as const;
+    const { result, unmount } = renderHook(() => useRunHistory(query), { wrapper });
+    onTestFinished(() => {
+      unmount();
+      useAuthStore.setState({ user: priorUser });
+      useOrgStore.setState({ activeOrgId: priorOrg });
+    });
+    await waitFor(() => expect(result.current.runs[0]?.id).toBe("run-A"));
+    act(() => useAuthStore.setState({ user: { ...user, id: "B" } }));
+    expect(result.current.runs).toEqual([]);
+    await waitFor(() => expect(result.current.runs[0]?.id).toBe("run-B"));
+    expect(api.listRunHistory).toHaveBeenCalledTimes(2);
+  });
+
   it("reads a filtered page of runs", async () => {
     vi.mocked(api.listRunHistory).mockResolvedValue({ items: [run("succeeded")], total: 30 });
     const query = { status: "succeeded" as const, page: 1 };

@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- The employee dashboard shows assigned handoffs, the member’s latest workflow run and runnable workflows. Game project cards identify the signed build and its H5 result alongside outstanding device evidence.
+
 - The web console supports Simplified Chinese in the language picker and account preferences. The local preview can publish translation edits from the existing bilingual workbook.
 
 - Inserting a Python step on the connection supplying final workflow text now routes that text through the script, including its original template formatting.

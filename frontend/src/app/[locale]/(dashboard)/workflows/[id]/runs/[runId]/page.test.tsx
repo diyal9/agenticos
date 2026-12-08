@@ -56,6 +56,9 @@ const GRAPH: WorkflowGraph = {
 
 vi.mock("@/hooks", async (original) => ({
   ...(await original<typeof import("@/hooks")>()),
+  useWorkflowVersion: (_workflow: string, version: string | null) => ({
+    version: version === "frozen-v1" ? { version: 1 } : undefined,
+  }),
   useWorkflow: () => ({ workflow: { id: "w1", name: "Flow", can_edit: state.canEdit } }),
   useNodeCatalog: () => ({ nodes: state.catalog, isLoading: false }),
   usePermissions: () => ({ can: () => state.can }),
@@ -158,6 +161,12 @@ async function renderPage() {
 }
 
 describe("a run's page", () => {
+  it("shows the version frozen for this run", async () => {
+    state.runSource = { workflow_version_id: "frozen-v1" };
+    await renderPage();
+    expect(screen.getByText("Published · version 1")).toBeVisible();
+  });
+
   it("shows the short run ID and copies the full UUID from the header", async () => {
     const user = userEvent.setup();
     await renderPage();

@@ -443,6 +443,29 @@ describe("a step put into a connection", () => {
     });
   });
 
+  it("keeps a tight linear chain readable and restores the prior positions on undo", () => {
+    const g = graph(
+      [
+        node("a", INPUT),
+        node("b", STEP, RIGHT, 0),
+        node("c", STEP, 2 * RIGHT, 0),
+        node("aside", STEP, 800, 450),
+      ],
+      [edge("a", "out", "b"), edge("b", "out", "c")],
+    );
+    const planned = plan(g, STEP, { between: g.edges[0] });
+    const store = useWorkflowEditorStore.getState;
+    store().seedGraph(g);
+    store().insertNode(planned);
+    const nodes = store().graph!.nodes;
+    expect(["a", "new", "b", "c"].map((id) => nodes.find((n) => n.id === id)?.layout)).toEqual(
+      [0, 1, 2, 3].map((i) => ({ x: i * RIGHT, y: 0 })),
+    );
+    expect(nodes.find((n) => n.id === "aside")?.layout).toEqual({ x: 800, y: 450 });
+    store().undo();
+    expect(store().graph).toEqual(g);
+  });
+
   it("routes final text through an inserted Python script and restores the original on undo", () => {
     const final = def("core.output", [port("in", "input")]);
     const script = def("code.python.simple", STEP.ports);

@@ -33,6 +33,7 @@ vi.mock("next/navigation", async (original) => ({
 }));
 vi.mock("@/hooks", async (original) => ({
   ...(await original<typeof import("@/hooks")>()),
+  useWorkflowVersion: () => ({ version: undefined }),
   useWorkflow: () => ({
     workflow: { id: "w1", name: "Flow", can_edit: state.canEdit },
     error: state.workflowError,

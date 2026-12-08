@@ -41,6 +41,7 @@ export async function listRunHistory(query: RunHistoryQuery): Promise<WorkflowRu
     skip: String(query.page * RUN_HISTORY_PAGE),
     limit: String(RUN_HISTORY_PAGE),
   };
+  if (query.mine) params["mine"] = "true";
   if (query.workflowId !== undefined) params["workflow_id"] = query.workflowId;
   if (query.status !== undefined) params["status"] = query.status;
   if (query.mode !== undefined) params["mode"] = query.mode;

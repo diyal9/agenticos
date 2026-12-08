@@ -17,6 +17,8 @@ import {
 import { ROUTES } from "@/lib/constants";
 import { useProjectFlowDetails } from "@/hooks/use-project-flow";
 import {
+  buildPlaytest,
+  displayBuildVersion,
   milestoneHref,
   missingOutputs,
   nextMilestone,
@@ -42,6 +44,7 @@ export function ProjectCard({ project }: { project: Project }) {
       ? signedWorkbenchBuild(nodes.find((entry) => entry.key === "production"))
       : undefined;
   const missing = node ? missingOutputs(node, outputsForBuild(node, build)) : [];
+  const preview = node && build ? buildPlaytest(node, build) : null;
   const href = node
     ? milestoneHref(project.id, node.key) +
       (build?.external_task_id ? `&build=${encodeURIComponent(build.external_task_id)}` : "")
@@ -63,17 +66,31 @@ export function ProjectCard({ project }: { project: Project }) {
           <dl className="my-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{stage("cardMilestone")}</dt>
             <dd className="font-medium">{stage(`stages.${node.key}`)}</dd>
+            {build && (
+              <>
+                <dt className="text-muted-foreground">{stage("cardBuild")}</dt>
+                <dd className="break-words">{displayBuildVersion(build.version)}</dd>
+              </>
+            )}
             {!finished && (
               <>
                 <dt className="text-muted-foreground">{stage("cardAssignee")}</dt>
                 <dd>
                   {node.owner_name ??
                     stage(
-                      node.owner_user_id || project.owner_user_id
-                        ? "projectOwner"
-                        : "deviceOwnerUnassigned",
+                      node.owner_user_id
+                        ? "cardMilestoneOwner"
+                        : project.owner_user_id
+                          ? "projectOwner"
+                          : "deviceOwnerUnassigned",
                     )}
                 </dd>
+              </>
+            )}
+            {preview && (
+              <>
+                <dt className="text-muted-foreground">{stage("h5.title")}</dt>
+                <dd>{stage(`h5.status.${preview.status}`)}</dd>
               </>
             )}
             <dt className="text-muted-foreground">{stage("cardOutstanding")}</dt>

@@ -550,6 +550,12 @@ function NodeWorkspace({
           </div>
           {deviceBuild ? (
             <div className="mt-2 space-y-2">
+              <p className="text-sm">
+                <strong className="text-foreground">
+                  {t("deviceBuildVersion", { version: displayBuildVersion(deviceBuild.version) })}
+                </strong>
+                {buildSigner && <> · {t("h5.signedBy", { name: buildSigner })}</>}
+              </p>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className="font-semibold">
                   {t(nodeStatus === "accepted" ? "h5.deviceDone" : "h5.devicePending")}
@@ -560,13 +566,10 @@ function NodeWorkspace({
               </div>
               <details className="text-muted-foreground text-xs">
                 <summary className="w-fit max-w-full cursor-pointer rounded-sm py-1 break-words focus-visible:outline-2">
-                  {t("deviceBuildVersion", { version: displayBuildVersion(deviceBuild.version) })}
-                  {buildSigner && <> · {t("h5.signedBy", { name: buildSigner })}</>}
+                  {t("deviceBuildSource")}
                 </summary>
                 <div className="mt-1 space-y-1 border-s ps-3">
-                  <span className="block break-all">
-                    {t("deviceBuildSource")} · {deviceBuild.version}
-                  </span>
+                  <span className="block break-all">{deviceBuild.version}</span>
                   <CandidateReference projectId={project.id} version={deviceBuild} />
                 </div>
               </details>

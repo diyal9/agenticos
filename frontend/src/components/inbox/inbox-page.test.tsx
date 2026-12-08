@@ -41,6 +41,10 @@ const toastError = vi.hoisted(() => vi.fn());
 const decideTool = vi.hoisted(() => vi.fn());
 const decideStep = vi.hoisted(() => vi.fn());
 
+vi.mock("@/components/workflows/employee-workflow-activity", () => ({
+  EmployeeWorkflowActivity: () => null,
+}));
+
 const signoffs = vi.hoisted(() => ({
   items: [] as ReturnType<typeof useProjectSignoffs>["items"],
 }));

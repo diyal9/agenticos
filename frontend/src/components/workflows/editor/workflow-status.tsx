@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui";
 import { useWorkflowVersion } from "@/hooks";
-import { diffGraphs } from "@/lib/workflows/graph-diff";
+import { diffGraphs, type GraphDiff } from "@/lib/workflows/graph-diff";
 import type { WorkflowDetail, WorkflowGraph } from "@/lib/workflows/types";
 import { cn } from "@/lib/utils";
 
@@ -17,15 +17,15 @@ import { cn } from "@/lib/utils";
 export function useLiveChanges(
   workflow: WorkflowDetail,
   draft: WorkflowGraph | null,
-): { live: number | null; changed: boolean } {
+): { live: number | null; changed: boolean; diff: GraphDiff | null } {
   const { version } = useWorkflowVersion(workflow.id, workflow.current_version_id);
   if (workflow.current_version_id === null || version === undefined) {
-    return { live: null, changed: false };
+    return { live: null, changed: false, diff: null };
   }
   const diff = draft === null ? null : diffGraphs(version.graph, draft);
   const changed =
     diff !== null && (diff.steps.size > 0 || diff.edgesAdded > 0 || diff.edgesRemoved > 0);
-  return { live: version.version, changed };
+  return { live: version.version, changed, diff };
 }
 
 /**

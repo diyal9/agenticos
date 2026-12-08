@@ -407,6 +407,63 @@ function loopBody(steps: LoopSteps, loopId: Uuid): NodeInstance[] {
   ];
 }
 
+function placeBetween(
+  source: NodeInstance,
+  target: NodeInstance,
+  visible: readonly NodeInstance[],
+  edges: readonly WorkflowEdge[],
+  footprint: (node: NodeInstance) => Footprint,
+  own: Footprint,
+): { layout: NodePosition; shifted?: Record<Uuid, number> } {
+  const middle = {
+    x: (source.layout.x + target.layout.x) / 2,
+    y: (source.layout.y + target.layout.y) / 2,
+  };
+  const fallback = clearOf(visible, middle, footprint, own);
+  if (
+    fallback.y === middle.y ||
+    source.layout.y !== target.layout.y ||
+    source.layout.x >= target.layout.x
+  ) {
+    return { layout: fallback };
+  }
+  // Make space only along the straight chain. Authored branches and other rows stay put.
+  const layout = { x: source.layout.x + footprint(source).width + GAP_X, y: source.layout.y };
+  const shifted: Record<Uuid, number> = {};
+  let cursor = layout.x + own.width + GAP_X;
+  let previous = source;
+  const row = visible
+    .filter((node) => node.layout.y === layout.y && node.layout.x >= target.layout.x)
+    .sort((a, b) => a.layout.x - b.layout.x);
+  for (const node of row) {
+    if (node.layout.x >= cursor) break;
+    if (
+      !edges.some((edge) => edge.source_node_id === previous.id && edge.target_node_id === node.id)
+    )
+      return { layout: fallback };
+    shifted[node.id] = cursor;
+    cursor += footprint(node).width + GAP_X;
+    previous = node;
+  }
+  const fixed = visible.filter((node) => shifted[node.id] === undefined);
+  const placed = [
+    { layout, size: own },
+    ...row
+      .filter((node) => shifted[node.id] !== undefined)
+      .map((node) => ({
+        layout: { x: shifted[node.id]!, y: node.layout.y },
+        size: footprint(node),
+      })),
+  ];
+  if (
+    placed.some((card) =>
+      fixed.some((node) => overlaps(node, footprint(node), card.layout, card.size)),
+    )
+  )
+    return { layout: fallback };
+  return { layout, shifted };
+}
+
 /**
  * The step put into the middle of `edge`: halfway between its ends, the wire from
  * the source now into it, and a wire from it on to where the old one led when
@@ -482,15 +539,12 @@ function splitting(
           },
         }
       : undefined;
-  const middle = {
-    x: (source.layout.x + target.layout.x) / 2,
-    y: (source.layout.y + target.layout.y) / 2,
-  };
+  const placement = placeBetween(source, target, visible, graph.edges, footprint, own);
   return {
     node: {
       ...blankStep(definition, id, source.scope_id ?? null),
       ...(text && { config: { code: 'args["value"]' } }),
-      layout: clearOf(visible, middle, footprint, own),
+      layout: placement.layout,
     },
     edge: head.edge,
     bindings: text
@@ -501,7 +555,12 @@ function splitting(
       : head.bindings,
     becomesEntry: false,
     replaces: null,
-    split: { edgeId: edge.id, tail: onward?.edge ?? null, ...(replacement && { replacement }) },
+    split: {
+      edgeId: edge.id,
+      tail: onward?.edge ?? null,
+      ...(replacement && { replacement }),
+      ...(placement.shifted && { shifted: placement.shifted }),
+    },
   };
 }
 

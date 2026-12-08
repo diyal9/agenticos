@@ -214,6 +214,64 @@ describe("ProjectCard", () => {
     expect(screen.queryByText(/Active/)).toBeNull();
   });
 
+  it("keeps the signed build and H5 result visible while physical testing is outstanding", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    const build = {
+      id: "build",
+      kind: "build",
+      version: "RC21",
+      source: "workbench",
+      external_task_id: "run21",
+      decisions: [{ dimension: "overall", verdict: "accepted" }],
+    };
+    const input_versions = { "production/build": "build" };
+    client.setQueryData(qk.projects.flow("p-1"), {
+      template_key: "mobile-game",
+      nodes: [
+        {
+          key: "production",
+          required_inputs: [],
+          required_outputs: ["build"],
+          deliverables: [build],
+        },
+        {
+          key: "device",
+          owner_name: "Device QA",
+          required_inputs: ["production"],
+          required_outputs: ["install_package", "device_report"],
+          deliverables: [
+            {
+              id: "preview",
+              kind: "h5_preview",
+              external_task_id: "run21",
+              reference_url: "https://example.com/h5",
+              input_versions,
+              decisions: [],
+            },
+            {
+              id: "result",
+              kind: "h5_passed",
+              external_task_id: "preview",
+              input_versions,
+              decisions: [],
+            },
+          ],
+        },
+      ],
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectCard project={aProject()} />
+      </QueryClientProvider>,
+    );
+    const card = screen.getByRole("link");
+    expect(card).toHaveAttribute("href", "/projects/p-1?tab=production&node=device&build=run21");
+    expect(card).toHaveTextContent("RC21");
+    expect(card).toHaveTextContent("Device QA");
+    expect(card).toHaveTextContent(/H5.*passed/i);
+    expect(card).toHaveTextContent("Device build");
+  });
+
   it("opens the current milestone and shows its owner and missing output on the same card", () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(qk.projects.flow("p-1"), {

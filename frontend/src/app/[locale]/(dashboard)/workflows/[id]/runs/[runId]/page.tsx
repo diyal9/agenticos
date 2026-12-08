@@ -1,7 +1,6 @@
 "use client";
 import { shortNodeId } from "@/lib/workflows/types";
 
-
 import { useMoney } from "@/components/providers/currency-provider";
 
 import {
@@ -59,6 +58,7 @@ import {
   usePermissions,
   useWorkflow,
   useWorkflowRun,
+  useWorkflowVersion,
 } from "@/hooks";
 import { ErrorState } from "@/components/states";
 import { getErrorMessage } from "@/lib/api-error";
@@ -128,6 +128,7 @@ export default function WorkflowRunPage({ params }: PageProps) {
     retry,
     resolveStep,
   } = useWorkflowRun(runId);
+  const { version: runVersion } = useWorkflowVersion(id, run?.workflow_version_id ?? null);
   const { causing: legacyCause } = useCausingRun(
     run?.causing_run === undefined ? (run?.causation_run_id ?? null) : null,
   );
@@ -290,6 +291,14 @@ export default function WorkflowRunPage({ params }: PageProps) {
         badges={
           <>
             <WorkflowRunStatusBadge status={run.status} />
+            <span data-tour="workflow-run-id" className="inline-flex">
+              <RunIdentity runId={run.id} />
+            </span>
+            {runVersion && (
+              <span className="text-muted-foreground text-xs">
+                {t("statusLiveVersion", { version: runVersion.version })}
+              </span>
+            )}
             <span className="text-muted-foreground text-xs tabular-nums">
               {t("runSteps")} ·{" "}
               <span>{t("runStepsOf", { done: stepsRun, count: listed.length })}</span>
@@ -297,7 +306,7 @@ export default function WorkflowRunPage({ params }: PageProps) {
             {run.started_at && (
               <span className="text-muted-foreground text-xs">
                 {formatDateTime(run.started_at, locale)} ·{" "}
-                  <span className="sr-only">{t("runDuration")} </span>
+                <span className="sr-only">{t("runDuration")} </span>
                 {formatRunDuration(run.started_at, run.ended_at, locale)}
               </span>
             )}
@@ -409,7 +418,6 @@ export default function WorkflowRunPage({ params }: PageProps) {
           </Link>
         </p>
       )}
-
 
       {problem && (
         <Alert variant="destructive">

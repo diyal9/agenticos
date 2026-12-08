@@ -81,7 +81,7 @@ interface PublishDialogProps {
 export function PublishDialog({ workflow, catalog, publish }: PublishDialogProps) {
   const t = useTranslations("workflows");
   const graph = useWorkflowEditorStore((state) => state.graph);
-  const { live, changed } = useLiveChanges(workflow, graph);
+  const { live, changed, diff } = useLiveChanges(workflow, graph);
   // Newest first: a publish makes the one after it, whichever version is live.
   const { versions } = useWorkflowVersions(workflow.id);
   const next = (versions[0]?.version ?? 0) + 1;
@@ -241,6 +241,20 @@ export function PublishDialog({ workflow, catalog, publish }: PublishDialogProps
           <p className="text-muted-foreground text-xs">
             {trigger === null ? t("publishStartsByHand") : t("publishTrigger", { trigger })}
           </p>
+          {diff && diff.steps.size > 0 && (
+            <p className="text-muted-foreground text-sm">
+              {t(
+                "publishStepDelta",
+                [...diff.steps.values()].reduce(
+                  (counts, step) => {
+                    counts[step.change] += 1;
+                    return counts;
+                  },
+                  { added: 0, changed: 0, removed: 0 },
+                ),
+              )}
+            </p>
+          )}
           {live !== null && !changed && (
             <p className="bg-muted text-muted-foreground rounded-md px-3 py-2 text-xs">
               {t("publishNothingChanged", { version: live })}

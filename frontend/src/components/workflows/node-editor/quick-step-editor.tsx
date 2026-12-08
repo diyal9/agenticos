@@ -9,6 +9,7 @@ import { NodeTile } from "../node-tile";
 import { NodeForm } from "../property-panel/node-form";
 import { fieldErrors, nodeNames } from "../property-panel/problems";
 import type { ValidationProblem } from "../validation";
+import { outputRefs } from "@/lib/workflows/types";
 import type { NodeDefinition, NodeInstance, WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { StepName } from "./step-details";
@@ -44,11 +45,14 @@ export function QuickStepEditor({
   const definition = catalog.find(
     (item) => item.id === node.definition_id && item.version === node.definition_version,
   );
-  const sources = new Set(
-    graph.edges
-      .filter((edge) => edge.target_node_id === node.id)
-      .map((edge) => edge.source_node_id),
-  );
+  const sources = new Set<string>();
+  const consumers = new Set<string>();
+  for (const binding of graph.bindings) {
+    for (const ref of outputRefs(binding.source)) {
+      if (binding.target_node_id === node.id) sources.add(ref.node_id);
+      if (ref.node_id === node.id) consumers.add(binding.target_node_id);
+    }
+  }
   const code =
     node.definition_id === "code.python.simple" && typeof node.config.code === "string"
       ? node.config.code
@@ -96,17 +100,21 @@ export function QuickStepEditor({
             </Button>
           </header>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" data-workflow-fields>
-            {sources.size > 0 && (
-              <div className="space-y-1">
-                <span className="text-muted-foreground text-xs">{t("quickPredecessors")}</span>
-                <div className="flex flex-wrap gap-1">
-                  {Array.from(sources, (id) => (
-                    <span key={id} className="bg-muted rounded px-2 py-1 text-xs">
-                      {names.get(id)}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            {(sources.size > 0 || consumers.size > 0) && (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                {sources.size > 0 && (
+                  <>
+                    <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
+                    <dd>{Array.from(sources, (id) => names.get(id)).join(", ")}</dd>
+                  </>
+                )}
+                {consumers.size > 0 && (
+                  <>
+                    <dt className="text-muted-foreground">{t("quickOutputConsumers")}</dt>
+                    <dd>{Array.from(consumers, (id) => names.get(id)).join(", ")}</dd>
+                  </>
+                )}
+              </dl>
             )}
             {code !== null ? (
               <div className="space-y-2">
