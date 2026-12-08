@@ -21,6 +21,7 @@ from app.repositories import (
     invitation_repo,
     member_repo,
     organization_repo,
+    project_repo,
     resource_grant_repo,
     user_repo,
 )
@@ -61,6 +62,19 @@ class InvitationService:
         self, user_id: UUID, session_id: UUID | None = None, *, skip: int = 0, limit: int = 50
     ) -> list[ReceivedInvitation]:
         rows = await self._received_rows(user_id, session_id=session_id, skip=skip, limit=limit)
+        project_names: dict[tuple[UUID, UUID], str] = {}
+        for organization_id in {org.id for invite, org in rows if invite.project_id is not None}:
+            project_ids = [
+                invite.project_id
+                for invite, org in rows
+                if org.id == organization_id and invite.project_id is not None
+            ]
+            projects = await project_repo.get_many(
+                self.db, project_ids, organization_id=organization_id
+            )
+            project_names.update(
+                {(organization_id, project.id): project.name for project in projects}
+            )
         return [
             ReceivedInvitation(
                 id=invite.id,
@@ -70,6 +84,11 @@ class InvitationService:
                 organization_avatar_color=organization.avatar_color,
                 role=invite.role,
                 project_id=invite.project_id,
+                project_name=(
+                    project_names.get((organization.id, invite.project_id), "")
+                    if invite.project_id is not None
+                    else None
+                ),
                 grant=invite.grant,
                 expires_at=invite.expires_at,
             )
@@ -371,11 +390,25 @@ class InvitationService:
         organization = await organization_repo.get_by_id(self.db, invite.organization_id)
         if organization is None:
             raise NotFoundError(message="Invitation not found or no longer valid")
+        project = (
+            await project_repo.get(
+                self.db, invite.project_id, organization_id=invite.organization_id
+            )
+            if invite.project_id is not None
+            else None
+        )
         return StagedInvitationPreview(
             organization_name=organization.name,
             organization_avatar_color=organization.avatar_color,
             role=invite.role,
             project_id=invite.project_id,
+            project_name=(
+                project.name
+                if project is not None
+                else ""
+                if invite.project_id is not None
+                else None
+            ),
             grant=invite.grant,
             email=invite.email,
         )

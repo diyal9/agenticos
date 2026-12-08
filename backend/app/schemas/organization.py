@@ -536,13 +536,14 @@ class StagedInvitationPreview(BaseSchema):
     """What a staged invitation offers, shown before the invitee signs in.
 
     Read with the handle only, so it tells the holder of a live invitation what
-    they already hold: the organization, the role and the address it was sent to.
+    they already hold: the organization, optional project, role and addressed email.
     """
 
     organization_name: str
     organization_avatar_color: int | None = None
     role: str
     project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    project_name: str | None = Field(default=None, exclude_if=lambda value: value is None)
     grant: Literal["read", "use", "edit"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -563,6 +564,7 @@ class ReceivedInvitation(BaseSchema):
     organization_avatar_color: int | None = None
     role: str
     project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    project_name: str | None = Field(default=None, exclude_if=lambda value: value is None)
     grant: Literal["read", "use", "edit"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

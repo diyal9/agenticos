@@ -9,11 +9,12 @@ one refusal that names nothing, because the endpoint it guards is public.
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
+from uuid import uuid4
 
 import pytest
 
 from app.core.exceptions import NotFoundError
-from app.repositories import invitation_repo, organization_repo, user_repo
+from app.repositories import invitation_repo, organization_repo, project_repo, user_repo
 from app.services.invitation import InvitationService
 from app.services.invitation_staging import InvitationStagingService
 
@@ -185,6 +186,39 @@ class TestThePreview:
 
         assert preview.email is None
         lookup.assert_not_awaited()
+
+    async def test_project_preview_reads_only_the_invited_organization(
+        self, monkeypatch, mock_db_session
+    ) -> None:
+        project_id, org_id = uuid4(), uuid4()
+        monkeypatch.setattr(
+            invitation_repo,
+            "get_by_token",
+            AsyncMock(
+                return_value=_pending(project_id=project_id, grant="use", organization_id=org_id)
+            ),
+        )
+        lookup = AsyncMock(return_value=SimpleNamespace(name="Launch"))
+        monkeypatch.setattr(project_repo, "get", lookup)
+
+        preview = await InvitationService(mock_db_session).preview("tok")
+
+        assert preview.project_name == "Launch"
+        lookup.assert_awaited_once_with(mock_db_session, project_id, organization_id=org_id)
+
+    async def test_deleted_project_preview_has_empty_name(
+        self, monkeypatch, mock_db_session
+    ) -> None:
+        monkeypatch.setattr(
+            invitation_repo,
+            "get_by_token",
+            AsyncMock(return_value=_pending(project_id=uuid4(), grant="use")),
+        )
+        monkeypatch.setattr(project_repo, "get", AsyncMock(return_value=None))
+
+        preview = await InvitationService(mock_db_session).preview("tok")
+
+        assert preview.project_name == ""
 
     async def test_a_dead_invitation_is_refused_like_staging(
         self, monkeypatch, mock_db_session

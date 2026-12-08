@@ -438,6 +438,7 @@ class TestStagingKeepsTheTokenOffTheSignInTrip:
                 "role": "member",
                 "email": "invitee@example.com",
                 "project_id": project_id,
+                "project_name": "Launch",
                 "grant": "use",
             }
         )
@@ -448,6 +449,7 @@ class TestStagingKeepsTheTokenOffTheSignInTrip:
 
         assert response.status_code == 200
         assert response.json()["project_id"] == str(project_id)
+        assert response.json()["project_name"] == "Launch"
         assert response.json()["grant"] == "use"
 
     async def test_previewing_a_spent_handle_is_a_clean_miss(
@@ -507,6 +509,31 @@ async def test_received_invitations_need_no_organization_and_expose_no_token(cli
     assert _TOKEN not in response.text
     assert "token" not in response.json()[0]
     service.received.assert_awaited_once()
+
+
+async def test_project_received_invitation_names_target(client, service):
+    project_id = uuid4()
+    service.received = AsyncMock(
+        return_value=[
+            {
+                "id": _INVITATION_ID,
+                "organization_id": _ORGANIZATION_ID,
+                "organization_name": "Acme",
+                "role": "member",
+                "project_id": project_id,
+                "project_name": "Launch",
+                "grant": "use",
+                "expires_at": datetime.now(UTC) + timedelta(days=7),
+            }
+        ]
+    )
+
+    response = await client.get(f"{settings.API_V1_STR}/invitations/received")
+
+    assert response.status_code == 200
+    assert response.json()[0]["project_id"] == str(project_id)
+    assert response.json()[0]["project_name"] == "Launch"
+    assert response.json()[0]["grant"] == "use"
 
 
 async def test_recipient_accepts_by_id_without_returning_a_bearer_token(client, service):
