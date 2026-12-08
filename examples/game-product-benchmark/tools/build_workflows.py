@@ -208,7 +208,7 @@ def main() -> None:
         if prior and prior.get("installed"):
             verify_receipt(remote, prior, key)
             if prior.get("source_digest") == source_digest:
-                print("Reusing verified build", key, prior["run_id"], flush=True)
+                print("Reusing a verified workflow build; details remain in the receipt", flush=True)
                 continue
         start = {"workflow_id": builder_id, "mode": "test", "input": {"deployment": json.dumps(configured)}}
         response = client.session.post(
@@ -263,7 +263,7 @@ def main() -> None:
         completed["installed"] = True
         receipt["builds"][key] = completed
         save()
-        print("Built and checked", key, run_id, actual_digest, flush=True)
+        print("Built and checked a workflow; audit identifiers remain in the receipt", flush=True)
 
 
 if __name__ == "__main__":
