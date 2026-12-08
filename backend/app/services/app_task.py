@@ -181,6 +181,71 @@ class AppTaskService:
         """Authorize and lock the task before retrying one of its workflow runs."""
         await self._task(ctx, task_id, act=True)
 
+    async def require_project_task(
+        self, ctx: AuthContext, task_id: UUID, project_id: UUID
+    ) -> AppTask:
+        task, project = await self._task(ctx, task_id, act=True)
+        if project is None or project.id != project_id:
+            raise NotFoundError(message=NOT_FOUND, details={"task_id": str(task_id)})
+        return task
+
+    async def record_milestone_run(
+        self,
+        ctx: AuthContext,
+        task_id: UUID,
+        project_id: UUID,
+        run_id: UUID,
+        workflow_id: UUID,
+        milestone: str,
+    ) -> None:
+        task = await self.require_project_task(ctx, task_id, project_id)
+        await self._event(
+            ctx,
+            task,
+            AppTaskEventKind.SUBMITTED,
+            run_id=run_id,
+            workflow_id=str(workflow_id),
+            milestone=milestone,
+        )
+
+    async def link_signed_build(
+        self,
+        ctx: AuthContext,
+        task_id: UUID,
+        project_id: UUID,
+        path: str,
+        execution_id: str,
+        digest: str,
+    ) -> None:
+        task = await self.require_project_task(ctx, task_id, project_id)
+        if any(row.project_path == path for row in await task_repo.files(self.db, task.id)):
+            return
+        data = await self.projects.file_bytes(ctx, project_id, path=path)
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ConflictError(
+                message="The archived build differs from the signed version", details={}
+            )
+        await task_repo.add_file(
+            self.db,
+            organization_id=ctx.organization_id,
+            task_id=task.id,
+            role=AppTaskFileRole.DELIVERABLE.value,
+            revision=task.revision,
+            filename=posixpath.basename(path),
+            project_path=path,
+            byte_size=len(data),
+            content_type="application/zip",
+            created_by_user_id=ctx.user_id,
+        )
+        await self._event(
+            ctx,
+            task,
+            AppTaskEventKind.DELIVERED,
+            external_task_id=execution_id,
+            build_sha256=digest,
+            project_path=path,
+        )
+
     async def _acting_member(self, ctx: AuthContext) -> None:
         if (
             not as_themselves(ctx)

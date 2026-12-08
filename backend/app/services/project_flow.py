@@ -47,6 +47,7 @@ from app.schemas.project_flow import (
 )
 from app.schemas.workflow_run import WorkflowRunRead
 from app.services.access import PROJECT, resolve_access
+from app.services.app_task import AppTaskService
 from app.services.conversation import ConversationService
 from app.services.organization_secret import OrganizationSecretService
 from app.services.project import ProjectService
@@ -122,6 +123,12 @@ class ProjectFlowService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    @staticmethod
+    def _bound_task_id(ctx: AuthContext, project_id: UUID, key: str) -> UUID | None:
+        bindings = json.loads(os.environ.get("AGENTICOS_MILESTONE_APP_TASKS", "{}"))
+        value = bindings.get(f"{ctx.organization_id}/{project_id}/{key}")
+        return UUID(value) if value else None
 
     async def workflow_project_bindings(self, ctx: AuthContext) -> list[WorkflowProjectBinding]:
         bindings = json.loads(os.environ.get("AGENTICOS_MILESTONE_WORKFLOWS", "{}"))
@@ -235,6 +242,24 @@ class ProjectFlowService:
                     message="Candidate receipt must reference this project", details={}
                 )
         _, node = await self._node(ctx, project_id, key)
+        task_id = self._bound_task_id(ctx, project_id, key)
+        tasks = AppTaskService(self.db)
+        via_discussion = conversation_id is not None
+        if task_id is not None:
+            await tasks.require_project_task(ctx, task_id, project_id)
+            if conversation_id is None and node.conversation_id is not None:
+                discussion = await ConversationService(self.db).get_conversation(
+                    node.conversation_id,
+                    organization_id=ctx.organization_id,
+                    user_id=self._actor(ctx),
+                    for_write=True,
+                    turn=True,
+                    include_favourite=False,
+                    ctx=ctx,
+                )
+                if discussion.project_id != project_id:
+                    raise NotFoundError(message="Project discussion not found", details={})
+                conversation_id = discussion.id
         run = await WorkflowExecutionService(self.db).start(
             ctx,
             binding.id,
@@ -243,10 +268,21 @@ class ProjectFlowService:
                 "reference": reference,
             },
             from_project_milestone=True,
-            triggered_by=WorkflowRunTrigger.CHAT if conversation_id else WorkflowRunTrigger.API,
+            project_id=project_id if task_id else None,
+            app_task_id=task_id,
+            triggered_by=WorkflowRunTrigger.CHAT if via_discussion else WorkflowRunTrigger.API,
             reply_conversation_id=conversation_id,
             source_message_id=message_id,
         )
+        if task_id is not None:
+            await tasks.record_milestone_run(ctx, task_id, project_id, run.id, binding.id, key)
+            if not via_discussion and conversation_id is not None:
+                await delivery.deliver_started(
+                    self.db,
+                    run=run,
+                    conversation_id=conversation_id,
+                    organization_id=ctx.organization_id,
+                )
         await flow_repo.append_execution(
             self.db,
             node=node,
@@ -412,6 +448,11 @@ class ProjectFlowService:
             package = await provider.web_build_bytes(receipt)
             await self.projects.add_file(ctx, project_id, path=archive_path, data=package)
             await self._record_build_signoff(ctx, node, execution, receipt, archive_url, inputs)
+        task_id = self._bound_task_id(ctx, project_id, "production")
+        if task_id is not None:
+            await AppTaskService(self.db).link_signed_build(
+                ctx, task_id, project_id, archive_path, execution_id, data.build_sha256
+            )
         result = await self.read(ctx, project_id)
         assert result is not None
         return result

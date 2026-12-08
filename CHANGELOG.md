@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- A production milestone bound to a project App task shows its workflow runs in the Project’s Workflow runs tab and its signed Workbench ZIP among the task’s results. Set `AGENTICOS_MILESTONE_APP_TASKS` to a JSON mapping from `organization_id/project_id/production` to the existing project App task ID.
+
 - Inserting a Python step on the connection supplying final workflow text now routes that text through the script, including its original template formatting.
 
 - Workflow designers can copy a flow to a draft and edit step names and Python scripts directly in the canvas side panel.

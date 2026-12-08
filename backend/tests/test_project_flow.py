@@ -22,6 +22,7 @@ from app.schemas.project_flow import (
     ReviewDecisionCreate,
     WebBuildReceipt,
 )
+from app.services.app_task import AppTaskService
 from app.services.project_flow import ProjectFlowService
 
 
@@ -30,6 +31,34 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
         self.org_id = uuid4()
         self.ctx = AuthContext(user_id=uuid4(), organization_id=self.org_id, role="owner")
         self.service = ProjectFlowService(AsyncMock())
+
+    async def test_milestone_rejects_personal_or_other_project_task(self):
+        service = AppTaskService(self.service.db)
+        project_id = uuid4()
+        for project in [None, SimpleNamespace(id=uuid4())]:
+            with (
+                patch.object(
+                    service, "_task", AsyncMock(return_value=(SimpleNamespace(), project))
+                ),
+                self.assertRaises(NotFoundError),
+            ):
+                await service.require_project_task(self.ctx, uuid4(), project_id)
+
+    async def test_signoff_replay_does_not_duplicate_a_task_file(self):
+        service = AppTaskService(self.service.db)
+        path = "workbench-builds/test/archive.zip"
+        with (
+            patch.object(
+                service, "require_project_task", AsyncMock(return_value=SimpleNamespace(id=uuid4()))
+            ),
+            patch(
+                "app.services.app_task.task_repo.files",
+                AsyncMock(return_value=[SimpleNamespace(project_path=path)]),
+            ),
+            patch("app.services.app_task.task_repo.add_file", new_callable=AsyncMock) as add,
+        ):
+            await service.link_signed_build(self.ctx, uuid4(), uuid4(), path, "test", "0" * 64)
+        add.assert_not_awaited()
 
     async def test_discussion_cannot_run_a_different_workflow_as_the_project_binding(self):
         project = SimpleNamespace(id=uuid4())
