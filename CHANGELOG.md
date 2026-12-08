@@ -66,6 +66,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- The employee menu groups its five daily destinations together. Workflows is a top-level link, management starts folded, and recent project shortcuts appear in the project area.
 - Collapsing chat history gives its column back to the transcript. Similar titles show milestone or version context when available, and the workspace menu owns New chat.
 
 - Chat shows the selected workflow and keeps its completed steps with the result. Game project handoffs now distinguish the signed build's device owner from a pending workflow approval.

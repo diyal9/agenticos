@@ -22,7 +22,7 @@
  */
 
 import { useConsolePresentation } from "@/components/settings/console-experience-provider";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { scrollWithin } from "@/lib/scroll-within";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
@@ -66,7 +66,7 @@ function NavLink({
   const pathname = usePathname();
   const t = useTranslations("nav");
   const active = item.exact ? stripLocale(pathname) === item.href : isActive(pathname, item.href);
-  const label = t(item.labelKey);
+  const label = t(item.labelKey === "allProjects" ? "projects" : item.labelKey);
 
   return (
     <Link
@@ -265,7 +265,6 @@ function NavGroupBlock({
             {t(group.labelKey)}
           </div>
         ))}
-      {key === "projects" && <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />}
       <div
         className="sidebar-group-content"
         data-open={open || undefined}
@@ -279,7 +278,12 @@ function NavGroupBlock({
           )}
         >
           {group.items.map((item) => (
-            <NavLink key={item.href} item={item} onNavigate={onNavigate} collapsed={collapsed} />
+            <Fragment key={item.href}>
+              <NavLink item={item} onNavigate={onNavigate} collapsed={collapsed} />
+              {item.labelKey === "allProjects" && isActive(pathname, item.href) && (
+                <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />
+              )}
+            </Fragment>
           ))}
         </div>
       </div>
