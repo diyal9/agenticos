@@ -192,6 +192,7 @@ async def list_workflow_runs(
     triggered_by: WorkflowRunTrigger | None = Query(default=None),
     created_after: datetime | None = Query(default=None, description="Started at or after"),
     created_before: datetime | None = Query(default=None, description="Started before"),
+    mine: bool = Query(default=False, description="Only root runs started by this employee"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
 ) -> Any:
@@ -199,6 +200,7 @@ async def list_workflow_runs(
     or narrowed to one with `workflow_id` - filtered by state, mode, what started
     them, when, and whether a test ran one step."""
     filters = WorkflowRunFilters(
+        employee_id=ctx.subject_id if mine else None,
         statuses=tuple(run_status or ()),
         mode=mode,
         step_test=step_test,

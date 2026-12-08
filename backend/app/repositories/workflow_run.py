@@ -57,6 +57,7 @@ from app.db.models.workflow_run import (
     WorkflowRetainedSpend,
     WorkflowRun,
     WorkflowRunStatus,
+    WorkflowRunTrigger,
 )
 from app.repositories import workflow as workflow_repo
 from app.repositories import workflow_file as workflow_file_repo
@@ -349,6 +350,23 @@ async def list_runs(
     if public_only:
         where.append(WorkflowRun.public_origin.is_(True))
     if filters is not None:
+        if filters.employee_id is not None:
+            where.extend(
+                (
+                    WorkflowRun.execution_principal_user_id == filters.employee_id,
+                    WorkflowRun.public_origin.is_(False),
+                    WorkflowRun.causation_run_id.is_(None),
+                    WorkflowRun.triggered_by.in_(
+                        (
+                            WorkflowRunTrigger.API,
+                            WorkflowRunTrigger.CHAT,
+                            WorkflowRunTrigger.APP,
+                            WorkflowRunTrigger.FORM,
+                            WorkflowRunTrigger.WEBSOCKET,
+                        )
+                    ),
+                )
+            )
         if filters.statuses:
             where.append(WorkflowRun.status.in_([item.value for item in filters.statuses]))
         if filters.mode is not None:

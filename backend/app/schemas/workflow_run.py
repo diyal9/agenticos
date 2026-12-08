@@ -115,6 +115,7 @@ class WorkflowRunStart(BaseSchema):
 class WorkflowRunFilters(BaseSchema):
     """What a run history is narrowed to; an unset field narrows nothing."""
 
+    employee_id: UUID | None = None
     statuses: tuple[WorkflowRunStatus, ...] = ()
     mode: WorkflowRunMode | None = None
     step_test: bool | None = None

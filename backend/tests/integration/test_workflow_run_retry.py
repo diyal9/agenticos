@@ -433,6 +433,8 @@ class TestFilteringRuns:
     ):
         seeded, _nodes = await _failed_run(engine, kinds)
         service_filters = {
+            "mine": WorkflowRunFilters(employee_id=seeded.principal.id),
+            "other_employee": WorkflowRunFilters(employee_id=uuid.uuid4()),
             "failed": WorkflowRunFilters(statuses=(WorkflowRunStatus.FAILED,)),
             "succeeded": WorkflowRunFilters(statuses=(WorkflowRunStatus.SUCCEEDED,)),
             "test": WorkflowRunFilters(mode=WorkflowRunMode.TEST),
@@ -455,6 +457,8 @@ class TestFilteringRuns:
             }
 
         assert found == {
+            "mine": 1,
+            "other_employee": 0,
             "failed": 1,
             "succeeded": 0,
             "test": 1,
@@ -465,6 +469,26 @@ class TestFilteringRuns:
             "future": 0,
             "before": 0,
         }
+
+    async def test_personal_history_includes_employee_starts_only(self, engine, kinds):
+        graph, _ = _line(*kinds)
+        manual = await seed_run(engine, graph)
+        member = (manual.principal, manual.org)
+        chat = await seed_run(engine, graph, triggered_by="chat", member=member)
+        await seed_run(engine, graph, triggered_by="schedule", member=member)
+        public = await seed_run(engine, graph, triggered_by="form", member=member)
+        child = await seed_run(engine, graph, triggered_by="api", member=member)
+        async with manual.factory() as db:
+            for run, data in [
+                (public.run, {"public_origin": True}),
+                (child.run, {"causation_run_id": manual.run.id}),
+            ]:
+                await workflow_run_repo.update_run(db, run=run, update_data=data)
+            result = await WorkflowExecutionService(db).list(
+                manual.ctx, filters=WorkflowRunFilters(employee_id=manual.principal.id)
+            )
+        assert {item.id for item in result.items} == {manual.run.id, chat.run.id}
+        assert result.total == 2
 
 
 async def test_a_retry_imports_nested_file_outputs_without_granting_unrelated_files(
