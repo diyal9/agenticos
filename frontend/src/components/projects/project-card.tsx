@@ -55,7 +55,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <ResourceCardHeader>
           <ProjectAvatar name={project.name} size="lg" />
           <div className="min-w-0 flex-1 space-y-1.5">
-            <p className="line-clamp-2 font-semibold break-words">{project.name}</p>
+            <h3 className="line-clamp-2 font-semibold break-words">{project.name}</h3>
             <AudienceChip visibility={project.visibility} groups={project.shared_groups} />
           </div>
         </ResourceCardHeader>

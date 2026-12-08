@@ -11,9 +11,11 @@ import { qk } from "@/lib/query-keys";
 import type { InfiniteData } from "@tanstack/react-query";
 import type { ProjectChatList } from "@/lib/projects-api";
 import type { Project } from "@/types/projects";
+import { ApiError } from "@/lib/api-error";
 import ProjectPage from "./page";
 
 let project: Project | null = null;
+let projectError: Error | null = null;
 let tab = "files";
 const setTab = vi.fn<(value: string) => void>();
 vi.mock("@/hooks/use-url-state", () => ({ useUrlState: () => [tab, setTab] }));
@@ -23,7 +25,11 @@ vi.mock("@/hooks/use-projects", async () => {
     await vi.importActual<typeof import("@/hooks/use-projects")>("@/hooks/use-projects");
   return {
     ...actual,
-    useProject: () => ({ project, isLoading: project === null, error: null }),
+    useProject: () => ({
+      project,
+      isLoading: project === null && !projectError,
+      error: projectError,
+    }),
     useProjectChats: () => ({
       chats: [],
       total: 0,
@@ -66,12 +72,13 @@ async function mount(page: ReactNode): Promise<MountedPage> {
 
 beforeEach(() => {
   project = null;
+  projectError = null;
   tab = "files";
   setTab.mockClear();
 });
 
 describe("project loading layout", () => {
-  it.each(["files", "chats", "production", "apps", "instructions"])(
+  it.each(["files", "chats", "production", "tasks", "apps", "runs", "settings"])(
     "keeps the selected %s tab while the project loads",
     async (selected) => {
       tab = selected;
@@ -79,7 +86,7 @@ describe("project loading layout", () => {
       const active = await screen.findByRole("tab", { selected: true });
       expect(active).toBeDisabled();
       expect(active).toHaveAttribute("data-state", "active");
-      expect(screen.getAllByRole("tab")).toHaveLength(6);
+      expect(screen.getAllByRole("tab")).toHaveLength(8);
     },
   );
 
@@ -214,4 +221,16 @@ it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", a
     "data-tour",
     "project-new-chat",
   );
+});
+
+describe("a project that is gone or private", () => {
+  it("offers the way back to the project list instead of a bare error", async () => {
+    projectError = new ApiError(404, "Project not found");
+    await mount(<ProjectPage params={Promise.resolve({ id: "p-gone" })} />);
+    expect(await screen.findByRole("link", { name: "All projects" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/projects$/),
+    );
+    expect(screen.queryByText("Something went wrong")).not.toBeInTheDocument();
+  });
 });

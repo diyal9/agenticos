@@ -18,7 +18,12 @@ export function WorkflowRunLoading() {
       <PageHeader
         title={<Skeleton className="h-8 w-64 max-w-full" />}
         breadcrumbs={[{ label: t("title"), href: ROUTES.WORKFLOWS }, { label: "…" }]}
-        badges={<Skeleton className="h-5 w-32 rounded-full" />}
+        badges={
+          <>
+            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-6 w-32 rounded-md" />
+          </>
+        }
         actions={<Skeleton aria-hidden className="h-9 w-32 rounded-lg" />}
       />
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlertCircle,
+  CircleAlert,
   CalendarClock,
   CheckCircle2,
   Cpu,
@@ -148,7 +148,7 @@ export default function SystemHealthPage() {
               <div className="flex items-center gap-3">
                 <span className="bg-muted text-foreground inline-flex h-10 w-10 items-center justify-center rounded-lg">
                   {summary.tone === "bad" ? (
-                    <AlertCircle className="h-5 w-5" />
+                    <CircleAlert className="h-5 w-5" />
                   ) : (
                     <CheckCircle2 className="h-5 w-5" />
                   )}
@@ -212,7 +212,7 @@ export default function SystemHealthPage() {
           cta={{ label: tc("retry"), onClick: load }}
         />
       ) : (
-        <ListCard title={t("services")} counted={t("eachRowSaysWhat")} contentClassName="p-0">
+        <ListCard title={t("services")} contentClassName="p-0">
           <ul className="divide-border divide-y">
             {loading &&
               !health &&
@@ -275,8 +275,6 @@ export default function SystemHealthPage() {
           </ul>
         </ListCard>
       )}
-
-      <p className="text-muted-foreground text-xs">{t("everyStatusHereComes")}</p>
     </div>
   );
 }

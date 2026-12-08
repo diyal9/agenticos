@@ -140,6 +140,7 @@ def load_builtins() -> None:
         http_upload,
         human_approval,
         image_transform,
+        integration_action,
         knowledge_add,
         knowledge_search,
         logic_if,
@@ -178,6 +179,8 @@ def load_builtins() -> None:
         trigger_workflow_failed,
         webhook_respond,
         workflow_run,
+        workbench_nodes,
+        candidate_rework,
     )
 
     _builtins_loaded = True

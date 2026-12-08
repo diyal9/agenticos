@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { qk } from "@/lib/query-keys";
 import { getWorkflowRunGraph, listWorkflowRunNodes } from "@/lib/workflows/runs-api";
 import { isRunTerminal, type WorkflowRunStatus } from "@/lib/workflows/types";
@@ -17,6 +17,7 @@ export function RunHandoff({
   projectRun?: boolean;
 }) {
   const t = useTranslations("chat.workflowRun");
+  const locale = useLocale();
   const live = !isRunTerminal(status);
   const graph = useQuery({
     queryKey: qk.workflows.runGraph(runId),
@@ -42,7 +43,7 @@ export function RunHandoff({
         const assignees = step.approval?.pending_assignees ?? [];
         const handler =
           step.approval?.status === "pending"
-            ? assignees.join(t("separator")) || t("approver")
+            ? assignees.join(locale === "zh" ? "、" : ", ") || t("approver")
             : step.status === "needs_attention"
               ? t("operator")
               : step.waiting_reason === "user_input" || status === "waiting_for_user"

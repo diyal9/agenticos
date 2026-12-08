@@ -1,9 +1,11 @@
 "use client";
+import { Controls } from "@xyflow/react";
+
 
 import {
   Background,
   type Connection,
-  Controls,
+  ConnectionLineType,
   ReactFlow,
   SelectionMode,
   useReactFlow,
@@ -26,7 +28,7 @@ import { ContextMenu, ContextMenuTrigger } from "@/components/ui";
 import { readNodeDragData } from "@/components/workflows/palette";
 import { fittingMergeConfigs } from "@/components/workflows/property-panel/merge-config";
 import { problemText } from "@/components/workflows/property-panel/problems";
-import { graphWarnings, validateGraph, withTableDrift } from "@/components/workflows/validation";
+import { graphWarnings } from "@/components/workflows/validation";
 import { useNarrowScreen } from "@/hooks/use-narrow-screen";
 import { useResolvedTheme } from "@/hooks/use-resolved-theme";
 import type { NodeDefinition, WorkflowGraph } from "@/lib/workflows/types";
@@ -37,7 +39,7 @@ import { WorkflowMinimap } from "./workflow-minimap";
 import { CanvasContextMenu } from "./canvas-context-menu";
 import { CanvasToolbar } from "./canvas-toolbar";
 import { QuickStepEditor } from "../node-editor/quick-step-editor";
-import { fitViewOptions, isShortFlow, minZoomFor } from "./fit-view";
+import { entryFitOptions, fitViewOptions, isShortFlow, minZoomFor } from "./fit-view";
 import { PanePicker, type PanePoint } from "./pane-picker";
 import {
   autoBindings,
@@ -51,12 +53,14 @@ import {
 import { withLiveScopes } from "./insertion";
 import { NODE_HEIGHT, NODE_WIDTH } from "./node-size";
 import { scopedGraph } from "./scope-view";
+import { useDraftProblems } from "./use-draft-problems";
 import { useInsertNode } from "./use-insert-node";
 import { useCanvasShortcuts } from "./use-canvas-shortcuts";
 import { edgeTypes } from "./workflow-edge";
 import { nodeTypes } from "./workflow-node";
 import { ShortcutSheet } from "./canvas-toolbar";
 import { tidyLayout } from "./tidy";
+import { type CanvasTool, ZoomBar } from "./zoom-bar";
 import { type CanvasNoteNode, NOTE_HEIGHT, NOTE_WIDTH } from "./canvas-note";
 import type { WorkflowFlowNode } from "./graph-adapter";
 
@@ -69,11 +73,14 @@ interface WorkflowGraphViewProps {
    * the edges that reference them.
    */
   readOnly: boolean;
+  /** Whether the published version's unattended trigger is on; null when there is none. */
+  triggerActive: boolean | null;
 }
 
 /** Left drag selects; middle and right drag remain available for panning. */
 const PAN_BUTTONS = [1, 2];
-const READ_ONLY_PAN_BUTTONS = [0, 1, 2];
+/** With the hand tool, or read-only, every button pans. */
+const ALL_PAN_BUTTONS = [0, 1, 2];
 /** How far a right press may travel and still be a click that opens a menu. */
 const PAN_SLOP_PX = 4;
 
@@ -103,7 +110,7 @@ const EMPTY_GRAPH: WorkflowGraph = {
  * before it draws (rule 3), and the same check gates the keyboard connect mode.
  * Must render inside a `<ReactFlowProvider>` (the canvas shell supplies it).
  */
-export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps) {
+export function WorkflowGraphView({ catalog, readOnly, triggerActive }: WorkflowGraphViewProps) {
   const t = useTranslations("workflows");
   const colorMode = useResolvedTheme();
   const narrow = useNarrowScreen();
@@ -111,7 +118,6 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
   const [quickId, setQuickId] = useState<string | null>(null);
 
   const graph = useWorkflowEditorStore((state) => state.graph);
-  const tableDrift = useWorkflowEditorStore((state) => state.tableDrift);
   const scopePath = useWorkflowEditorStore((state) => state.scopePath);
   const applyNodeChanges = useWorkflowEditorStore((state) => state.applyNodeChanges);
   const applyEdgeChanges = useWorkflowEditorStore((state) => state.applyEdgeChanges);
@@ -121,11 +127,13 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
   const clearReveal = useWorkflowEditorStore((state) => state.clearReveal);
   const insert = useInsertNode(catalog, readOnly);
 
-  const { screenToFlowPosition, fitView, getZoom, flowToScreenPosition, getViewport, setViewport } =
+  const { screenToFlowPosition, fitView, getZoom, flowToScreenPosition, getNodes, getViewport, setViewport } =
     useReactFlow();
   const flowStore = useStoreApi();
 
   const [connectSource, setConnectSource] = useState<ConnectEndpoint | null>(null);
+  const [tool, setTool] = useState<CanvasTool>("select");
+  const panning = readOnly || tool === "pan";
   const regionRef = useRef<HTMLElement>(null);
 
   const catalogMap = useMemo(() => buildCatalogMap(catalog), [catalog]);
@@ -315,7 +323,9 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
   }, [revealNodeId, graph, clearReveal, flowToScreenPosition, fitView, getZoom, fitOptions]);
 
   // A different scope is a different drawing: frame it, or entering a loop body
-  // leaves the viewport where the outer graph was and the body off-screen.
+  // leaves the viewport where the outer graph was and the body off-screen. On a
+  // wide screen it opens at a size its cards read at, on the flow's start when
+  // the whole of it would not fit (`entryFitOptions`).
   const scopeKey = scopePath.join("/");
   const framedScope = useRef<string | null>(null);
   useEffect(() => {
@@ -350,19 +360,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
     },
     [insert],
   );
-  // Worked out once for the whole graph, not per card: each rule reads the graph
-  // around a node, and a read-only version was checked when it was published.
-  const problems = useMemo(
-    () =>
-      readOnly || graph === null
-        ? []
-        : withTableDrift(
-            validateGraph(graph, { items: catalog, total: catalog.length }, t),
-            tableDrift,
-            t,
-          ),
-    [readOnly, graph, catalog, t, tableDrift],
-  );
+  const problems = useDraftProblems(catalog, readOnly);
   const problemTexts = useMemo(() => {
     const texts = new Map<string, string[]>();
     for (const problem of problems) {
@@ -466,6 +464,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
       insertAfter,
       problemTexts,
       warningTexts,
+      triggerActive,
     }),
     [
       readOnly,
@@ -476,6 +475,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
       insertAfter,
       problemTexts,
       warningTexts,
+      triggerActive,
     ],
   );
 
@@ -564,7 +564,7 @@ export function WorkflowGraphView({ catalog, readOnly }: WorkflowGraphViewProps)
                 // A trackpad or a wheel moves the canvas; a pinch, or Ctrl/Cmd with the
                 // wheel, zooms it - the way a map or a design tool behaves.
                 panOnScroll
-                panOnDrag={readOnly ? READ_ONLY_PAN_BUTTONS : PAN_BUTTONS}
+                panOnDrag={readOnly ? ALL_PAN_BUTTONS : PAN_BUTTONS}
                 panActivationKeyCode="Shift"
                 selectionOnDrag={!readOnly}
                 selectionKeyCode={null}

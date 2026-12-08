@@ -1,4 +1,6 @@
 "use client";
+import { ChoiceGroup } from "@/components/ui/choice-group";
+
 
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import {
@@ -17,6 +19,7 @@ import { YourSuggestions } from "@/components/assistant/your-suggestions";
 import { DIALOG_FORM } from "@/lib/dialog-sizes";
 import { ErrorState, LoadingState } from "@/components/states";
 import { useUrlState } from "@/hooks/use-url-state";
+import { usePhoneLayout } from "@/hooks/use-phone-layout";
 import { SuggestionMark } from "@/components/chat/suggestion-actions";
 import { PageHeader } from "@/components/dashboard/page-header";
 import {
@@ -27,7 +30,6 @@ import {
   DialogTitle,
   DialogDescription,
   Badge,
-  ChoiceGroup,
   Button,
   ListCard,
   ListCardEmpty,
@@ -36,6 +38,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from "@/components/ui";
 import { useSuggestionHistory, useSuggestions } from "@/hooks/use-suggestions";
 import { getErrorMessage } from "@/lib/api-error";
@@ -81,9 +87,10 @@ function initialFilter(param: string | null): Filter {
  * Everything the platform brought the person on its own (#2301): what their
  * watches found and what the nightly look proposed, open ones to act on and,
  * under Done, what they already took or declined - with the way back. One card,
- * read like a mailbox: the filters in its header, a row per item.
+ * read like a mailbox: the filters as tabs above it, a row per item.
  */
 export function InboxPage() {
+  const phone = usePhoneLayout();
   const t = useTranslations("inbox");
   const ts = useTranslations("common");
   const tErrors = useTranslations("errors");
@@ -104,6 +111,7 @@ export function InboxPage() {
   const refetch = () => Promise.all([suggested.refetch(), pending.refetch()]);
   const showsUrgent = filter === "all" || filter === "urgent";
   const showsApprovals = showsUrgent && !isLoading && !error && approvals > 0;
+  const waiting = suggestions.length + approvals + questions.count;
   const showsQuestions = showsUrgent && (questions.items.length > 0 || !!questions.error);
   const showsSignoffs = showsUrgent && (signoffs.items.length > 0 || !!signoffs.error);
 
@@ -115,9 +123,15 @@ export function InboxPage() {
         actions={
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outline">
+              {/* The icon alone on a phone, where the label made a settings
+                  link the widest thing on the screen. */}
+              <Button
+                variant="outline"
+                className="max-sm:size-11 max-sm:px-0"
+                title={t("preferences")}
+              >
                 <SlidersHorizontal className="size-4" aria-hidden />
-                {t("preferences")}
+                <span className="max-sm:sr-only">{t("preferences")}</span>
               </Button>
             </DialogTrigger>
             <DialogContent className={DIALOG_FORM}>
@@ -292,7 +306,7 @@ function Decided() {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-8"
+                className="touch:min-h-11 h-8"
                 onClick={() => bringBack(item.id)}
               >
                 {tStatus("restore")}

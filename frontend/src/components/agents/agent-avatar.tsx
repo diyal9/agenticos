@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui";
 import { AvatarFace } from "@/components/ui/avatar-face";
 import { avatarPalette } from "@/lib/avatar-color";
@@ -58,6 +60,8 @@ export interface AgentAvatarProps {
   thinking?: boolean;
   /** Unframed portrait treatment shared across the console. */
   unframed?: boolean;
+  /** The one face a screen is built around: see `AvatarFace`'s `alive`. */
+  alive?: boolean;
   className?: string;
 }
 
@@ -85,6 +89,7 @@ export function AgentAvatar({
   thinking,
   className,
   unframed = true,
+  alive,
 }: AgentAvatarProps) {
   const organizationId = useOrgStore((state) => state.activeOrgId);
   const role = GAME_ROLE_MARKS.get(slug);

@@ -4,17 +4,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import messages from "../../../messages/en.json";
 import { useChatSidebarStore, useSidebarStore } from "@/stores";
-import { PhoneChatBar } from "./phone-chat-bar";
+import { createPortal } from "react-dom";
+import { PhoneChatBar, PhoneChatBarProvider, usePhoneChatBarSlot } from "./phone-chat-bar";
 
 const env = vi.hoisted(() => ({ unread: 0 }));
 vi.mock("@/hooks/use-notifications", () => ({
   useUnreadNotificationCount: () => ({ count: env.unread }),
 }));
 
+function ChatMenu() {
+  const slot = usePhoneChatBarSlot();
+  return slot && createPortal(<button type="button">Fixture chat menu</button>, slot);
+}
+
 function mount() {
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <PhoneChatBar />
+      <PhoneChatBarProvider>
+        <PhoneChatBar />
+        <ChatMenu />
+      </PhoneChatBarProvider>
     </NextIntlClientProvider>,
   );
 }
@@ -26,16 +35,19 @@ beforeEach(() => {
 });
 
 describe("PhoneChatBar", () => {
-  it("opens the menu, the conversations, without duplicating new chat", () => {
+  it("opens the menu and the conversations, with the chat's own menu beside them", () => {
     mount();
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle menu" }));
     expect(useSidebarStore.getState().isOpen).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Chats" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open conversations" }));
     expect(useChatSidebarStore.getState().isOpen).toBe(true);
 
-    expect(screen.queryByRole("button", { name: "New chat" })).toBeNull();
+    const pill = document.querySelector("[data-phone-chat-bar]");
+    expect(pill).toContainElement(screen.getByRole("button", { name: "Fixture chat menu" }));
+    // A new chat is the list's own first action; the bar does not repeat it.
+    expect(screen.queryByRole("button", { name: "New chat" })).not.toBeInTheDocument();
   });
 
   it("marks the menu while something in the inbox is unread", () => {

@@ -22,7 +22,12 @@ import {
   useOrgStore,
   useWorkingStore,
 } from "@/stores";
-import type { Conversation, ConversationListResponse, ConversationMessagesResponse } from "@/types";
+import type {
+  Conversation,
+  ConversationListResponse,
+  ConversationMessagesResponse,
+  WorkStatus,
+} from "@/types";
 
 /** Own and shared list windows hold the same row shape, unlike metadata and share grants. */
 function isConversationList(key: QueryKey): boolean {
@@ -102,6 +107,8 @@ export interface ConversationQuery {
   hideApi: boolean;
   projectScope: "include" | "only" | "exclude";
   favouritesFirst: boolean;
+  /** One work status, or `none` for chats without one; null for every chat (#3745). */
+  workStatus: WorkStatus | "none" | null;
 }
 
 const DEFAULT_QUERY: ConversationQuery = {
@@ -113,6 +120,7 @@ const DEFAULT_QUERY: ConversationQuery = {
   hideApi: false,
   projectScope: "include",
   favouritesFirst: true,
+  workStatus: null,
 };
 
 /**
@@ -147,6 +155,7 @@ function listParams(query: ConversationQuery): string {
   if (query.projectScope !== "include") params.set("project_scope", query.projectScope);
   if (!query.favouritesFirst) params.set("favourites_first", "false");
   if (query.hideApi) params.set("hide_api", "true");
+  if (query.workStatus) params.set("work_status", query.workStatus);
   return params.toString();
 }
 
@@ -154,7 +163,17 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
   const tErrors = useTranslations("errors");
   const t = useTranslations("chat");
   const queryClient = useQueryClient();
-  const { view, search, agentId, sortBy, sortDir, hideApi, projectScope, favouritesFirst } = {
+  const {
+    view,
+    search,
+    agentId,
+    sortBy,
+    sortDir,
+    hideApi,
+    projectScope,
+    favouritesFirst,
+    workStatus,
+  } = {
     ...DEFAULT_QUERY,
     ...query,
   };
@@ -173,8 +192,9 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         hideApi,
         projectScope,
         favouritesFirst,
+        workStatus,
       }),
-    [view, search, agentId, sortBy, sortDir, hideApi, projectScope, favouritesFirst],
+    [view, search, agentId, sortBy, sortDir, hideApi, projectScope, favouritesFirst, workStatus],
   );
   const listKey = useMemo(() => qk.conversations.list(params), [params]);
   const {
@@ -326,6 +346,15 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
   const invalidateLists = useCallback(
     () => invalidateSoon(queryClient, qk.conversations.list()),
     [queryClient],
+  );
+  const invalidateConversation = useCallback(
+    async (id: string) => {
+      await Promise.all([
+        invalidateLists(),
+        invalidateSoon(queryClient, qk.conversationShares.access(id, tenant)),
+      ]);
+    },
+    [invalidateLists, queryClient, tenant],
   );
 
   const fetchConversations = useCallback(
@@ -625,7 +654,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     async (id: string) => {
       try {
         await apiClient.patch(`/conversations/${id}`, { is_archived: true });
-        await invalidateLists();
+        await invalidateConversation(id);
         toast.success(t("archivedToast"));
       } catch (err) {
         const message = getErrorMessage(err, tErrors, t("failedArchiveConversation"));
@@ -633,7 +662,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         toast.error(message);
       }
     },
-    [invalidateLists, setError, t, tErrors],
+    [invalidateConversation, setError, t, tErrors],
   );
 
   /**
@@ -674,7 +703,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     async (id: string) => {
       try {
         await apiClient.patch(`/conversations/${id}`, { is_archived: false });
-        await invalidateLists();
+        await invalidateConversation(id);
         toast.success(t("conversationRestored"));
       } catch (err) {
         const message = getErrorMessage(err, tErrors, t("failedRestoreConversation"));
@@ -682,7 +711,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         toast.error(message);
       }
     },
-    [invalidateLists, setError, t, tErrors],
+    [invalidateConversation, setError, t, tErrors],
   );
 
   /**
@@ -695,7 +724,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
    * instant; the reordering still comes from the server (#929).
    */
   const patchFavourite = useCallback(
-    (id: string, favourite: boolean) => {
+    (id: string, favourite: boolean, orgId: string | null) => {
       queryClient.setQueriesData<ConversationListResponse>(
         { predicate: (query) => isConversationList(query.queryKey) },
         (prev) =>
@@ -707,6 +736,10 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
                   item.id === id ? { ...item, is_favourite: favourite } : item,
                 ),
               },
+      );
+      queryClient.setQueryData<Conversation>(
+        qk.conversationShares.access(id, orgId),
+        (prev) => prev && { ...prev, is_favourite: favourite },
       );
     },
     [queryClient],
@@ -813,7 +846,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       // conversation in the tenant it was made in - leaving the server on the
       // previous click's answer with nothing on screen saying so.
       const startedIn = useOrgStore.getState().activeOrgId;
-      patchFavourite(id, favourite);
+      patchFavourite(id, favourite, startedIn);
       const chains = favouriteChains;
       const key = chainKey(id, startedAs, startedIn);
       let sent = false;
@@ -834,7 +867,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           if (!stillHere()) return;
           // Only the newest click owns the row's displayed state; rolling back
           // from an older one would undo a star the reader has since set.
-          if (chains.get(key) === mine) patchFavourite(id, !favourite);
+          if (chains.get(key) === mine) patchFavourite(id, !favourite, startedIn);
           const message = getErrorMessage(err, tErrors, t("failedFavouriteConversation"));
           setError(message);
           toast.error(message);
@@ -856,11 +889,11 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       // The band is an ordering the server applies, so the list is refetched to
       // move the row - the star itself is already right on screen.
       await Promise.all([
-        invalidateLists(),
+        invalidateConversation(id),
         invalidateSoon(queryClient, qk.conversationShares.sharedLists()),
       ]);
     },
-    [patchFavourite, invalidateLists, queryClient, setError, t, tErrors],
+    [patchFavourite, invalidateConversation, queryClient, setError, t, tErrors],
   );
 
   const deleteConversation = useCallback(
@@ -902,7 +935,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     async (id: string, title: string) => {
       try {
         await apiClient.patch(`/conversations/${id}`, { title });
-        await invalidateLists();
+        await invalidateConversation(id);
         toast.success(t("conversationRenamed"));
       } catch (err) {
         const message = getErrorMessage(err, tErrors, t("failedRenameConversation"));
@@ -910,7 +943,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         toast.error(message);
       }
     },
-    [invalidateLists, setError, t, tErrors],
+    [invalidateConversation, setError, t, tErrors],
   );
   const startNewChat = useCallback(
     async (projectId: string | null = null) => {
@@ -994,6 +1027,9 @@ export interface ConversationSearchResult {
   created_at?: string;
   snippet?: string;
   hits?: number;
+  /** Who answered in it, when a list row for the thread says so. */
+  agents?: Conversation["agents"];
+  coding_agents?: Conversation["coding_agents"];
 }
 
 interface MessageSearchResult {
@@ -1008,6 +1044,7 @@ interface MessageSearchResult {
 export function useConversationSearch(term: string) {
   const normalized = term.trim();
   const params = listParams({ ...DEFAULT_QUERY, search: normalized });
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: qk.conversations.search(normalized),
     queryFn: async (): Promise<{ items: ConversationSearchResult[] }> => {
@@ -1017,9 +1054,26 @@ export function useConversationSearch(term: string) {
           `/conversations/search?${new URLSearchParams({ query: normalized, limit: "40" })}`,
         ),
       ]);
+      // A message hit names no agents; a list row for the same thread does -
+      // the title match, or the sidebar's own rows already in the cache.
+      const rows = new Map<string, Conversation>();
+      for (const [, list] of queryClient.getQueriesData<ConversationListResponse>({
+        queryKey: qk.conversations.list(),
+      })) {
+        for (const row of list?.items ?? []) rows.set(row.id, row);
+      }
+      for (const title of titles.items) rows.set(title.id, title);
+      const faces = (id: string) => ({
+        agents: rows.get(id)?.agents,
+        coding_agents: rows.get(id)?.coding_agents,
+      });
       const results = new Map<string, ConversationSearchResult>();
       for (const hit of messages.items) {
-        results.set(hit.conversation_id, { ...hit, id: hit.conversation_id });
+        results.set(hit.conversation_id, {
+          ...hit,
+          id: hit.conversation_id,
+          ...faces(hit.conversation_id),
+        });
       }
       for (const title of titles.items) {
         if (!results.has(title.id)) {
@@ -1027,6 +1081,7 @@ export function useConversationSearch(term: string) {
             id: title.id,
             title: title.title ?? null,
             updated_at: title.updated_at || title.created_at,
+            ...faces(title.id),
           });
         }
       }
