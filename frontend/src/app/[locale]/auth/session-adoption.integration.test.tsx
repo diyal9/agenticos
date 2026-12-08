@@ -210,8 +210,8 @@ describe("where the OAuth callback lands", () => {
     expect(window.sessionStorage.getItem("oauthReturnTo")).toBeNull();
   });
 
-  it("lands on chat when the trip carried no deep link", async () => {
-    expect(await signIn()).toBe("/chat");
+  it("lands on the personal workbench when the trip carried no deep link", async () => {
+    expect(await signIn()).toBe("/dashboard?view=me");
   });
 
   it("refuses a path that leaves this origin", async () => {
@@ -219,7 +219,7 @@ describe("where the OAuth callback lands", () => {
     // the one place: nothing on the way here re-implements the check.
     rememberReturnTo("//evil.example/agents");
 
-    expect(await signIn()).toBe("/chat");
+    expect(await signIn()).toBe("/dashboard?view=me");
   });
 });
 
@@ -256,13 +256,13 @@ describe("the magic link", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/agents/a-1"));
   });
 
-  it("lands on chat when the link named nowhere", async () => {
+  it("lands on the personal workbench when the link named nowhere", async () => {
     searchParams.set("token", "m-1");
     vi.mocked(apiClient.post).mockResolvedValue({ access_token: "t-new", return_to: null });
     vi.mocked(apiClient.get).mockResolvedValue(arriving);
     mountOver(<MagicLinkPage />);
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/chat"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard?view=me"));
   });
 
   it("sends an account whose old password the link ended to set one, after a second factor", async () => {
@@ -300,7 +300,7 @@ describe("the magic link", () => {
     vi.mocked(apiClient.get).mockResolvedValue(arriving);
     mountOver(<MagicLinkPage />);
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/chat"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard?view=me"));
   });
 });
 
