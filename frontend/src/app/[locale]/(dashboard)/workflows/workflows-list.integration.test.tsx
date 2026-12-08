@@ -290,6 +290,17 @@ describe("the workflows list past one page", () => {
       expect(new URL(window.location.href).searchParams.get("q")).toBe("alpha auto");
     });
 
+    it("explains how to recover when a keyword alone hides every workflow", async () => {
+      serve(ROWS);
+      params = new URLSearchParams("q=absent");
+      render(<WorkflowsPage />, { wrapper });
+
+      expect(await screen.findByText("Change or clear the filters.")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+      await screen.findByRole("link", { name: "Open Beta" });
+      expect(order()).toHaveLength(ROWS.length);
+    });
+
     it("sorts by last edit, by name or by the newest", async () => {
       serve(ROWS);
       render(<WorkflowsPage />, { wrapper });

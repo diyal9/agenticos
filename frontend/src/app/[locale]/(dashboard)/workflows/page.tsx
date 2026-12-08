@@ -76,6 +76,7 @@ function compare(sort: Sort): (a: WorkflowRead, b: WorkflowRead) => number {
  */
 export default function WorkflowsPage() {
   const t = useTranslations("pages.workflows");
+  const tRunList = useTranslations("projects.runs");
   const router = useRouter();
   const { can, isLoading: permissionsLoading } = usePermissions();
   const canCreate = can(Perm.workflowsCreate);
@@ -316,7 +317,7 @@ export default function WorkflowsPage() {
             title={filtersActive ? t("nothingMatches") : t("noWorkflowsYet")}
             description={
               filtersActive
-                ? t("noWorkflowHereMatches")
+                ? tRunList("noMatchesHint")
                 : canCreate
                   ? t("createFirst")
                   : t("nobodyHasShared")
