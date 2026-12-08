@@ -37,7 +37,6 @@ import { useInChatScope } from "@/stores/chat-scope-context";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
 import {
   Bot,
-  CircleAlert,
   ChevronRight,
   CornerUpLeft,
   GitBranch,

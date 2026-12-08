@@ -1,6 +1,6 @@
 """Synchronize the Chinese review workbook with this computer's AgenticOS web preview."""
 
-# ruff: noqa: RUF001, S603
+# ruff: noqa: RUF001
 # Messages use Chinese punctuation. Subprocesses run fixed local tools without workbook-supplied arguments.
 
 import hashlib

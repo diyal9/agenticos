@@ -102,6 +102,7 @@ def load_builtins() -> None:
         ai_extract,
         ai_prompt,
         ai_rewrite,
+        candidate_rework,
         channel_find,
         channel_members,
         channel_read,
@@ -178,9 +179,8 @@ def load_builtins() -> None:
         trigger_workflow_call,
         trigger_workflow_failed,
         webhook_respond,
-        workflow_run,
         workbench_nodes,
-        candidate_rework,
+        workflow_run,
     )
 
     _builtins_loaded = True

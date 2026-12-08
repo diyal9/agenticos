@@ -1,4 +1,7 @@
 """Local Workbench bindings used by the published game development workflows."""
+
+# Chinese user-facing messages and the project ID handoff delimiter are intentional.
+# ruff: noqa: RUF001
 import hashlib
 import os
 from datetime import UTC, datetime, timedelta
@@ -54,8 +57,11 @@ def failure(message: str) -> Failed:
 
 def admitted() -> bool:
     current = context.current()
-    return (not current.public_origin and current.auth.user_id is not None
-            and str(current.organization_id) == os.environ.get("GAME_WB_ORG"))
+    return (
+        not current.public_origin
+        and current.auth.user_id is not None
+        and str(current.organization_id) == os.environ.get("GAME_WB_ORG")
+    )
 
 
 async def project(config: BaseModel | None, inp: BaseModel | None) -> NodeResult:
@@ -113,13 +119,24 @@ async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResu
     try:
         async with get_worker_db_context() as db:
             await ProjectService(db).get(auth, project_id, perm=Perm.PROJECTS_USE)
-            key = await OrganizationSecretService(db).open_for_address(auth, UUID(os.environ["GAME_WB_SECRET"]), endpoint)
+            key = await OrganizationSecretService(db).open_for_address(
+                auth, UUID(os.environ["GAME_WB_SECRET"]), endpoint
+            )
             if not isinstance(key, ApiKeySecret):
                 return failure("Workbench 连接需要 API 令牌。")
-        async with httpx.AsyncClient(base_url=endpoint, headers={"Authorization":f"Bearer {key.api_key.get_secret_value()}"},trust_env=False, timeout=15) as client:
+        async with httpx.AsyncClient(
+            base_url=endpoint,
+            headers={"Authorization": f"Bearer {key.api_key.get_secret_value()}"},
+            trust_env=False,
+            timeout=15,
+        ) as client:
             res = await client.get(path)
             if res.status_code == 404:
-                created = await client.post("api/tasks", data={"slug":slug,"workflow":flow,"intent":brief[:160]}, files={"handoff":("agenticos-handoff.md",brief.encode(),"text/markdown")})
+                created = await client.post(
+                    "api/tasks",
+                    data={"slug": slug, "workflow": flow, "intent": brief[:160]},
+                    files={"handoff": ("agenticos-handoff.md", brief.encode(), "text/markdown")},
+                )
                 if created.status_code != 409:
                     created.raise_for_status()
                 res = await client.get(path)
@@ -129,37 +146,88 @@ async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResu
             job = detail.get("job") or {}
             status = (detail.get("status") or {}).get("status")
             if not job and status in {None, "idle"}:
-                (await client.post(path+"/run")).raise_for_status()
-            if status == "failed" or job.get("state") in {"failed","cancelled"} or (job.get("state")=="finished" and job.get("returncode") not in {0,None}):
+                (await client.post(path + "/run")).raise_for_status()
+            if (
+                status == "failed"
+                or job.get("state") in {"failed", "cancelled"}
+                or (job.get("state") == "finished" and job.get("returncode") not in {0, None})
+            ):
                 return failure(f"Workbench 任务 {slug} 未能交付候选，请检查该任务的构建记录。")
             if status != "completed":
-                return Waiting(reason="timer",resume_token=str(current.node_run_id),resume_at=datetime.now(UTC)+timedelta(seconds=15))
-            receipt = Receipt.model_validate((await client.get(path+"/artifacts/artifacts/candidate.json")).raise_for_status().json())
-            candidate = (await client.get(path+"/artifacts/artifacts/candidate.html")).raise_for_status().content
-            if receipt.task != slug or len(candidate)>2_000_000 or hashlib.sha256(candidate).hexdigest()!=receipt.sha256:
+                return Waiting(
+                    reason="timer",
+                    resume_token=str(current.node_run_id),
+                    resume_at=datetime.now(UTC) + timedelta(seconds=15),
+                )
+            receipt = Receipt.model_validate(
+                (await client.get(path + "/artifacts/artifacts/candidate.json"))
+                .raise_for_status()
+                .json()
+            )
+            candidate = (
+                (await client.get(path + "/artifacts/artifacts/candidate.html"))
+                .raise_for_status()
+                .content
+            )
+            if (
+                receipt.task != slug
+                or len(candidate) > 2_000_000
+                or hashlib.sha256(candidate).hexdigest() != receipt.sha256
+            ):
                 return failure("候选文件与 Workbench 回执不一致。")
         async with get_worker_db_context() as db:
             svc = ProjectService(db)
-            await svc.add_file(auth,project_id,path=f"prototype-{receipt.sha256}.html",data=candidate)
-            await svc.add_file(auth,project_id,path=f"{slug}.json",data=receipt.model_dump_json().encode())
-        query=urlencode(dict(project=project_id,org=auth.organization_id,version=receipt.sha256,run=current.workflow_run_id,workflow=current.workflow_id))
+            await svc.add_file(
+                auth, project_id, path=f"prototype-{receipt.sha256}.html", data=candidate
+            )
+            await svc.add_file(
+                auth, project_id, path=f"{slug}.json", data=receipt.model_dump_json().encode()
+            )
+        query = urlencode(
+            {
+                "project": project_id,
+                "org": auth.organization_id,
+                "version": receipt.sha256,
+                "run": current.workflow_run_id,
+                "workflow": current.workflow_id,
+            }
+        )
         url = f"/game-playtest.html?{query}"
         pointer = f"# 原型试玩\n\n[打开候选并填写试玩反馈](http://localhost:3000{url})\n\nWorkbench 候选 {receipt.sha256}\n"
         async with get_worker_db_context() as db:
-            await ProjectService(db).add_file(auth, project_id, path=f"试玩入口-{receipt.sha256[:12]}.md", data=pointer.encode())
-        return Completed(output=Playable(project_id=project_id,task=slug,sha256=receipt.sha256,url=url))
+            await ProjectService(db).add_file(
+                auth, project_id, path=f"试玩入口-{receipt.sha256[:12]}.md", data=pointer.encode()
+            )
+        return Completed(
+            output=Playable(project_id=project_id, task=slug, sha256=receipt.sha256, url=url)
+        )
     except AppException as exc:
-        return Failed(error=workflow_error(exc,retryable=False))
+        return Failed(error=workflow_error(exc, retryable=False))
     except (httpx.HTTPError, ValidationError, KeyError, ValueError) as exc:
         return failure(f"Workbench 任务 {slug} 的交付读取失败 ({type(exc).__name__})。")
 
 
-for node_id,name,ins,outs,handler in (
-    ("workbench.project","创建或关联项目",ProjectInput,ProjectOutput,project),
-    ("workbench.prototype","Workbench 制作并交回原型",TaskInput,Playable,prototype),
+for node_id, name, ins, outs, handler in (
+    ("workbench.project", "创建或关联项目", ProjectInput, ProjectOutput, project),
+    ("workbench.prototype", "Workbench 制作并交回原型", TaskInput, Playable, prototype),
 ):
-    register(NodeDefinition(id=node_id,version=1,name=name,description=name,category="workbench",kind="action",config_schema=None,input_schema=ins,output_schema=outs,ports=(Port("in","In","input"),Port("out","Out","output",outs)),effect_kind="write",retry_guarantee="idempotent",handler=handler))
+    register(
+        NodeDefinition(
+            id=node_id,
+            version=1,
+            name=name,
+            description=name,
+            category="workbench",
+            kind="action",
+            config_schema=None,
+            input_schema=ins,
+            output_schema=outs,
+            ports=(Port("in", "In", "input"), Port("out", "Out", "output", outs)),
+            effect_kind="write",
+            retry_guarantee="idempotent",
+            handler=handler,
+        )
+    )
 
 
-
-from app.workflows.nodes import candidate_rework as _candidate_rework
+from app.workflows.nodes import candidate_rework as _candidate_rework  # noqa: F401 - registers nodes

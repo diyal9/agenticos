@@ -13,7 +13,7 @@ import { useSuggestions } from "@/hooks/use-suggestions";
 import { DashboardEditor } from "@/components/dashboard/dashboard-editor";
 import { DashboardPresetMenu } from "@/components/dashboard/dashboard-preset-menu";
 import { PeriodControl } from "@/components/dashboard/period-control";
-import { DashboardHeader, MeHeader } from "@/components/dashboard/me-header";
+import { DashboardHeader } from "@/components/dashboard/me-header";
 import { MeOpening } from "@/components/dashboard/me-opening";
 import { EmployeeWorkbench } from "@/components/dashboard/employee-workbench";
 import { PageHeader } from "@/components/dashboard/page-header";

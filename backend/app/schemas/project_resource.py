@@ -1,7 +1,7 @@
 """Project membership is distinct from access to the linked resource."""
 
-from uuid import UUID
 from typing import Literal
+from uuid import UUID
 
 from pydantic import Field
 
@@ -41,7 +41,11 @@ class ProjectResourceReadiness(BaseSchema):
     can_view: bool
     can_use: bool
     status: Literal[
-        "ready", "missing_project_use", "missing_resource_view", "missing_resource_use", "unavailable"
+        "ready",
+        "missing_project_use",
+        "missing_resource_view",
+        "missing_resource_use",
+        "unavailable",
     ]
 
 

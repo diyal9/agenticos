@@ -16,7 +16,6 @@ import { useWatches } from "@/hooks/use-watches";
 import { useAgentSelectionStore } from "@/stores";
 import { cn } from "@/lib/utils";
 import { isChattable } from "@/lib/workflows/triggers";
-import { CHAT_TRIGGER } from "@/lib/workflows/triggers";
 import { ROUTES } from "@/lib/constants";
 import type { WorkflowRead } from "@/lib/workflows/types";
 import type { Agent } from "@/types/agents";
