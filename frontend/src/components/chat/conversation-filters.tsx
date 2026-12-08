@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { ChoiceGroup } from "@/components/ui/choice-group";
+import { SIDEBAR_ICON_ACTION } from "@/components/ui/control-styles";
 import { useTranslations } from "next-intl";
 import { ChevronDown, Ellipsis, ListFilter, SquareKanban } from "lucide-react";
 import Link from "next/link";
@@ -76,6 +77,8 @@ interface ConversationFiltersProps {
   beside?: boolean;
   /** Icon trigger in a toolbar, independently of where its panel opens. */
   compact?: boolean;
+  navigation?: boolean;
+  historyLink?: { href: string; onNavigate?: () => void };
   /** The phone puts board navigation in the same popover as the list filters. */
   onBoardNavigate?: () => void;
 }
@@ -115,11 +118,13 @@ export function ConversationFilters({
   onGroupedChange,
   beside = false,
   compact = false,
+  navigation = false,
+  historyLink,
   onBoardNavigate,
 }: ConversationFiltersProps) {
   const viewLabelId = useId();
   const phone = onBoardNavigate !== undefined;
-  const iconOnly = compact || beside || phone;
+  const iconOnly = compact || beside || phone || navigation;
   const t = useTranslations("chat.sidebar");
   const label = t(phone ? "listOptions" : "filters");
   const TriggerIcon = phone ? Ellipsis : ListFilter;
@@ -147,6 +152,7 @@ export function ConversationFilters({
               ? "touch:size-11 relative size-8 shrink-0 p-0"
               : "text-muted-foreground hover:text-foreground h-8 w-full justify-start gap-2 rounded-lg text-xs",
             phone && "text-muted-foreground data-[state=open]:bg-accent size-11 [&_svg]:size-5",
+            navigation && SIDEBAR_ICON_ACTION,
           )}
         >
           <TriggerIcon className="size-3.5" aria-hidden />
@@ -168,17 +174,24 @@ export function ConversationFilters({
       </PopoverTrigger>
       <PopoverContent
         side={beside ? "right" : "bottom"}
-        align={phone ? "end" : "start"}
+        align={phone || navigation ? "end" : "start"}
         sideOffset={8}
         collisionPadding={12}
         aria-label={label}
         className="w-80 max-w-[calc(100vw-1.5rem)] space-y-4 p-4"
       >
-        {phone && (
+        {(phone || navigation) && (
           <Button asChild variant="ghost" className="min-h-11 w-full justify-start gap-2 px-2">
-            <Link href={ROUTES.CHAT_BOARD} onNavigate={onBoardNavigate}>
+            <Link href={ROUTES.CHAT_BOARD} onClick={onBoardNavigate ?? historyLink?.onNavigate}>
               <SquareKanban className="text-muted-foreground" aria-hidden />
               {t("board")}
+            </Link>
+          </Button>
+        )}
+        {historyLink && (
+          <Button asChild variant="ghost" className="min-h-11 w-full justify-start px-2">
+            <Link href={historyLink.href} onClick={historyLink.onNavigate}>
+              {t("allHistory")}
             </Link>
           </Button>
         )}

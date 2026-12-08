@@ -12,6 +12,8 @@ import { invalidateSoon } from "@/lib/coalesced-invalidation";
 import { readConversation, readThrough } from "@/lib/offline/device-cache";
 import { qk } from "@/lib/query-keys";
 import { setUrlParam } from "@/lib/utils";
+import { stripLocale } from "@/lib/active-route";
+import { ROUTES } from "@/lib/constants";
 import {
   useAgentSelectionStore,
   useAuthStore,
@@ -437,6 +439,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     if (measured?.params === params && !measured.more) return;
     loadingMoreRef.current = true;
     const startedAs = useAuthStore.getState().user?.id;
+    const startedIn = tenant;
     const current = queryClient.getQueryData<ConversationListResponse>(listKey)?.items ?? [];
     try {
       const response = await apiClient.get<ConversationListResponse>(
@@ -446,7 +449,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       // safe on its own once the cache has been cleared, but `rememberHasMore`
       // is not - it would answer the new account's sidebar with the previous
       // one's pagination.
-      if (!stillSameAccount(startedAs)) return;
+      if (!stillSameAccount(startedAs) || !stillSameTenant(startedIn)) return;
       if (response.items.length > 0) {
         appendPage(response.items);
       }
@@ -455,7 +458,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
     } finally {
       loadingMoreRef.current = false;
     }
-  }, [queryClient, listKey, params, appendPage, rememberHasMore]);
+  }, [queryClient, listKey, params, appendPage, rememberHasMore, tenant, stillSameTenant]);
 
   const createConversation = useCallback(
     async (
@@ -914,7 +917,8 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           clearMessages();
           setCurrentMessages([]);
           setCurrentConversationId(null);
-          if (!scoped) setUrlParam("id", null);
+          if (!scoped && stripLocale(window.location.pathname) === ROUTES.CHAT)
+            setUrlParam("id", null);
         }
         toast.success(t("conversationDeleted"));
       } catch (err) {

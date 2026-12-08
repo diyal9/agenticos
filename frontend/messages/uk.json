@@ -1984,10 +1984,11 @@
       "searchKeys": "↑ ↓ для навігації · Enter, щоб відкрити · Esc, щоб закрити",
       "groupedView": "Групувати чати за проєктом",
       "board": "Дошка",
-      "recentOrdinary": "Звичайні чати",
       "allHistory": "Уся історія чатів",
-      "loadingHistory": "Завантажуємо історію чатів…",
-      "historyFailed": "Не вдалося завантажити історію чатів."
+      "historyFailed": "Не вдалося завантажити історію чатів.",
+      "collapseHistory": "Згорнути історію чатів",
+      "expandHistory": "Розгорнути історію чатів",
+      "moreHistory": "Більше"
     },
     "skipComment": "Пропустити коментар",
     "sourceCount": "{count, plural, =1 {1 джерело} one {# джерело} few {# джерела} many {# джерел} other {# джерела}}",

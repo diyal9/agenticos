@@ -48,6 +48,17 @@ history. It does not open a second history column beside the conversation.
 The sidebar can collapse to its icon rail; on narrow screens, open its drawer
 to reach projects and chats without reducing the conversation width.
 
+The **Chats** section retains the conversation rows: each shows its avatar,
+agent, latest activity time and run status. Project and date groups keep their
+headings and the active chat stays marked. The **Chat** navigation row opens the
+chat page. On a desktop, hovering over the row or focusing it with the keyboard
+reveals search and filters. Both stay visible on touch screens. The chevron folds
+the history below and remembers that choice in this browser for your account and
+organization. The entire sidebar can also collapse to its icon rail. By default,
+the section shows eight conversations total across shared, project and ordinary
+chats. **Show more** adds the next eight in place. **All chat history** is
+available in the filter panel.
+
 Workspace stays disabled until the conversation has a message; opening it never creates an empty conversation. The folder button then opens or closes the panel, restoring its last tab. In a chat with Desktop available, clicking a Computer use screenshot opens that Desktop panel.
 
 Files automatically selects the server's default location when it first becomes available in a conversation. If a previously selected location disappears, choose another explicitly; the panel never redirects a selected file path to another source.
@@ -178,9 +189,15 @@ Secondary buttons and toolbar filters share a more visible filled surface, full-
 
 Personal settings uses horizontal tabs on desktop and a section menu on phones. Explanatory copy opens from information buttons; requirements, validation errors and destructive-action warnings stay visible. Account holds password changes and active sessions.
 
-Conversation titles lead the chat list, with agent names and activity below. Search, filters and New chat share its header. Header filters open below their button; collapsed-rail filters open beside it. The main chat welcome shows the active agent and greeting.
+Conversation titles lead the sidebar history rows, with avatar, agent, activity
+time and run status visible. Search and filters sit in the **Chat** navigation
+row. **New chat** stays above the navigation. The main chat welcome shows
+the active agent and greeting.
 
-When the conversation list has spare height, it opens older date groups until the space is filled. Project groups follow the same saved manual choices: a group you collapse stays collapsed until you reopen it, including when its active conversation changes.
+Older conversations appear when you choose **Show more**, eight at a time
+within the same sidebar. Project groups follow the same saved manual choices:
+a group you collapse stays collapsed until you reopen it, including when its
+active conversation changes.
 
 Profile fields share a row when there is room.
 

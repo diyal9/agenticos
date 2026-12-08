@@ -106,6 +106,7 @@ function sidebarLayout(value: string | null): SidebarLayout {
 interface ConversationItemProps {
   ambiguous?: boolean;
   layout?: SidebarLayout;
+  embedded?: boolean;
   conversation: Conversation;
   isActive: boolean;
   onSelect: () => void;
@@ -119,6 +120,8 @@ interface ConversationItemProps {
   shared?: boolean;
   /** Take a shared thread out of the reader's chats. */
   onLeave?: () => void;
+  /** Project teammates can read a thread without owning its destructive actions. */
+  canManage?: boolean;
 }
 
 /** How long a thread left mid-answer keeps its mark when the listing never shows
@@ -183,6 +186,7 @@ export function RenameConversationForm({
 function ConversationItem({
   ambiguous,
   layout = "workspace",
+  embedded = false,
   conversation,
   isActive,
   onSelect,
@@ -194,12 +198,15 @@ function ConversationItem({
   onFavourite,
   shared = false,
   onLeave,
+  canManage = true,
 }: ConversationItemProps) {
   const t = useTranslations("chat");
   const tTime = useTranslations("time");
   const inSheet = useContext(ConversationSheetContext);
   const userId = useAuthStore((state) => state.user?.id);
-  const statusEditable = mayChangeStatus(conversation, userId);
+  const statusEditable =
+    canManage &&
+    (mayChangeStatus(conversation, userId) || (!!conversation.project_id && !conversation.user_id));
   const locale = useLocale();
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(conversation.title || "");
@@ -333,6 +340,7 @@ function ConversationItem({
         layout === "compact" && "gap-2 rounded-lg py-2",
         layout === "comfortable" && "my-1 gap-3 rounded-xl py-3",
         inSheet && "min-h-12 py-1",
+        embedded && "touch:min-h-12 min-h-11 gap-1.5 rounded-lg py-1 pe-0",
       )}
       onClick={onSelect}
     >
@@ -341,10 +349,13 @@ function ConversationItem({
         aria-label={context ? displayTitle + " · " + context : displayTitle}
         title={displayTitle}
         aria-current={isActive ? "page" : undefined}
-        className="focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+        className={cn(
+          "focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
+          embedded && "rounded-lg",
+        )}
       />
       {/* Agent faces identify who took part; the title leads the text. */}
-      <span className="relative shrink-0">
+      <span className={cn("relative flex shrink-0 items-center", embedded && "w-8")}>
         {layout === "compact" && !inSheet ? (
           <MessageSquare className="text-muted-foreground size-4" aria-hidden />
         ) : agents.length > 0 || conversation.coding_agents?.length ? (
@@ -352,12 +363,12 @@ function ConversationItem({
             agents={agents}
             codingAgents={conversation.coding_agents}
             showName={false}
-            size="md"
-            compact={inSheet}
+            size={embedded ? "sm" : "md"}
+            compact={inSheet || embedded}
             unframed
           />
         ) : (
-          <BrandMark size={36} />
+          <BrandMark size={embedded ? 24 : 36} />
         )}
         {/* An answer arrived while the reader was elsewhere: a badge on the face,
             as a count sits on an app icon - part of the row's own mark rather
@@ -367,7 +378,10 @@ function ConversationItem({
           <span
             role="status"
             aria-label={t("sidebar.unread")}
-            className="unread-dot ring-background absolute -top-px -right-px h-2 w-2 rounded-full ring-2"
+            className={cn(
+              "unread-dot ring-background absolute -top-px -right-px h-2 w-2 rounded-full ring-2",
+              embedded && "end-1",
+            )}
           />
         )}
       </span>
@@ -460,6 +474,7 @@ function ConversationItem({
               // and stack it over the row's own button.
               "text-muted-foreground hover:text-foreground relative h-7 w-7 shrink-0 p-0 opacity-0 transition-opacity duration-[var(--duration-fast)]",
               "touch:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100",
+              embedded && "touch:size-11 rounded-md [&_svg]:size-3.5",
               "data-[state=open]:opacity-100",
               inSheet && "size-11",
             )}
@@ -494,6 +509,8 @@ function ConversationItem({
                 {t("leaveShared")}
               </DropdownMenuItem>
             </>
+          ) : !canManage ? (
+            favouriteItem
           ) : (
             <>
               <DropdownMenuItem
@@ -571,7 +588,9 @@ function ConversationItem({
 
 type ConversationView = "active" | "archived";
 
-interface ConversationListProps {
+export interface ConversationListProps {
+  /** Fit the main navigation's own scroller; paging is controlled by its More button. */
+  embedded?: boolean;
   flat?: boolean;
   layout?: SidebarLayout;
   conversations: Conversation[];
@@ -876,7 +895,8 @@ function useBandFolds(bands: Band[], loaded: number, scroller: RefObject<HTMLEle
   return { isFolded, flip: (key: string) => toggle(key, isFolded(key)) };
 }
 
-function ConversationList({
+export function ConversationList({
+  embedded = false,
   layout = "workspace",
   conversations = [],
   total,
@@ -901,6 +921,11 @@ function ConversationList({
 }: ConversationListProps) {
   const t = useTranslations("chat");
   const ts = useTranslations("chat.sidebar");
+  const userId = useAuthStore((state) => state.user?.id);
+  const { projects } = useProjects({ limit: 100, enabled: !flat });
+  const editableProjects = new Set(
+    projects.filter((project) => project.can_edit).map((project) => project.id),
+  );
   const [shareConversationId, setShareConversationId] = useState<string | null>(null);
   const inSheet = useContext(ConversationSheetContext);
   const savedScrollTop = useRef(0);
@@ -963,12 +988,12 @@ function ConversationList({
   const pagedAtHeight = useRef<number | null>(null);
   useEffect(() => {
     const scroller = scrollerRef.current;
-    if (scroller === null || isLoading) return;
+    if (embedded || scroller === null || isLoading) return;
     const height = scroller.scrollHeight;
     if (height - scroller.clientHeight >= 100 || pagedAtHeight.current === height) return;
     pagedAtHeight.current = height;
     onLoadMore?.();
-  }, [conversations.length, foldedKeys, isLoading, onLoadMore]);
+  }, [conversations.length, embedded, foldedKeys, isLoading, onLoadMore]);
 
   // Reveal an active thread in an automatic fold; explicit user folds always win.
   const unfoldedFor = useRef<string | null>(null);
@@ -1018,14 +1043,21 @@ function ConversationList({
 
       <div
         ref={scrollerRef}
-        className="min-h-0 flex-1 scrollbar-thin overflow-y-auto px-3 pb-3"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          savedScrollTop.current = el.scrollTop;
-          if (!isLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
-            onLoadMore?.();
-          }
-        }}
+        className={cn(
+          "min-h-0 flex-1 scrollbar-thin overflow-y-auto px-3 pb-3",
+          embedded && "flex-none overflow-visible px-0 pb-0",
+        )}
+        onScroll={
+          embedded
+            ? undefined
+            : (e) => {
+                const el = e.currentTarget;
+                savedScrollTop.current = el.scrollTop;
+                if (!isLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
+                  onLoadMore?.();
+                }
+              }
+        }
       >
         {isLoading && conversations.length === 0 ? (
           <div className="space-y-2 py-2">
@@ -1038,10 +1070,18 @@ function ConversationList({
              none archived" and "none of them match this filter" are three
              different situations, and the last one is the only one with an
              action attached to it. */
-          <div className="flex flex-col items-center justify-center py-10 text-center">
+          <div
+            className={cn(
+              "flex flex-col items-center justify-center py-10 text-center",
+              embedded && "items-start px-2.5 py-2 text-start",
+            )}
+          >
             <span
               aria-hidden
-              className="bg-muted text-muted-foreground mb-4 flex h-12 w-12 items-center justify-center rounded-full"
+              className={cn(
+                "bg-muted text-muted-foreground mb-4 flex h-12 w-12 items-center justify-center rounded-full",
+                embedded && "hidden",
+              )}
             >
               {isFiltered ? (
                 <SearchX className="h-5 w-5" />
@@ -1090,14 +1130,22 @@ function ConversationList({
                     type="button"
                     aria-expanded={!isFolded(key)}
                     onClick={() => flip(key)}
-                    className="group/band text-muted-foreground hover:text-foreground hover:bg-muted/60 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                    className={cn(
+                      "group/band text-muted-foreground hover:text-foreground hover:bg-muted/60 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-start text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
+                      embedded && "touch:min-h-11 gap-2.5 rounded-lg px-2.5",
+                    )}
                   >
                     {icon === "star" && <Star className="h-3.5 w-3.5" aria-hidden />}
                     {icon === "unread" && <Inbox className="h-3.5 w-3.5" aria-hidden />}
                     {icon === "shared" && <Users className="h-3.5 w-3.5" aria-hidden />}
                     {icon === "done" && <WorkStatusIcon status="done" className="size-3.5" />}
                     {icon === "project" && <ProjectAvatar name={heading} />}
-                    <span>{heading}</span>
+                    <span
+                      className={cn(embedded && "min-w-0 truncate")}
+                      title={embedded ? heading : undefined}
+                    >
+                      {heading}
+                    </span>
                     {/* Done keeps its count open too: it is the band people
                         open to check how much they finished. */}
                     {(isFolded(key) || icon === "done") && (
@@ -1105,7 +1153,7 @@ function ConversationList({
                     )}
                     <ChevronDown
                       className={cn(
-                        "ml-auto h-3.5 w-3.5 opacity-0 transition-[transform,opacity] group-hover/band:opacity-100 group-focus-visible/band:opacity-100",
+                        "ms-auto size-3.5 shrink-0 opacity-0 transition-[transform,opacity] group-hover/band:opacity-100 group-focus-visible/band:opacity-100",
                         isFolded(key) && "-rotate-90 opacity-100",
                       )}
                       aria-hidden
@@ -1119,6 +1167,7 @@ function ConversationList({
                         (conversation.title ?? "").trim().slice(0, 14),
                       )}
                       layout={layout}
+                      embedded={embedded}
                       key={conversation.id}
                       conversation={conversation}
                       isActive={conversation.id === currentConversationId}
@@ -1133,6 +1182,17 @@ function ConversationList({
                         setShareConversationId(conversation.id);
                       }}
                       shared={shared?.some((entry) => entry.id === conversation.id) === true}
+                      canManage={
+                        conversation.origin !== "routine" &&
+                        conversation.origin !== "workflow" &&
+                        (conversation.project_id
+                          ? conversation.user_id
+                            ? conversation.user_id === userId
+                            : editableProjects.has(conversation.project_id)
+                          : !conversation.user_id ||
+                            conversation.user_id === userId ||
+                            conversation.share_permission === "edit")
+                      }
                       onLeave={() => onLeaveShared?.(conversation.id)}
                     />
                   ))}

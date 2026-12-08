@@ -381,6 +381,40 @@ describe("the conversation list", () => {
     expect(result.current.hasMore).toBe(true);
   });
 
+  it("does not append an old organization's page after a new organization fills the same list", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryDefaults(qk.organizations.list(), { staleTime: Infinity });
+    client.setQueryData(qk.organizations.list(), [{ id: "org-a", is_personal: false }]);
+    const shared = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    useAuthStore.getState().setUser({ id: "same-account", email: "a@example.com" } as never);
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    serve({ items: Array.from({ length: 30 }, (_, index) => conversation(`a-${index}`)) });
+    const rendered = renderHook(() => useConversations(), { wrapper: shared });
+    await waitFor(() => expect(rendered.result.current.conversations).toHaveLength(30));
+    const params = lastListRequest().split("?")[1];
+    const key = qk.conversations.list(params);
+    let answer: (value: unknown) => void = () => {};
+    vi.mocked(apiClient.get).mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    let loading!: Promise<void>;
+    await act(async () => {
+      loading = rendered.result.current.fetchMoreConversations();
+      await waitFor(() => expect(lastListRequest()).toContain("skip=30"));
+    });
+    await act(async () => useOrgStore.getState().setActiveOrgId("org-b"));
+    client.setQueryData(key, { items: [conversation("b-first")], total: 1 });
+    const beforeMore = rendered.result.current.hasMore;
+    await act(async () => {
+      answer({ items: [conversation("a-private")], total: 31 });
+      await loading;
+    });
+    expect(
+      client.getQueryData<{ items: { id: string }[] }>(key)?.items.map((row) => row.id),
+    ).toEqual(["b-first"]);
+    expect(rendered.result.current.hasMore).toBe(beforeMore);
+  });
+
   it("refreshes the list on demand", async () => {
     const result = await hook();
 

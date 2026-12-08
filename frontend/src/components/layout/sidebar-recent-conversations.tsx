@@ -1,180 +1,334 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { History, Search } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
+import { ChevronRight, History, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { ProjectAvatar } from "@/components/projects/project-avatar";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ConversationList } from "@/components/chat/conversation-sidebar";
+import {
+  ConversationFilters,
+  DEFAULT_SORT,
+  splitSort,
+  type ConversationSort,
+} from "@/components/chat/conversation-filters";
+import { CONTROL_FOCUS, SIDEBAR_ICON_ACTION } from "@/components/ui/control-styles";
+import {
+  useLeaveSharedConversation,
+  useSharedConversations,
+} from "@/hooks/use-conversation-shares";
 import { useConversations } from "@/hooks/use-conversations";
-import { usePermissions } from "@/hooks/use-permissions";
-import { useProjects } from "@/hooks/use-projects";
+import { useConsoleRouter } from "@/hooks/use-console-router";
+import { useTenantId } from "@/hooks/use-organizations";
+import type { BoardColumn } from "@/hooks/use-conversation-board";
+import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { Conversation } from "@/types";
-import { Perm } from "@/types/permissions";
+import { useAuthStore } from "@/stores/auth-store";
+import { useChatListPreferencesStore } from "@/stores/chat-sidebar-store";
 
-const SHOWN_PER_KIND = 5;
+const PAGE = 8;
+const FOOTER_ACTION = `${CONTROL_FOCUS} text-muted-foreground hover:bg-foreground/5 hover:text-foreground touch:min-h-11 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:-outline-offset-2`;
 
-function conversationHref(id: string) {
-  return `${ROUTES.CHAT}?id=${encodeURIComponent(id)}`;
-}
-
-/** Recent own threads live beside projects on every page. Full controls stay in the chat sheet. */
-export function SidebarRecentConversations({
-  collapsed,
-  onNavigate,
-}: {
+interface SidebarRecentConversationsProps {
+  children: ReactNode;
   collapsed: boolean;
   onNavigate?: () => void;
-}) {
+}
+
+/** Puts the chat destination and its history in one navigation section. */
+export function SidebarRecentConversations(props: SidebarRecentConversationsProps) {
+  const tenant = useTenantId();
+  const userId = useAuthStore((state) => state.user?.id);
+  return (
+    <RecentHistory
+      key={`${userId ?? ""}:${tenant ?? ""}`}
+      {...props}
+      userId={userId}
+      tenant={tenant}
+    />
+  );
+}
+
+function RecentHistory({
+  children,
+  collapsed,
+  onNavigate,
+  userId,
+  tenant,
+}: SidebarRecentConversationsProps & { userId: string | undefined; tenant: string | null }) {
   const t = useTranslations("chat.sidebar");
-  const chat = useTranslations("chat");
   const common = useTranslations("common");
-  const selectedId = useSearchParams().get("id");
-  const { can } = usePermissions();
-  const projectThreads = useConversations(
-    { view: "active", projectScope: "only", hideApi: true, favouritesFirst: false },
+  const isChat = stripLocale(usePathname()) === ROUTES.CHAT;
+  const addressedId = useSearchParams().get("id");
+  const historyConversationId = isChat ? addressedId : null;
+  const router = useConsoleRouter();
+  const [visible, setVisible] = useState(PAGE);
+  const [view, setView] = useState<"active" | "archived">("active");
+  const [agentId, setAgentId] = useState<string | null>(null);
+  const [hideApi, setHideApi] = useState(true);
+  const [sort, setSort] = useState<ConversationSort>(DEFAULT_SORT);
+  const [workStatus, setWorkStatus] = useState<BoardColumn | null>(null);
+  const [grouped, setGrouped] = useState(true);
+  const identityReady = !!userId && !!tenant;
+  const historyCollapsed = useChatListPreferencesStore((state) =>
+    userId && tenant ? state.historyCollapsedByUser[userId]?.[tenant] : undefined,
+  );
+  const setHistoryCollapsed = useChatListPreferencesStore((state) => state.setHistoryCollapsed);
+  const open = identityReady && !historyCollapsed;
+  const foldLabel = t(open ? "collapseHistory" : "expandHistory");
+  const [moreLoading, setMoreLoading] = useState(false);
+  const moreBusy = useRef(false);
+  const projectScope = grouped && view === "active" ? "exclude" : "include";
+  const list = useConversations(
+    {
+      view,
+      agentId,
+      hideApi,
+      workStatus,
+      projectScope,
+      favouritesFirst: grouped,
+      ...splitSort(grouped ? sort : DEFAULT_SORT),
+    },
     !collapsed,
   );
-  const ordinaryThreads = useConversations(
-    { view: "active", projectScope: "exclude", hideApi: true, favouritesFirst: false },
-    !collapsed,
+  const projectList = useConversations(
+    {
+      view,
+      agentId,
+      hideApi,
+      workStatus,
+      projectScope: "only",
+      ...splitSort(sort),
+    },
+    !collapsed && view === "active" && grouped,
   );
-  const { projects } = useProjects({ limit: 100, enabled: !collapsed && can(Perm.projectsView) });
-  const projectNames = new Map(projects.map((project) => [project.id, project.name]));
-  const grouped = new Map<string, Conversation[]>();
-  for (const row of projectThreads.conversations.slice(0, SHOWN_PER_KIND)) {
-    if (!row.project_id) continue;
-    grouped.set(row.project_id, [...(grouped.get(row.project_id) ?? []), row]);
-  }
-  const ordinary = ordinaryThreads.conversations.slice(0, SHOWN_PER_KIND);
-  const loading = projectThreads.listLoading || ordinaryThreads.listLoading;
-  const failed = projectThreads.listError || ordinaryThreads.listError;
+  const shared = useSharedConversations(
+    !collapsed && view === "active" && agentId === null && workStatus === null,
+  );
+  const leaveShared = useLeaveSharedConversation();
+  const projectRows =
+    view === "active" && grouped ? projectList.conversations.filter((row) => !!row.project_id) : [];
+  const listedRows = [
+    ...projectRows,
+    ...list.conversations.filter((row) => !grouped || view !== "active" || !row.project_id),
+  ];
+  const seen = new Set(listedRows.map((row) => row.id));
+  const allRows = [
+    ...listedRows,
+    ...(view === "active" ? shared.items.filter((row) => !seen.has(row.id)) : []),
+  ].sort((a, b) => {
+    if (grouped && a.is_favourite !== b.is_favourite) return a.is_favourite ? -1 : 1;
+    const order = grouped ? sort : DEFAULT_SORT;
+    if (order === "title:asc" || order === "title:desc") {
+      const value = (a.title ?? "").localeCompare(b.title ?? "");
+      return order === "title:asc" ? value : -value;
+    }
+    const field = order === "created_at:desc" ? "created_at" : "updated_at";
+    const aTime = Date.parse(a[field] ?? a.created_at);
+    const bTime = Date.parse(b[field] ?? b.created_at);
+    return order === "updated_at:asc" ? aTime - bTime : bTime - aTime;
+  });
+  const rows = allRows.slice(0, visible);
+  const sharedIds = new Set(shared.items.map((row) => row.id));
+  const shownShared = rows.filter((row) => sharedIds.has(row.id));
+  const shownListed = rows.filter((row) => !sharedIds.has(row.id));
+  const hasMore =
+    visible < allRows.length ||
+    list.hasMore ||
+    (grouped && view === "active" && projectList.hasMore);
+  const change = (update: () => void) => {
+    setVisible(PAGE);
+    update();
+  };
+  const openConversation = (id: string) => {
+    onNavigate?.();
+    if (isChat) void list.selectConversation(id);
+    else router.push(`${ROUTES.CHAT}?id=${encodeURIComponent(id)}`);
+  };
+  const more = async () => {
+    if (moreBusy.current) return;
+    moreBusy.current = true;
+    setMoreLoading(true);
+    try {
+      if (visible >= allRows.length) {
+        await Promise.all([
+          list.hasMore ? list.fetchMoreConversations() : Promise.resolve(),
+          grouped && view === "active" && projectList.hasMore
+            ? projectList.fetchMoreConversations()
+            : Promise.resolve(),
+        ]);
+      }
+      setVisible((count) => count + PAGE);
+    } finally {
+      moreBusy.current = false;
+      setMoreLoading(false);
+    }
+  };
+
+  if (collapsed)
+    return (
+      <div className="flex flex-col items-center gap-0.5">
+        {children}
+        <HistoryLink collapsed onNavigate={onNavigate} conversationId={historyConversationId} />
+      </div>
+    );
 
   return (
-    <div className={cn("min-w-0", collapsed ? "flex flex-col items-center" : "pl-2")}>
-      {!collapsed && (
-        <div className="space-y-2 px-1 py-1">
-          {loading ? (
-            <div role="status" aria-label={t("loadingHistory")} className="space-y-2 py-1">
-              {[1, 2, 3].map((number) => (
-                <Skeleton key={number} className="h-7 w-full rounded-md" />
-              ))}
-            </div>
-          ) : failed ? (
-            <div role="alert" className="text-muted-foreground space-y-1 px-2 text-xs">
-              <p>{t("historyFailed")}</p>
-              <button
-                type="button"
-                className="text-primary underline underline-offset-2"
-                onClick={() => {
-                  if (projectThreads.listError) void projectThreads.retryList();
-                  if (ordinaryThreads.listError) void ordinaryThreads.retryList();
-                }}
-              >
-                {common("retry")}
-              </button>
-            </div>
-          ) : grouped.size === 0 && ordinary.length === 0 ? (
-            <p className="text-muted-foreground px-2 py-2 text-xs">{chat("noConversations")}</p>
-          ) : (
-            <>
-              {[...grouped].map(([projectId, rows]) => {
-                const name = projectNames.get(projectId) ?? t("unnamedProject");
-                return (
-                  <div key={projectId} className="space-y-0.5">
-                    <p className="text-muted-foreground flex items-center gap-1.5 px-2 text-xs">
-                      <ProjectAvatar name={name} />
-                      <span className="truncate">{name}</span>
-                    </p>
-                    {rows.map((row) => (
-                      <RecentRow
-                        key={row.id}
-                        row={row}
-                        selected={selectedId === row.id}
-                        onNavigate={onNavigate}
-                      />
-                    ))}
-                  </div>
-                );
-              })}
-              {ordinary.length > 0 && (
-                <div className="space-y-0.5">
-                  <p className="text-muted-foreground px-2 text-xs">{t("recentOrdinary")}</p>
-                  {ordinary.map((row) => (
-                    <RecentRow
-                      key={row.id}
-                      row={row}
-                      selected={selectedId === row.id}
-                      onNavigate={onNavigate}
-                    />
-                  ))}
-                </div>
+    <div data-conversation-sidebar="workspace" className="min-w-0 pb-0.5">
+      <div
+        className={cn(
+          "group/chat-nav touch:gap-0 flex min-w-0 items-center gap-0.5 rounded-lg",
+          isChat && "bg-accent",
+        )}
+      >
+        {children}
+        <div className="touch:gap-0 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none flex shrink-0 items-center gap-0.5">
+          <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+            <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
+            <ConversationFilters
+              agentId={agentId}
+              onAgentChange={(value) => change(() => setAgentId(value))}
+              sort={grouped ? sort : DEFAULT_SORT}
+              sortDisabled={!grouped}
+              onSortChange={(value) => change(() => setSort(value))}
+              hideApi={hideApi}
+              onHideApiChange={(value) => change(() => setHideApi(value))}
+              workStatus={workStatus}
+              onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
+              view={view}
+              onViewChange={(value) => change(() => setView(value))}
+              grouped={grouped}
+              onGroupedChange={(value) => change(() => setGrouped(value))}
+              navigation
+              historyLink={{ href: historyHref("1", historyConversationId), onNavigate }}
+            />
+          </div>
+          <button
+            type="button"
+            aria-label={foldLabel}
+            title={foldLabel}
+            aria-expanded={open}
+            disabled={!identityReady}
+            onClick={() => {
+              if (userId && tenant) setHistoryCollapsed(userId, tenant, open);
+            }}
+            className={SIDEBAR_ICON_ACTION}
+          >
+            <ChevronRight
+              className={cn(
+                "transition-transform motion-reduce:transition-none",
+                open && "rotate-90",
               )}
-            </>
-          )}
+              aria-hidden
+            />
+          </button>
+        </div>
+      </div>
+      {open && (list.listError || (grouped && view === "active" && projectList.listError)) && (
+        <div role="alert" className="text-muted-foreground px-4 py-2 text-xs">
+          {t("historyFailed")}{" "}
+          <button
+            type="button"
+            className="text-primary underline"
+            onClick={() => {
+              if (list.listError) void list.retryList();
+              if (projectList.listError) void projectList.retryList();
+            }}
+          >
+            {common("retry")}
+          </button>
         </div>
       )}
-      <div className={cn("flex gap-1 py-1", collapsed ? "flex-col" : "px-1")}>
-        <Link
-          href={`${ROUTES.CHAT}?history=search`}
-          onClick={onNavigate}
-          aria-label={collapsed ? t("searchLabel") : undefined}
-          title={collapsed ? t("searchLabel") : undefined}
-          className="text-muted-foreground hover:text-foreground hover:bg-foreground/5 flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs"
+      {open && shared.failed && (
+        <div role="alert" className="text-muted-foreground px-4 py-2 text-xs">
+          {t("sharedFailed")}{" "}
+          <button type="button" className="text-primary underline" onClick={shared.retry}>
+            {common("retry")}
+          </button>
+        </div>
+      )}
+      {open && (
+        <ConversationList
+          embedded
+          conversations={shownListed}
+          total={list.total + (grouped && view === "active" ? projectList.total : 0)}
+          view={view}
+          onViewChange={(value) => change(() => setView(value))}
+          isFiltered={agentId !== null || workStatus !== null}
+          onClearFilters={() =>
+            change(() => {
+              setAgentId(null);
+              setWorkStatus(null);
+              setHideApi(true);
+            })
+          }
+          currentConversationId={isChat ? (list.currentConversationId ?? addressedId) : null}
+          isLoading={
+            list.listLoading ||
+            (grouped && view === "active" && projectList.listLoading) ||
+            shared.isLoading
+          }
+          onSelect={openConversation}
+          onDelete={(id) => void list.deleteConversation(id)}
+          onArchive={(id) => void list.archiveConversation(id)}
+          onUnarchive={(id) => void list.unarchiveConversation(id)}
+          onFavourite={(id, favourite) => void list.setFavourite(id, favourite)}
+          onRename={(id, title) => void list.renameConversation(id, title)}
+          datedOrder={sort === DEFAULT_SORT}
+          flat={!grouped}
+          shared={shownShared}
+          onLeaveShared={(id) => {
+            void leaveShared(id).then((left) => {
+              if (left && isChat && id === list.currentConversationId) void list.startNewChat();
+            });
+          }}
+        />
+      )}
+      {open && hasMore && !list.listLoading && !projectList.listLoading && !list.listError && (
+        <button
+          type="button"
+          disabled={moreLoading}
+          onClick={() => void more()}
+          className={cn(FOOTER_ACTION, "ms-[38px] disabled:opacity-50")}
         >
-          <Search className="size-3.5" aria-hidden />
-          {!collapsed && t("searchLabel")}
-        </Link>
-        <Link
-          href={`${ROUTES.CHAT}?history=1`}
-          onClick={onNavigate}
-          aria-label={collapsed ? t("allHistory") : undefined}
-          title={collapsed ? t("allHistory") : undefined}
-          className="text-muted-foreground hover:text-foreground hover:bg-foreground/5 flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs"
-        >
-          <History className="size-3.5" aria-hidden />
-          {!collapsed && t("allHistory")}
-        </Link>
-      </div>
+          {t("moreHistory")}
+        </button>
+      )}
     </div>
   );
 }
 
-function RecentRow({
-  row,
-  selected,
+function HistoryLink({
+  search = false,
+  collapsed = false,
   onNavigate,
+  conversationId,
 }: {
-  row: Conversation;
-  selected: boolean;
+  search?: boolean;
+  collapsed?: boolean;
   onNavigate?: () => void;
+  conversationId?: string | null;
 }) {
-  const t = useTranslations("chat");
-  const sidebar = useTranslations("chat.sidebar");
+  const t = useTranslations("chat.sidebar");
+  const label = t(search ? "searchLabel" : "allHistory");
   return (
     <Link
-      href={conversationHref(row.id)}
+      href={historyHref(search ? "search" : "1", conversationId)}
       onClick={onNavigate}
-      aria-current={selected ? "page" : undefined}
-      title={row.title || t("newConversation")}
-      className={cn(
-        "hover:bg-foreground/5 flex min-h-8 min-w-0 items-center gap-2 rounded-md px-2 text-[13px]",
-        selected && "bg-accent",
-      )}
+      aria-label={label}
+      title={label}
+      className={cn(SIDEBAR_ICON_ACTION, collapsed && "touch:size-11 size-9 [&_svg]:size-4")}
     >
-      <span className={cn("min-w-0 flex-1 truncate", row.unread && !selected && "font-semibold")}>
-        {row.title || t("newConversation")}
-      </span>
-      {row.unread && !selected && (
-        <span
-          role="status"
-          aria-label={sidebar("unread")}
-          className="bg-info size-1.5 shrink-0 rounded-full"
-        />
-      )}
+      {search ? <Search aria-hidden /> : <History aria-hidden />}
     </Link>
   );
+}
+
+function historyHref(mode: "1" | "search", conversationId?: string | null): string {
+  const params = new URLSearchParams();
+  if (conversationId) params.set("id", conversationId);
+  params.set("history", mode);
+  return `${ROUTES.CHAT}?${params.toString()}`;
 }

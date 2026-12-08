@@ -11,7 +11,7 @@ import { useProjects } from "@/hooks/use-projects";
 import { usePermissions } from "@/hooks/use-permissions";
 import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
-import { SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import { SIDEBAR_ICON_ACTION, SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
 import { cn } from "@/lib/utils";
 import { Perm } from "@/types/permissions";
 
@@ -88,9 +88,9 @@ export function ProjectRows({
               onClick={onNavigate}
               aria-label={tp("newChatIn", { name: project.name })}
               title={tp("newChatIn", { name: project.name })}
-              className="hover:bg-control focus-visible:outline-ring touch-hit inline-flex size-8 shrink-0 items-center justify-center rounded-md focus-visible:outline-2"
+              className={SIDEBAR_ICON_ACTION}
             >
-              <Plus className="size-4" aria-hidden />
+              <Plus aria-hidden />
             </Link>
           )}
       </div>

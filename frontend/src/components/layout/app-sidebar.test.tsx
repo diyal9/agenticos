@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsolePresentationContext } from "@/components/settings/console-experience-provider";
@@ -30,8 +31,16 @@ vi.mock("@/hooks/use-projects", () => ({
   useProjects: () => ({ projects: recentProjects() }),
 }));
 vi.mock("@/components/layout/sidebar-recent-conversations", () => ({
-  SidebarRecentConversations: ({ collapsed }: { collapsed: boolean }) => (
-    <div data-testid="recent-conversations" data-collapsed={collapsed} />
+  SidebarRecentConversations: ({
+    children,
+    collapsed,
+  }: {
+    children: ReactNode;
+    collapsed: boolean;
+  }) => (
+    <div data-testid="recent-conversations" data-collapsed={collapsed}>
+      {children}
+    </div>
   ),
 }));
 const waiting = vi.fn<() => { id: string }[]>(() => []);
@@ -299,7 +308,9 @@ describe("SidebarNav", () => {
       "href",
       "/projects/p-1",
     );
-    expect(screen.getByTestId("recent-conversations")).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("recent-conversations")).getByRole("link", { name: "chat" }),
+    ).toHaveAttribute("href", "/chat");
     recentProjects.mockReturnValue([]);
   });
 

@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "5ee525ea0209"
+source_sha: "cf8cafd3f0d9"
 ---
 
 # Projekte { #projects }
@@ -439,8 +439,10 @@ mit ihm.
   Link zu allen. Ein Symbol kennzeichnet Projekte mit einer noch ungelesenen Chatantwort.
 - Der Bereich **Chats** derselben Seitenleiste führt aktuelle Chats in den Projekten,
   die du sehen kannst - deine und die deiner Kolleginnen und Kollegen - unter
-  dem Projektnamen, über gewöhnlichen Chats ohne Projekt. Die Chatseite fügt
-  keine zweite Verlaufsspalte hinzu. Ältere Gespräche findest du im vollständigen Verlauf.
+  dem Projektnamen, über gewöhnlichen Chats ohne Projekt. Geteilte, Projekt- und
+  gewöhnliche Chats teilen sich die anfängliche Grenze von acht; **Mehr anzeigen**
+  fügt jeweils acht an Ort und Stelle hinzu. Die Chatseite hat keine zweite
+  Verlaufsspalte.
 - Die Karte **Projekte** im Dashboard zeigt eine Reihe davon, mit den Chats in
   jedem.
 - `GET /api/v1/projects` und seine Unterrouten gehören zur öffentlichen API, sodass

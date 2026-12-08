@@ -2011,10 +2011,11 @@
       "searchKeys": "↑ ↓ 导航 · Enter 打开 · Esc 关闭",
       "groupedView": "按项目分组聊天",
       "board": "看板",
-      "recentOrdinary": "普通聊天",
       "allHistory": "查看全部聊天",
-      "loadingHistory": "正在加载聊天历史…",
-      "historyFailed": "无法加载聊天历史。"
+      "historyFailed": "无法加载聊天历史。",
+      "collapseHistory": "收起对话记录",
+      "expandHistory": "展开对话记录",
+      "moreHistory": "展开显示"
     },
     "skipComment": "跳过评论",
     "sourceCount": "{count, plural, =1 {1 个来源} other {# 个来源}}",
@@ -5312,7 +5313,7 @@
     "apiDocs": "API 文档",
     "build": "构建与管理",
     "channels": "消息渠道",
-    "chat": "聊天",
+    "chat": "对话",
     "commandPalette": "命令面板",
     "conversations": "对话",
     "dashboard": "概览",

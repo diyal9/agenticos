@@ -2011,10 +2011,11 @@
       "searchKeys": "↑ ↓ om te navigeren · Enter om te openen · Esc om te sluiten",
       "groupedView": "Chats groeperen per project",
       "board": "Bord",
-      "recentOrdinary": "Gewone chats",
       "allHistory": "Volledige chatgeschiedenis",
-      "loadingHistory": "Chatgeschiedenis wordt geladen…",
-      "historyFailed": "De chatgeschiedenis kon niet worden geladen."
+      "historyFailed": "De chatgeschiedenis kon niet worden geladen.",
+      "collapseHistory": "Chatgeschiedenis inklappen",
+      "expandHistory": "Chatgeschiedenis uitklappen",
+      "moreHistory": "Meer"
     },
     "skipComment": "Opmerking overslaan",
     "sourceCount": "{count, plural, =1 {1 bron} other {# bronnen}}",

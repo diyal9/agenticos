@@ -408,7 +408,9 @@ was deleted, which only the project still reached and which goes with it.
   link to all of them. An unread-answer icon marks a project with a chat response you have not read.
 - The **Chats** section of the same sidebar files recent chats in the projects
   you can see - yours and your teammates' - under the project's name, above
-  ordinary chats outside any project. Open the full history for older records. The chat page adds no second history column.
+  ordinary chats outside any project. Shared, project and ordinary chats use
+  one initial limit of eight; **Show more** adds eight at a time in place. The
+  chat page adds no second history column.
 - The dashboard's **Projects** card shows a row of them, with the chats in each.
 - `GET /api/v1/projects` and its sub-routes are part of the public API, so a
   script can create a project and fill it with files. See [the API](api.md).
