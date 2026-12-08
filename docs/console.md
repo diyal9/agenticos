@@ -50,9 +50,9 @@ to reach projects and chats without reducing the conversation width.
 
 The **Chats** section retains the conversation rows: each shows its avatar,
 agent, latest activity time and run status. Project and date groups keep their
-headings and the active chat stays marked. Search, filters and the list menu
-sit in its toolbar. You can fold the history section without folding the whole
-sidebar, or collapse the entire sidebar to its icon rail. By default, the
+headings and the active chat stays marked. The **Chat** navigation row opens the
+chat page and holds search, filters, list options and a chevron that folds the
+history below it. The entire sidebar can also collapse to its icon rail. By default, the
 section shows eight conversations total across shared, project and ordinary
 chats. **Show more** adds the next eight in place; it does not open another page.
 
@@ -187,8 +187,8 @@ Secondary buttons and toolbar filters share a more visible filled surface, full-
 Personal settings uses horizontal tabs on desktop and a section menu on phones. Explanatory copy opens from information buttons; requirements, validation errors and destructive-action warnings stay visible. Account holds password changes and active sessions.
 
 Conversation titles lead the sidebar history rows, with avatar, agent, activity
-time and run status visible. Search, filters and the list menu share the history
-toolbar; **New chat** stays above the navigation. The main chat welcome shows
+time and run status visible. Search, filters and the list menu sit in the
+**Chat** navigation row. **New chat** stays above the navigation. The main chat welcome shows
 the active agent and greeting.
 
 Older conversations appear when you choose **Show more**, eight at a time

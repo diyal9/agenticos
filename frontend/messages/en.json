@@ -2013,7 +2013,8 @@
       "board": "Board",
       "allHistory": "All chat history",
       "historyFailed": "Chat history could not be loaded.",
-      "recentHistory": "Recent history",
+      "collapseHistory": "Collapse chat history",
+      "expandHistory": "Expand chat history",
       "moreHistory": "More"
     },
     "skipComment": "Skip comment",

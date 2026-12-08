@@ -1,5 +1,5 @@
 ---
-source_sha: "75d3b48e5899"
+source_sha: "d7f9478a9a37"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -59,9 +59,10 @@ panel permite abrir proyectos y chats sin reducir el espacio de la conversación
 
 La sección **Chats** conserva las filas completas: avatar, agente, hora de la
 última actividad y estado de ejecución. Los grupos por proyecto y fecha
-mantienen sus títulos, y el chat activo queda señalado. Búsqueda, filtros y
-menú de la lista comparten su barra de herramientas. Puedes plegar solo el
-historial o toda la barra lateral hasta dejar los iconos. Al principio aparecen
+mantienen sus títulos, y el chat activo queda señalado. La fila **Chat** abre
+la página de chat e incluye la búsqueda, los filtros, el menú de la lista y una
+flecha para plegar el historial que aparece debajo. También puedes plegar toda
+la barra lateral hasta dejar los iconos. Al principio aparecen
 ocho chats en total entre compartidos, de proyecto y normales. **Mostrar más**
 añade otros ocho en el mismo lugar, sin abrir otra página.
 
@@ -207,7 +208,7 @@ Los ajustes personales usan pestañas horizontales en el escritorio y un menú d
 
 Las filas del historial lateral muestran primero el título, además del avatar,
 el agente, la hora de actividad y el estado de ejecución. Búsqueda, filtros y
-menú de la lista comparten la barra del historial; **Nuevo chat** permanece
+menú de la lista están en la fila **Chat**. **Nuevo chat** permanece
 encima de la navegación. El saludo del chat principal muestra el agente activo.
 
 Las conversaciones anteriores aparecen con **Mostrar más**, de ocho en ocho

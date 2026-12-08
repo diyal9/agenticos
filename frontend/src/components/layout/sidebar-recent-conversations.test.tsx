@@ -1,8 +1,17 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import Link from "next/link";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Conversation } from "@/types";
 
 import { SidebarRecentConversations } from "./sidebar-recent-conversations";
+
+function ChatSection(props: { collapsed: boolean; onNavigate?: () => void }) {
+  return (
+    <SidebarRecentConversations {...props}>
+      <Link href="/chat">Chat</Link>
+    </SidebarRecentConversations>
+  );
+}
 
 const state = vi.hoisted(() => ({
   pathname: "/dashboard",
@@ -115,7 +124,7 @@ it("shows eight mixed project, ordinary and shared rows, then expands in place",
   state.shared = Array.from({ length: 8 }, (_, n) =>
     row(`shared-${n}`, `Shared ${n}`, null, n + 16),
   );
-  render(<SidebarRecentConversations collapsed={false} />);
+  render(<ChatSection collapsed={false} />);
   expect(screen.getByTestId("history-rows")).toHaveAttribute("data-embedded", "true");
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
   expect(state.listQueries).toHaveBeenCalledWith("only", true);
@@ -127,7 +136,7 @@ it("shows eight mixed project, ordinary and shared rows, then expands in place",
 it("navigates from another page without selecting or changing that page's query", () => {
   state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
   const onNavigate = vi.fn();
-  render(<SidebarRecentConversations collapsed={false} onNavigate={onNavigate} />);
+  render(<ChatSection collapsed={false} onNavigate={onNavigate} />);
   fireEvent.click(screen.getByRole("button", { name: "Quick question" }));
   expect(state.push).toHaveBeenCalledWith("/chat?id=ordinary-1");
   expect(state.select).not.toHaveBeenCalled();
@@ -139,19 +148,19 @@ it("selects in place on the chat page and resets its preview when the tenant cha
   state.ordinary = Array.from({ length: 18 }, (_, n) =>
     row(`ordinary-${n}`, `Ordinary ${n}`, null, n),
   );
-  const view = render(<SidebarRecentConversations collapsed={false} />);
+  const view = render(<ChatSection collapsed={false} />);
   fireEvent.click(screen.getByRole("button", { name: "Ordinary 17" }));
   expect(state.select).toHaveBeenCalledWith("ordinary-17");
   expect(state.push).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "More" }));
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(16);
   state.tenant = "org-b";
-  view.rerender(<SidebarRecentConversations collapsed={false} />);
+  view.rerender(<ChatSection collapsed={false} />);
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
 });
 
 it("keeps search and full history accessible when the main sidebar folds", () => {
-  render(<SidebarRecentConversations collapsed />);
+  render(<ChatSection collapsed />);
   expect(screen.queryByTestId("history-rows")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Search chats" })).toHaveAttribute(
     "href",
@@ -165,27 +174,32 @@ it("keeps search and full history accessible when the main sidebar folds", () =>
   expect(state.listQueries).toHaveBeenCalledWith("exclude", false);
 });
 
-it("folds just the rows while keeping the history toolbar operable", () => {
+it("folds just the rows from the chat navigation header", () => {
   state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
-  render(<SidebarRecentConversations collapsed={false} />);
-  const disclosure = screen.getByRole("button", { name: "Recent history" });
+  render(<ChatSection collapsed={false} />);
+  const destination = screen.getByRole("link", { name: "Chat" });
+  const header = within(destination.parentElement!);
+  const disclosure = header.getByRole("button", { name: "Collapse chat history" });
+  expect(header.getByRole("button", { name: "Chat list options" })).toBeVisible();
+  expect(screen.queryByText("Recent history")).not.toBeInTheDocument();
   expect(disclosure).toHaveAttribute("aria-expanded", "true");
 
   fireEvent.click(disclosure);
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("button", { name: "Quick question" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Search chats" })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  expect(header.getByRole("link", { name: "Search chats" })).toBeVisible();
+  expect(destination).toHaveAttribute("href", "/chat");
+  fireEvent.click(header.getByRole("button", { name: "Filters" }));
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
 
-  fireEvent.click(disclosure);
+  fireEvent.click(header.getByRole("button", { name: "Expand chat history" }));
   expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
 });
 
 it("keeps the selected chat deep link when opening history or search", () => {
   state.pathname = "/chat";
   state.search = "id=chat-a";
-  render(<SidebarRecentConversations collapsed={false} />);
+  render(<ChatSection collapsed={false} />);
   expect(screen.getByRole("link", { name: "Search chats" })).toHaveAttribute(
     "href",
     "/chat?id=chat-a&history=search",
@@ -208,7 +222,7 @@ it("does not let repeated More clicks outrun an in-flight page", async () => {
         complete = resolve;
       }),
   );
-  render(<SidebarRecentConversations collapsed={false} />);
+  render(<ChatSection collapsed={false} />);
   const more = screen.getByRole("button", { name: "More" });
   fireEvent.click(more);
   fireEvent.click(more);
@@ -221,7 +235,7 @@ it("keeps an older favourite ahead of newer ordinary chats in the first eight", 
     ...Array.from({ length: 8 }, (_, n) => row(`new-${n}`, `New ${n}`, null, n + 8)),
     { ...row("starred", "Starred", null, 1), is_favourite: true },
   ];
-  render(<SidebarRecentConversations collapsed={false} />);
+  render(<ChatSection collapsed={false} />);
   expect(screen.getByRole("button", { name: "Starred" })).toBeInTheDocument();
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
 });
@@ -229,7 +243,7 @@ it("keeps an older favourite ahead of newer ordinary chats in the first eight", 
 it("merges project and ordinary rows in the selected title order", () => {
   state.project = [row("project-z", "Zeta", "p", 9)];
   state.ordinary = [row("ordinary-a", "Alpha", null, 1)];
-  render(<SidebarRecentConversations collapsed={false} />);
+  render(<ChatSection collapsed={false} />);
   act(() => state.filters.mock.lastCall?.[0].onSortChange("title:asc"));
   expect(screen.getByTestId("history-rows").textContent).toBe("AlphaZeta");
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Ellipsis, History, Search, SquareKanban } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -13,11 +13,7 @@ import {
   splitSort,
   type ConversationSort,
 } from "@/components/chat/conversation-filters";
-import {
-  CONTROL_FOCUS,
-  SIDEBAR_ICON_ACTION,
-  SIDEBAR_NAV_LINK,
-} from "@/components/ui/control-styles";
+import { CONTROL_FOCUS, SIDEBAR_ICON_ACTION } from "@/components/ui/control-styles";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,21 +35,19 @@ import { cn } from "@/lib/utils";
 const PAGE = 8;
 const FOOTER_ACTION = `${CONTROL_FOCUS} text-muted-foreground hover:bg-foreground/5 hover:text-foreground touch:min-h-11 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:-outline-offset-2`;
 
-/** Reuses the full chat rows and bands in the global navigation. */
-export function SidebarRecentConversations({
-  collapsed,
-  onNavigate,
-}: {
+interface SidebarRecentConversationsProps {
+  children: ReactNode;
   collapsed: boolean;
   onNavigate?: () => void;
-}) {
-  const tenant = useTenantId();
-  return (
-    <RecentHistory key={tenant ?? "unselected"} collapsed={collapsed} onNavigate={onNavigate} />
-  );
 }
 
-function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+/** Puts the chat destination and its history in one navigation section. */
+export function SidebarRecentConversations(props: SidebarRecentConversationsProps) {
+  const tenant = useTenantId();
+  return <RecentHistory key={tenant ?? "unselected"} {...props} />;
+}
+
+function RecentHistory({ children, collapsed, onNavigate }: SidebarRecentConversationsProps) {
   const t = useTranslations("chat.sidebar");
   const common = useTranslations("common");
   const isChat = stripLocale(usePathname()) === ROUTES.CHAT;
@@ -68,6 +62,7 @@ function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
   const [workStatus, setWorkStatus] = useState<BoardColumn | null>(null);
   const [grouped, setGrouped] = useState(true);
   const [open, setOpen] = useState(true);
+  const foldLabel = t(open ? "collapseHistory" : "expandHistory");
   const [moreLoading, setMoreLoading] = useState(false);
   const moreBusy = useRef(false);
   const projectScope = grouped && view === "active" ? "exclude" : "include";
@@ -159,7 +154,8 @@ function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
 
   if (collapsed)
     return (
-      <div className="flex flex-col items-center py-1">
+      <div className="flex flex-col items-center gap-0.5">
+        {children}
         <HistoryLink
           search
           collapsed
@@ -172,66 +168,74 @@ function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
 
   return (
     <div data-conversation-sidebar="workspace" className="min-w-0 pb-0.5">
-      <div className="flex min-w-0 items-center gap-0.5">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className={cn(SIDEBAR_NAV_LINK, "min-w-0 flex-1 gap-2.5 px-2.5 text-start outline-none")}
-        >
-          <ChevronRight
-            className={cn(
-              "text-muted-foreground size-[18px] shrink-0 transition-transform motion-reduce:transition-none",
-              open && "rotate-90",
-            )}
-            strokeWidth={1.75}
-            aria-hidden
+      <div
+        className={cn(
+          "touch:gap-0 flex min-w-0 items-center gap-0.5 rounded-lg",
+          isChat && "bg-accent",
+        )}
+      >
+        {children}
+        <div className="touch:gap-0 touch:[&>*]:w-9 touch:[&>*]:after:content-none flex shrink-0 items-center gap-0.5">
+          <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
+          <ConversationFilters
+            agentId={agentId}
+            onAgentChange={(value) => change(() => setAgentId(value))}
+            sort={grouped ? sort : DEFAULT_SORT}
+            sortDisabled={!grouped}
+            onSortChange={(value) => change(() => setSort(value))}
+            hideApi={hideApi}
+            onHideApiChange={(value) => change(() => setHideApi(value))}
+            workStatus={workStatus}
+            onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
+            view={view}
+            onViewChange={(value) => change(() => setView(value))}
+            grouped={grouped}
+            onGroupedChange={(value) => change(() => setGrouped(value))}
+            navigation
           />
-          <span className="truncate">{t("recentHistory")}</span>
-        </button>
-        <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
-        <ConversationFilters
-          agentId={agentId}
-          onAgentChange={(value) => change(() => setAgentId(value))}
-          sort={grouped ? sort : DEFAULT_SORT}
-          sortDisabled={!grouped}
-          onSortChange={(value) => change(() => setSort(value))}
-          hideApi={hideApi}
-          onHideApiChange={(value) => change(() => setHideApi(value))}
-          workStatus={workStatus}
-          onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
-          view={view}
-          onViewChange={(value) => change(() => setView(value))}
-          grouped={grouped}
-          onGroupedChange={(value) => change(() => setGrouped(value))}
-          navigation
-        />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              title={t("listOptions")}
-              aria-label={t("listOptions")}
-              className={SIDEBAR_ICON_ACTION}
-            >
-              <Ellipsis aria-hidden />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href={historyHref("1", historyConversationId)} onClick={onNavigate}>
-                <History className="size-4" aria-hidden />
-                {t("allHistory")}
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href={ROUTES.CHAT_BOARD} onClick={onNavigate}>
-                <SquareKanban className="size-4" aria-hidden />
-                {t("board")}
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                title={t("listOptions")}
+                aria-label={t("listOptions")}
+                className={SIDEBAR_ICON_ACTION}
+              >
+                <Ellipsis aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link href={historyHref("1", historyConversationId)} onClick={onNavigate}>
+                  <History className="size-4" aria-hidden />
+                  {t("allHistory")}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={ROUTES.CHAT_BOARD} onClick={onNavigate}>
+                  <SquareKanban className="size-4" aria-hidden />
+                  {t("board")}
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button
+            type="button"
+            aria-label={foldLabel}
+            title={foldLabel}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className={SIDEBAR_ICON_ACTION}
+          >
+            <ChevronRight
+              className={cn(
+                "transition-transform motion-reduce:transition-none",
+                open && "rotate-90",
+              )}
+              aria-hidden
+            />
+          </button>
+        </div>
       </div>
       {open && (list.listError || (grouped && view === "active" && projectList.listError)) && (
         <div role="alert" className="text-muted-foreground px-4 py-2 text-xs">

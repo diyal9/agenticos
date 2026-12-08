@@ -1986,7 +1986,8 @@
       "board": "Bảng",
       "allHistory": "Toàn bộ lịch sử trò chuyện",
       "historyFailed": "Không thể tải lịch sử trò chuyện.",
-      "recentHistory": "Lịch sử gần đây",
+      "collapseHistory": "Thu gọn lịch sử trò chuyện",
+      "expandHistory": "Mở rộng lịch sử trò chuyện",
       "moreHistory": "Xem thêm"
     },
     "skipComment": "Bỏ qua nhận xét",

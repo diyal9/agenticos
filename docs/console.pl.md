@@ -1,5 +1,5 @@
 ---
-source_sha: "75d3b48e5899"
+source_sha: "d7f9478a9a37"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -54,8 +54,9 @@ do projektów i czatów bez zwężania rozmowy.
 
 Sekcja **Czaty** zachowuje pełne wiersze rozmów: awatar, agenta, czas ostatniej
 aktywności i stan runu. Grupy projektów i dat mają nagłówki, a aktywny czat jest
-wyróżniony. Wyszukiwanie, filtry i menu listy są w jej pasku narzędzi. Możesz
-zwinąć samą historię albo cały panel do paska ikon. Początkowo sekcja pokazuje
+wyróżniony. Wiersz **Czat** otwiera stronę czatu i zawiera wyszukiwanie, filtry,
+menu listy oraz strzałkę do zwijania historii poniżej. Cały panel można też
+zwinąć do paska ikon. Początkowo sekcja pokazuje
 łącznie osiem czatów udostępnionych, projektowych i zwykłych. **Pokaż więcej**
 dodaje kolejnych osiem w tym samym miejscu, bez otwierania innej strony.
 
@@ -191,7 +192,7 @@ Ustawienia osobiste mają poziome zakładki na komputerze i menu sekcji na telef
 
 Wiersze historii w panelu zaczynają się od tytułu rozmowy i pokazują awatar,
 agenta, czas aktywności oraz stan runu. Wyszukiwanie, filtry i menu listy są
-w pasku historii; **Nowy czat** pozostaje nad nawigacją. Powitanie w głównym
+w wierszu **Czat**. **Nowy czat** pozostaje nad nawigacją. Powitanie w głównym
 czacie pokazuje aktywnego agenta.
 
 Starsze rozmowy pojawiają się po wybraniu **Pokaż więcej**, po osiem w tym samym

@@ -58,10 +58,12 @@ import {
 export { NAV_GROUPS, isActive, navSectionFor, type NavDomain } from "@/lib/nav-sections";
 
 function NavLink({
+  className,
   item,
   onNavigate,
   collapsed = false,
 }: {
+  className?: string;
   item: NavItem;
   onNavigate?: () => void;
   collapsed?: boolean;
@@ -80,13 +82,14 @@ function NavLink({
       // On the rail the label is the only thing naming this destination, so it
       // moves to `title` and `aria-label` rather than disappearing - a column
       // of eleven unlabelled icons is a column nobody can read.
-      title={collapsed ? label : undefined}
+      title={collapsed || item.labelKey === "chat" ? label : undefined}
       aria-label={collapsed ? label : undefined}
       className={cn(
         SIDEBAR_NAV_LINK,
         // One row height in both states, so collapsing the column moves no icon
         // up or down - the rail is the same list with its words taken away.
         collapsed ? "touch:min-w-10 w-9 justify-center" : "gap-2.5 px-2.5",
+        className,
       )}
     >
       <NavIcon icon={item.icon} />
@@ -290,17 +293,29 @@ function NavGroupBlock({
             collapsed && "items-center",
           )}
         >
-          {group.items.map((item) => (
-            <Fragment key={item.href}>
-              <NavLink item={item} onNavigate={onNavigate} collapsed={collapsed} />
-              {item.labelKey === "chat" && (
-                <SidebarRecentConversations onNavigate={onNavigate} collapsed={collapsed} />
-              )}
-              {item.labelKey === "allProjects" && (
-                <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />
-              )}
-            </Fragment>
-          ))}
+          {group.items.map((item) =>
+            item.labelKey === "chat" ? (
+              <SidebarRecentConversations
+                key={item.href}
+                onNavigate={onNavigate}
+                collapsed={collapsed}
+              >
+                <NavLink
+                  item={item}
+                  onNavigate={onNavigate}
+                  collapsed={collapsed}
+                  className={collapsed ? undefined : "touch:gap-1.5 min-w-0 flex-1"}
+                />
+              </SidebarRecentConversations>
+            ) : (
+              <Fragment key={item.href}>
+                <NavLink item={item} onNavigate={onNavigate} collapsed={collapsed} />
+                {item.labelKey === "allProjects" && (
+                  <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />
+                )}
+              </Fragment>
+            ),
+          )}
         </div>
       </div>
     </div>

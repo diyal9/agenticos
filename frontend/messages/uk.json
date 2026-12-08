@@ -1986,7 +1986,8 @@
       "board": "Дошка",
       "allHistory": "Уся історія чатів",
       "historyFailed": "Не вдалося завантажити історію чатів.",
-      "recentHistory": "Нещодавня історія",
+      "collapseHistory": "Згорнути історію чатів",
+      "expandHistory": "Розгорнути історію чатів",
       "moreHistory": "Більше"
     },
     "skipComment": "Пропустити коментар",

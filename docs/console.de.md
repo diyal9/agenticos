@@ -1,5 +1,5 @@
 ---
-source_sha: "75d3b48e5899"
+source_sha: "d7f9478a9a37"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -57,9 +57,10 @@ eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
 
 Der Bereich **Chats** behält vollständige Gesprächszeilen mit Avatar, Agent,
 Zeit der letzten Aktivität und Run-Status. Projekt- und Datumsgruppen behalten
-ihre Überschriften; der aktive Chat bleibt markiert. Suche, Filter und Listenmenü
-stehen in seiner Werkzeugleiste. Du kannst nur den Verlauf oder die ganze
-Seitenleiste zur Symbolleiste einklappen. Anfangs erscheinen insgesamt acht
+ihre Überschriften; der aktive Chat bleibt markiert. Der Navigationseintrag **Chat**
+öffnet die Chatseite und enthält Suche, Filter, Listenmenü und einen Pfeil zum
+Einklappen des Verlaufs darunter. Die ganze Seitenleiste lässt sich ebenfalls
+zur Symbolleiste einklappen. Anfangs erscheinen insgesamt acht
 geteilte, projektbezogene und gewöhnliche Chats. **Mehr anzeigen** fügt die
 nächsten acht an derselben Stelle hinzu, ohne eine andere Seite zu öffnen.
 
@@ -197,7 +198,7 @@ Persönliche Einstellungen verwenden am Desktop horizontale Tabs und am Telefon 
 
 Die Verlaufszeilen in der Seitenleiste zeigen zuerst den Titel sowie
 zeigen Avatar, Agent, Aktivitätszeit und Run-Status. Suche, Filter und Listenmenü
-stehen in der Verlaufsleiste; **Neuer Chat** bleibt über der Navigation. Die
+stehen im Navigationseintrag **Chat**. **Neuer Chat** bleibt über der Navigation. Die
 Begrüßung im Hauptchat zeigt den aktiven Agenten.
 
 Ältere Gespräche erscheinen mit **Mehr anzeigen**, jeweils acht im selben
