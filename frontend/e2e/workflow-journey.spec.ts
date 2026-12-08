@@ -25,12 +25,15 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
     submit: create.getByRole("button", { name: "Create", exact: true }),
     path: "/api/workflows",
   });
-  const organizationId = (await creation).request().headers()["x-organization-id"];
+  const created = await creation;
+  const workflow: { id: string } = await created.json();
+  const workflowPath = `/workflows/${workflow.id}`;
+  const workflowApiPath = `/api/workflows/${workflow.id}`;
+  const organizationId = created.request().headers()["x-organization-id"];
   expect(organizationId).toBeTruthy();
   await page.context().setExtraHTTPHeaders({ "X-Organization-Id": organizationId! });
   await nowListed(page.request, "/api/workflows", "name", name);
-  await expect(page).toHaveURL(/\/workflows\/[^/?]+$/);
-  const workflowPath = new URL(page.url()).pathname;
+  await expect(page).toHaveURL((url) => url.pathname.endsWith(workflowPath));
   await page.getByRole("button", { name: "Add a step after Manual (Out)", exact: true }).click();
   await page.getByRole("option", { name: /^Finish/ }).click();
   await page.getByRole("option", { name: /^Output/ }).click();
@@ -47,7 +50,9 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   const publish = page.getByRole("dialog");
   const published = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === `/api${workflowPath}/publish`,
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === `${workflowApiPath}/publish`,
   );
   await publish.getByRole("button", { name: "Publish version", exact: true }).click();
   expect((await published).ok()).toBe(true);
@@ -97,11 +102,11 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
     expect(box!.x + box!.width).toBeLessThanOrEqual(320);
   }
   await bar.getByRole("link", { name: "Open run", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${workflowPath}/runs/${run.id}$`));
+  await expect(page).toHaveURL((url) => url.pathname.endsWith(`${workflowPath}/runs/${run.id}`));
   await page.getByRole("tab", { name: "Output", exact: true }).click();
   await expect(page.getByRole("main")).toContainText(answer);
   await page.reload();
   await page.getByRole("tab", { name: "Output", exact: true }).click();
   await expect(page.getByRole("main")).toContainText(answer);
-  expect((await page.request.delete(`/api${workflowPath}`)).ok()).toBe(true);
+  expect((await page.request.delete(workflowApiPath)).ok()).toBe(true);
 });

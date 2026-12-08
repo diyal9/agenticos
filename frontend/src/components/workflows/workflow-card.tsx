@@ -117,7 +117,7 @@ export function WorkflowCard({
         <ResourceCardDescription className="pointer-events-none max-sm:my-3">
           {workflow.description || t("cardNoDescription")}
         </ResourceCardDescription>
-        <ResourceCardFooter className="pointer-events-none justify-between">
+        <ResourceCardFooter className="pointer-events-none flex-wrap justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-muted-foreground pointer-events-none inline-flex items-center gap-1.5 text-xs">
               <span
@@ -130,7 +130,12 @@ export function WorkflowCard({
               {archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
             </span>
             {canRunLive && (
-              <Button asChild size="sm" variant="secondary" className="pointer-events-auto gap-1.5">
+              <Button
+                asChild
+                size="sm"
+                variant="secondary"
+                className="touch:min-h-11 pointer-events-auto gap-1.5"
+              >
                 <Link
                   href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
                   aria-label={t("runPublishedNamed", { name: workflow.name })}
@@ -154,7 +159,7 @@ export function WorkflowCard({
                 aria-label={t("duplicateWorkflow", { name: workflow.name })}
                 title={t("duplicateWorkflow", { name: workflow.name })}
                 onClick={onDuplicate}
-                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
+                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring touch:min-h-11 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
               >
                 <Copy className="size-3.5" aria-hidden />
                 {t("copyDraft")}
