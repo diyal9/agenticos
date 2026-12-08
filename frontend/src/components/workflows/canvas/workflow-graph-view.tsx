@@ -3,10 +3,13 @@
 import {
   Background,
   type Connection,
-  ConnectionLineType,
+  Controls,
   ReactFlow,
   SelectionMode,
   useReactFlow,
+  getNodesBounds,
+  getViewportForBounds,
+  useStore,
   useStoreApi,
 } from "@xyflow/react";
 import {
@@ -25,7 +28,7 @@ import { ContextMenu, ContextMenuTrigger } from "@/components/ui";
 import { readNodeDragData } from "@/components/workflows/palette";
 import { fittingMergeConfigs } from "@/components/workflows/property-panel/merge-config";
 import { problemText } from "@/components/workflows/property-panel/problems";
-import { graphWarnings } from "@/components/workflows/validation";
+import { graphWarnings, validateGraph, withTableDrift } from "@/components/workflows/validation";
 import { useNarrowScreen } from "@/hooks/use-narrow-screen";
 import { useResolvedTheme } from "@/hooks/use-resolved-theme";
 import type { NodeDefinition, WorkflowGraph } from "@/lib/workflows/types";
@@ -35,7 +38,14 @@ import { CanvasInteractionProvider, type ConnectEndpoint } from "./canvas-contex
 import { WorkflowMinimap } from "./workflow-minimap";
 import { CanvasContextMenu } from "./canvas-context-menu";
 import { CanvasToolbar } from "./canvas-toolbar";
-import { entryFitOptions, fitViewOptions, minZoomFor } from "./fit-view";
+import { QuickStepEditor } from "../node-editor/quick-step-editor";
+import {
+  fitViewOptions,
+  isShortFlow,
+  minZoomFor,
+  savedViewport,
+  rememberViewport,
+} from "./fit-view";
 import { PanePicker, type PanePoint } from "./pane-picker";
 import {
   autoBindings,
@@ -49,14 +59,12 @@ import {
 import { withLiveScopes } from "./insertion";
 import { NODE_HEIGHT, NODE_WIDTH } from "./node-size";
 import { scopedGraph } from "./scope-view";
-import { useDraftProblems } from "./use-draft-problems";
 import { useInsertNode } from "./use-insert-node";
 import { useCanvasShortcuts } from "./use-canvas-shortcuts";
 import { edgeTypes } from "./workflow-edge";
 import { nodeTypes } from "./workflow-node";
 import { ShortcutSheet } from "./canvas-toolbar";
 import { tidyLayout } from "./tidy";
-import { type CanvasTool, ZoomBar } from "./zoom-bar";
 import { type CanvasNoteNode, NOTE_HEIGHT, NOTE_WIDTH } from "./canvas-note";
 import type { WorkflowFlowNode } from "./graph-adapter";
 
@@ -69,17 +77,12 @@ interface WorkflowGraphViewProps {
    * the edges that reference them.
    */
   readOnly: boolean;
-  /** Whether the published version's unattended trigger is on; null when there is none. */
-  triggerActive: boolean | null;
+  triggerActive?: boolean | null;
 }
-
-// Both keys, whichever a keyboard puts the delete on: macOS has only Backspace.
-const DELETE_KEYS = ["Backspace", "Delete"];
 
 /** Left drag selects; middle and right drag remain available for panning. */
 const PAN_BUTTONS = [1, 2];
-/** With the hand tool, or read-only, every button pans. */
-const ALL_PAN_BUTTONS = [0, 1, 2];
+const READ_ONLY_PAN_BUTTONS = [0, 1, 2];
 /** How far a right press may travel and still be a click that opens a menu. */
 const PAN_SLOP_PX = 4;
 
@@ -109,13 +112,17 @@ const EMPTY_GRAPH: WorkflowGraph = {
  * before it draws (rule 3), and the same check gates the keyboard connect mode.
  * Must render inside a `<ReactFlowProvider>` (the canvas shell supplies it).
  */
-export function WorkflowGraphView({ catalog, readOnly, triggerActive }: WorkflowGraphViewProps) {
+export function WorkflowGraphView({ catalog, readOnly, triggerActive = null }: WorkflowGraphViewProps) {
   const t = useTranslations("workflows");
   const colorMode = useResolvedTheme();
   const narrow = useNarrowScreen();
-  const fitOptions = useMemo(() => fitViewOptions(readOnly, narrow), [readOnly, narrow]);
+  const viewportReady = useStore(
+    (state) => state.width > 0 && state.height > 0 && state.panZoom !== null,
+  );
+  const [quickId, setQuickId] = useState<string | null>(null);
 
   const graph = useWorkflowEditorStore((state) => state.graph);
+  const tableDrift = useWorkflowEditorStore((state) => state.tableDrift);
   const scopePath = useWorkflowEditorStore((state) => state.scopePath);
   const applyNodeChanges = useWorkflowEditorStore((state) => state.applyNodeChanges);
   const applyEdgeChanges = useWorkflowEditorStore((state) => state.applyEdgeChanges);
@@ -125,12 +132,11 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
   const clearReveal = useWorkflowEditorStore((state) => state.clearReveal);
   const insert = useInsertNode(catalog, readOnly);
 
-  const { screenToFlowPosition, fitView, getZoom, flowToScreenPosition, getNodes } = useReactFlow();
+  const { screenToFlowPosition, fitView, getZoom, flowToScreenPosition, getViewport, setViewport } =
+    useReactFlow();
   const flowStore = useStoreApi();
 
   const [connectSource, setConnectSource] = useState<ConnectEndpoint | null>(null);
-  const [tool, setTool] = useState<CanvasTool>("select");
-  const panning = readOnly || tool === "pan";
   const regionRef = useRef<HTMLElement>(null);
 
   const catalogMap = useMemo(() => buildCatalogMap(catalog), [catalog]);
@@ -147,6 +153,35 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
     () => definitionsByNode(activeGraph, catalogMap),
     [activeGraph, catalogMap],
   );
+  const short = isShortFlow(activeGraph.nodes.length);
+  const overview = narrow || short;
+  const fitOptions = useMemo(() => fitViewOptions(readOnly, overview), [readOnly, overview]);
+  const quickNode =
+    !readOnly &&
+    selection.nodeIds.length === 1 &&
+    selection.edgeIds.length === 0 &&
+    selection.nodeIds[0] === quickId
+      ? activeGraph.nodes.find((node) => node.id === quickId)
+      : undefined;
+  const quickNodeId = quickNode?.id;
+  // Make room for the inspector without changing the scale or moving a visible card.
+  useEffect(() => {
+    if (!quickNodeId || narrow) return;
+    const region = regionRef.current;
+    const card = region?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(quickNodeId)}"]`);
+    if (!region || !card) return;
+    const bounds = region.getBoundingClientRect();
+    const panelLeft =
+      region.parentElement?.querySelector("[data-quick-editor]")?.getBoundingClientRect().left ??
+      bounds.right;
+    const box = card.getBoundingClientRect();
+    const dx = Math.max(0, bounds.left + 12 - box.left) - Math.max(0, box.right - panelLeft + 12);
+    if (dx !== 0) {
+      const viewport = getViewport();
+      void setViewport({ ...viewport, x: viewport.x + dx });
+    }
+  }, [quickNodeId, narrow, getViewport, setViewport]);
+
   const selectedNodeIds = useMemo(() => new Set(selection.nodeIds), [selection.nodeIds]);
   const selectedEdgeIds = useMemo(() => new Set(selection.edgeIds), [selection.edgeIds]);
   const nodes = useMemo(() => {
@@ -177,8 +212,8 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
     return [...notes, ...steps];
   }, [activeGraph, definitions, readOnly, selectedNodeIds, scopePath, graph, flowStore]);
   const edges = useMemo(
-    () => toFlowEdges(activeGraph, definitions, selectedEdgeIds),
-    [activeGraph, definitions, selectedEdgeIds],
+    () => toFlowEdges(activeGraph, definitions, readOnly ? undefined : selectedEdgeIds, !readOnly),
+    [activeGraph, definitions, selectedEdgeIds, readOnly],
   );
 
   const isValid = useCallback(
@@ -292,17 +327,42 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
   }, [revealNodeId, graph, clearReveal, flowToScreenPosition, fitView, getZoom, fitOptions]);
 
   // A different scope is a different drawing: frame it, or entering a loop body
-  // leaves the viewport where the outer graph was and the body off-screen. On a
-  // wide screen it opens at a size its cards read at, on the flow's start when
-  // the whole of it would not fit (`entryFitOptions`).
-  const scopeKey = scopePath.join("/");
+  // leaves the viewport where the outer graph was and the body off-screen.
+  const workflowId = useWorkflowEditorStore((state) => state.workflowId);
+  const scopeKey = JSON.stringify([workflowId, scopePath, narrow, readOnly]);
+  const viewKey = `workflow-viewport:${scopeKey}`;
+  const zoomControl = useRef(false);
+  const framedScope = useRef<string | null>(null);
   useEffect(() => {
+    if (!viewportReady || nodes.length === 0 || framedScope.current === scopeKey) return;
     const frame = requestAnimationFrame(() => {
-      const width = regionRef.current?.getBoundingClientRect().width ?? 0;
-      void fitView(entryFitOptions(getNodes(), width, fitOptions, narrow));
+      const { width, height } = flowStore.getState();
+      const previous = !readOnly && workflowId ? savedViewport(viewKey) : null;
+      const initial =
+        previous ??
+        getViewportForBounds(
+          getNodesBounds(nodes),
+          width,
+          height,
+          fitOptions.minZoom!,
+          fitOptions.maxZoom!,
+          fitOptions.padding!,
+        );
+      void setViewport(initial);
+      framedScope.current = scopeKey;
     });
     return () => cancelAnimationFrame(frame);
-  }, [scopeKey, fitView, fitOptions, getNodes, narrow]);
+  }, [
+    scopeKey,
+    viewportReady,
+    nodes,
+    flowStore,
+    fitOptions,
+    readOnly,
+    workflowId,
+    viewKey,
+    setViewport,
+  ]);
 
   const onKeyDown = useCanvasShortcuts(readOnly, cancelConnect, catalog);
 
@@ -327,7 +387,19 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
     },
     [insert],
   );
-  const problems = useDraftProblems(catalog, readOnly);
+  // Worked out once for the whole graph, not per card: each rule reads the graph
+  // around a node, and a read-only version was checked when it was published.
+  const problems = useMemo(
+    () =>
+      readOnly || graph === null
+        ? []
+        : withTableDrift(
+            validateGraph(graph, { items: catalog, total: catalog.length }, t),
+            tableDrift,
+            t,
+          ),
+    [readOnly, graph, catalog, t, tableDrift],
+  );
   const problemTexts = useMemo(() => {
     const texts = new Map<string, string[]>();
     for (const problem of problems) {
@@ -361,7 +433,7 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
   const moveNodes = useWorkflowEditorStore((state) => state.moveNodes);
   // A phone has its own minimap choice, off until made: it covers a fifth of the canvas.
   const minimapShown = useWorkflowEditorStore((state) =>
-    narrow ? state.phoneMinimapShown : state.minimapShown,
+    narrow ? state.phoneMinimapShown : (state.minimapShown ?? !short),
   );
   const setSelection = useWorkflowEditorStore((state) => state.setSelection);
 
@@ -464,6 +536,7 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
           // leaves focus on the page and Cmd+C, Cmd+V and Cmd+Z do nothing.
           tabIndex={-1}
           aria-label={t("canvasTitle")}
+          data-inspecting={Boolean(quickNode)}
           data-workflow-region="canvas"
           data-connecting={connectSource !== null}
           onKeyDown={onKeyDown}
@@ -478,6 +551,7 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
             catalog={catalog}
             problems={problems}
             readOnly={readOnly}
+            short={short}
             empty={activeGraph.nodes.length === 0}
             onAdd={(definition, config) => {
               // The "+" on a connection opened the picker: the step goes into it.
@@ -485,6 +559,7 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
               const between = graph?.edges.find((edge) => edge.id === splitEdgeId);
               insert(definition, between === undefined ? { config } : { between, config });
             }}
+            onTidy={() => moveNodes(tidyLayout(activeGraph, definitions))}
           />
           <ShortcutSheet />
           <PanePicker
@@ -509,58 +584,84 @@ export function WorkflowGraphView({ catalog, readOnly, triggerActive }: Workflow
               onNodesChange={applyNodeChanges}
               onEdgesChange={applyEdgeChanges}
               onConnect={connect}
-              // A click selects a step, to move, copy or delete it; a double click
-              // opens its settings over the canvas. A drag never counts as either.
-              // Read-only, nothing is selected and xyflow gives a card pointer events
-              // only for a click handler, so one click opens it there.
-              onNodeClick={readOnly ? openNode : undefined}
+              onNodeClick={(event, node) => {
+                if (readOnly) return openNode(event, node);
+                if (node.type === "note" || event.shiftKey || event.metaKey || event.ctrlKey) {
+                  setQuickId(null);
+                  return;
+                }
+                setQuickId(node.id);
+              }}
+              onPaneClick={() => setQuickId(null)}
               onNodeDoubleClick={openNode}
               isValidConnection={isValid}
               nodesDraggable={!readOnly}
               nodesConnectable={!readOnly}
               elementsSelectable={!readOnly}
-              deleteKeyCode={readOnly ? null : DELETE_KEYS}
-              // The delete removed the focused element; hand focus back to the region.
-              onDelete={focusRegion}
+              deleteKeyCode={null}
               colorMode={colorMode}
               // A trackpad or a wheel moves the canvas; a pinch, or Ctrl/Cmd with the
               // wheel, zooms it - the way a map or a design tool behaves.
               panOnScroll
-              panOnDrag={panning ? ALL_PAN_BUTTONS : PAN_BUTTONS}
+              panOnDrag={readOnly ? READ_ONLY_PAN_BUTTONS : PAN_BUTTONS}
               panActivationKeyCode="Shift"
-              selectionOnDrag={!panning}
+              selectionOnDrag={!readOnly}
               selectionKeyCode={null}
               selectionMode={SelectionMode.Partial}
               zoomOnScroll={false}
               zoomOnPinch
               zoomOnDoubleClick={false}
-              fitView
+              onMoveEnd={(event, view) => {
+                if ((event || zoomControl.current) && !readOnly && workflowId)
+                  rememberViewport(viewKey, view);
+                zoomControl.current = false;
+              }}
               fitViewOptions={fitOptions}
-              minZoom={minZoomFor(narrow)}
-              connectionLineType={ConnectionLineType.SmoothStep}
+              minZoom={minZoomFor(overview)}
               proOptions={{ hideAttribution: true }}
+              ariaLabelConfig={{ "controls.fitView.ariaLabel": t("fitWholeWorkflow") }}
               aria-label={t("canvasGraphLabel")}
             >
-              <Background gap={16} size={1.5} />
+              <Background gap={28} size={1} />
+              {/* Bottom-left, in a row with the minimap above it: the bottom-right
+                  corner is the assistant's launcher on every dashboard page. */}
+              <Controls
+                onZoomIn={() => {
+                  zoomControl.current = true;
+                }}
+                onZoomOut={() => {
+                  zoomControl.current = true;
+                }}
+                onFitView={() => {
+                  setQuickId(null);
+                  if (!readOnly && workflowId) rememberViewport(viewKey, null);
+                }}
+                fitViewOptions={fitOptions}
+                showInteractive={false}
+                position="bottom-left"
+                orientation="horizontal"
+              />
               {minimapShown && <WorkflowMinimap />}
             </ReactFlow>
           </CanvasInteractionProvider>
-          {/* Bottom-centre: the bottom-right corner is the assistant's launcher on every
-              dashboard page, and the minimap sits above the bottom-left one. */}
-          <ZoomBar
-            fitOptions={fitOptions}
-            tool={readOnly ? undefined : tool}
-            onToolChange={readOnly ? undefined : setTool}
-            onTidy={
-              readOnly || activeGraph.nodes.length === 0
-                ? undefined
-                : () => moveNodes(tidyLayout(activeGraph, definitions))
-            }
-          />
         </section>
       </ContextMenuTrigger>
       {!readOnly && menuNodeId !== null && (
         <CanvasContextMenu nodeId={menuNodeId} catalog={catalog} />
+      )}
+      {quickNode && graph && (
+        <QuickStepEditor
+          key={quickNode.id}
+          node={quickNode}
+          graph={graph}
+          catalog={catalog}
+          problems={problems}
+          onExpand={() => editNode(quickNode.id)}
+          onClose={() => {
+            setQuickId(null);
+            focusRegion();
+          }}
+        />
       )}
     </ContextMenu>
   );

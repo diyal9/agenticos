@@ -96,12 +96,6 @@ export const NAV_GROUPS: NavGroup[] = [
         dataTour: "nav-inbox",
         count: "inbox",
       },
-    ],
-  },
-  {
-    labelKey: "projects",
-    domain: "use",
-    items: [
       {
         labelKey: "allProjects",
         href: ROUTES.PROJECTS,
@@ -110,11 +104,19 @@ export const NAV_GROUPS: NavGroup[] = [
         dataTour: "nav-projects",
         exact: true,
       },
+      {
+        labelKey: "workflows",
+        href: ROUTES.WORKFLOWS,
+        icon: Workflow,
+        permission: Perm.workflowsView,
+        dataTour: "nav-workflows",
+      },
     ],
   },
   {
     labelKey: "build",
     domain: "build",
+    collapsible: true,
     items: [
       {
         labelKey: "agents",
@@ -122,13 +124,6 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: BotMessageSquare,
         permission: Perm.agentsView,
         dataTour: "nav-agents",
-      },
-      {
-        labelKey: "workflows",
-        href: ROUTES.WORKFLOWS,
-        icon: Workflow,
-        permission: Perm.workflowsView,
-        dataTour: "nav-workflows",
       },
       {
         labelKey: "routines",
@@ -353,7 +348,9 @@ export function presentedNavigation(
       return {
         ...group,
         items,
-        collapsible: group.collapsible && (items.length === group.items.length || items.length > 1),
+        collapsible:
+          group.collapsible &&
+          (group.labelKey === "build" || items.length === group.items.length || items.length > 1),
       };
     })
     .filter((group) => group.items.length > 0);

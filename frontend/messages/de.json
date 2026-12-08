@@ -2028,7 +2028,8 @@
       "stoppedAfter": "Nach {duration} gestoppt{count, plural, =0 {} =1 { · 1 Schritt} other { · # Schritte}}",
       "activityCount": "{count, plural, one {# Aktion} other {# Aktionen}}",
       "failedAfter": "Fehlgeschlagen nach {duration}{count, plural, =0 {} =1 { · 1 Schritt} other { · # Schritte}}",
-      "failedWork": "Fehlgeschlagen{count, plural, =0 {} =1 { · 1 Schritt} other { · # Schritte}}"
+      "failedWork": "Fehlgeschlagen{count, plural, =0 {} =1 { · 1 Schritt} other { · # Schritte}}",
+      "recordedToolHistory": "Aufgezeichnete Werkzeugaktivität"
     },
     "turnInterrupted": "Die Verbindung ist mitten in der Antwort abgerissen. Der Agent beendet den Zug und speichert ihn in dieser Unterhaltung.",
     "turnInterruptedRecheck": "Danach sehen",

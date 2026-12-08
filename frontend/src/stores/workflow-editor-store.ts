@@ -131,7 +131,7 @@ export interface NodeInsertion {
    * The connection the step is put into the middle of: removed, and replaced by
    * one from the new step to where it led, when their ports fit.
    */
-  split?: { edgeId: Uuid; tail: WorkflowEdge | null };
+  split?: { edgeId: Uuid; tail: WorkflowEdge | null; replacement?: Binding };
   /** The configs this changes on other steps - a merge the step now feeds - by step. */
   configs?: Record<Uuid, Record<string, unknown>>;
   /** Steps that come with this one - a new loop's Loop item and Loop result. */
@@ -216,7 +216,7 @@ export interface WorkflowEditorState {
   /** The connection a step picked next goes into the middle of, when one was asked. */
   splitEdgeId: Uuid | null;
   /** Whether the canvas shows its minimap. */
-  minimapShown: boolean;
+  minimapShown: boolean | null;
   /**
    * Whether it does on a phone: a choice of its own, off until made, so a narrow
    * screen neither inherits the desktop's minimap nor overwrites that preference.
@@ -296,7 +296,7 @@ export interface WorkflowEditorState {
   /** Open the picker to put a step into the middle of `edgeId`. */
   beginSplit: (edgeId: Uuid) => void;
   /** Show or hide the minimap - the phone's own choice when `onPhone`. */
-  toggleMinimap: (onPhone?: boolean) => void;
+  toggleMinimap: (onPhone?: boolean, shownByDefault?: boolean) => void;
   /** Move steps to new places at once - one undoable edit. */
   moveNodes: (layouts: ReadonlyMap<Uuid, NodePosition>) => void;
   /** Give a step a size - or `null` to put it back to the default - as one undoable edit. */
@@ -565,9 +565,9 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
   let recorder: HistoryRecorder | null = null;
 
   /** Set the graph, mark the draft dirty and record a history snapshot. */
-  const commit = (graph: WorkflowGraph): void => {
+  const commit = (graph: WorkflowGraph, options?: { immediate?: boolean }): void => {
     set({ graph, isDirty: true });
-    recorder?.record(graph);
+    recorder?.record(graph, options);
   };
 
   return {
@@ -575,7 +575,7 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
     generation: 0,
     expectedRevision: null,
     // The builder's own view preference: kept across workflows, not a draft's.
-    minimapShown: true,
+    minimapShown: null,
     phoneMinimapShown: false,
     ...CLEARED,
 
@@ -706,6 +706,12 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
           ? graph
           : {
               ...graph,
+              bindings: graph.bindings.map((binding) =>
+                split.replacement?.target_node_id === binding.target_node_id &&
+                split.replacement.target_field === binding.target_field
+                  ? split.replacement
+                  : binding,
+              ),
               edges: [
                 ...graph.edges.filter((item) => item.id !== split.edgeId),
                 ...(split.tail === null ? [] : [split.tail]),
@@ -815,6 +821,7 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
         pruneToNodes(
           withoutBodiesOf({ ...graph, nodes, edges, ...(notes ? { notes } : {}) }, nodeIds),
         ),
+        { immediate: true },
       );
       set({ selection: EMPTY_SELECTION });
     },
@@ -915,11 +922,11 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
 
     beginSplit: (edgeId) => set({ overlay: "picker", splitEdgeId: edgeId }),
 
-    toggleMinimap: (onPhone = false) =>
+    toggleMinimap: (onPhone = false, shownByDefault = true) =>
       set(
         onPhone
           ? { phoneMinimapShown: !get().phoneMinimapShown }
-          : { minimapShown: !get().minimapShown },
+          : { minimapShown: !(get().minimapShown ?? shownByDefault) },
       ),
 
     moveNodes: (layouts) => {

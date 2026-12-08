@@ -4,6 +4,7 @@ import type {
   NodeDefinition,
   NodeInstance,
   WorkflowGraph,
+  WorkflowRead,
 } from "@/lib/workflows/types";
 
 /**
@@ -142,6 +143,17 @@ export function startsByHand(liveTrigger: string | null): boolean {
   return liveTrigger === null || BY_HAND_TRIGGERS.has(liveTrigger);
 }
 
+export function hasPublishedManualEntry(workflow: WorkflowRead): boolean {
+  const triggers = workflow.live_triggers?.length
+    ? workflow.live_triggers
+    : [workflow.live_trigger];
+  return (
+    workflow.status !== "archived" &&
+    workflow.current_version_id !== null &&
+    triggers.some(startsByHand)
+  );
+}
+
 /** A stand-in id for a sample's conversation or record: a test run has none to name. */
 const SAMPLE_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -245,3 +257,14 @@ export function declaredInputSchema(graph: WorkflowGraph | null | undefined): Js
     ? inputSchemaOf(entry.config)
     : null;
 }
+
+/**
+ * A workflow the chat can hand a message to: one whose live version starts from
+ * a chat message - the only trigger the chat's door runs.
+ */
+export const isChattable = (workflow: WorkflowRead): boolean =>
+  workflow.current_version_id !== null &&
+  workflow.status !== "archived" &&
+  (workflow.live_triggers?.length ? workflow.live_triggers : [workflow.live_trigger]).includes(
+    CHAT_TRIGGER,
+  );

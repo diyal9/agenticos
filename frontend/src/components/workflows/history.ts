@@ -11,8 +11,8 @@ import type { WorkflowGraph } from "@/lib/workflows/types";
  * `history.canUndo`/`canRedo` off the store.
  */
 export interface HistoryRecorder {
-  /** Push a snapshot (debounced by the leaf so a drag is one step). */
-  record: (graph: WorkflowGraph) => void;
+  /** Push a snapshot. An immediate edit starts and ends its own undo step. */
+  record: (graph: WorkflowGraph, options?: { immediate?: boolean }) => void;
   /** Step back, or null at the bottom of the stack. */
   undo: () => WorkflowGraph | null;
   /** Step forward, or null at the top. */
@@ -209,9 +209,14 @@ export function createHistoryRecorder(
   };
 
   return {
-    record(graph) {
+    record(graph, { immediate = false } = {}) {
+      if (immediate) flush();
       pending = clone(graph);
       pendingKey = graphKey(graph);
+      if (immediate) {
+        flush();
+        return;
+      }
       clearTimer();
       timer = setTimeout(flush, delayMs);
       report();

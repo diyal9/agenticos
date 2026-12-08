@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui";
 import { AvatarFace } from "@/components/ui/avatar-face";
+import { avatarPalette } from "@/lib/avatar-color";
 import { agentAvatarUrl } from "@/lib/agent-avatar-url";
 import { useOrgStore } from "@/stores/org-store";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,15 @@ const SIZES = {
   lg: "h-14 w-14 text-base",
   xl: "h-20 w-20 text-lg",
 } as const;
+
+const GAME_ROLE_MARKS = new Map([
+  ["product-producer-partner", "PM"],
+  ["product-prd-author", "GD"],
+  ["game-developer", "DEV"],
+  ["game-artist", "ART"],
+  ["game-qa", "QA"],
+  ["game-operations", "OPS"],
+]);
 
 export interface AgentAvatarProps {
   /** Which agent's uploaded picture to fetch, when it has one. */
@@ -79,14 +89,14 @@ export function AgentAvatar({
   alive,
 }: AgentAvatarProps) {
   const organizationId = useOrgStore((state) => state.activeOrgId);
+  const role = GAME_ROLE_MARKS.get(slug);
+  const palette = role ? avatarPalette(slug, colorSlot) : undefined;
   const src = hasAvatar ? agentAvatarUrl(agentId, organizationId, version) : null;
-  // Which address failed, rather than a flag: a new upload or another agent in
-  // the same slot is a new address, and gets its own chance to load.
   const [failed, setFailed] = useState<string | null>(null);
   return (
     <Avatar
       data-agent-avatar={agentId}
-      className={cn(SIZES[size], "shrink-0", className, unframed && "ring-0")}
+      className={cn(SIZES[size], "shrink-0", role && "rounded-md", className, unframed && "ring-0")}
     >
       {src && (
         <AvatarImage
@@ -97,22 +107,28 @@ export function AgentAvatar({
           }}
         />
       )}
-      {/* No fill of its own: the face brings its own disc, and a colour behind
-          it would show as a ring wherever the two discs disagree. Never drawn
-          while an uploaded picture loads: the generated face is another colour
-          than the picture, so the slot changed colour under the reader as the
-          picture arrived, on every list it sits in. Empty until then, and the
-          face only for a picture that could not be loaded. */}
+      {/* Keep the role mark or generated face hidden until an uploaded picture fails. */}
       {(!src || failed === src) && (
-        <AvatarFallback className="bg-transparent">
-          <AvatarFace
-            seed={slug}
-            colorSlot={colorSlot}
-            thinking={thinking}
-            alive={alive}
-            background={!unframed}
-            className={unframed ? "scale-110" : undefined}
-          />
+        <AvatarFallback
+          className={cn(
+            "bg-transparent",
+            role && "rounded-md font-mono text-[10px] leading-none font-semibold tracking-tight",
+            palette?.bg,
+            palette?.fg,
+          )}
+        >
+          {role ? (
+            <span aria-hidden>{role}</span>
+          ) : (
+            <AvatarFace
+              seed={slug}
+              colorSlot={colorSlot}
+              thinking={thinking}
+              alive={alive}
+              background={!unframed}
+              className={unframed ? "scale-110" : undefined}
+            />
+          )}
         </AvatarFallback>
       )}
     </Avatar>

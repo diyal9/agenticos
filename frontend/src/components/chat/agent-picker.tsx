@@ -15,6 +15,7 @@ import { useTriggers } from "@/hooks/use-triggers";
 import { useWatches } from "@/hooks/use-watches";
 import { useAgentSelectionStore } from "@/stores";
 import { cn } from "@/lib/utils";
+import { isChattable } from "@/lib/workflows/triggers";
 import { CHAT_TRIGGER } from "@/lib/workflows/triggers";
 import { ROUTES } from "@/lib/constants";
 import type { WorkflowRead } from "@/lib/workflows/types";
@@ -29,17 +30,6 @@ import { Perm } from "@/types/permissions";
  */
 const isRunnable = (agent: Agent): boolean =>
   agent.status === "published" || (agent.setup_required === true && agent.can_run === true);
-
-/**
- * A workflow the chat can hand a message to: one whose live version starts from
- * a chat message - the only trigger the chat's door runs.
- */
-export const isChattable = (workflow: WorkflowRead): boolean =>
-  workflow.current_version_id !== null &&
-  workflow.status !== "archived" &&
-  (workflow.live_triggers?.length ? workflow.live_triggers : [workflow.live_trigger]).includes(
-    CHAT_TRIGGER,
-  );
 
 /**
  * Who answers, as its own control beside the composer.
@@ -62,7 +52,7 @@ export const isChattable = (workflow: WorkflowRead): boolean =>
  * agent and version per turn, so a thread that changed hands says so rather
  * than relabelling everything above it.
  */
-export function AgentPicker() {
+export function AgentPicker({ allowWorkflows = true }: { allowWorkflows?: boolean } = {}) {
   const t = useTranslations("chat.agentPicker");
   const routinesText = useTranslations("triggers");
   // Archived agents included so a conversation that was had with one still
@@ -75,13 +65,14 @@ export function AgentPicker() {
   const selectedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
   const selectWorkflow = useAgentSelectionStore((state) => state.selectWorkflow);
   const { can } = usePermissions();
-  const { workflows } = useWorkflows({ enabled: can(Perm.workflowsRun) });
+  const canRunWorkflows = allowWorkflows && can(Perm.workflowsRun);
+  const { workflows } = useWorkflows({ enabled: canRunWorkflows });
 
   const options = useRef<HTMLDivElement>(null);
   const runnable = agents.filter(isRunnable);
   const selected =
     agents.find((agent) => agent.id === selectedAgentId && isRunnable(agent)) ?? null;
-  const chattable = workflows.filter(isChattable);
+  const chattable = canRunWorkflows ? workflows.filter(isChattable) : [];
   const selectedWorkflow = chattable.find((workflow) => workflow.id === selectedWorkflowId) ?? null;
   const answererName = selectedWorkflow?.name ?? selected?.name;
   const routineAgentId = selectedWorkflow === null ? (selected?.id ?? null) : null;

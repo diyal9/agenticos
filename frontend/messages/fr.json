@@ -1984,7 +1984,8 @@
       "stoppedAfter": "Arrêté après {duration}{count, plural, =0 {} =1 { · 1 étape} other { · # étapes}}",
       "activityCount": "{count, plural, one {# action} other {# actions}}",
       "failedAfter": "Échec après {duration}{count, plural, =0 {} =1 { · 1 étape} other { · # étapes}}",
-      "failedWork": "Échec{count, plural, =0 {} =1 { · 1 étape} other { · # étapes}}"
+      "failedWork": "Échec{count, plural, =0 {} =1 { · 1 étape} other { · # étapes}}",
+      "recordedToolHistory": "Historique des outils"
     },
     "turnInterrupted": "La connexion s’est interrompue en pleine réponse. L’agent termine le tour et l’enregistre dans cette conversation.",
     "turnInterruptedRecheck": "Vérifier",
@@ -11582,7 +11583,6 @@
     }
   },
   "mobile": {
-    "settings": {},
     "addPhone": {
       "title": "Ajouter un téléphone",
       "description": "Connectez l’application AgenticOS sous votre identité en scannant un code. Le code fonctionne une seule fois, pendant une minute.",

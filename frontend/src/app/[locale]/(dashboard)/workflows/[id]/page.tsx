@@ -72,6 +72,7 @@ import {
   WORKFLOW_EDITOR_LAYOUT,
 } from "@/components/workflows/editor/editor-loading";
 import { ROUTES } from "@/lib/constants";
+import { ProjectPlaytests } from "@/components/workflows/project-playtests";
 import type { WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores";
 
@@ -266,6 +267,10 @@ export default function WorkflowEditorPage({ params }: PageProps) {
         badges={statusBadge}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={() => setTriggersOpen(true)}>
+              <Zap aria-hidden />
+              {t("triggers")}
+            </Button>
             <ActiveSwitch
               workflow={workflow}
               canEdit={editing}
@@ -307,10 +312,6 @@ export default function WorkflowEditorPage({ params }: PageProps) {
                   {t("history")}
                 </DropdownMenuItem>
 
-                <DropdownMenuItem onSelect={() => setTriggersOpen(true)}>
-                  <Zap className="h-4 w-4" />
-                  {t("triggers")}
-                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
                   <Settings2 className="h-4 w-4" />
                   {t("settings")}
@@ -338,6 +339,7 @@ export default function WorkflowEditorPage({ params }: PageProps) {
         }
       />
       {canEdit && <ConflictBanner workflowId={workflow.id} />}
+      <ProjectPlaytests workflowId={workflow.id} />
       <div data-workflow-editor className={WORKFLOW_EDITOR_CANVAS}>
         <div className="relative min-w-0 flex-1">
           {liveRunId === null ? (

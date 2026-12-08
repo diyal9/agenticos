@@ -49,6 +49,9 @@ The chat shows a card for the published page. The card links to the version
 *this* run published, so reading the conversation later still shows what was
 published in it, not what the page shows today.
 
+When a reply only publishes pages, the cards come first and the original reply
+and tool steps are available in the collapsed execution details.
+
 ### Changing part of a page
 
 Changing a word should not cost the whole page again. The agent calls

@@ -5,11 +5,13 @@ from datetime import date, datetime
 from typing import Literal, NamedTuple
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, String, cast, func, or_, select
 from sqlalchemy import update as sql_update
 from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.models.group import Group
+from app.db.models.organization import OrganizationMember
 from app.db.models.user import User
 from app.db.models.workflow import Workflow
 from app.db.models.workflow_approval import (
@@ -38,6 +40,8 @@ class StepDecision(NamedTuple):
     status: str
     decided_at: datetime | None
     decided_by_name: str | None
+    pending_user_names: list[str] | None = None
+    pending_group_names: list[str] | None = None
 
 
 async def create(
@@ -130,6 +134,7 @@ async def list_with_workflow(
     oldest_first: bool = True,
     decidable_by: UUID | None = None,
     through_groups: Collection[str] = (),
+    workflow_run_id: UUID | None = None,
     include_unassigned: bool = True,
 ) -> tuple[list[tuple[WorkflowApproval, str]], int]:
     """One organization's requests in `statuses`, each with its workflow's name.
@@ -144,6 +149,8 @@ async def list_with_workflow(
         WorkflowApproval.organization_id == organization_id,
         WorkflowApproval.status.in_(statuses),
     ]
+    if workflow_run_id is not None:
+        where.append(WorkflowApproval.workflow_run_id == workflow_run_id)
     if created_from is not None:
         where.append(WorkflowApproval.created_at >= created_from)
     if created_to is not None:
@@ -187,12 +194,37 @@ async def step_decisions(
     """
     if not node_run_ids:
         return []
+    # Resolve the audience frozen on the request, scoped to current org membership.
+    users = (
+        select(func.array_agg(func.coalesce(func.nullif(User.full_name, ""), User.email)))
+        .select_from(OrganizationMember)
+        .join(User, User.id == OrganizationMember.user_id)
+        .where(
+            OrganizationMember.organization_id == organization_id,
+            WorkflowApproval.status == "pending",
+            func.jsonb_exists(WorkflowApproval.approver_user_ids, cast(User.id, String)),
+        )
+        .correlate(WorkflowApproval)
+        .scalar_subquery()
+    )
+    groups = (
+        select(func.array_agg(Group.name))
+        .where(
+            Group.organization_id == organization_id,
+            WorkflowApproval.status == "pending",
+            func.jsonb_exists(WorkflowApproval.approver_group_ids, cast(Group.id, String)),
+        )
+        .correlate(WorkflowApproval)
+        .scalar_subquery()
+    )
     rows = await db.execute(
         select(
             WorkflowApproval.node_run_id,
             WorkflowApproval.status,
             WorkflowApproval.decided_at,
             func.coalesce(func.nullif(User.full_name, ""), User.email),
+            users,
+            groups,
         )
         .outerjoin(User, User.id == WorkflowApproval.decided_by_user_id)
         .where(

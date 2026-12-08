@@ -64,6 +64,7 @@ describe("Agent selection store", () => {
   it("hands the chat to a workflow until an agent is picked again", () => {
     useAgentSelectionStore.getState().select("a1");
     useAgentSelectionStore.getState().selectWorkflow("w1");
+    expect(localStorage.getItem("agent-selection")).not.toContain("w1");
     expect(useAgentSelectionStore.getState()).toMatchObject({
       selectedAgentId: "a1",
       selectedWorkflowId: "w1",

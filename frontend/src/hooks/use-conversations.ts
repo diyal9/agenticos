@@ -500,10 +500,17 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         stillSameTenant(tenant) &&
         conversationApi.getState().currentConversationId === id;
 
+      if (conversationApi.getState().currentConversationId !== id) {
+        selectionApi.getState().selectWorkflow(null);
+      }
       setCurrentConversationId(id);
       clearMessages();
       setCurrentMessages([]);
-      if (!scoped) setUrlParam("id", id);
+      if (!scoped) {
+        if (new URLSearchParams(window.location.search).has("workflow"))
+          setUrlParam("workflow", null);
+        setUrlParam("id", id);
+      }
       setLoading(true);
       setError(null);
       try {
@@ -548,6 +555,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       tenant,
       stillSameTenant,
       conversationApi,
+      selectionApi,
     ],
   );
 
@@ -939,14 +947,13 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
   );
   const startNewChat = useCallback(
     async (projectId: string | null = null) => {
-      // A new chat starts with the user's default agent when one is starred,
-      // and otherwise with AgenticOS: the picker resolves an empty choice to
-      // it. Mid-thread switches stay per-thread; this is the reset point. A
-      // scoped chat keeps the agent its window is fixed on, and a default that
-      // has since been unpublished resolves as an empty choice does.
-      const { defaultAgentId, select } = selectionApi.getState();
+      // A new chat starts with the user's default agent, when one is starred.
+      // Mid-thread switches stay per-thread; this is the reset point. If the
+      // default has since been unpublished, the picker resolves the stale
+      // selection to the first published agent as usual.
+      const { defaultAgentId, select, selectWorkflow } = selectionApi.getState();
       if (defaultAgentId) select(defaultAgentId);
-      else if (!scoped) select(null);
+      else selectWorkflow(null);
       conversationApi.getState().setPendingProjectId(projectId);
       if (!scoped) useWorkOnStore.getState().resetDraft();
       // Even an empty stored conversation already has a project identity. A new

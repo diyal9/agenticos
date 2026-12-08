@@ -19,9 +19,13 @@ const state = vi.hoisted(() => ({
   reset: vi.fn(),
   refetch: vi.fn(),
   inputErrorsInForm: false,
+  search: "",
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(state.search),
+}));
 vi.mock("@/components/dashboard/page-header", () => ({
   PageHeader: ({ actions }: { actions: React.ReactNode }) => <header>{actions}</header>,
 }));
@@ -90,6 +94,7 @@ beforeEach(() => {
   state.error = null;
   state.admissionError = null;
   state.inputErrorsInForm = false;
+  state.search = "";
   state.mutate.mockReset();
   state.reset.mockReset();
   state.refetch.mockReset();
@@ -110,6 +115,23 @@ async function mount() {
 }
 
 describe("Workflow runs input contract", () => {
+  it("opens the published input form from the catalog even for an editor", async () => {
+    state.canTest = true;
+    state.search = "start=published";
+    state.version = { graph: GRAPH };
+    await mount();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(state.mutate).not.toHaveBeenCalled();
+    fireEvent.change(dialog.getByLabelText("Input (JSON)"), {
+      target: { value: '{"items":[]}' },
+    });
+    await userEvent.click(dialog.getByRole("button", { name: "Start a run" }));
+    expect(state.mutate).toHaveBeenCalledWith(
+      { workflow_id: "wf", mode: "real", input: { items: [] }, entry_node_id: "live-entry" },
+      expect.anything(),
+    );
+  });
+
   it("waits for the published contract before showing an executable input form", async () => {
     const rerender = await mount();
     await userEvent.click(screen.getByRole("button", { name: "Start a run" }));

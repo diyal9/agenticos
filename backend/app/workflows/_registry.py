@@ -179,6 +179,8 @@ def load_builtins() -> None:
         trigger_workflow_failed,
         webhook_respond,
         workflow_run,
+        workbench_nodes,
+        candidate_rework,
     )
 
     _builtins_loaded = True

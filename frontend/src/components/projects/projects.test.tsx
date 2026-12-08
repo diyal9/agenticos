@@ -214,6 +214,32 @@ describe("ProjectCard", () => {
     expect(screen.queryByText(/Active/)).toBeNull();
   });
 
+  it("opens the current milestone and shows its owner and missing output on the same card", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(qk.projects.flow("p-1"), {
+      template_key: "mobile-game",
+      nodes: [
+        {
+          key: "device",
+          owner_name: "Device QA",
+          required_inputs: [],
+          required_outputs: ["install_package", "device_report"],
+          deliverables: [{ kind: "device_report", decisions: [] }],
+        },
+      ],
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectCard project={aProject()} />
+      </QueryClientProvider>,
+    );
+    const card = screen.getByRole("link");
+    expect(card).toHaveAttribute("href", "/projects/p-1?tab=production&node=device");
+    expect(card).toHaveTextContent("Device QA");
+    expect(card).toHaveTextContent("Missing · Device build");
+    expect(card).not.toHaveTextContent("2 chats");
+  });
+
   it("leaves out what a bare project does not have", () => {
     wrap(<ProjectCard project={aProject({ description: null, created_at: null })} />);
     expect(screen.queryByText(/Active/)).not.toBeInTheDocument();
@@ -378,7 +404,15 @@ describe("ProjectChats", () => {
       isLoading: false,
       error: null,
     });
-    wrap(<ProjectChats project={aProject()} />);
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(qk.projects.flow("p-1"), {
+      nodes: [{ key: "production", conversation_id: "c-2" }],
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectChats project={aProject()} />
+      </QueryClientProvider>,
+    );
     expect(screen.getByRole("link", { name: /Press release/ })).toHaveAttribute(
       "href",
       "/chat?id=c-1",
@@ -387,6 +421,13 @@ describe("ProjectChats", () => {
     expect(screen.getByRole("columnheader", { name: "Started by" })).toBeInTheDocument();
     const row = screen.getByRole("row", { name: /Press release/ });
     expect(row).toHaveTextContent("Kacper");
+    expect(row).toHaveTextContent("Project discussion");
+    const milestone = screen.getByRole("link", { name: /Untitled chat/ });
+    expect(milestone).toHaveTextContent("Node discussion");
+    expect(milestone).toHaveAttribute(
+      "href",
+      "/projects/p-1?tab=production&node=production&view=discussion",
+    );
     expect(screen.getByText("Untitled chat")).toBeInTheDocument();
     expect(screen.queryByText("2 chats")).not.toBeInTheDocument();
     const table = screen.getByRole("table");

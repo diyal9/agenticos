@@ -7,6 +7,7 @@ authorization and the archived-lifecycle check run first, then the revision
 compare-and-set runs before the graph is even looked at.
 """
 
+import hashlib
 import logging
 import re
 from collections.abc import Sequence
@@ -25,7 +26,6 @@ from app.core.audit import record_audit
 from app.core.background import spawn_after_commit
 from app.core.currency import MonetaryTerm
 from app.core.exceptions import (
-    AlreadyExistsError,
     AppException,
     AuthorizationError,
     BadRequestError,
@@ -138,19 +138,14 @@ def slugify(name: str) -> str:
     """
     slug = _SLUG_ALLOWED.sub("-", name.strip().lower())
     slug = _SLUG_TRIM.sub("-", slug).strip("-")
+    if not slug and any(c.isalnum() for c in name):
+        digest = hashlib.sha256(name.strip().encode()).hexdigest()[:12]
+        return f"workflow-{digest}"
     return slug[:64] or "workflow"
 
 
 def _numbered_name(base: str, n: int) -> str:
-    """The nth default name derived from `base`: `base`, then `base 2`, `base 3`.
-
-    Creation offers no name field - the name is a fixed default ("Untitled
-    workflow") or a template's title - so a second blank or a reused template
-    has nothing to rename with. Numbering the name here is what lets it be
-    created at all, the same reason `agent_registry` numbers a clone's name.
-    """
-    if n == 1:
-        return base
+    """Append the collision number without exceeding the display-name limit."""
     suffix = f" {n}"
     return f"{base[: _NAME_LIMIT - len(suffix)].rstrip()}{suffix}"
 
@@ -470,7 +465,6 @@ class WorkflowRegistryService:
 
         Raises:
             AuthorizationError: The caller lacks `workflows:create`.
-            AlreadyExistsError: The handle and every numbered variant are taken.
         """
         if not ctx.has(Perm.WORKFLOWS_CREATE):
             raise AuthorizationError(
@@ -1026,31 +1020,18 @@ class WorkflowRegistryService:
         )
 
     async def _available_name(self, ctx: AuthContext, base_name: str) -> tuple[str, str]:
-        """A `(name, slug)` whose handle nobody in the org has taken yet.
-
-        One query reads every handle that could collide - the base and its
-        numbered variants - and the first free number wins, so the common case
-        of a handful of `Untitled workflow`s costs a single round trip. Distinct
-        numbers give distinct handles until the 64-char slug ceiling truncates
-        them together; only then, with every candidate genuinely colliding, is
-        the handle reported taken - the honest answer at that point.
-        """
+        """Allocate the display name and handle from the same locked namespace."""
         base_slug = slugify(base_name)
         taken = await workflow_repo.slugs_with_prefix(
             self.db, base_slug, organization_id=ctx.organization_id
         )
-        for n in range(1, len(taken) + 2):
-            name = _numbered_name(base_name, n)
-            slug = slugify(name)
-            if slug not in taken:
-                return name, slug
-        raise AlreadyExistsError(
-            message=(
-                f"The handle '{base_slug}' and its numbered variants are all taken. "
-                "Give this workflow a name that produces a different handle."
-            ),
-            details={"slug": base_slug},
-        )
+        if base_slug not in taken:
+            return base_name, base_slug
+        family = workflow_repo.numbered_slug_root(base_slug)
+        n = 2
+        while f"{family}-{n}" in taken:
+            n += 1
+        return _numbered_name(base_name, n), f"{family}-{n}"
 
     async def list(
         self, ctx: AuthContext, *, project_id: UUID | None = None, skip: int = 0, limit: int = 50

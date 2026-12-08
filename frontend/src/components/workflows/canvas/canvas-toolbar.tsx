@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ListChecks,
   Keyboard,
+  LayoutGrid,
   Map as MapIcon,
   Palette,
   Plus,
@@ -39,6 +40,8 @@ import { useWorkflowNodeStyleStore } from "@/stores/workflow-node-style-store";
 import { useNarrowScreen } from "@/hooks/use-narrow-screen";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 
+import { buildCatalogMap, definitionsByNode, isErrorPort } from "./graph-adapter";
+import { portSchema, portShapesCompatible } from "../validation";
 import { ScopeBreadcrumb } from "./scope-breadcrumb";
 
 interface CanvasToolbarProps {
@@ -47,7 +50,10 @@ interface CanvasToolbarProps {
   readOnly: boolean;
   /** Whether the graph in view has no steps - the picker then opens from its middle. */
   empty: boolean;
+  short?: boolean;
   onAdd: (definition: NodeDefinition, config?: Record<string, unknown>) => void;
+  /** Arrange the steps in view left to right. */
+  onTidy: () => void;
 }
 
 /**
@@ -60,7 +66,15 @@ interface CanvasToolbarProps {
  * graph's way; the step picker and the problem list open from them rather than
  * sitting beside the graph.
  */
-export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: CanvasToolbarProps) {
+export function CanvasToolbar({
+  catalog,
+  problems,
+  readOnly,
+  empty,
+  short = false,
+  onAdd,
+  onTidy,
+}: CanvasToolbarProps) {
   const t = useTranslations("workflows");
   const problemsRevealed = useWorkflowEditorStore((state) => state.problemsRevealed);
   const graph = useWorkflowEditorStore((state) => state.graph);
@@ -73,7 +87,7 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
   const setOverlay = useWorkflowEditorStore((state) => state.setOverlay);
   const onPhone = useNarrowScreen();
   const minimapShown = useWorkflowEditorStore((state) =>
-    onPhone ? state.phoneMinimapShown : state.minimapShown,
+    onPhone ? state.phoneMinimapShown : (state.minimapShown ?? !short),
   );
   const toggleMinimap = useWorkflowEditorStore((state) => state.toggleMinimap);
   const tableDrift = useWorkflowEditorStore((state) => state.tableDrift);
@@ -85,16 +99,35 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
   const setAdding = (open: boolean) => setOverlay(open ? "picker" : null);
   const [listing, setListing] = useState(false);
 
-  const offered = useMemo(
-    () => catalog.filter((definition) => isAddableInScope(definition, scopePath)),
-    [catalog, scopePath],
-  );
+  const splitId = useWorkflowEditorStore((state) => state.splitEdgeId);
+  const split = graph?.edges.find((edge) => edge.id === splitId);
+  const offered = useMemo(() => {
+    const available = catalog.filter((def) => isAddableInScope(def, scopePath));
+    if (!graph || !split) return available;
+    const definitions = definitionsByNode(graph, buildCatalogMap(catalog));
+    const source = definitions.get(split.source_node_id);
+    const target = definitions.get(split.target_node_id);
+    if (!source || !target) return [];
+    const from = portSchema(source, split.source_port, "output");
+    const to = portSchema(target, split.target_port, "input");
+    return available.filter((def) => {
+      const input = def.ports.find((port) => port.kind === "input");
+      const output = def.ports.find((port) => port.kind === "output" && !isErrorPort(port));
+      return (
+        input &&
+        output &&
+        portShapesCompatible(from, input.schema) &&
+        portShapesCompatible(output.schema, to)
+      );
+    });
+  }, [catalog, scopePath, graph, split]);
   const names = useMemo(
     () => nodeNames(graph, { items: catalog, total: catalog.length }),
     [graph, catalog],
   );
   const selected = selection.nodeIds;
   const [startOpen, setStartOpen] = useState(false);
+  const startsHere = !readOnly && scopePath.length === 0 && graph?.nodes.length === 1;
 
   const pickerFor = (close: () => void) => (
     <PopoverContent
@@ -103,9 +136,17 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
       className="w-[22rem] p-0"
       onCloseAutoFocus={(event) => event.preventDefault()}
     >
+      {split && (
+        <p className="border-b px-3 py-2 text-sm font-medium">
+          {t("insertBetweenSteps", {
+            source: names.get(split.source_node_id) ?? split.source_node_id,
+            target: names.get(split.target_node_id) ?? split.target_node_id,
+          })}
+        </p>
+      )}
       <NodePicker
         offered={offered}
-        draggable
+        draggable={!split}
         onPick={(definition, config) => {
           // Added before the picker closes: closing forgets the connection it was for.
           onAdd(definition, config);
@@ -118,18 +159,20 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3">
+      <div
+        data-canvas-toolbar
+        className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3"
+      >
         <div className="panel pointer-events-auto flex flex-wrap items-center gap-1 rounded-2xl p-1.5">
           {!readOnly && !empty && (
             <Popover open={adding} onOpenChange={setAdding}>
               <PopoverTrigger asChild>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant={startsHere ? "default" : "outline"}
                   aria-label={t("toolbarAddStep")}
                   title={t("toolbarAddStep")}
-                  data-tour="workflow-add-step"
-                  className="touch:min-h-11 h-8 rounded-lg"
+                  className="h-8 rounded-lg"
                 >
                   <Plus className="h-4 w-4" />
                   {t("toolbarAddStep")}
@@ -138,12 +181,17 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
               {picker}
             </Popover>
           )}
+          {!readOnly && !empty && (
+            <ToolbarIcon label={t("toolbarTidy")} onClick={onTidy}>
+              <LayoutGrid className="h-4 w-4" />
+            </ToolbarIcon>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 size="icon"
                 variant="outline"
-                className="touch:size-11 size-8 rounded-lg border-transparent bg-transparent shadow-none"
+                className="size-8 rounded-lg border-transparent bg-transparent shadow-none"
                 aria-label={t("toolbarDisplay")}
               >
                 <Settings2 className="size-4" />
@@ -153,7 +201,7 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
               <DropdownMenuCheckboxItem
                 className="gap-3"
                 checked={minimapShown}
-                onCheckedChange={() => toggleMinimap(onPhone)}
+                onCheckedChange={() => toggleMinimap(onPhone, !short)}
               >
                 <MapIcon className="size-4" />
                 {t(minimapShown ? "toolbarHideMinimap" : "toolbarShowMinimap")}
@@ -187,7 +235,7 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
                   <button
                     type="button"
                     className={cn(
-                      "bg-background/90 border-border hover:bg-accent touch:min-h-11 flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm backdrop-blur",
+                      "bg-background/90 border-border hover:bg-accent flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm backdrop-blur",
                       problemsRevealed ? "text-destructive" : "text-muted-foreground",
                     )}
                   >
@@ -250,15 +298,17 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
           </div>
         )}
       </div>
+      {startsHere && (
+        <p className="bg-card text-muted-foreground pointer-events-none absolute start-3 top-16 z-10 max-w-[calc(100%-1.5rem)] rounded-lg border px-3 py-2 text-xs">
+          {t("firstStepHint")}
+        </p>
+      )}
       {empty && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 p-4 text-center">
           {!readOnly && (
             <Popover open={startOpen} onOpenChange={setStartOpen}>
               <PopoverTrigger asChild>
-                <Button
-                  className="touch:min-h-11 pointer-events-auto shadow-sm"
-                  data-tour="workflow-add-step"
-                >
+                <Button className="pointer-events-auto shadow-sm">
                   <Plus className="h-4 w-4" />
                   {t("toolbarAddStep")}
                 </Button>
@@ -270,8 +320,7 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
         </div>
       )}
       {!readOnly && selected.length > 1 && (
-        // Above the zoom bar, which holds the bottom centre.
-        <div className="panel absolute bottom-16 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2">
+        <div className="panel absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2">
           <span className="text-sm">{t("panelMultiSelected", { count: selected.length })}</span>
           <Button
             size="sm"
@@ -285,6 +334,35 @@ export function CanvasToolbar({ catalog, problems, readOnly, empty, onAdd }: Can
         </div>
       )}
     </>
+  );
+}
+
+function ToolbarIcon({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string;
+  pressed?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Button
+      size="icon"
+      variant="outline"
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      onClick={onClick}
+      className={cn(
+        "size-8 rounded-lg border-transparent bg-transparent shadow-none",
+        pressed && "bg-accent",
+      )}
+    >
+      {children}
+    </Button>
   );
 }
 

@@ -159,6 +159,7 @@ from app.db.models.organization_assistant import OrganizationAssistant
 from app.db.models.channel_prompt import ChannelPrompt
 from app.db.models.external_agent import ExternalAgent
 from app.db.models.project import Project
+from app.db.models.project_flow import DeliverableVersion, FlowNode, ProjectFlow, ReviewDecision
 from app.db.models.project_filesystem import ProjectFilesystemBinding, ProjectFilesystemLease
 from app.db.models.suggestion import RoutineFindingRevision, Suggestion
 from app.db.models.watch import Watch
@@ -406,6 +407,10 @@ __all__ = [
     "BackgroundTaskKind",
     "BackgroundWorker",
     "Project",
+    "ProjectFlow",
+    "FlowNode",
+    "DeliverableVersion",
+    "ReviewDecision",
     "ProjectFilesystemBinding",
     "ProjectFilesystemLease",
     "ContextFile",

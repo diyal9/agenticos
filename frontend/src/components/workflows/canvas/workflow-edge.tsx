@@ -144,6 +144,7 @@ export function WorkflowEdge({
       <BaseEdge
         id={id}
         path={path}
+        interactionWidth={32}
         markerEnd={markerEnd}
         className={
           wire !== null ? RUN_WIRE[wire] : selected ? SELECTED_CLASS : VARIANT_CLASS[variant]
@@ -196,12 +197,13 @@ export function WorkflowEdge({
           <X x={-5} y={-5} width={10} height={10} className="stroke-foreground" />
         </g>
       )}
-      {selected && (
+      {(data?.editable || selected) && (
         <g
           role="button"
           tabIndex={0}
+          data-edge-insert
           aria-label={t("insertOnConnection")}
-          transform={`translate(${labelX - 28}, ${buttonY})`}
+          transform={`translate(${selected ? labelX - 28 : labelX}, ${buttonY})`}
           className="pointer-events-auto cursor-pointer"
           onClick={(event) => {
             event.stopPropagation();
@@ -215,6 +217,7 @@ export function WorkflowEdge({
           }}
         >
           <circle r={11} className="fill-background stroke-border" strokeWidth={1.5} />
+          <title>{t("insertOnConnection")}</title>
           <Plus x={-5} y={-5} width={10} height={10} className="stroke-foreground" />
         </g>
       )}

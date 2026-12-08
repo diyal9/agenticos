@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import WorkflowsPage from "./page";
+import WorkflowsPage from "./manage/page";
+import EmployeeHome from "./page";
 import { apiClient } from "@/lib/api-client";
 import type { WorkflowRead } from "@/lib/workflows/types";
 
@@ -84,6 +85,7 @@ const WORKFLOWS = [
 /** Serve `rows` from `/workflows` the way the paged route does — a `skip`/`limit` window. */
 function serve(rows: WorkflowRead[]) {
   vi.mocked(apiClient.get).mockImplementation((path: string, config?: unknown) => {
+    if (path === "/projects/flow/workflow-bindings") return Promise.resolve([]);
     if (path === "/workflows") {
       const params = (config as { params?: { skip?: string; limit?: string } } | undefined)?.params;
       const skip = Number(params?.skip ?? 0);
@@ -107,7 +109,35 @@ beforeEach(() => {
   serve(WORKFLOWS);
 });
 
+describe("employee workflow home", () => {
+  it("offers published chat and manual entries apart from the design catalog", async () => {
+    serve([...WORKFLOWS, { ...workflow("Feedback", "published"), live_trigger: "trigger.chat" }]);
+    render(<EmployeeHome />, { wrapper });
+    expect(await screen.findByRole("link", { name: "Start in chat" })).toHaveAttribute(
+      "href",
+      "/chat?new=workflow&workflow=Feedback-id",
+    );
+    expect(screen.getByRole("link", { name: "Start run" })).toHaveAttribute(
+      "href",
+      "/workflows/Live-id/runs?start=published",
+    );
+    expect(screen.getByRole("link", { name: "Catalog and design" })).toHaveAttribute(
+      "href",
+      "/workflows/manage",
+    );
+    expect(screen.queryByText("Draft")).toBeNull();
+  });
+});
 describe("the workflows list", () => {
+  it("offers a separate action only for manually runnable published workflows", async () => {
+    serve([...WORKFLOWS, { ...workflow("Chat only", "published"), live_trigger: "trigger.chat" }]);
+    render(<WorkflowsPage />, { wrapper });
+    const run = await screen.findByRole("link", { name: "Run the published version of Live" });
+    expect(run).toHaveAttribute("href", "/workflows/Live-id/runs?start=published");
+    expect(screen.getAllByRole("link", { name: /Run the published version/ })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Open Chat only" })).toBeInTheDocument();
+  });
+
   it("shows a load failure with retry instead of an empty catalog", async () => {
     vi.mocked(apiClient.get).mockRejectedValue(new Error("network unavailable"));
     render(<WorkflowsPage />, { wrapper });

@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { Button, Spinner } from "@/components/ui";
 import { ComposerEditor } from "@/components/chat/composer-editor";
 import { MarkdownContent } from "@/components/chat/markdown-content";
+import { getErrorMessage } from "@/lib/api-error";
+import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { useWorkflowRun, useWorkflowRuns } from "@/hooks";
 import { clientUuid } from "@/lib/ids";
 import { isRunTerminal } from "@/lib/workflows/types";
@@ -20,8 +22,15 @@ interface Turn {
 /** A turn's answer: what the run's output says, how it failed, or that it is still running. */
 function Answer({ runId }: { runId: string }) {
   const t = useTranslations("workflows");
-  const { run } = useWorkflowRun(runId);
-  if (run === null || !isRunTerminal(run.status)) {
+  const errors = useTranslations("errors");
+  const { run, error } = useWorkflowRun(runId);
+  if (!run && error)
+    return (
+      <p role="alert" className="text-destructive text-sm">
+        {getErrorMessage(error, errors)}
+      </p>
+    );
+  if (run === null) {
     return (
       <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
         <Spinner className="size-3.5" />
@@ -29,16 +38,29 @@ function Answer({ runId }: { runId: string }) {
       </span>
     );
   }
+  if (!isRunTerminal(run.status) || (run.status !== "succeeded" && !run.error)) {
+    return <WorkflowRunStatusBadge status={run.status} />;
+  }
   // The run's own failure, as the step recorded it - not a request that failed.
   const failed = run.error;
   if (failed !== null) {
-    return <span className="text-destructive text-sm">{failed.message}</span>;
+    return (
+      <div className="space-y-1">
+        <WorkflowRunStatusBadge status={run.status} />
+        <p className="text-destructive text-sm">{failed.message}</p>
+      </div>
+    );
   }
   const text = run.output?.["text"];
-  return typeof text === "string" && text !== "" ? (
-    <MarkdownContent content={text} />
-  ) : (
-    <span className="text-muted-foreground text-sm">{t("chatPanelNoAnswer")}</span>
+  return (
+    <div className="min-w-0 space-y-1">
+      <WorkflowRunStatusBadge status={run.status} />
+      {typeof text === "string" && text !== "" ? (
+        <MarkdownContent content={text} />
+      ) : (
+        <span className="text-muted-foreground text-sm">{t("chatPanelNoAnswer")}</span>
+      )}
+    </div>
   );
 }
 
@@ -141,7 +163,7 @@ export function ChatPanel({
         </div>
         <div className="flex justify-end">
           <Button
-            size="icon"
+            size="sm"
             aria-label={t("chatPanelSend")}
             disabled={prompt.trim() === "" || blocked !== null || start.isPending}
             onClick={send}
@@ -151,6 +173,7 @@ export function ChatPanel({
             ) : (
               <SendHorizontal className="size-4" />
             )}
+            {t("chatPanelSend")}
           </Button>
         </div>
       </div>

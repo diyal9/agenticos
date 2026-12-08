@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useAuthStore, useChatStore, useConversationStore, useOrgStore } from "@/stores";
+import { ChatScope, useAuthStore, useChatStore, useConversationStore, useOrgStore } from "@/stores";
 
 import { useWorkflowChat } from "./use-workflow-chat";
 
@@ -42,6 +42,7 @@ function answer() {
 }
 
 beforeEach(() => {
+  window.history.replaceState({}, "", "/chat");
   FakeSocket.opened = [];
   vi.stubGlobal("WebSocket", FakeSocket);
   useAuthStore.setState({ accessToken: "t-1" });
@@ -62,7 +63,8 @@ describe("useWorkflowChat", () => {
 
     await act(() => result.current.send(WORKFLOW, "Score today's leads"));
 
-    expect(createConversation).toHaveBeenCalledWith("Score today's leads");
+    expect(createConversation).toHaveBeenCalledWith("Score today's leads", { projectId: null });
+    expect(new URL(window.location.href).searchParams.get("id")).toBe("c-1");
     expect(onConversationCreated).toHaveBeenCalled();
     expect(useConversationStore.getState().currentConversationId).toBe("c-1");
     const [socket] = FakeSocket.opened;
@@ -97,6 +99,37 @@ describe("useWorkflowChat", () => {
     expect(message?.parts?.[1]).toMatchObject({ type: "text", content: "Three are hot." });
     expect(message?.isStreaming).toBe(false);
     expect(socket?.closed).toBe(true);
+  });
+
+  it("keeps a first workflow turn in the project the discussion started in", async () => {
+    useConversationStore.getState().setPendingProjectId("project-1");
+    const createConversation = vi.fn().mockResolvedValue({ id: "project-chat" });
+    const { result } = renderHook(() => useWorkflowChat({ createConversation }));
+    await act(() =>
+      result.current.send({ ...WORKFLOW, milestone: "production" }, "Check this build"),
+    );
+    act(() => FakeSocket.opened[0]?.onopen?.());
+    expect(FakeSocket.opened[0]?.sent[0]).toMatchObject({
+      workflow_id: WORKFLOW.id,
+      conversation_id: "project-chat",
+      milestone: "production",
+    });
+    expect(createConversation).toHaveBeenCalledWith("Check this build", { projectId: "project-1" });
+    expect(new URL(window.location.href).searchParams.get("id")).toBe("project-chat");
+  });
+
+  it("keeps a scoped run out of the main chat's address and transcript", async () => {
+    useConversationStore.getState().setCurrentConversationId("main-chat");
+    window.history.replaceState({}, "", "/chat?id=main-chat");
+    const createConversation = vi.fn().mockResolvedValue({ id: "scoped-chat" });
+    const { result } = renderHook(() => useWorkflowChat({ createConversation }), {
+      wrapper: ({ children }) => <ChatScope agentId={null}>{children}</ChatScope>,
+    });
+    await act(() => result.current.send(WORKFLOW, "Review"));
+    expect(createConversation).toHaveBeenCalledOnce();
+    expect(useConversationStore.getState().currentConversationId).toBe("main-chat");
+    expect(useChatStore.getState().messages).toHaveLength(0);
+    expect(window.location.search).toBe("?id=main-chat");
   });
 
   it("writes into the conversation already open, and says why a run was refused", async () => {

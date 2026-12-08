@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatContainer } from "./chat-container";
+import { ChatLayout } from "./chat-layout";
 import {
   useAgentSelectionStore,
   useAuthStore,
@@ -101,12 +102,18 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-function mount() {
+function mount(main = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="en" messages={{}}>
-        <ChatContainer />
+        {main ? (
+          <ChatLayout>
+            <ChatContainer />
+          </ChatLayout>
+        ) : (
+          <ChatContainer />
+        )}
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
@@ -120,6 +127,26 @@ async function sendMessage() {
 }
 
 describe("the chat with a workflow picked to answer", () => {
+  it("makes selecting a single workflow run a separate action in the web composer", async () => {
+    useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: null });
+    mount(true);
+    await userEvent.click(await screen.findByRole("button", { name: "Use a workflow once" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Lead triage" }));
+    expect(
+      await screen.findByText(
+        "This message starts one published run. Its status and result appear here, then you can continue the discussion.",
+      ),
+    ).toBeVisible();
+    await sendMessage();
+    await waitFor(() => expect(FakeSocket.opened).toHaveLength(1));
+    expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
+    expect(
+      screen.queryByText(
+        "This message starts one published run. Its status and result appear here, then you can continue the discussion.",
+      ),
+    ).toBeNull();
+  });
+
   it("sends the message to the workflow's socket, in a conversation it opens", async () => {
     useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: "wf-1" });
     mount();
@@ -133,6 +160,19 @@ describe("the chat with a workflow picked to answer", () => {
     // The agent's socket may attach to the new conversation, but is never asked to answer.
     expect(agentSend).not.toHaveBeenCalledWith(expect.objectContaining({ type: "message" }));
     expect(await screen.findByText("Lead triage", { selector: "p" })).toBeTruthy();
+  });
+
+  it("returns to chat from the composer without starting a workflow", async () => {
+    useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: "wf-1" });
+    mount(true);
+    await userEvent.click(await screen.findByRole("button", { name: "Switch back to chat" }));
+    expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
+    expect(
+      screen.queryByText(
+        "This message starts one published run. Its status and result appear here, then you can continue the discussion.",
+      ),
+    ).toBeNull();
+    expect(FakeSocket.opened).toHaveLength(0);
   });
 
   it("leaves the message with the agent when no workflow is picked", async () => {

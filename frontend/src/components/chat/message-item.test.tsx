@@ -703,6 +703,31 @@ describe("an app the turn published", () => {
 
     expect(screen.getByRole("link", { name: /Revenue dashboard/ })).toBeVisible();
   });
+
+  it("keeps the verified publication visible and folds the original reply and call", () => {
+    item({ ...publishing, content: "I published the dashboard." });
+
+    expect(screen.getByRole("link", { name: /Revenue dashboard/ })).toBeVisible();
+    expect(screen.queryByText("I published the dashboard.")).not.toBeInTheDocument();
+    const details = screen.getByRole("button", { name: /Worked/ });
+    expect(details).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(details);
+    expect(screen.getByText("I published the dashboard.")).toBeVisible();
+    expect(screen.getByTestId("tool-tc-1")).toBeVisible();
+  });
+
+  it("folds a copied tool note without turning it into a publication receipt", () => {
+    item({
+      content:
+        "The dashboard was published.\n\n[Recorded tool calls: publish_artifact (completed). Arguments and results are not included in this history.]",
+    });
+
+    expect(screen.getByText("The dashboard was published.")).toBeVisible();
+    expect(screen.getByText("Recorded tool history").closest("details")).not.toHaveAttribute(
+      "open",
+    );
+    expect(screen.queryByRole("link", { name: /dashboard/i })).not.toBeInTheDocument();
+  });
 });
 
 describe("citations", () => {

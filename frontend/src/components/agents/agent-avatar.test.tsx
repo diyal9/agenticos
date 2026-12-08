@@ -38,6 +38,13 @@ describe("AgentAvatar", () => {
     expect(face(container)).not.toBeNull();
   });
 
+  it("uses the QA role mark instead of the generated face", () => {
+    const { container, getByText } = render(<AgentAvatar agentId="qa" slug="game-qa" />);
+
+    expect(getByText("QA")).toHaveAttribute("aria-hidden", "true");
+    expect(face(container)).toBeNull();
+  });
+
   it("draws two agents two different faces", () => {
     const { container: a } = render(<AgentAvatar agentId="a1" slug="support" />);
     const { container: b } = render(<AgentAvatar agentId="a2" slug="refunds" />);

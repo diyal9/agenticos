@@ -329,6 +329,7 @@ class WorkflowExecutionService:
         source_artifact_id: UUID | None = None,
         source_version_number: int | None = None,
         impersonated: bool = False,
+        from_project_milestone: bool = False,
         project_id: UUID | None = None,
         app_task_id: UUID | None = None,
         staged_files: Sequence[StagedFile] = (),
@@ -429,6 +430,8 @@ class WorkflowExecutionService:
         candidates = entry_nodes(graph)
         if mode is WorkflowRunMode.REAL:
             allowed = _DOOR_TRIGGERS[triggered_by]
+            if from_project_milestone:
+                allowed = _DOOR_TRIGGERS[WorkflowRunTrigger.API] | {WORKFLOW_CALL}
             candidates = [
                 node
                 for node in candidates
@@ -1359,6 +1362,14 @@ class WorkflowExecutionService:
             if decision is not None:
                 read.approval = WorkflowStepDecision(
                     status=WorkflowApprovalStatus(decision.status),
+                    pending_assignees=sorted(
+                        [
+                            *(decision.pending_user_names or []),
+                            *(decision.pending_group_names or []),
+                        ]
+                    )
+                    if ctx.has(Perm.MEMBERS_VIEW)
+                    else [],
                     decided_at=decision.decided_at,
                     # Who decided names a member: a caller who may not list the
                     # members - a key scoped to workflows - reads the decision alone.

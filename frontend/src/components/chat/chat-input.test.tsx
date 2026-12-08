@@ -62,6 +62,35 @@ beforeEach(() => {
   vi.mocked(toast.info).mockClear();
 });
 
+it.each([true, false])(
+  "shows a single visible workflow submit action (main chat %s)",
+  async (main) => {
+    const onSend = vi.fn();
+    render(
+      <MainChatContext.Provider value={main}>
+        <ChatInput
+          onSend={onSend}
+          workflowName="Playtest feedback"
+          idleSlot={<button>Call</button>}
+        />
+      </MainChatContext.Provider>,
+    );
+    const run = screen.getByRole("button", { name: "Run once" });
+    expect(run).toHaveTextContent("Run once");
+    expect(run).toBeDisabled();
+    const editor = screen.getByRole("textbox");
+    await userEvent.type(editor, "Compare playtest notes");
+    expect(run).toBeEnabled();
+    await userEvent.click(run);
+    expect(onSend).toHaveBeenCalledExactlyOnceWith(
+      "Compare playtest notes",
+      undefined,
+      undefined,
+      undefined,
+    );
+  },
+);
+
 describe("ChatInput replying", () => {
   it("says what the next turn answers, and lets it be taken back", async () => {
     act(() =>

@@ -1,0 +1,193 @@
+{
+  "format": "agenticos.workflow",
+  "format_version": 1,
+  "name": "试玩反馈整理",
+  "description": "粘贴试玩笔记，每位试玩者一行。",
+  "tags": [
+    "游戏研发",
+    "试玩反馈"
+  ],
+  "graph": {
+    "entry_node_id": "89e6ac64-b165-43fe-a386-e03289b6f5f8",
+    "nodes": [
+      {
+        "id": "89e6ac64-b165-43fe-a386-e03289b6f5f8",
+        "definition_id": "trigger.chat",
+        "definition_version": 1,
+        "label": "接收试玩笔记",
+        "layout": {
+          "x": 0,
+          "y": 0
+        },
+        "config": {}
+      },
+      {
+        "id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+        "definition_id": "ai.prompt",
+        "definition_version": 1,
+        "label": "按现象归并试玩记录",
+        "layout": {
+          "x": 280,
+          "y": 0
+        },
+        "config": {
+          "temperature": 0,
+          "instructions": "根据试玩记录生成分组计划。按非空行从 1 开始计数。版本、平台等总体信息标为 context。将同一入口和现象的异常合入一个 issue 组，保留对应的所有来源行号；一行只分配一次。区分报告者提出的 suggestion 和仅表达感受的 positive。未知情况用 unclear。只有一段时保留整段，根据主要意图选择类别。每组 next_action 写一个简短的复测动作或需要补问的问题；环境或功能是否存在不明时用问句。对玩家建议优先问玩家看到了什么，避免把体验写成缺陷。对 context 写空字符串。系统将直接引用原始行，无需改写事实。",
+          "structured_output_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "context",
+                        "issue",
+                        "suggestion",
+                        "positive",
+                        "unclear"
+                      ]
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "next_action": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "lines",
+                    "next_action"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "groups"
+            ]
+          }
+        }
+      },
+      {
+        "id": "17e60580-35ea-42a8-9969-d324840eb876",
+        "definition_id": "code.python.simple",
+        "definition_version": 1,
+        "label": "核对来源并生成清单",
+        "layout": {
+          "x": 560,
+          "y": 0
+        },
+        "config": {
+          "code": "lines = [line.strip() for line in args['notes'].splitlines() if line.strip()]\nlabels = {'context': '版本与范围', 'issue': '实测问题', 'suggestion': '玩家建议', 'positive': '正向反馈', 'unclear': '待核对记录'}\nseen = set()\nobservations = []\nactions = []\nfor group in args['plan']['groups']:\n    quotes = []\n    for number in sorted(group['lines']):\n        if 1 <= number <= len(lines) and number not in seen:\n            seen.add(number)\n            quotes.append('> ' + lines[number - 1])\n    if quotes:\n        label = labels[group['category']]\n        observations.append('**' + label + '**\\n\\n' + '\\n> \\n'.join(quotes))\n        action = group['next_action'].strip()\n        if group['category'] != 'context' and action and action not in actions:\n            actions.append(action)\nremaining = ['> ' + line for number, line in enumerate(lines, 1) if number not in seen]\nif remaining:\n    observations.append('**待核对记录**\\n\\n' + '\\n> \\n'.join(remaining))\nif not actions:\n    actions.append('请补充测试环境、实际操作和看到的结果。')\n'## 试玩观察\\n\\n' + '\\n\\n'.join(observations) + '\\n\\n## 待复测问题与待补信息\\n\\n' + '\\n'.join(['- ' + action for action in actions])"
+        }
+      },
+      {
+        "id": "895c3551-02df-4f21-b1a1-8b55f15e6550",
+        "definition_id": "core.output",
+        "definition_version": 1,
+        "label": "回传试玩反馈清单",
+        "layout": {
+          "x": 840,
+          "y": 0
+        },
+        "config": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "71f87f3d-3f7c-4a4b-b970-fa29152d323c",
+        "source_node_id": "89e6ac64-b165-43fe-a386-e03289b6f5f8",
+        "source_port": "out",
+        "target_node_id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+        "target_port": "in"
+      },
+      {
+        "id": "2ab73cf9-813a-4e13-96cd-d5bb7c513085",
+        "source_node_id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+        "source_port": "out",
+        "target_node_id": "17e60580-35ea-42a8-9969-d324840eb876",
+        "target_port": "in"
+      },
+      {
+        "id": "dfef3d4e-4309-4632-837d-2017dc920b54",
+        "source_node_id": "17e60580-35ea-42a8-9969-d324840eb876",
+        "source_port": "out",
+        "target_node_id": "895c3551-02df-4f21-b1a1-8b55f15e6550",
+        "target_port": "in"
+      }
+    ],
+    "bindings": [
+      {
+        "target_node_id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+        "target_field": "prompt",
+        "source": {
+          "kind": "node_output",
+          "node_id": "89e6ac64-b165-43fe-a386-e03289b6f5f8",
+          "port": "out",
+          "field_path": [
+            "prompt"
+          ]
+        }
+      },
+      {
+        "target_node_id": "17e60580-35ea-42a8-9969-d324840eb876",
+        "target_field": "args/notes",
+        "source": {
+          "kind": "node_output",
+          "node_id": "89e6ac64-b165-43fe-a386-e03289b6f5f8",
+          "port": "out",
+          "field_path": [
+            "prompt"
+          ]
+        }
+      },
+      {
+        "target_node_id": "17e60580-35ea-42a8-9969-d324840eb876",
+        "target_field": "args/plan",
+        "source": {
+          "kind": "node_output",
+          "node_id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+          "port": "out",
+          "field_path": [
+            "structured"
+          ]
+        }
+      },
+      {
+        "target_node_id": "895c3551-02df-4f21-b1a1-8b55f15e6550",
+        "target_field": "text",
+        "source": {
+          "kind": "template",
+          "parts": [
+            {
+              "kind": "node_output",
+              "node_id": "17e60580-35ea-42a8-9969-d324840eb876",
+              "port": "out",
+              "field_path": [
+                "result"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "unresolved": [
+    {
+      "node_id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+      "step": "按现象归并试玩记录",
+      "field": "model_profile_id",
+      "kind": "model_profile"
+    }
+  ]
+}

@@ -139,7 +139,7 @@ export function WorkflowCreateDialog({
       <DialogContent data-workflow-fields className={cn(DIALOG_COLUMN, DIALOG_FORM)}>
         <DialogHeader>
           <DialogTitle>{t("createDialogTitle")}</DialogTitle>
-          <DialogDescription>{agent("startsAsDraftNothing")}</DialogDescription>
+          <DialogDescription>{t("createWorkflowHint")}</DialogDescription>
         </DialogHeader>
         <form
           className="flex min-h-0 flex-1 flex-col gap-6"

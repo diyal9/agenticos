@@ -1,5 +1,5 @@
 ---
-source_sha: "d6bc842d043b"
+source_sha: "9207e31b5690"
 ---
 
 # Workflows { #workflows }
@@ -93,7 +93,7 @@ un enlace compartido muestran la misma lista.
 
 El selector muestra servidores del catálogo MCP antes de conectarlos; la entrada genérica Call an MCP tool está oculta, y los que nadie ha conectado esperan bajo **apps para conectar** al final de su sección. Conecta un servicio y elige una de sus herramientas descubiertas. Se mantiene la lista de herramientas permitidas.
 
-Los pasos de colores y el minimapa están activos por defecto. En el teléfono, el lienzo se abre con todo el flujo a la vista y el minimapa oculto; **Canvas options** lo vuelve a mostrar.
+Al abrir por primera vez un flujo de hasta seis pasos, el lienzo muestra todo el flujo y oculta el minimapa de forma predeterminada. En el teléfono se aplica a flujos de cualquier tamaño. Las opciones del lienzo permiten mostrar el minimapa. La pestaña recuerda el desplazamiento y el zoom del borrador. El botón de ajuste recupera la vista completa.
 
 Los pasos de modelos muestran instrucciones, temperatura y esfuerzo; los ajustes vacíos conservan los valores del proveedor. Los pasos de **Decisions**, que responde el modelo de decisión Jev, muestran modelo, pregunta y umbral de confianza. Send an email usa el remitente de la plataforma o conecta Gmail u Outlook y, tras confirmar, cambia a la herramienta MCP real del buzón. El cambio elimina asignaciones incompatibles y se puede deshacer.
 
@@ -244,11 +244,10 @@ markdown, escrita con doble clic o con su lápiz, movida arrastrando y redimensi
 desde sus esquinas; seleccionada, su botón de paleta despliega muestras de color para
 teñirla - gris, amarillo, verde, azul, morado o rojo - para que un aviso se distinga de una tarea. Una nota se guarda en el grafo, así que las versiones, las
 restauraciones y las copias del workflow la conservan, pero nada la ejecuta ni la
-comprueba. Seleccionar una conexión ofrece un **+** que pone el siguiente paso elegido
-en su mitad, conectado por ambos lados donde los puertos encajan. **Tidy up** en la
-barra inferior alinea los pasos visibles de izquierda a derecha como una sola
-edición que se puede deshacer. **Canvas options**, junto a **Add step**, muestra un minimapa, cambia los pasos entre color y Simple (véase [Cómo se dibuja un paso](#how-a-step-is-drawn)) y
-enumera todos los atajos, como **?**; **Tab** abre el selector de pasos.
+comprueba. Pasa el puntero sobre una conexión o dale el foco para ver **+**. El selector indica los dos extremos y ofrece pasos con puertos compatibles. Deshacer una vez restaura la conexión original. **Tidy up** en la
+barra de herramientas alinea los pasos visibles de izquierda a derecha como una sola
+edición que se puede deshacer, el botón del mapa muestra un minimapa, el botón de paleta cambia los pasos entre color y Simple (véase [Cómo se dibuja un paso](#how-a-step-is-drawn)), y el botón del
+teclado - o **?** - enumera todos los atajos; **Tab** abre el selector de pasos.
 Ninguno actúa mientras escribes en un campo.
 
 ### Cómo se dibuja un paso { #how-a-step-is-drawn }
@@ -335,7 +334,7 @@ Qué hace cada nodo, con qué se configura y qué significan sus fallos está en
 sus ajustes en el idioma de quien lee; la referencia, la API y un workflow exportado conservan
 los nombres en inglés.
 
-Un clic selecciona un paso y un doble clic lo abre sobre el lienzo. En una versión publicada o **View only** basta un clic. La cabecera muestra el nombre y un resumen desplegable de la configuración pendiente. Ábrelo para ver qué falta; elegir un campo lleva a su entrada. Después de intentar probar o publicar, los detalles de validación se abren automáticamente.
+Haz clic en un paso para editarlo en el panel derecho. Selecciona otro paso para cambiar de panel. Un doble clic o el botón de ampliar abre el editor completo con sus parámetros, entradas y salidas. En una versión publicada o **View only** basta un clic. La cabecera muestra el nombre y un resumen desplegable de la configuración pendiente. Ábrelo para ver qué falta; elegir un campo lleva a su entrada. Después de intentar probar o publicar, los detalles de validación se abren automáticamente.
 
 **Connect account** en un paso o en el selector de apps abre la configuración de cuentas existente sobre el workflow. Conecta una cuenta de organización, termina la configuración y selecciónala en el paso. El selector de secretos ofrece **Add API key** o **New secret**, selecciona automáticamente el secreto guardado y conserva solo su id en el draft. Un trigger sin credenciales de app OAuth ofrece **Add credentials** en el mismo lugar; el mismo formulario del almacén las guarda para la organización.
 
@@ -1058,7 +1057,9 @@ editarlo, por rol o por un grant sobre él. Las reglas no forman parte de la API
 
 Un workflow puede tener varios **triggers** independientes, como Manual, Webhook y Schedule. Añadir uno conserva los inicios y conexiones existentes. Cada run elige un inicio y ejecuta solo su rama alcanzable; no espera a otro trigger. Un paso compartido solo puede leer datos disponibles desde todos los inicios que llegan a él. Normaliza las entradas distintas por separado antes de compartir pasos.
 
-Publicar activa todas las entradas desatendidas configuradas con los permisos del miembro que publica. Se admite como máximo un trigger de cada tipo desatendido por workflow. Volver a publicar conserva las direcciones y credenciales de los nodos retenidos y elimina los registros retirados. **Trigger**, en **More**, muestra todos los inicios publicados y sus controles. **Active** en la cabecera pausa o reanuda todos los registros. **Test draft** permite elegir el inicio; la API acepta `entry_node_id`, pero las peticiones reales solo pueden seleccionar Manual/API, nunca una entrada desatendida.
+Publicar activa todas las entradas desatendidas configuradas con los permisos del miembro que publica. Se admite como máximo un trigger de cada tipo desatendido por workflow. Volver a publicar conserva las direcciones y credenciales de los nodos retenidos y elimina los registros retirados. **Start methods and links** en la cabecera del editor muestra todos los inicios publicados y sus controles. **Active** en la cabecera pausa o reanuda todos los registros. **Test draft** permite elegir el inicio; la API acepta `entry_node_id`, pero las peticiones reales solo pueden seleccionar Manual/API, nunca una entrada desatendida.
+
+Los miembros con permiso de ejecución pueden usar allí **Run published version** para un workflow de inicio manual. El enlace de la tabla corresponde a la versión publicada. Una tabla cambiada en el borrador se aplica al publicar.
 
 Una versión que empieza por **Manual** o **API request**, o sin ningún trigger, la inicia quien
 pueda ejecutarla, como sí mismo: **Start a run** en Runs, la
@@ -1067,7 +1068,7 @@ audita como uno iniciado aquí. Esas vías no inician ningún otro trigger, y ca
 trigger tiene la suya. Un run de prueba del draft acepta cualquier trigger, y **Start
 a run** lo abre con una entrada con la forma de ese trigger.
 
-**Manual** es el trigger que una persona inicia con **Test draft**; **API request** es el que llama un sistema, y **Trigger** muestra su endpoint y una petición de ejemplo. Dale a cualquiera de los dos **campos de entrada** y un run pide lo que necesita: **Test draft** y **Start a run** muestran un formulario con una casilla por campo en lugar
+**Manual** es el trigger que una persona inicia con **Test draft**; **API request** es el que llama un sistema, y **Start methods and links** muestra su endpoint y una petición de ejemplo. Dale a cualquiera de los dos **campos de entrada** y un run pide lo que necesita: **Test draft** y **Start a run** muestran un formulario con una casilla por campo en lugar
 del JSON, con el tipo del campo, y una llamada a la API cuya entrada no encaja se
 rechaza con los campos que están mal. Consulta
 [core.input](reference/workflow-nodes.md#core-input).
@@ -1207,7 +1208,7 @@ El paso Form muestra los enlaces de prueba y publicado junto a la configuración
 
 Un trigger **Form** da al workflow una página pública: un título, una descripción y
 un campo por cada campo que declara, tipado como los de **Manual**, con sus propias
-palabras en el botón y tras el envío. Publicar crea la página, y **Trigger** muestra
+palabras en el botón y tras el envío. Publicar crea la página, y **Start methods and links** muestra
 su enlace para copiarlo o abrirlo. Cualquiera con el enlace la rellena sin iniciar
 sesión, y cada respuesta que encaja con los campos inicia una ejecución como el
 miembro que publicó el formulario. Los pasos siguientes leen las respuestas como

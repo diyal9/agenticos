@@ -208,6 +208,7 @@ describe("a run's page", () => {
 
   it("links to the Logs page filtered to this run, showing test lines for a test run", async () => {
     await renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "More options" }));
     expect(screen.getByRole("link", { name: "See in Logs" })).toHaveAttribute(
       "href",
       `/workflows/w1/logs?run=${RUN_ID}&test=1`,
@@ -217,6 +218,7 @@ describe("a run's page", () => {
   it("leaves test lines out of the link for a real run", async () => {
     state.mode = "real";
     await renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "More options" }));
     expect(screen.getByRole("link", { name: "See in Logs" })).toHaveAttribute(
       "href",
       `/workflows/w1/logs?run=${RUN_ID}`,

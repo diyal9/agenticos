@@ -4,9 +4,15 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { InboxPage } from "./inbox-page";
+import { EmployeeWorkbench } from "@/components/dashboard/employee-workbench";
+import { ProjectSignoffs } from "./project-signoffs";
 import type { ToolApproval } from "@/types/runs";
 import type { Suggestion } from "@/lib/suggestions-api";
 import type { WaitingChatQuestion } from "@/lib/chat-questions-api";
+import type { useProjectSignoffs } from "@/hooks/use-project-flow";
+import { pendingSignoffs } from "@/lib/project-flow-items";
+import { trackingProject } from "@/test-utils/project-tracking";
+import { Perm } from "@/types/permissions";
 
 /**
  * The inbox (#2301): what waits, narrowed by where it came from, and what was
@@ -23,11 +29,148 @@ const state = vi.hoisted(() => ({
   shown: [] as Suggestion[],
   filter: null as string | null,
   push: vi.fn(),
+  canViewProjects: false,
+}));
+vi.mock("@/hooks/use-permissions", () => ({
+  usePermissions: () => ({
+    can: (permission: string) => permission === Perm.projectsView && state.canViewProjects,
+  }),
 }));
 const toastSuccess = vi.hoisted(() => vi.fn());
 const toastError = vi.hoisted(() => vi.fn());
 const decideTool = vi.hoisted(() => vi.fn());
 const decideStep = vi.hoisted(() => vi.fn());
+
+const signoffs = vi.hoisted(() => ({
+  items: [] as ReturnType<typeof useProjectSignoffs>["items"],
+}));
+vi.mock("@/hooks/use-projects", () => ({
+  useProjects: () => ({ projects: [], isLoading: false }),
+}));
+vi.mock("@/hooks/use-project-flow", () => ({
+  useRecentProjectFlows: () => [],
+  useProjectSignoffs: (enabled: boolean) => ({
+    items: enabled ? signoffs.items : [],
+    isLoading: false,
+    error: null,
+  }),
+}));
+
+it("links an assigned project sign-off to the exact playable version", () => {
+  const playable = {
+    id: "playable-older",
+    kind: "playable",
+    version: "V3",
+    summary: null,
+    legacy_whole_node: false,
+    source_message_id: null,
+    reference_url: null,
+    external_task_id: null,
+    input_versions: {},
+    created_at: "2026-12-06T09:00:00Z",
+    decisions: [],
+  };
+  signoffs.items = [
+    {
+      project: { ...trackingProject, id: "game-a", name: "Ball Duel" },
+      node: {
+        id: "n1",
+        key: "prototype",
+        revision: 1,
+        required_inputs: [],
+        conversation_id: null,
+        required_outputs: ["playable"],
+        deliverables: [playable],
+      },
+      item: playable,
+    },
+  ];
+  const { unmount } = render(<InboxPage />);
+  expect(screen.queryByRole("link", { name: /Ball Duel/ })).toBeNull();
+  unmount();
+  state.canViewProjects = true;
+  render(<InboxPage />);
+  expect(screen.getByRole("link", { name: /Ball Duel · V3/ })).toHaveAttribute(
+    "href",
+    "/projects/game-a?tab=production&node=prototype&version=playable-older",
+  );
+});
+
+it("uses the same action and signed run on the device owner's home and inbox", () => {
+  state.canViewProjects = true;
+  signoffs.items = [
+    {
+      project: trackingProject,
+      node: {
+        id: "device",
+        key: "device",
+        required_outputs: ["device_report"],
+        required_inputs: ["production"],
+        deliverables: [],
+        conversation_id: null,
+        revision: 1,
+      },
+      item: {
+        id: "run-24",
+        kind: "build",
+        version: "Web-123456789abc-00000024",
+        created_at: "2026-12-07",
+        legacy_whole_node: false,
+      },
+    },
+  ];
+  const home = render(<EmployeeWorkbench />);
+  expect(
+    screen.getByRole("link", { name: /Take over device testing.*Launch.*Web-00000024/ }),
+  ).toHaveAttribute("href", "/projects/launch?tab=production&node=device&build=run-24");
+  expect(screen.getByText(/Signed Web build · Web-00000024/)).toBeVisible();
+  home.unmount();
+  render(
+    <ProjectSignoffs
+      queue={{ items: signoffs.items, error: false, isLoading: false, refetch: vi.fn() }}
+    />,
+  );
+  expect(
+    screen.getByRole("link", { name: /Take over device testing.*Launch.*Web-00000024/ }),
+  ).toHaveAttribute("href", "/projects/launch?tab=production&node=device&build=run-24");
+});
+
+it("opens the pending Workbench build directly rather than a generic milestone", () => {
+  const project = {
+    ...trackingProject,
+    id: "project-a",
+    name: "Ball Duel",
+    owner_user_id: "owner",
+  };
+  const node = {
+    id: "production",
+    key: "production",
+    revision: 1,
+    required_inputs: [],
+    conversation_id: null,
+    required_outputs: ["handoff", "work_order", "build"],
+    deliverables: [],
+    pending_build: {
+      execution_id: "agenticos-release-2",
+      version: "Web-abcd-1234",
+      build_sha256: "a".repeat(64),
+      created_at: "2026-12-07T01:00:00Z",
+    },
+  };
+  expect(pendingSignoffs([node], "another-user", "owner")).toEqual([]);
+  state.canViewProjects = true;
+  signoffs.items = pendingSignoffs([node], "owner", "owner").map((entry) => ({
+    ...entry,
+    project,
+  }));
+  render(<InboxPage />);
+  expect(
+    screen.getByRole("link", { name: /Ball Duel · Sign off on Web build.*Web-abcd-1234/ }),
+  ).toHaveAttribute(
+    "href",
+    "/projects/project-a?tab=production&node=production&build=agenticos-release-2",
+  );
+});
 
 vi.mock("@/hooks/use-suggestions", () => ({
   useSuggestions: () => ({
@@ -113,7 +256,10 @@ vi.mock("./suggestion-rows", () => ({
     return <div data-testid="rows" />;
   },
 }));
-vi.mock("@/hooks", () => ({ useMcpCatalog: () => ({ servers: [] }) }));
+vi.mock("@/hooks", () => ({
+  useMcpCatalog: () => ({ servers: [] }),
+  usePermissions: () => ({ can: () => state.canViewProjects }),
+}));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(state.filter ? { filter: state.filter } : {}),
   useRouter: () => ({ push: state.push }),
@@ -143,6 +289,8 @@ function item(id: string, overrides: Partial<Suggestion> = {}): Suggestion {
 }
 
 beforeEach(() => {
+  signoffs.items = [];
+  state.canViewProjects = false;
   pending.tools = [];
   pending.steps = [];
   pending.count = 0;

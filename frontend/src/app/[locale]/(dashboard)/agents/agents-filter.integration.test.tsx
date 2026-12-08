@@ -171,24 +171,20 @@ describe("the agents gallery filter", () => {
     expect(screen.queryByText("Live")).not.toBeInTheDocument();
   });
 
-  it("shows every status on 'All'", async () => {
+  it("shows published agents and drafts by default, and includes archived agents on All", async () => {
     render(<AgentsPage />, { wrapper });
 
-    expect(await screen.findByText("Live")).toBeInTheDocument();
-    expect(screen.getByText("Draft")).toBeInTheDocument();
-    expect(screen.getByText("Old")).toBeInTheDocument();
-  });
+    expect(await screen.findByText("Live")).toBeVisible();
+    expect(screen.getByText("Draft")).toBeVisible();
+    expect(screen.queryByText("Old")).not.toBeInTheDocument();
+    expect(vi.mocked(apiClient.get)).toHaveBeenCalledWith("/agents", undefined);
 
-  it("asks the API for archived agents on 'All', or they could never be shown", async () => {
-    // The filtering is client-side, so a request that omitted them would produce
-    // a gallery that quietly cannot show an archived agent under any filter.
-    render(<AgentsPage />, { wrapper });
-
-    await waitFor(() =>
-      expect(vi.mocked(apiClient.get)).toHaveBeenCalledWith("/agents", {
-        params: { include_archived: "true" },
-      }),
-    );
+    await userEvent.click(statusFilter());
+    await userEvent.click(screen.getByRole("option", { name: en.admin.all }));
+    expect(await screen.findByText("Old")).toBeVisible();
+    expect(vi.mocked(apiClient.get)).toHaveBeenCalledWith("/agents", {
+      params: { include_archived: "true" },
+    });
   });
 
   it("narrows to one status when one is chosen", async () => {
@@ -403,9 +399,10 @@ it("localizes every status filter option for Ukrainian readers", async () => {
   );
   await screen.findByText("Live");
   const filter = screen.getByRole("combobox", { name: uk.pages.agents.filterByStatus });
-  expect(filter).toHaveTextContent("Усі");
+  expect(filter).toHaveTextContent(uk.admin.active);
   await userEvent.click(filter);
   for (const label of [
+    uk.admin.active,
     uk.admin.all,
     uk.agents.statusPublished,
     uk.agents.statusDraft,

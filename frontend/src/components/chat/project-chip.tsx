@@ -30,7 +30,9 @@ export function ProjectChip({
   conversationId,
   pickerOpen,
   onPickerOpenChange,
+  showScope = false,
 }: {
+  showScope?: boolean;
   conversationId: string | null;
   pickerOpen: boolean;
   onPickerOpenChange: (open: boolean) => void;
@@ -71,13 +73,27 @@ export function ProjectChip({
 
   return (
     <>
+      {showScope && projectId === null && (conversationId === null || started === null) && (
+        <span data-chat-scope-label className="text-muted-foreground text-xs">
+          {t("standaloneDiscussion")}
+        </span>
+      )}
+      {showScope && projectId !== null && project && (
+        <span className="text-muted-foreground me-2 shrink-0 text-xs">
+          {t("projectDiscussion")}
+        </span>
+      )}
       {projectId !== null && project && (
         // The agent picker's own chip beside it - its fill, its radius, a 24px
         // mark where the avatar sits - so the two read as one row of choices.
         <span className="bg-foreground/[0.06] text-foreground inline-flex max-w-48 min-w-0 items-center gap-1.5 rounded-lg py-1 pr-1.5 pl-1">
           <ProjectAvatar name={project.name} size="sm" />
           <Link
-            href={ROUTES.PROJECT_DETAIL(project.id)}
+            href={
+              showScope
+                ? `${ROUTES.PROJECT_DETAIL(project.id)}?tab=chats`
+                : ROUTES.PROJECT_DETAIL(project.id)
+            }
             className="truncate text-sm font-medium hover:underline"
           >
             {project.name}

@@ -1023,7 +1023,7 @@ export const FLOWS: Record<FlowId, CreationFlow> = {
     steps: [
       {
         id: "flow-workflow-create",
-        page: ROUTES.WORKFLOWS,
+        page: ROUTES.WORKFLOW_MANAGE,
         target: "workflows-new",
         permission: Perm.workflowsCreate,
         signal: { kind: "opened" },

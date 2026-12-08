@@ -78,6 +78,7 @@ export type EdgeVariant = "data" | "error" | "branch";
 
 /** The data a rendered edge carries: its variant and, for a branch, its label. */
 export type WorkflowEdgeData = {
+  editable?: boolean;
   variant: EdgeVariant;
   label: string | null;
 };
@@ -165,6 +166,7 @@ export function toFlowEdges(
   graph: WorkflowGraph,
   definitions: Map<string, NodeDefinition | null>,
   selectedIds: ReadonlySet<string> = NO_IDS,
+  editable = false,
 ): WorkflowFlowEdge[] {
   return graph.edges.map((edge) => ({
     id: edge.id,
@@ -174,7 +176,10 @@ export function toFlowEdges(
     sourceHandle: edge.source_port,
     targetHandle: edge.target_port,
     selected: selectedIds.has(edge.id),
-    data: edgeVariant(edge.source_port, definitions.get(edge.source_node_id) ?? null),
+    data: {
+      ...edgeVariant(edge.source_port, definitions.get(edge.source_node_id) ?? null),
+      ...(editable && { editable }),
+    },
   }));
 }
 

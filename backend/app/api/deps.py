@@ -573,6 +573,7 @@ def get_external_agent_service(db: DBSession) -> ExternalAgentService:
 ExternalAgentSvc = Annotated[ExternalAgentService, Depends(get_external_agent_service)]
 
 from app.services.project import ProjectService
+from app.services.project_flow import ProjectFlowService
 
 
 def get_project_service(db: DBSession) -> ProjectService:
@@ -581,6 +582,12 @@ def get_project_service(db: DBSession) -> ProjectService:
 
 ProjectSvc = Annotated[ProjectService, Depends(get_project_service)]
 
+
+def get_project_flow_service(db: DBSession) -> ProjectFlowService:
+    return ProjectFlowService(db)
+
+
+ProjectFlowSvc = Annotated[ProjectFlowService, Depends(get_project_flow_service)]
 from app.services.app_task import AppTaskService
 
 

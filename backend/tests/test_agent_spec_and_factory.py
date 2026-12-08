@@ -1561,6 +1561,14 @@ class TestAStructuredAnswer:
         assert isinstance(answer, ToolOutput)
         assert answer.strict is strict
 
+    def test_build_preserves_the_output_schema_used_to_resume_a_parked_run(self) -> None:
+        for metadata in ({}, {"title": "Verdict", "description": "QA review"}):
+            schema = {**_shaped({"type": "boolean"}), **metadata}
+            spec = AgentSpec(name="QA", output_schema=schema)
+            before = spec.model_dump_json()
+            build_agent(spec, _model_spec(), organization_id=uuid.uuid4())
+            assert spec.model_dump_json() == before
+
     def test_a_non_strict_draft7_tuple_is_still_validated_locally(self):
         schema = {
             "$schema": "http://json-schema.org/draft-07/schema#",

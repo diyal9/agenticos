@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkflowProjectBindings } from "@/hooks/use-project-flow";
+import { useProjectOfConversation } from "@/hooks/use-projects";
+import type { WorkflowProjectBinding } from "@/lib/project-flow-api";
 import { useWorkingStore } from "@/stores/working-store";
 
 import { onRemoteChange } from "@/lib/live-updates";
@@ -19,7 +22,9 @@ import {
   useWorkflows,
 } from "@/hooks";
 import type { ChatTesting, SteerDraft } from "@/hooks/use-chat";
-import { AgentPicker, isChattable } from "./agent-picker";
+import { isChattable } from "@/lib/workflows/triggers";
+import { AgentPicker } from "./agent-picker";
+import { ChatWorkflowPicker, milestoneChoiceId } from "./chat-workflow-picker";
 import { ChatApprovalSelector } from "./chat-approval-selector";
 import { useChatModelOverride, useSavedChatControls } from "@/hooks/use-saved-chat-controls";
 import { ChatControls } from "./chat-controls";
@@ -35,6 +40,7 @@ import { TypingIndicator } from "./typing-indicator";
 import { usePeopleMentions } from "@/hooks/use-people-mentions";
 import { useProjectMentions } from "@/hooks/use-project-mentions";
 import type { PageComment } from "./browser-comment";
+import { useEmbeddedChat } from "./embedded-chat-context";
 import {
   ChatInput,
   type ComposerDraft,
@@ -112,7 +118,7 @@ import {
 import { useLiveCallStore } from "@/stores/live-call-store";
 import { useInChatScope } from "@/stores/chat-scope-context";
 import { useComposerIntentStore } from "@/stores/composer-intent-store";
-import { cn } from "@/lib/utils";
+import { cn, setUrlParam } from "@/lib/utils";
 import { useConversations } from "@/hooks";
 import { useMounted } from "@/hooks/use-mounted";
 import { useOnline } from "@/hooks/use-online";
@@ -124,6 +130,7 @@ import { useFocusAfterCall } from "@/hooks/use-focus-after-call";
 import { useAgentDictation } from "@/hooks/use-agent-dictation";
 import { usePermissions, useVoiceReadiness, useVoiceSession, type VoiceSession } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
+import { FlowConversationRoute } from "@/components/projects/flow-conversation-route";
 import { ROUTES } from "@/lib/constants";
 import { qk } from "@/lib/query-keys";
 import { Perm } from "@/types/permissions";
@@ -157,6 +164,7 @@ interface ChatContainerProps {
   composerDraft?: ComposerDraft;
   /** Keep the welcome screen out of a saved conversation's initial load. */
   requestedConversationId?: string | null;
+  requestedWorkflowId?: string | null;
   /** A saved question opened from Inbox. */
   requestedQuestionRunId?: string | null;
   /** Sent as soon as the socket is up, once per `id` (#2063). */
@@ -191,6 +199,7 @@ export interface PinnedPrompts {
 export function ChatContainer({
   composerDraft,
   requestedConversationId = null,
+  requestedWorkflowId = null,
   requestedQuestionRunId = null,
   prompt = null,
   emptyState,
@@ -290,7 +299,8 @@ export function ChatContainer({
   const sharedConversation = useSharedConversation(currentConversationId);
   const isArchived = listed?.is_archived ?? access.archived;
   const viewOnly = access.viewOnly;
-  const readOnly = isArchived || viewOnly || !accessKnown;
+  const host = useEmbeddedChat();
+  const readOnly = host?.canWrite === false || isArchived || viewOnly || !accessKnown;
 
   // The one agent a conversation used, when it used exactly one. Recovered from the
   // conversation rather than the message, which is the only source history has left.
@@ -328,7 +338,8 @@ export function ChatContainer({
   // opening whether or not it was unread, because a read is also who has seen
   // it - a project chat lists its readers - and a teammate's chat is in nobody's
   // list but its owner's, so it never reads as unread to anyone else.
-  const openIsUnread = listed?.unread === true || sharedConversation?.unread === true;
+  const boundProjectId = openConversation?.project_id ?? access.conversation?.project_id;
+  const openIsUnread = openConversation?.unread === true || sharedConversation?.unread === true;
   const readOnOpen = useRef<string | null>(null);
   useEffect(() => {
     if (!currentConversationId) return;
@@ -552,11 +563,41 @@ export function ChatContainer({
 
   // A message addressed to a workflow goes to it instead of the agent: the
   // picker's choice, read from the same cached list the picker shows.
-  const { workflows } = useWorkflows({ enabled: can(Perm.workflowsRun) });
-  const selectedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
+  const canRunWorkflowHere = !host && can(Perm.workflowsRun);
+  const { workflows } = useWorkflows({ enabled: canRunWorkflowHere });
+  const projectContext = mainChat || host?.milestoneKey === "production";
+  const persistedProject = useProjectOfConversation(projectContext ? currentConversationId : null);
+  const originProject = currentConversationId ? persistedProject.data : pendingProjectId;
+  const bindings = useWorkflowProjectBindings(
+    Boolean(originProject && projectContext && !readOnly && can(Perm.workflowsRun)),
+  );
+  const milestoneBinding =
+    projectContext &&
+    (!host || host.milestoneKey === "production") &&
+    !readOnly &&
+    can(Perm.workflowsRun)
+      ? bindings.data?.find((binding) => binding.project_id === originProject)
+      : undefined;
+  const pickedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
+  const selectedWorkflowId =
+    (!currentConversationId && !requestedConversationId && requestedWorkflowId) || pickedWorkflowId;
+  const selectWorkflow = useAgentSelectionStore((state) => state.selectWorkflow);
+  const clearWorkflow = useCallback(() => {
+    if (requestedWorkflowId) setUrlParam("workflow", null);
+    selectWorkflow(null);
+  }, [requestedWorkflowId, selectWorkflow]);
   const selectedWorkflow =
-    workflows.find((workflow) => workflow.id === selectedWorkflowId && isChattable(workflow)) ??
-    null;
+    milestoneBinding && selectedWorkflowId === milestoneChoiceId(milestoneBinding)
+      ? {
+          id: milestoneBinding.workflow_id,
+          name: milestoneBinding.workflow_name,
+          milestone: "production" as const,
+        }
+      : (canRunWorkflowHere &&
+          workflows.find(
+            (workflow) => workflow.id === selectedWorkflowId && isChattable(workflow),
+          )) ||
+        null;
   const workflowChat = useWorkflowChat({
     createConversation,
     onConversationCreated: handleConversationCreated,
@@ -769,11 +810,13 @@ export function ChatContainer({
       // Typing on after a call: its summary has said its piece, and would otherwise
       // sit under the new turn.
       dismissCall();
-      if (selectedWorkflow) void workflowChat.send(selectedWorkflow, content);
-      else if (holdSending) held.current = [content, fileIds, files, mentions];
+      if (selectedWorkflow) {
+        clearWorkflow();
+        void workflowChat.send(selectedWorkflow, content);
+      } else if (holdSending) held.current = [content, fileIds, files, mentions];
       else sendMessage(content, fileIds, files, mentions);
     },
-    [sendMessage, holdSending, dismissCall, selectedWorkflow, workflowChat],
+    [sendMessage, holdSending, dismissCall, selectedWorkflow, clearWorkflow, workflowChat],
   );
   useEffect(() => {
     if (held.current === null || holdSending) return;
@@ -852,6 +895,16 @@ export function ChatContainer({
 
   return (
     <>
+      {mainChat &&
+        !requestedQuestionRunId &&
+        !composerDraft &&
+        currentConversationId &&
+        boundProjectId && (
+          <FlowConversationRoute
+            projectId={boundProjectId}
+            conversationId={currentConversationId}
+          />
+        )}
       <LocalAccessDialog />
       <ChatUI
         composerDraft={composerDraft}
@@ -914,6 +967,14 @@ export function ChatContainer({
         ownConversation={ownsOpenConversation ? openConversation : null}
         readOnly={readOnly}
         viewOnly={viewOnly}
+        milestoneBinding={milestoneBinding}
+        workflowName={selectedWorkflow?.name}
+        workflowHint={
+          selectedWorkflow && "description" in selectedWorkflow
+            ? (selectedWorkflow.description ?? undefined)
+            : undefined
+        }
+        onClearWorkflow={clearWorkflow}
         accessState={
           access.failed && !newlyCreated
             ? "error"
@@ -988,6 +1049,10 @@ interface EnvironmentControls {
 }
 
 interface ChatUIProps {
+  milestoneBinding?: WorkflowProjectBinding;
+  workflowName?: string;
+  workflowHint?: string;
+  onClearWorkflow?: () => void;
   environmentControls?: EnvironmentControls;
   composerDraft?: ComposerDraft;
   hasEarlierMessages: boolean;
@@ -1178,6 +1243,10 @@ function ChatUIContent({
   isArchived,
   ownConversation = null,
   viewOnly = false,
+  workflowName,
+  workflowHint,
+  milestoneBinding,
+  onClearWorkflow,
   readOnly,
   accessState,
   onRetryAccess,
@@ -1241,6 +1310,7 @@ function ChatUIContent({
   );
   const mainChat = useMainChat();
   const minimalComposer = useMinimalComposer();
+  const isEmbedded = useEmbeddedChat() !== null;
   // The AI Architect's window: its composer carries the chat's shield and ⋯.
   const architect = minimalComposer && !mainChat;
   const tDictation = useTranslations("chat.dictation");
@@ -1668,7 +1738,7 @@ function ChatUIContent({
                     emptyState((picked) => sendMessage(picked))
                   ) : (
                     <ChatEmptyState
-                      showSuggestions={!drafting && homeOptions.starters}
+                      showSuggestions={!drafting && !workflowName && homeOptions.starters}
                       showGreeting={homeOptions.greeting}
                       showDiscoveryHints={homeOptions.feature_hints}
                       suggestionsSlot={!compact ? homeHintsSlot : undefined}
@@ -2023,8 +2093,9 @@ function ChatUIContent({
                           )}
                           <div ref={setAttachmentSlot} />
                           {!agentFixed && (
-                            <div className="border-border bg-muted/40 hidden items-center rounded-t-2xl border-b px-3 py-1.5 has-[a]:flex">
+                            <div className="border-border bg-muted/40 hidden items-center rounded-t-2xl border-b px-3 py-1.5 has-[[data-chat-scope-label]]:flex has-[a]:flex">
                               <ProjectChip
+                                showScope={mainChat && !isEmbedded && !workflowName}
                                 conversationId={conversationId}
                                 pickerOpen={projectPickerOpen}
                                 onPickerOpenChange={setProjectPickerOpen}
@@ -2050,6 +2121,9 @@ function ChatUIContent({
                           costs the row a button. */}
                             <ChatInput
                               composerDraft={composerDraft}
+                              workflowName={workflowName}
+                              workflowHint={workflowHint}
+                              onClearWorkflow={onClearWorkflow}
                               autoFocus={!compact && !onCall && !(showDailyBriefing && phoneLayout)}
                               focusRequest={composerFocusRequest}
                               onSend={sendMessage}
@@ -2101,15 +2175,26 @@ function ChatUIContent({
                               // Who answers first and largest: it is the most
                               // consequential choice in the composer.
                               controlsSlot={
-                                <>
-                                  {(mainChat || !agentFixed) && <AgentPicker />}
-                                  {!minimalComposer && (
+                                <span
+                                  hidden={Boolean(workflowName)}
+                                  className={workflowName ? undefined : "contents"}
+                                >
+                                  {!agentFixed && (
+                                    <AgentPicker allowWorkflows={!mainChat && !isEmbedded} />
+                                  )}
+                                  {((mainChat && !isEmbedded) || milestoneBinding) && (
+                                    <ChatWorkflowPicker
+                                      binding={milestoneBinding}
+                                      milestoneOnly={isEmbedded}
+                                    />
+                                  )}
+                                  {!mainChat && (
                                     <ChatApprovalSelector
                                       onChange={onApprovalModeChange}
                                       disabled={isProcessing || readOnly}
                                     />
                                   )}
-                                </>
+                                </span>
                               }
                               onProject={
                                 agentFixed || conversationId
@@ -2124,7 +2209,7 @@ function ChatUIContent({
                                   <>
                                     {!agentFixed && !mainChat && (
                                       <ActionSheetRow icon={Bot} label={t("rail.agent")}>
-                                        <AgentPicker />
+                                        <AgentPicker allowWorkflows={!isEmbedded} />
                                       </ActionSheetRow>
                                     )}
                                     {offerCall && !onCall && (
@@ -2171,7 +2256,8 @@ function ChatUIContent({
                                 )
                               }
                               actionsSlot={
-                                mainChat ? (
+                                !workflowName &&
+                                (mainChat ? (
                                   <>
                                     {/* Always in sight, a phone's row included: how much
                                     the agent asks before it acts is the one setting a
@@ -2239,7 +2325,7 @@ function ChatUIContent({
                                     </div>
                                     {onCall && callButton}
                                   </span>
-                                )
+                                ))
                               }
                               primaryRing={
                                 mainChat ? <UsageRing readings={usageReadings} /> : undefined

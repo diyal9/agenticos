@@ -9,6 +9,18 @@ import type { WorkflowApprovalList, WorkflowApprovalRead } from "@/lib/workflows
 const ROOT = "/workflow-approvals";
 export const WORKFLOW_APPROVAL_PAGE_SIZE = 50;
 
+export function listRunApprovals(runId: string): Promise<WorkflowApprovalList> {
+  return apiClient.get<WorkflowApprovalList>(ROOT, {
+    params: [
+      ["workflow_run_id", runId],
+      ...["pending", "approved", "rejected", "expired", "cancelled"].map(
+        (status): [string, string] => ["status", status],
+      ),
+      ["limit", "100"],
+    ],
+  });
+}
+
 /** One page of the caller's pending requests, oldest first. */
 export async function listWorkflowApprovals(skip = 0): Promise<WorkflowApprovalList> {
   if (skip === 0) return apiClient.get<WorkflowApprovalList>(ROOT);

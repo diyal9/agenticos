@@ -4,7 +4,7 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { use, useId } from "react";
 import Link from "next/link";
-import { Plus, AppWindow, Layers, ListChecks, ListTodo, Settings } from "lucide-react";
+import { Plus, AppWindow, Layers, ListChecks, ListTodo, Settings, Network } from "lucide-react";
 import { DocumentIcon as Files, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
@@ -13,6 +13,7 @@ import { ProjectTrackingControl } from "@/components/projects/project-tracking-c
 import { ProjectResources } from "@/components/projects/project-resources";
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
+import { ProductionWorkbench } from "@/components/projects/production-workbench";
 import { ProjectWorkflowRuns } from "@/components/projects/project-workflow-runs";
 import { FileExplorer } from "@/components/sandboxes/workspace-explorer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,11 +27,12 @@ import { ResourceUnavailable } from "@/components/states/resource-unavailable";
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { useUrlState } from "@/hooks";
 import { useProject, useProjectChatCount } from "@/hooks/use-projects";
+import { useProjectFlowDetails } from "@/hooks/use-project-flow";
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 
-const TABS = ["chats", "tasks", "resources", "files", "apps", "runs", "settings"] as const;
+const TABS = ["chats", "production", "tasks", "resources", "files", "apps", "runs", "settings"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -48,7 +50,9 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const { project, isLoading, error } = useProject(id);
   const chatCount = useProjectChatCount(id) ?? project?.chat_count;
   const [tabParam, setTabParam] = useUrlState("tab");
-  const tab: Tab = TABS.find((entry) => entry === tabParam) ?? "chats";
+  const requestedTab = TABS.find((entry) => entry === tabParam);
+  const defaultFlow = useProjectFlowDetails(id, !requestedTab && project !== null);
+  const tab: Tab = requestedTab ?? (defaultFlow.data ? "production" : "chats");
 
   // A missing or private project is a way back to the list, not "Something went
   // wrong" with nowhere to go.
@@ -57,6 +61,9 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   }
   if (error || (project === null && !isLoading)) {
     return <ErrorState description={getErrorMessage(error, tErrors)} />;
+  }
+  if (project && !requestedTab && defaultFlow.isLoading) {
+    return <LoadingState variant="skeleton-list" rows={3} />;
   }
 
   return (
@@ -111,7 +118,8 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                 !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
                   <ProjectTrackingControl project={project} />
                 )}
-              {project.can_use &&
+              {tab !== "production" &&
+                project.can_use &&
                 !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
                   <Button asChild>
                     <Link href={ROUTES.PROJECT_CHAT(project.id)} data-tour="project-new-chat">
@@ -133,7 +141,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           if (value === tab) return;
           useUnsavedChangesStore
             .getState()
-            .leave(() => setTabParam(value === "chats" ? null : value), [`project-settings:${id}`]);
+            .leave(() => setTabParam(value), [`project-settings:${id}`]);
         }}
         className="flex min-h-0 flex-1 flex-col"
       >
@@ -160,6 +168,10 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
               </>
             )}
           </TabsTrigger>
+          <TabsTrigger disabled={isLoading} value="production">
+            <Network className="size-4 shrink-0" aria-hidden />
+            {t("production.title")}
+          </TabsTrigger>
           <TabsTrigger disabled={isLoading} value="tasks">
             <ListTodo className="size-4 shrink-0" aria-hidden />
             {tTasks("tasks")}
@@ -185,6 +197,13 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             {tNav("settings")}
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="production" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {project ? (
+            <ProductionWorkbench project={project} />
+          ) : (
+            <LoadingState variant="skeleton-list" rows={3} />
+          )}
+        </TabsContent>
         <TabsContent value="tasks" className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {project ? (
             <ProjectTasks project={project} />

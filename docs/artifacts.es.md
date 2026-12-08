@@ -1,5 +1,5 @@
 ---
-source_sha: "966fcc86da11"
+source_sha: "630faf49786c"
 ---
 
 # Aplicaciones { #artifacts }
@@ -56,6 +56,10 @@ La página sale de uno de tres sitios:
 El chat muestra una tarjeta para la página publicada. La tarjeta enlaza a la
 versión que publicó *este* run, así que leer la conversación más tarde sigue
 mostrando lo que se publicó en ella, no lo que la página muestra hoy.
+
+Cuando una respuesta solo publica páginas, las tarjetas aparecen primero. La
+respuesta original y los pasos de las herramientas se pueden consultar al
+desplegar los detalles de la ejecución.
 
 ### Cambiar parte de una página { #changing-part-of-a-page }
 

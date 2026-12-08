@@ -61,7 +61,7 @@ describe("opening the sign-in page while signed in", () => {
     window.history.replaceState(null, "", "/login");
     mount();
 
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(ROUTES.CHAT));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith(ROUTES.WORKBENCH_HOME));
   });
 });
 

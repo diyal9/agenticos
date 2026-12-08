@@ -1,0 +1,133 @@
+.home {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  color: var(--color-card-foreground);
+}
+.header,
+.shortcuts,
+.task,
+.row {
+  display: flex;
+  align-items: center;
+}
+.header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.shortcuts {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.priority {
+  padding: 1rem 1.25rem 0;
+}
+.groupTitle,
+.queue h3 {
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.task,
+.row {
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  margin-inline: -0.5rem;
+  border-radius: var(--radius);
+}
+.task {
+  margin-top: 0.25rem;
+}
+.task:hover,
+.row:hover {
+  background: var(--color-muted);
+}
+.task:focus-visible,
+.row:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+.priorityIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius);
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+}
+.priorityIcon svg,
+.row svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.rowCopy {
+  min-width: 0;
+}
+.rowCopy strong,
+.rowCopy small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rowCopy strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.rowCopy small,
+.empty {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+.rowCopy small {
+  margin-top: 0.125rem;
+}
+.inbox {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1rem 1.25rem;
+}
+.priority + .inbox {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+.queue {
+  min-width: 0;
+}
+.queue:only-child {
+  grid-column: 1/-1;
+}
+.queue h3 {
+  margin-bottom: 0.25rem;
+}
+.row {
+  justify-content: space-between;
+}
+.row svg {
+  color: var(--color-muted-foreground);
+}
+.empty {
+  padding-block: 0.5rem;
+}
+@media (max-width: 639px) {
+  .header,
+  .inbox {
+    padding: 0.75rem 1rem;
+  }
+  .priority {
+    padding: 0.75rem 1rem 0;
+  }
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

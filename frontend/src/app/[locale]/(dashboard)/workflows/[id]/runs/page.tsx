@@ -22,6 +22,7 @@ import { RunHistory } from "@/components/workflows/runs/run-history";
 import { StartRunDialog } from "@/components/workflows/runs/start-run-dialog";
 import { WorkflowStats } from "@/components/workflows/runs/workflow-stats";
 import { usePermissions, useWorkflow, useWorkflowRuns, useWorkflowVersion } from "@/hooks";
+import { useUrlState } from "@/hooks/use-url-state";
 import { ROUTES } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/api-error";
 import { DIALOG_FORM, DIALOG_SCROLL } from "@/lib/dialog-sizes";
@@ -31,6 +32,7 @@ import {
   declaredInputSchema,
   sampleRunInput,
   startsByHand,
+  hasPublishedManualEntry,
   entryNodes,
   entryGraph,
 } from "@/lib/workflows/triggers";
@@ -56,8 +58,18 @@ export default function WorkflowRunsPage({ params }: PageProps) {
   const router = useRouter();
   const ts = useTranslations("pages.workflows.stats");
   const { workflow } = useWorkflow(id);
-  const [startOpen, setStartOpen] = useState(false);
+  const [generalStartOpen, setGeneralStartOpen] = useState(false);
+  const [startIntent, setStartIntent] = useUrlState("start");
   const { can } = usePermissions();
+  const canRunLive = Boolean(
+    workflow && can(Perm.workflowsRun) && hasPublishedManualEntry(workflow),
+  );
+  const fromCatalog = startIntent === "published" && canRunLive;
+  const startOpen = generalStartOpen || fromCatalog;
+  const setStartOpen = (open: boolean) => {
+    if (startIntent !== null) setStartIntent(null);
+    setGeneralStartOpen(open);
+  };
   // The live version's graph, only once the dialog is open: its trigger's fields
   // are what a real run is asked for.
   const {
@@ -65,15 +77,7 @@ export default function WorkflowRunsPage({ params }: PageProps) {
     error: liveError,
     refetch: refetchLive,
   } = useWorkflowVersion(id, startOpen ? (workflow?.current_version_id ?? null) : null);
-  const canTest = can(Perm.workflowsEdit) && workflow?.status !== "archived";
-  // Only a version that starts by hand is started from here: every other
-  // trigger has its own surface, and the server refuses this door for it.
-  const canRunLive =
-    can(Perm.workflowsRun) &&
-    workflow?.current_version_id != null &&
-    (workflow.live_triggers?.length
-      ? workflow.live_triggers.some((trigger) => startsByHand(trigger))
-      : startsByHand(workflow.live_trigger));
+  const canTest = !fromCatalog && can(Perm.workflowsEdit) && workflow?.status !== "archived";
   const awaitingContract = canRunLive && (live === undefined || Boolean(liveError));
   const contractBlocksStart = awaitingContract && !canTest;
   const { start } = useWorkflowRuns(id, startOpen && !contractBlocksStart);

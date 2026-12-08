@@ -80,15 +80,18 @@ type WorkPartGroup =
 /** Keep questions/cards visible; browser narration can join the work it introduces. */
 export function groupWorkParts(
   runs: PartRun[],
-  { foldProgress = false }: { foldProgress?: boolean } = {},
+  {
+    foldProgress = false,
+    foldAnswer = false,
+  }: { foldProgress?: boolean; foldAnswer?: boolean } = {},
 ): WorkPartGroup[] {
   const progress = new Set<PartRun>();
-  if (foldProgress) {
-    let workAhead = false;
+  if (foldProgress || foldAnswer) {
+    let workAhead = foldAnswer;
     for (let index = runs.length - 1; index >= 0; index -= 1) {
       const run = runs[index]!;
       if (run.kind === "other" && run.part.type === "text") {
-        if (workAhead) progress.add(run);
+        if (foldAnswer || workAhead) progress.add(run);
       } else {
         workAhead =
           (run.kind === "tools" && !isQuestionRun(run)) ||

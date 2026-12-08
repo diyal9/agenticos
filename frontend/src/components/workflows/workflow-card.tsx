@@ -18,12 +18,14 @@ import {
   Copy,
   Lock,
   MoreHorizontal,
+  Play,
   Trash2,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
+  Button,
   ConfirmDialog,
   DropdownMenu,
   DropdownMenuContent,
@@ -50,6 +52,7 @@ export function WorkflowCard({
   workflow,
   canCreate,
   canEdit,
+  canRunLive = false,
   busy,
   onDuplicate,
   onArchive,
@@ -60,6 +63,7 @@ export function WorkflowCard({
   canCreate: boolean;
   /** Whether the member's role edits workflows: the menu to archive, restore or delete. */
   canEdit: boolean;
+  canRunLive?: boolean;
   busy?: boolean;
   onDuplicate: () => void;
   onArchive: () => void;
@@ -81,7 +85,7 @@ export function WorkflowCard({
     <div className="h-full rounded-xl">
       <ResourceCard
         className={cn(
-          "max-sm:min-h-0 max-sm:p-3.5",
+          "min-h-0",
           archived && "opacity-70",
           busy && "pointer-events-none opacity-50",
         )}
@@ -117,7 +121,30 @@ export function WorkflowCard({
         <ResourceCardDescription className="pointer-events-none max-sm:my-3">
           {workflow.description || t("cardNoDescription")}
         </ResourceCardDescription>
-        <ResourceCardFooter className="pointer-events-none justify-end max-sm:pt-1.5">
+        <ResourceCardFooter className="pointer-events-none justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-muted-foreground pointer-events-none inline-flex items-center gap-1.5 text-xs">
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 rounded-full",
+                  archived ? "bg-muted-foreground/50" : live ? "bg-success" : "bg-warning",
+                )}
+              />
+              {archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
+            </span>
+            {canRunLive && (
+              <Button asChild size="sm" variant="secondary" className="pointer-events-auto gap-1.5">
+                <Link
+                  href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
+                  aria-label={t("runPublishedNamed", { name: workflow.name })}
+                >
+                  <Play className="size-3.5" aria-hidden />
+                  {t("runPublished")}
+                </Link>
+              </Button>
+            )}
+          </div>
           <div className="pointer-events-auto ml-auto flex items-center gap-1">
             <CardAction
               href={ROUTES.WORKFLOW_RUNS(workflow.id)}
@@ -131,9 +158,10 @@ export function WorkflowCard({
                 aria-label={t("duplicateWorkflow", { name: workflow.name })}
                 title={t("duplicateWorkflow", { name: workflow.name })}
                 onClick={onDuplicate}
-                className={ACTION_CLASS}
+                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
               >
-                <Copy className="size-4" aria-hidden />
+                <Copy className="size-3.5" aria-hidden />
+                {t("copyDraft")}
               </button>
             )}
             {canEdit && (

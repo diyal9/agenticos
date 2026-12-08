@@ -23,6 +23,85 @@ Two things are versioned separately from this file and worth knowing about:
 
 - The web console supports Simplified Chinese in the language picker and account preferences. The local preview can publish translation edits from the existing bilingual workbook.
 
+- Inserting a Python step on the connection supplying final workflow text now routes that text through the script, including its original template formatting.
+
+- Workflow designers can copy a flow to a draft and edit step names and Python scripts directly in the canvas side panel.
+
+- Edit a workflow step in a side panel, insert a compatible step directly on a connection, and open short workflows with every step in view.
+
+- Game teams can import and publish the Playtest feedback workflow to group playtest observations, retain reproduction evidence, and return retest suggestions to the originating chat.
+
+- Game project discussions can launch the published development workflow. Its current step and assigned approvers follow the same run in chat and in the production milestone.
+- Chinese workflow names now receive distinct stable handles. Concurrent creations and long names retain their numeric suffixes.
+- Project chat history opens milestone discussions directly. Chat composers distinguish messages from published workflow runs, and draft tests show each run's recorded status.
+- Game project handoffs now show the device owner and current action above the H5 result. Employees can follow the same signed build from their task list or the workflow canvas.
+- Game project workflows show the signed build's H5 playtest. Its device
+  owner can record a browser result while physical testing stays open.
+- Device testing owners can open the same signed Web build from their home, inbox, and game project card. The development milestone names the next owner, and project cards show which outputs are still due.
+
+- Web chat has a separate one-time workflow picker. The workflow catalog opens published runs directly, and project milestones provide dedicated discussion and execution tabs.
+
+- The employee workbench opens after sign-in with project sign-offs, recent projects, and shortcuts to conversations and workflows. Game project milestones distinguish discussion from confirmed execution.
+
+- Configured game projects can start a prototype task in AiCreateGame and hand signed input versions to Workbench. The project milestone shows the specialist task and its current execution steps.
+- A project-specific Workbench can receive the exact signed prototype ZIP and return a Web build receipt. The milestone verifies the receipt against the signed versions and package digest.
+- The production milestone shows the live Workbench step order, execution state and who needs to act. Its Web release workflow runs preflight checks before human review.
+- Project inbox sign-offs open the exact verified Workbench build. Accepting it archives the ZIP, signs the production deliverables, and opens device testing with the same build.
+
+- Game project milestones now open a shared conversation beside a required-output checklist. Members can register a message as the source of a version and reviewers can sign or return individual deliveries. Existing whole-milestone approvals remain available as pinned inputs.
+
+- Projects can opt into a shared mobile-game business flow with versioned
+  deliverables, pinned inputs and per-aspect human review decisions. The flow
+  links external prototype and development tasks while their execution stays
+  in the originating tool.
+- The local Windows web preview can publish Chinese translation suggestions
+  from the review workbook and refresh the same workbook after deployment.
+
+### Changed
+
+- The inbox opens each project sign-off at its exact deliverable version. The
+  project carries the signed playable ZIP through review, Workbench handoff,
+  and the Web build receipt.
+
+- Agent cards offer a direct chat action for runnable agents. The inbox links
+  to project sign-offs. The workflow editor puts start methods and links in
+  the header, including a shortcut to run the published version. Knowledge
+  steps link to the selected bases.
+
+- The employee workbench prioritizes the specific version waiting for sign-off.
+  Game projects show real milestones, next actions and outputs in three panes.
+  Projects can enable the production flow from an introductory view.
+
+### Fixed
+
+- The workflows home opens published chat and manual workflows and shows the latest visible live run. Authoring remains in the design catalog.
+- The employee menu groups its five daily destinations together. Workflows is a top-level link, management starts folded, and recent project shortcuts appear in the project area.
+- Collapsing chat history gives its column back to the transcript. Similar titles show milestone or version context when available, and the workspace menu owns New chat.
+
+- Chat shows the selected workflow and keeps its completed steps with the result. Game project handoffs now distinguish the signed build's device owner from a pending workflow approval.
+
+- Selecting a workflow in chat now focuses the task input and shows a labeled Run once button in the send position.
+
+- Device testers can download an Android test package stored in the project
+  directly from its delivery version using their current organization access.
+- New conversations clear a one-time workflow selection. Published table
+  trigger links use the published graph when a draft binds a different table.
+- Undo restores a keyboard-deleted workflow step and its connections together.
+
+- Structured-output agents can resume after approval with their original output
+  schema and destination checks intact.
+- The Chinese deployment console explains live health checks and queue statistics,
+  and the agent Evals tab clarifies how to run and automate evaluations.
+- Chinese dashboard titles, descriptions and empty states now explain the
+  metrics and actions shown. Console copy also distinguishes viewing costs
+  from incurring them.
+- The Simplified Chinese console now distinguishes queued jobs from their
+  enqueue times, labels workers and task pools correctly, and uses consistent
+  terminology across monitoring, Eval grading, credentials and workflow nodes.
+- Simplified Chinese now identifies credential redaction, estimated Eval costs
+  and deployment checks correctly, and uses consistent integration names.
+- The Simplified Chinese console keeps the Eval and Evals names in tabs,
+  actions and help text, and uses Token for model pricing.
 ## [1.113.0] - 2026-12-08
 
 ### Changed
@@ -584,6 +663,8 @@ Two things are versioned separately from this file and worth knowing about:
 ## [1.103.0] - 2026-12-02
 
 ### Added
+
+- Switch the web console to Simplified Chinese from the language menu.
 
 - Agents that read original documents with their own tools can skip extracted text files for attachments, including in Project chats.
 - The chat approval card names the delegate that asks for a call, as the Approvals tab does.

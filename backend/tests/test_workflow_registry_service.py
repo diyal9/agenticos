@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.core.config import settings
-from app.core.exceptions import AlreadyExistsError, AuthorizationError, NotFoundError
+from app.core.exceptions import AuthorizationError, NotFoundError
 from app.core.permissions import AuthContext, OrgRoleName
 from app.db.models.resource_grant import GrantLevel, Visibility
 from app.db.models.workflow import WorkflowStatus
@@ -314,21 +314,24 @@ class TestCreate:
         assert create.call_args.kwargs["slug"] == "import-orders-3"
         assert create.call_args.kwargs["name"] == "Import orders 3"
 
-    async def test_the_handle_and_every_numbered_variant_taken_is_refused(self):
-        # A degenerate name whose numbered variants all slugify to the same
-        # handle (e.g. once the 64-char slug ceiling truncates the suffix away)
-        # has nowhere left to go, and is reported taken rather than looping.
-        ctx = _ctx(OrgRoleName.OWNER.value)
-        with (
-            patch(
-                f"{REGISTRY_PATH}.workflow_repo.slugs_with_prefix",
-                new=AsyncMock(return_value={"import-orders"}),
-            ),
-            patch(f"{REGISTRY_PATH}._numbered_name", new=lambda base, n: "Import orders"),
-            pytest.raises(AlreadyExistsError) as refused,
+    @pytest.mark.parametrize("name", ["研发构建签收", "a" * 128])
+    async def test_numbering_keeps_the_handle_in_the_queried_family(self, name):
+        base = slugify(name)
+        root = base[:48].rstrip("-")
+        with patch(
+            f"{REGISTRY_PATH}.workflow_repo.slugs_with_prefix",
+            new=AsyncMock(return_value={base, f"{root}-2"}),
         ):
-            await WorkflowRegistryService(_db()).create(ctx, WorkflowCreate(name="Import orders"))
-        assert refused.value.details == {"slug": "import-orders"}
+            display, handle = await WorkflowRegistryService(_db())._available_name(
+                _ctx(OrgRoleName.OWNER.value), name
+            )
+        assert display.endswith(" 3")
+        assert handle == f"{root}-3"
+        assert len(handle) <= 64
+
+    def test_distinct_chinese_names_have_stable_distinct_handles(self):
+        assert slugify("原型试玩") == slugify(" 原型试玩 ")
+        assert slugify("原型试玩") != slugify("构建签收")
 
 
 class TestGet:

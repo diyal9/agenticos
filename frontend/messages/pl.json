@@ -63,7 +63,9 @@
     "moreInformation": "Więcej informacji",
     "details": "Szczegóły",
     "resourceActions": "Więcej działań dla {name}",
-    "copyFailed": "Nie udało się skopiować"
+    "copyFailed": "Nie udało się skopiować",
+    "workspaceExpand": "Pełny ekran",
+    "workspaceCollapse": "Opuść pełny ekran"
   },
   "navigation": {
     "dashboard": "Panel",
@@ -959,7 +961,8 @@
       "stoppedAfter": "Zatrzymano po {duration}{count, plural, =0 {} one { · 1 krok} few { · # kroki} many { · # kroków} other { · # kroku}}",
       "activityCount": "{count, plural, one {# działanie} few {# działania} many {# działań} other {# działania}}",
       "failedAfter": "Błąd po {duration}{count, plural, =0 {} =1 { · 1 krok} few { · # kroki} other { · # kroków}}",
-      "failedWork": "Błąd{count, plural, =0 {} =1 { · 1 krok} few { · # kroki} other { · # kroków}}"
+      "failedWork": "Błąd{count, plural, =0 {} =1 { · 1 krok} few { · # kroki} other { · # kroków}}",
+      "recordedToolHistory": "Zapisana historia narzędzi"
     },
     "turnInterrupted": "Połączenie zerwało się w trakcie odpowiedzi. Agent kończy turę i zapisuje ją w tej rozmowie.",
     "turnInterruptedRecheck": "Sprawdź",
@@ -4551,6 +4554,7 @@
         "draft": "Wersja robocza",
         "published": "Opublikowany"
       },
+      "copyDraft": "Kopiuj do szkicu",
       "duplicateWorkflow": "Zduplikuj {name}",
       "copyOfName": "{name} (kopia)",
       "createDialogTitle": "Nowy workflow",
@@ -6691,6 +6695,10 @@
     "finishedFigure": {
       "ofRuns": "{total, plural, =1 {z 1 runu} other {z # runów}}",
       "ofRunsFailed": "{total, plural, =1 {z 1 runu} other {z # runów}} · <link>nieudane: {failed}</link>"
+    },
+    "sectionsFilter": {
+      "label": "Sekcje",
+      "all": "Wszystkie sekcje"
     }
   },
   "ui": {
@@ -13774,6 +13782,12 @@
     "toolbarTablesChanged": "{count, plural, one {# krok czyta tabelę, której kolumny się zmieniły.} few {# kroki czytają tabele, których kolumny się zmieniły.} many {# kroków czyta tabele, których kolumny się zmieniły.} other {# kroku czyta tabele, których kolumny się zmieniły.}} Aktualizacja zachowa wszystkie wybrane kolumny, które nadal istnieją.",
     "toolbarRebindTables": "Zaktualizuj do bieżącego schematu",
     "nodeEditorDelete": "Usuń krok",
+    "quickPredecessors": "Poprzednie kroki",
+    "fitWholeWorkflow": "Pokaż cały przepływ",
+    "quickStepEditor": "Szybka edycja",
+    "expandStepEditor": "Otwórz pełny edytor",
+    "stepTestAndOutput": "Test i wynik",
+    "insertBetweenSteps": "Wstaw między {source} a {target}",
     "nodeEditorDone": "Gotowe",
     "menuOpenSettings": "Otwórz ustawienia",
     "menuDuplicate": "Duplikuj",
@@ -16883,7 +16897,6 @@
     }
   },
   "mobile": {
-    "settings": {},
     "addPhone": {
       "title": "Dodaj telefon",
       "description": "Zaloguj aplikację AgenticOS na swoje konto, skanując kod. Kod działa raz, przez minutę.",

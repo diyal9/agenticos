@@ -1,4 +1,6 @@
 "use client";
+import { AgentStatusBadge } from "./status-badge";
+
 
 import { IconTooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
@@ -10,6 +12,7 @@ import {
   Building2,
   Copy,
   Lock,
+  MessageSquarePlus,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -22,6 +25,7 @@ import { AGENT_LABEL, AGENT_RING } from "@/components/agents/status-badge";
 import { SystemAgentBadge } from "@/components/agents/system-agent-badge";
 import {
   Badge,
+  Button,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -156,23 +160,34 @@ export function AgentCard({
         <ResourceCardDescription className="pointer-events-none max-sm:my-3">
           {agent.description || t("noDescription")}
         </ResourceCardDescription>
-        {labelled && (
-          <ResourceCardFooter className="pointer-events-none">
-            {isSystemAgent(agent.kind) &&
-              (agent.system_key ? (
-                <Badge
-                  variant="secondary"
-                  className="font-normal"
-                  title={t(`defaultBadge.${agent.kind}Hint`)}
-                >
-                  {t(`defaultBadge.${agent.kind}`)}
-                </Badge>
-              ) : (
-                <SystemAgentBadge kind={agent.kind} />
-              ))}
-            {footer !== undefined && <div className="w-full text-xs">{footer}</div>}
-          </ResourceCardFooter>
-        )}
+        <ResourceCardFooter className="pointer-events-none min-h-12">
+          <AgentStatusBadge status={agent.status} />
+          {agent.status === "published" && agent.can_run && (
+            <Button asChild size="sm" variant="secondary" className="pointer-events-auto">
+              <Link
+                href={`${ROUTES.CHAT}?with=${encodeURIComponent(agent.id)}`}
+                aria-label={t("chatWithAgent", { name: agent.name })}
+              >
+                <MessageSquarePlus aria-hidden />
+                {t("chatWithAction")}
+              </Link>
+            </Button>
+          )}
+          {attention && <AttentionBadge attention={attention} />}
+          {isSystemAgent(agent.kind) &&
+            (agent.system_key ? (
+              <Badge
+                variant="secondary"
+                className="font-normal"
+                title={t(`defaultBadge.${agent.kind}Hint`)}
+              >
+                {t(`defaultBadge.${agent.kind}`)}
+              </Badge>
+            ) : (
+              <SystemAgentBadge kind={agent.kind} />
+            ))}
+          {footer !== undefined && <div className="w-full text-xs">{footer}</div>}
+        </ResourceCardFooter>
 
         <div
           className={cn(

@@ -2,6 +2,7 @@
 
 import { NativeDisclosure } from "@/components/ui/native-disclosure";
 
+import { MarkdownContent } from "@/components/chat/markdown-content";
 import { useTranslations } from "next-intl";
 
 import { JsonView } from "@/components/ui/json-view";
@@ -85,9 +86,7 @@ export function RunAnswer({ output }: { output: Record<string, unknown> }) {
   return (
     <div className="space-y-3">
       {empty && <p className="text-muted-foreground text-sm">{t("runAnswerEmpty")}</p>}
-      {answer.text !== null && (
-        <p className="text-sm break-words whitespace-pre-wrap">{answer.text}</p>
-      )}
+      {answer.text !== null && <MarkdownContent content={answer.text} inertImages />}
       {answer.structured !== null && <JsonView value={answer.structured} />}
       {answer.sources.length > 0 && (
         <div className="space-y-1">

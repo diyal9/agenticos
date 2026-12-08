@@ -242,6 +242,7 @@ export const qk = {
     promptVariables: () => ["agents", "prompt-variables"] as const,
   },
   workflows: {
+    runApprovals: (id: string) => ["workflows", "run-approvals", id] as const,
     all: () => ["workflows"] as const,
     // Called with nothing it is the prefix over every page, which is what a
     // mutation invalidates and what the registry query reads: the list is walked
@@ -781,6 +782,7 @@ export const qk = {
     list: (orgId: string) => ["invitations", orgId] as const,
   },
   conversations: {
+    historyRunIds: (id: string) => ["conversations", "history-run-ids", id] as const,
     search: (term: string) => ["conversations", "search", term] as const,
     waitingQuestions: () => ["conversations", "waiting-questions"] as const,
     all: () => ["conversations"] as const,
@@ -1010,6 +1012,10 @@ export const qk = {
     bytes: (taskId: string, path: string) => ["app-tasks", taskId, "bytes", path] as const,
   },
   projects: {
+    flow: (id: string) => ["projects", id, "flow"] as const,
+    executions: (id: string, node: string) => ["projects", id, "flow", node, "executions"] as const,
+    milestoneWorkflow: (id: string, node: string) =>
+      ["projects", id, "flow", node, "workflow"] as const,
     executionReadiness: (
       projectId: string | null,
       agentId: string | null,
@@ -1022,6 +1028,8 @@ export const qk = {
     trackingReview: (id: string, agentId: string | null, versionId: string | null) =>
       ["projects", id, "tracking-review", agentId, versionId] as const,
     all: () => ["projects"] as const,
+    reviewProjects: () => ["projects", "review-projects"] as const,
+    workflowBindings: () => ["projects", "flow-workflow-bindings"] as const,
     list: (query: { search: string; skip: number; limit: number }) =>
       ["projects", "list", query] as const,
     detail: (id: string) => ["projects", id] as const,

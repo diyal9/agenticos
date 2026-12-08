@@ -1,9 +1,11 @@
 vi.mock("@/components/projects/project-tracking-control", () => ({
   ProjectTrackingControl: () => null,
 }));
+vi.mock("@/lib/project-flow-api", () => ({ projectFlowApi: { get: async () => null } }));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { qk } from "@/lib/query-keys";
 import type { InfiniteData } from "@tanstack/react-query";
@@ -15,13 +17,8 @@ import ProjectPage from "./page";
 let project: Project | null = null;
 let projectError: Error | null = null;
 let tab = "files";
-vi.mock("@/hooks/use-organizations", async () => ({
-  ...(await vi.importActual<typeof import("@/hooks/use-organizations")>(
-    "@/hooks/use-organizations",
-  )),
-  useOrganizationList: () => ({ data: [] }),
-}));
-vi.mock("@/hooks/use-url-state", () => ({ useUrlState: () => [tab, vi.fn()] }));
+const setTab = vi.fn<(value: string) => void>();
+vi.mock("@/hooks/use-url-state", () => ({ useUrlState: () => [tab, setTab] }));
 vi.mock("@/lib/locale-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/use-projects", async () => {
   const actual =
@@ -77,10 +74,11 @@ beforeEach(() => {
   project = null;
   projectError = null;
   tab = "files";
+  setTab.mockClear();
 });
 
 describe("project loading layout", () => {
-  it.each(["files", "chats", "tasks", "apps", "runs", "settings"])(
+  it.each(["files", "chats", "production", "tasks", "apps", "runs", "settings"])(
     "keeps the selected %s tab while the project loads",
     async (selected) => {
       tab = selected;
@@ -88,7 +86,7 @@ describe("project loading layout", () => {
       const active = await screen.findByRole("tab", { selected: true });
       expect(active).toBeDisabled();
       expect(active).toHaveAttribute("data-state", "active");
-      expect(screen.getAllByRole("tab")).toHaveLength(7);
+      expect(screen.getAllByRole("tab")).toHaveLength(8);
     },
   );
 
@@ -138,6 +136,37 @@ it("opens a project on Chats while keeping explicit Files links", async () => {
   tab = "files";
   view.rerender(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
   expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Files");
+});
+
+it("shows the workflow setup and project tabs before production is enabled", async () => {
+  tab = "production";
+  project = {
+    id: "p-1",
+    name: "Launch",
+    description: null,
+    instructions: "",
+    default_agent_id: null,
+    default_agent_name: null,
+    owner_user_id: "me",
+    visibility: "private",
+    backend: "state",
+    runtime: null,
+    chat_count: 0,
+    last_active_at: null,
+    shared_groups: [],
+    can_use: false,
+    can_edit: true,
+    created_at: null,
+    updated_at: null,
+  };
+  await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
+  expect(await screen.findByRole("heading", { name: "Set up the project workflow" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Enable project flow" })).toBeVisible();
+  expect(screen.getByRole("tab", { name: "Files" })).toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Chats" }));
+  expect(setTab).toHaveBeenCalledWith("chats");
+  expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Accept art" })).not.toBeInTheDocument();
 });
 
 it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", async (count) => {

@@ -112,7 +112,7 @@ describe("isActive", () => {
 describe("SidebarNav", () => {
   it("shows every destination the caller is entitled to", () => {
     can.mockReturnValue(true);
-    sidebar.openGroups = ["knowledge", "monitoring"];
+    sidebar.openGroups = ["build", "knowledge", "monitoring"];
 
     renderNav();
 
@@ -122,6 +122,7 @@ describe("SidebarNav", () => {
   });
 
   it("hides what the caller's role does not allow", () => {
+    sidebar.openGroups = ["build", "knowledge"];
     // Presentation, not enforcement - but a link that can only refuse them is
     // an invitation to try something that cannot work.
     can.mockImplementation(
@@ -279,13 +280,14 @@ describe("SidebarNav", () => {
     );
     expect(screen.getByRole("link", { name: /treasury/ })).toHaveAttribute("aria-current", "page");
     // The list entry lights on its own page only, not under every project.
-    expect(screen.getByRole("link", { name: "allProjects" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "projects" })).not.toHaveAttribute("aria-current");
     expect(screen.getByText("T")).toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
 
   it("limits recent projects to three and marks unseen answers in the column and rail", () => {
     can.mockReturnValue(true);
+    currentPath.mockReturnValue("/projects");
     recentProjects.mockReturnValue([
       { id: "p-1", name: "Newest", has_unread_chats: true },
       { id: "p-2", name: "Second" },
@@ -296,7 +298,7 @@ describe("SidebarNav", () => {
     expect(screen.getByRole("link", { name: /Newest/ })).toBeInTheDocument();
     expect(screen.queryByText("Older")).toBeNull();
     expect(screen.getByRole("img", { name: "unread" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "allProjects" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "projects" })).toBeInTheDocument();
     unmount();
     render(<SidebarNav collapsed />);
     expect(screen.getByRole("link", { name: "Newest · unread" })).toBeInTheDocument();
@@ -324,10 +326,7 @@ describe("SidebarNav", () => {
     fireEvent.click(screen.getByRole("button", { name: "connections" }));
     expect(sidebar.toggleGroup).toHaveBeenCalledWith("connections");
     expect(screen.getByRole("link", { name: "Q3 launch" })).toHaveAttribute("title", "Q3 launch");
-    expect(screen.getByRole("link", { name: "allProjects" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(screen.getByRole("link", { name: "projects" })).toHaveAttribute("aria-current", "page");
     recentProjects.mockReturnValue([]);
   });
 
@@ -338,7 +337,7 @@ describe("SidebarNav", () => {
     render(<SidebarNav collapsed />);
 
     expect(screen.queryByText("build")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "agents" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "agents" })).toBeNull();
   });
 
   it("runs the caller's callback on navigation, so the drawer can close", () => {
@@ -444,22 +443,13 @@ describe("the inbox count (#2301)", () => {
 });
 
 describe("daily-work navigation", () => {
-  it("keeps the overview first and automation directly below agents", () => {
+  it("shows the five employee destinations with management folded", () => {
     can.mockReturnValue(true);
     currentPath.mockReturnValue("/chat");
     sidebar.openGroups = [];
     renderNav();
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs.slice(0, 8)).toEqual([
-      "/dashboard",
-      "/chat",
-      "/inbox",
-      "/projects",
-      "/agents",
-      "/workflows",
-      "/routines",
-      "/event-sources",
-    ]);
+    expect(hrefs).toEqual(["/dashboard", "/chat", "/inbox", "/projects", "/workflows"]);
     expect(screen.queryByRole("link", { name: "backgroundWork" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "monitoring" })).toHaveAttribute(
       "aria-expanded",
@@ -469,7 +459,7 @@ describe("daily-work navigation", () => {
       "aria-expanded",
       "false",
     );
-    expect(screen.queryByRole("button", { name: "build" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "build" })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("folds knowledge until opened and always reveals its active destination", () => {

@@ -1,4 +1,6 @@
 "use client";
+import { shortNodeId } from "@/lib/workflows/types";
+
 
 import { useMoney } from "@/components/providers/currency-provider";
 
@@ -11,16 +13,7 @@ import {
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
-import {
-  AlertTriangle,
-  Bug,
-  CircleDollarSign,
-  Clock,
-  ListChecks,
-  RotateCcw,
-  ScrollText,
-  Square,
-} from "lucide-react";
+import { AlertTriangle, Bug, Ellipsis, RotateCcw, ScrollText, Square } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -28,6 +21,9 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
   Button,
   Tabs,
   TabsList,
@@ -294,12 +290,15 @@ export default function WorkflowRunPage({ params }: PageProps) {
         badges={
           <>
             <WorkflowRunStatusBadge status={run.status} />
-            <span data-tour="workflow-run-id" className="inline-flex">
-              <RunIdentity runId={run.id} />
+            <span className="text-muted-foreground text-xs tabular-nums">
+              {t("runSteps")} ·{" "}
+              <span>{t("runStepsOf", { done: stepsRun, count: listed.length })}</span>
             </span>
             {run.started_at && (
               <span className="text-muted-foreground text-xs">
-                {formatDateTime(run.started_at, locale)}
+                {formatDateTime(run.started_at, locale)} ·{" "}
+                  <span className="sr-only">{t("runDuration")} </span>
+                {formatRunDuration(run.started_at, run.ended_at, locale)}
               </span>
             )}
           </>
@@ -312,23 +311,40 @@ export default function WorkflowRunPage({ params }: PageProps) {
                 {t("cancelRun")}
               </Button>
             )}
-            {workflow.can_edit && nodes.some((node) => node.output !== null) && (
-              <Button variant="outline" asChild>
-                <Link href={`${ROUTES.WORKFLOW_DETAIL(id)}?debug=${runId}`}>
-                  <Bug className="h-4 w-4" />
-                  {t("runDebug")}
-                </Link>
-              </Button>
-            )}
-            <Button variant="outline" asChild>
-              {/* A test run's lines stay out of the log unless it is asked for them. */}
-              <Link
-                href={`${ROUTES.WORKFLOW_LOGS(id)}?run=${run.id}${run.mode === "test" ? "&test=1" : ""}`}
-              >
-                <ScrollText className="h-4 w-4" />
-                {t("runSeeInLogs")}
-              </Link>
-            </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Ellipsis aria-hidden />
+                  {t("runMore")}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-64 space-y-1">
+                {workflow.can_edit && nodes.some((node) => node.output !== null) && (
+                  <Button variant="ghost" size="sm" className="w-full justify-start" asChild>
+                    <Link href={`${ROUTES.WORKFLOW_DETAIL(id)}?debug=${runId}`}>
+                      <Bug aria-hidden />
+                      {t("runDebug")}
+                    </Link>
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" className="w-full justify-start" asChild>
+                  <Link
+                    href={`${ROUTES.WORKFLOW_LOGS(id)}?run=${run.id}${run.mode === "test" ? "&test=1" : ""}`}
+                  >
+                    <ScrollText aria-hidden />
+                    {t("runSeeInLogs")}
+                  </Link>
+                </Button>
+                <p className="text-muted-foreground border-t px-2 pt-2 text-xs">
+                  {t("runCost")} · {money.runCost(run.spent_cost, run.cost_is_partial, locale)}
+                </p>
+                {run.budget_limit !== null && (
+                  <p className="text-muted-foreground px-2 text-xs">
+                    {t("runBudget", { limit: run.budget_limit })}
+                  </p>
+                )}
+              </PopoverContent>
+            </Popover>
             {isRunRetryable(run.status) &&
               can(Perm.workflowsRun) &&
               (run.mode === "real" || workflow.can_edit) &&
@@ -382,43 +398,18 @@ export default function WorkflowRunPage({ params }: PageProps) {
         </p>
       )}
 
-      <dl className="bg-card grid shrink-0 grid-cols-3 divide-x overflow-hidden rounded-xl border">
-        {[
-          {
-            icon: Clock,
-            label: t("runDuration"),
-            value: formatRunDuration(run.started_at, run.ended_at, locale),
-          },
-          {
-            icon: CircleDollarSign,
-            label: t("runCost"),
-            value: money.runCost(run.spent_cost, run.cost_is_partial, locale),
-            caption:
-              run.budget_limit !== null ? t("runBudget", { limit: run.budget_limit }) : undefined,
-          },
-          {
-            icon: ListChecks,
-            label: t("runSteps"),
-            value: t("runStepsOf", {
-              done: stepsRun,
-              count: listed.length,
-            }),
-          },
-        ].map(({ icon: Icon, label, value, caption }) => (
-          <div key={label} className="flex min-w-0 items-center gap-3 px-3 py-3 sm:px-5 sm:py-4">
-            <Icon className="text-muted-foreground hidden size-5 shrink-0 sm:block" />
-            <div>
-              <dt className="text-muted-foreground text-xs">{label}</dt>
-              <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm leading-6 font-semibold tabular-nums sm:text-lg">
-                {value}
-                {caption && (
-                  <span className="text-muted-foreground text-xs font-normal">{caption}</span>
-                )}
-              </dd>
-            </div>
-          </div>
-        ))}
-      </dl>
+      {run.retry_of_run_id !== null && (
+        <p className="text-muted-foreground text-sm">
+          {t("runRetryOf")}{" "}
+          <Link
+            className="text-foreground underline underline-offset-4"
+            href={ROUTES.WORKFLOW_RUN_DETAIL(id, run.retry_of_run_id)}
+          >
+            {t("runTitle", { id: shortNodeId(run.retry_of_run_id) })}
+          </Link>
+        </p>
+      )}
+
 
       {problem && (
         <Alert variant="destructive">
@@ -433,18 +424,6 @@ export default function WorkflowRunPage({ params }: PageProps) {
       )}
 
       <div className={WORKFLOW_RUN_PANELS}>
-        <div className="border-border bg-card min-h-72 overflow-hidden rounded-xl border sm:min-h-[28rem] lg:min-h-0">
-          {graph === null ? (
-            <Skeleton className="h-full w-full" />
-          ) : (
-            <NodeRunOverlayProvider value={overlay}>
-              <WorkflowCanvas workflow={workflow} catalog={catalog} readOnly />
-            </NodeRunOverlayProvider>
-          )}
-          {graph !== null && (
-            <NodeEditorDialog workflowId={id} catalog={catalog} readOnly runData />
-          )}
-        </div>
         {/* Size containment: a long step list scrolls in its tab rather than
             growing the row, and the canvas beside it with it. */}
         {/* On a phone the whole flow fits the canvas as small chips, so the steps,
@@ -591,6 +570,18 @@ export default function WorkflowRunPage({ params }: PageProps) {
             </ul>
           </TabsContent>
         </Tabs>
+        <div className="border-border bg-card min-h-[28rem] overflow-hidden rounded-xl border lg:min-h-0">
+          {graph === null ? (
+            <Skeleton className="h-full w-full" />
+          ) : (
+            <NodeRunOverlayProvider value={overlay}>
+              <WorkflowCanvas workflow={workflow} catalog={catalog} readOnly />
+            </NodeRunOverlayProvider>
+          )}
+          {graph !== null && (
+            <NodeEditorDialog workflowId={id} catalog={catalog} readOnly runData />
+          )}
+        </div>
       </div>
 
       {resolvingNode?.status === "needs_attention" && resolvingInstance !== undefined && (

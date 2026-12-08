@@ -126,6 +126,7 @@ class WorkflowApprovalService:
         created_to: datetime | None = None,
         oldest_first: bool = True,
         decidable: bool = False,
+        workflow_run_id: UUID | None = None,
     ) -> WorkflowApprovalList:
         """The caller's visible requests in `statuses` - pending when none.
 
@@ -155,6 +156,7 @@ class WorkflowApprovalService:
             oldest_first=oldest_first,
             decidable_by=ctx.subject_id if decidable or not organization_decider else None,
             through_groups=my_groups,
+            workflow_run_id=workflow_run_id,
             include_unassigned=organization_decider,
         )
         items = [

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小球对决 · 节点对话交互原型</title>
+<style>
+  :root { color-scheme: light; --ink:#182e31; --muted:#596e70; --line:#dce5e3; --teal:#08675b; --pale:#e6f5ef; --amber:#82500b; --wash:#f4f6f3; font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--wash); }
+  * { box-sizing:border-box }
+  body { margin:0 }
+  header { background:#17383a; color:white; padding:0 3vw; height:62px; display:flex; align-items:center; gap:18px }
+  header strong { font:650 23px/1 Georgia,serif; letter-spacing:-1px }
+  header span { color:#dcf1ea; font-size:13px }
+  header small { margin-left:auto; color:#d3e9df }
+  main { max-width:1680px; margin:auto; padding:20px 2.2vw 24px }
+  .crumb { color:var(--muted); font-size:13px; margin-bottom:12px }
+  .grid { display:grid; grid-template-columns:minmax(215px,.7fr) minmax(350px,1.82fr) minmax(305px,1.02fr); min-height:640px; height:calc(100dvh - 138px); background:white; border:1px solid var(--line); border-radius:13px; overflow:hidden }
+  nav,section,aside { min-width:0; min-height:0; overflow:auto }
+  nav { background:#f7faf7; padding:22px 14px; border-right:1px solid var(--line) }
+  section { display:flex; flex-direction:column }
+  aside { padding:20px; border-left:1px solid var(--line) }
+  h1,h2,h3,p { margin:0 }
+  h1 { font-size:clamp(23px,2vw,32px); line-height:1.35; letter-spacing:-.04em }
+  h2 { font-size:17px } h3 { font-size:15px }
+  small,.meta,time { color:var(--muted); font-size:12px }
+  button,textarea,select { font:inherit; color:inherit }
+  button,select { cursor:pointer }
+  button { background:white; border:1px solid var(--line); border-radius:7px; padding:7px 12px }
+  button:hover { border-color:#619b90 }
+  button:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #c48c37; outline-offset:2px }
+  button:disabled { opacity:.58; cursor:default }
+  .title { padding:0 8px 12px } .title small { display:block; margin-top:3px }
+  .step { display:flex; align-items:flex-start; width:100%; text-align:left; gap:10px; background:transparent; border:1px solid transparent; margin:2px 0; padding:9px 7px; line-height:1.4 }
+  .step span:last-child { flex:1 } .step small { display:block; margin-top:3px }
+  .step[aria-current=step],.item[aria-pressed=true] { background:var(--pale); border-color:#9ec7bc }
+  .badge { display:inline-block; color:var(--teal); font-size:12px; font-weight:650; white-space:nowrap }
+  .wait { color:var(--amber) } .back { color:#a44030 } .quiet { color:var(--muted) }
+  .pin { font-weight:bold; font-family:monospace; color:var(--teal); text-align:center; width:21px; flex:none; margin-top:1px }
+  .stagehead { padding:21px clamp(18px,2vw,32px) 16px; border-bottom:1px solid var(--line) }
+  .eyebrow { color:var(--teal); font-size:12px; font-weight:650; margin-bottom:4px }
+  .stagehead .meta { margin-top:5px }
+  .stream { flex:1; overflow:auto; padding:17px clamp(18px,2vw,32px); scroll-behavior:smooth }
+  .message { display:grid; grid-template-columns:32px 1fr; gap:11px; margin-bottom:17px; scroll-margin:10px }
+  .avatar { display:grid; place-items:center; align-self:start; width:32px; height:32px; border-radius:9px; background:#dfede3; color:#244c43; font-size:13px; font-weight:700 }
+  .message:nth-of-type(2n) .avatar { background:#e5eaf5; color:#495979 }
+  .message strong { font-size:14px } .message small { margin-left:8px }
+  .message p { margin:3px 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px }
+  .ref { margin-top:5px; font-size:12px; background:#f3f8f5; color:var(--teal); border-color:#c0d6cb }
+  .composer { padding:12px clamp(18px,2vw,32px) 16px; border-top:1px solid var(--line) }
+  textarea { resize:vertical; width:100%; min-height:48px; border:1px solid #bdceca; border-radius:7px; padding:8px 10px; background:#fff }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:5px 0 }
+  .primary { background:var(--teal); border-color:var(--teal); color:white }
+  .items { margin:13px 0 17px; display:grid; gap:5px }
+  .item { text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px }
+  .detail { border-top:1px solid var(--line); padding-top:14px }
+  .detail p { margin:7px 0; font-size:14px; overflow-wrap:anywhere }
+  select { border:1px solid var(--line); border-radius:6px; background:white; padding:4px }
+  .paper { background:#f6f7f2; border:1px solid #e0e5d9; border-radius:8px; padding:12px; margin:10px 0 }
+  .paper strong { font-size:12px; color:#496046 }
+  .palette { display:flex; gap:4px; margin:12px 0 3px } .palette i { height:16px; flex:1; border-radius:3px }
+  .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+  .rule { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted) }
+  .sheets { display:none } [hidden] { display:none !important }
+  @media(max-width:960px) {
+    main { padding:12px } .grid { grid-template-columns:1fr; min-height:0; height:calc(100dvh - 168px) }
+    .sheets { display:flex; gap:5px; margin:8px 0 }
+    .sheets button { flex:1; font-size:13px }
+    .sheets button[aria-pressed=true] { background:var(--ink); color:white }
+    .grid>* { display:none } .grid[data-panel=flow] nav,.grid[data-panel=outputs] aside { display:block }
+    .grid[data-panel=chat] section { display:flex }
+    nav,aside { border:0 } .crumb { margin-bottom:5px } header { height:50px; gap:12px }
+  }
+  @media(prefers-reduced-motion:reduce) { .stream { scroll-behavior:auto } }
+</style>
+<header><strong>AgenticOS</strong><span>项目工作台</span><small>交互原型 · 示例数据</small></header>
+<main>
+  <div class="crumb" id="path"></div>
+  <div class="sheets" aria-label="工作区切换">
+    <button data-pane="flow">项目流程</button><button data-pane="chat">任务对话</button><button data-pane="outputs">交付确认</button>
+  </div>
+  <div class="grid" id="grid" data-panel="chat">
+    <nav aria-label="项目流程"><div class="title"><h2>项目流程</h2><small id="progress"></small></div><div id="steps"></div></nav>
+    <section aria-label="任务对话">
+      <div class="stagehead"><div class="eyebrow">小球对决 / 节点对话</div><h1 id="heading"></h1><p class="meta" id="context"></p></div>
+      <div class="stream" id="stream" role="log" aria-label="本节点消息"></div>
+      <form class="composer" id="compose"><textarea id="draft" maxlength="3000" aria-label="本节点讨论" placeholder="在此节点继续讨论…"></textarea><div class="row"><small>消息仅保存在本页演练中</small><button class="primary" id="send">发送</button></div></form>
+    </section>
+    <aside aria-label="交付确认"><h2>交付确认</h2><p class="meta" id="count"></p><div class="items" id="items"></div><div class="detail" id="detail"></div></aside>
+  </div>
+</main>
+<script>
+  "use strict";
+  // The prototype has no network calls. Reloading starts a fresh review exercise.
+  const nodes = [
+    {id:"idea", title:"想法与目标", owner:"制作人", item:"立项说明", text:"用一局短时对战验证碰撞、得分和胜负反馈。"},
+    {id:"brief", title:"产品方案", owner:"策划", item:"玩法 PRD", text:"一局三回合。双方通过角度与力度控制小球碰撞。"},
+    {id:"style", title:"画风探索", owner:"主美", item:"视觉参考", text:"采用低饱和球场和清晰的阵营色，让碰撞反馈易于辨认。"},
+    {id:"prototype", title:"玩法原型", owner:"策划 · 炼丹炉", item:"试玩候选", number:3, text:"炼丹炉候选 v3 已完成一局试玩，本次验收沿用该版本。"},
+    {id:"review", title:"原型验收", owner:"制作人 · 主美"},
+    {id:"production", title:"正式研发", owner:"研发 · Workbench", item:"研发接单回执"},
+    {id:"device", title:"真机验证", owner:"QA", item:"真机测试报告"}
+  ];
+  const stateLabel = {approved:"已确认", pending:"待确认", returned:"已退回", missing:"待提交"};
+  const stateClass = {approved:"", pending:"wait", returned:"back", missing:"quiet"};
+  const $ = id => document.getElementById(id);
+  function element(tag, text, cls) {
+    const result = document.createElement(tag);
+    if (text) result.textContent = text;
+    if (cls) result.className = cls;
+    return result;
+  }
+  function button(label, action, cls) {
+    const control = element("button", label, cls);
+    control.type = "button";
+    control.addEventListener("click", action);
+    return control;
+  }
+  function version(number, state, text, input, origin) { return {number, state, text, input, origin}; }
+  const outputs = Object.fromEntries(nodes.filter(n => n.id !== "review").map(node => [
+    node.id, [{id:"main", title:node.item, owner:node.owner, versions:node.text ? [version(node.number ?? 1,"approved",node.text,"项目输入记录",0)] : []}]
+  ]));
+  outputs.review = [
+    {id:"play", title:"玩法试玩结论", owner:"制作人", versions:[version(1,"approved","已完成三回合。蓄力、碰撞、得分和胜负反馈符合玩法目标。","试玩候选 v3 · 玩法 PRD v1",0)]},
+    {id:"art", title:"画风对照单", owner:"主美", versions:[
+      version(1,"returned","球场与角色的明暗接近，阵营边界难以辨认。","试玩候选 v2 · 视觉参考 v1",1),
+      version(2,"pending","阵营轮廓已拉开。场地高光偏暖，仍需和已签收的低饱和参考核对。","试玩候选 v3 · 视觉参考 v1",2)
+    ]},
+    {id:"limits", title:"已知问题清单", owner:"策划", versions:[version(1,"approved","首轮验证仅覆盖单机对战。联网同步与低端机帧率列入研发交接。","试玩候选 v3",3)]}
+  ];
+  outputs.review[1].versions[0].reason = "请提高阵营边界的可辨识度。";
+  const chats = Object.fromEntries(nodes.map(node => [node.id, [{
+    author:node.owner.split(" · ")[0], text:node.text || (node.id === "production" ? "可以先讨论拆分。需求签收后，研发在 Workbench 编排客户端、服务端和构建任务。" : "可先准备设备矩阵，收到研发构建后再进入正式验证。"),
+    ref:node.text ? ["main",node.number ?? 1] : null
+  }]]));
+  chats.review = [
+    {author:"制作人", text:"候选 v3 的三回合已试玩，玩法通过。请主美单独核对画风。",ref:["play",1]},
+    {author:"主美",text:"第一版的阵营边界偏弱，已退回并记录修订意见。",ref:["art",1]},
+    {author:"美术",text:"第二版已拉开轮廓。请对照已签收的视觉参考，重点看球场高光。",ref:["art",2]},
+    {author:"策划",text:"联网与低端机性能纳入研发清单，首轮试玩范围已确认。",ref:["limits",1]}
+  ];
+  const drafts = new Map(), notes = new Map();
+  let activeNode, activeItem, activeVersion, pane = "chat", returning = false;
+  const currentItem = () => outputs[activeNode].find(item => item.id === activeItem);
+  const currentVersion = () => currentItem().versions.find(v => v.number === activeVersion);
+  const latestState = item => item.versions.at(-1)?.state ?? "missing";
+  const reviewReady = () => outputs.review.every(item => latestState(item) === "approved");
+  function locationFor(node, item, number) {
+    const params = new URLSearchParams({node, item});
+    if (number) params.set("v", number);
+    return "#" + params.toString();
+  }
+  function select(node, item, number, panel) {
+    pane = panel;
+    const dest = locationFor(node,item,number);
+    if (location.hash === dest) render(); else location.hash = dest;
+  }
+  function openNode(id) {
+    const item = id === "review" ? outputs.review[1] : outputs[id][0];
+    select(id, item.id, item.versions.at(-1)?.number, "chat");
+  }
+  function sync() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    activeNode = nodes.find(n => n.id === params.get("node"))?.id ?? "review";
+    activeItem = outputs[activeNode].find(i => i.id === params.get("item"))?.id ?? (activeNode === "review" ? "art" : "main");
+    const versions = currentItem().versions;
+    activeVersion = versions.find(v => v.number === Number(params.get("v")))?.number ?? versions.at(-1)?.number;
+    returning = false;
+    render();
+  }
+  function showPanel(name) {
+    pane = name;
+    $("grid").dataset.panel = pane;
+    document.querySelectorAll("[data-pane]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.pane === pane)));
+  }
+  document.querySelectorAll("[data-pane]").forEach(b => b.onclick = () => showPanel(b.dataset.pane));
+  function nodeStatus(node) {
+    if (node.id === "device") return ["等待研发构建","quiet","○"];
+    if (node.id === "production") return reviewReady() ? ["可接单","wait","◉"] : ["等待原型验收","quiet","○"];
+    if (node.id === "review") {
+      if (reviewReady()) return ["交付已齐","", "✓"];
+      if (outputs.review.some(i => latestState(i) === "returned")) return ["等待修订","back","↺"];
+      return ["待签收","wait","◉"];
+    }
+    return ["已确认","","✓"];
+  }
+  function render() {
+    const node = nodes.find(n => n.id === activeNode);
+    $("path").textContent = "游戏工作台　/　小球对决　/　" + node.title;
+    $("heading").textContent = node.title;
+    $("context").textContent = "负责人　" + node.owner + (activeNode === "review" ? "　·　输入　试玩候选 v3 / 视觉参考 v1" : "");
+    $("progress").textContent = (reviewReady() ? 5 : 4) + " / 7 个环节已完成";
+    $("steps").replaceChildren(...nodes.map(n => {
+      const [status,cls,symbol] = nodeStatus(n);
+      const control = button("",() => openNode(n.id),"step");
+      const label = element("span",n.title);
+      label.append(element("small",["style","prototype"].includes(n.id) ? "并行 · " + status : status,"badge " + cls));
+      control.append(element("span",symbol,"pin " + cls),label);
+      if (n.id === activeNode) control.setAttribute("aria-current","step");
+      return control;
+    }));
+    $("stream").replaceChildren(...chats[activeNode].map((entry,index) => {
+      const row = element("article",null,"message");
+      row.id = "message-" + index;
+      const body = element("div");
+      body.append(element("strong",entry.author),element("small",entry.event ? "评审记录" : "节点讨论"),element("p",entry.text));
+      if (entry.ref) {
+        const [id,number] = entry.ref;
+        const item = outputs[activeNode].find(i => i.id === id);
+        body.append(button(item.title + " v" + number + "　↗",() => select(activeNode,id,number,"outputs"),"ref"));
+      }
+      row.append(element("span",entry.author[0],"avatar"),body);
+      return row;
+    }));
+    $("draft").value = drafts.get(activeNode) || "";
+    $("send").disabled = !$("draft").value.trim();
+    $("count").textContent = "必需交付　" + outputs[activeNode].filter(i => latestState(i) === "approved").length + " / " + outputs[activeNode].length + " 已确认";
+    $("items").replaceChildren(...outputs[activeNode].map(item => {
+      const state = latestState(item);
+      const row = button("",() => select(activeNode,item.id,item.versions.at(-1)?.number,"outputs"),"item");
+      row.append(element("span",item.title),element("span",stateLabel[state],"badge " + stateClass[state]));
+      row.setAttribute("aria-pressed",String(item.id === activeItem));
+      return row;
+    }));
+    renderDetail();
+    showPanel(pane);
+  }
+  function sourceMessage(index) {
+    showPanel("chat");
+    const row = $("message-" + index);
+    row.tabIndex = -1;
+    row.focus();
+    row.scrollIntoView({block:"nearest"});
+  }
+  function renderDetail() {
+    const item = currentItem(), v = currentVersion(), box = $("detail");
+    box.replaceChildren();
+    const top = element("div",null,"row");
+    top.append(element("h3",item.title));
+    box.append(top);
+    if (!v) {
+      box.append(element("p",activeNode === "production" ? (reviewReady() ? "原型必需交付已确认，可将选定版本交给研发。" : "等待原型验收。可在中栏提前讨论工程拆分。") : "等待研发节点登记构建和设备信息。"));
+      box.append(button("查看上游节点",() => openNode(activeNode === "production" ? "review" : "production")));
+      return;
+    }
+    const picker = element("select");
+    picker.setAttribute("aria-label","查看交付版本");
+    [...item.versions].reverse().forEach(record => {
+      const option = element("option","v" + record.number + " · " + stateLabel[record.state]);
+      option.value = record.number;
+      picker.append(option);
+    });
+    picker.value = v.number;
+    picker.onchange = () => select(activeNode,item.id,Number(picker.value),"outputs");
+    top.append(picker);
+    const paper = element("div",null,"paper");
+    paper.append(element("strong","内容预览"),element("p",v.text));
+    if (item.id === "art") {
+      const strip = element("div",null,"palette");
+      strip.setAttribute("aria-hidden","true");
+      const colors = v.number >= 3 ? ["#164544","#477971","#93ad99","#d5d7b8"] : ["#305b5e","#729891","#b9b597","#d8b776"];
+      colors.forEach(c => { const swatch = element("i"); swatch.style.backgroundColor = c; strip.append(swatch); });
+      paper.append(strip,element("small","候选配色示意"));
+    }
+    box.append(paper,element("p","依据　" + v.input,"meta"),element("p","签收人　" + item.owner,"meta"),button("定位来源消息 ↑",() => sourceMessage(v.origin),"ref"));
+    if (v.reason) box.append(element("p","退回意见　" + v.reason,"back"));
+    const actions = element("div",null,"actions");
+    box.append(actions);
+    if (activeNode === "review" && v.state === "pending") {
+      if (!returning) {
+        actions.append(button("确认此版本",() => decide("approved"),"primary"),button("退回修改",() => { returning = true; renderDetail(); $("reason").focus(); }));
+      } else {
+        const noteKey = [activeNode,item.id,v.number].join("/");
+        const reason = element("textarea");
+        reason.id = "reason"; reason.placeholder = "写明问题和期望的修订"; reason.setAttribute("aria-label","退回原因"); reason.maxLength = 1500;
+        reason.value = notes.get(noteKey) ?? "";
+        const submit = button("提交退回",() => decide("returned",reason.value.trim()),"primary");
+        submit.disabled = !reason.value.trim();
+        reason.oninput = () => { notes.set(noteKey,reason.value); submit.disabled = !reason.value.trim(); };
+        actions.append(reason,submit,button("取消",() => {returning = false; renderDetail();}));
+      }
+    } else if (item.id === "art" && v === item.versions.at(-1) && v.state === "returned") {
+      actions.append(button("载入示例修订版",() => {
+        const index = chats.review.length;
+        const number = v.number + 1;
+        item.versions.push(version(number,"pending","场地高光已按低饱和参考收敛，保留已通过的阵营轮廓。",v.input,index));
+        chats.review.push({author:"美术",text:"已提交修订的画风对照单，请重新核对。",ref:[item.id,number]});
+        select(activeNode,item.id,number,"outputs");
+      }));
+    }
+    if (activeNode === "review") box.append(element("div",reviewReady() ? "三项已确认 · 正式研发可接单" : "推进条件 · 三项必需交付均已确认后，正式研发可接单。","rule"));
+  }
+  function decide(state, reason) {
+    const v = currentVersion(), item = currentItem();
+    if (v.state !== "pending" || (state === "returned" && !reason)) return;
+    v.state = state;
+    v.reason = reason;
+    const text = item.title + " v" + v.number + " " + stateLabel[state] + "。" + (reason || "");
+    chats[activeNode].push({author:item.owner,text,ref:[item.id,v.number],event:true});
+    returning = false;
+    render();
+    $("stream").scrollTop = $("stream").scrollHeight;
+  }
+  $("draft").oninput = e => { drafts.set(activeNode,e.target.value); $("send").disabled = !e.target.value.trim(); };
+  $("compose").onsubmit = event => {
+    event.preventDefault();
+    const text = $("draft").value.trim();
+    if (!text) return;
+    chats[activeNode].push({author:"我",text});
+    drafts.delete(activeNode);
+    render();
+    $("stream").scrollTop = $("stream").scrollHeight;
+    $("draft").focus();
+  };
+  window.addEventListener("hashchange",sync);
+  sync();
+</script>
+</html>

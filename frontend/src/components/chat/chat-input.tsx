@@ -1,5 +1,6 @@
 "use client";
 
+import { useEmbeddedChat } from "./embedded-chat-context";
 import {
   useState,
   useRef,
@@ -135,6 +136,9 @@ export interface ComposerDraft {
 export type StopBrowserDictation = (mode?: "abort") => void;
 
 interface ChatInputProps {
+  workflowName?: string;
+  workflowHint?: string;
+  onClearWorkflow?: () => void;
   composerDraft?: ComposerDraft;
   /** Focus once the composer becomes writable on entry to the main chat. */
   autoFocus?: boolean;
@@ -312,18 +316,27 @@ export function ChatInput({
   people,
   confirmMentions,
   onPickProject,
+  workflowName,
+  workflowHint,
+  onClearWorkflow,
 }: ChatInputProps) {
   const mainChat = useMainChat();
   const minimal = useMinimalComposer();
   const tErrors = useTranslations("errors");
   const t = useTranslations("chat.input");
+  const tWorkbench = useTranslations("workspaceHome");
   // The message this turn will answer, chosen with Reply on it.
   const replyTo = useChatStore((state) => state.replyTo);
   const setReplyTo = useChatStore((state) => state.setReplyTo);
   const tCommands = useTranslations("chat.commands");
   const tDictation = useTranslations("chat.dictation");
   const { chatMaxUploadSizeMb } = usePublicConfig();
-  const [message, setMessage] = useState("");
+  const embedded = useEmbeddedChat();
+  const draft = embedded?.draft;
+  const [message, setMessage] = useState(() => draft?.read() ?? "");
+  useEffect(() => {
+    draft?.write(message);
+  }, [draft, message]);
   const [lastComposerDraft, setLastComposerDraft] = useState<string>();
   if (composerDraft?.text !== lastComposerDraft) {
     setLastComposerDraft(composerDraft?.text);
@@ -605,7 +618,7 @@ export function ChatInput({
     const trimmed =
       minimal && isListening ? message.replaceAll("\u200B", "").trim() : message.trim();
     if (!trimmed && attachedFiles.length === 0) return;
-    if (disabled || isUploading) return;
+    if (disabled || isUploading || (workflowName && attachedFiles.length > 0)) return;
 
     stopBrowserDictationForDraft();
     const files = attachedFiles.length > 0 ? attachedFiles.map((a) => a.file) : undefined;
@@ -992,9 +1005,15 @@ export function ChatInput({
   const showDictate = mainChat && (showCall || primary === "send");
   const toggleDictation = server ? startDictation : toggleMic;
   const micLabel = isListening ? t("stopRecording") : t("voiceInput");
+  const sendLabel = workflowName
+    ? tWorkbench("runOnce")
+    : embedded
+      ? tWorkbench("sendDiscussion")
+      : t("send");
   const primaryLabel =
-    primary === "mic" ? micLabel : primary === "stop" ? t("stopGenerating") : t("send");
-  const sendDisabled = disabled || isUploading || confirmingMentions || !hasDraft;
+    primary === "mic" ? micLabel : primary === "stop" ? t("stopGenerating") : sendLabel;
+  const sendDisabled =
+    disabled || isUploading || confirmingMentions || !hasDraft || Boolean(workflowName && attachedFiles.length);
 
   const stopButtonRef = useRef<HTMLButtonElement>(null);
   const sendHadFocus = useRef(false);
@@ -1045,6 +1064,33 @@ export function ChatInput({
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
+      {workflowName && (
+        <div className="border-border mb-2 flex items-center justify-between gap-2 border-b pb-2 text-sm">
+          <div role="status" className="min-w-0 flex-1 break-words">
+            <p className="text-foreground font-semibold">
+              {tWorkbench("activeWorkflow", { name: workflowName })}
+            </p>
+            {attachedFiles.length > 0 && (
+              <p className="text-muted-foreground mt-0.5 text-xs">
+                {tWorkbench("chatWorkflowRemoveFiles")}
+              </p>
+            )}
+          </div>
+          {onClearWorkflow && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onClearWorkflow();
+                editorRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              {tWorkbench("chatWorkflowClear")}
+            </Button>
+          )}
+        </div>
+      )}
       <FileDropOverlay
         active={isDragging}
         title={t("dropFilesAttach")}
@@ -1124,7 +1170,15 @@ export function ChatInput({
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
           placeholder={
-            offline ? t("reconnecting") : t("placeholder", { agent: agentName ?? "none" })
+            offline
+              ? t("reconnecting")
+              : workflowName
+                ? workflowHint && workflowHint.length <= 120
+                  ? workflowHint
+                  : tWorkbench("workflowInput")
+                : embedded
+                  ? tWorkbench("nodeMessage")
+                  : t("placeholder", { agent: agentName ?? "none" })
           }
           disabled={disabled}
           readOnly={dictating || confirmingMentions}
@@ -1148,15 +1202,18 @@ export function ChatInput({
           multiple
           className="hidden"
         />
-        <ComposerSheet
-          onAttach={attach}
-          // Offer dictation in the menu only while its button is absent.
-          onVoice={primary === "mic" || showDictate ? undefined : toggleDictation}
-          onProject={onProject}
-          call={call}
-          phoneRows={phoneRows}
-          disabled={disabled || isUploading || confirmingMentions}
-        />
+        {!workflowName && (
+          <ComposerSheet
+            onAttach={attach}
+            // The agent's engine: the browser's recogniser, or a recording sent
+            // to its provider.
+            onVoice={primary === "mic" || showDictate ? undefined : toggleDictation}
+            onProject={onProject}
+            call={call}
+            phoneRows={phoneRows}
+            disabled={disabled || isUploading}
+          />
+        )}
         {controlsSlot ? (
           <div className="chat-input-selection flex min-w-0 items-center gap-1">{controlsSlot}</div>
         ) : null}
@@ -1182,7 +1239,7 @@ export function ChatInput({
               type="submit"
               variant="ghost"
               size="icon"
-              aria-label={t("send")}
+              aria-label={sendLabel}
               disabled={sendDisabled || dictating}
               className="chat-input-primary group size-9 shrink-0 rounded-full"
             >
@@ -1193,7 +1250,19 @@ export function ChatInput({
           )}
           {/* Give Stop a separate DOM identity in both layouts. If a turn ends
               between pointer-down and pointer-up, that click must not submit. */}
-          {showCall ? (
+          {workflowName && !isProcessing && !canStop ? (
+            <Button
+              key="workflow"
+              ref={sendButtonRef}
+              type="submit"
+              size="sm"
+              className="chat-input-primary shrink-0"
+              disabled={sendDisabled}
+              title={tWorkbench("workflowDestination", { name: workflowName })}
+            >
+              {sendLabel}
+            </Button>
+          ) : showCall ? (
             idleSlot
           ) : minimal ? (
             <Button
@@ -1278,19 +1347,30 @@ export function ChatInput({
                 <Button
                   ref={sendButtonRef}
                   type="submit"
-                  size="icon"
+                  size={workflowName || embedded ? "sm" : "icon"}
                   variant="ghost"
                   className="chat-input-primary group shrink-0 hover:bg-transparent active:bg-transparent"
                   disabled={sendDisabled}
+                  title={
+                    workflowName
+                      ? tWorkbench("workflowDestination", { name: workflowName })
+                      : sendLabel
+                  }
                 >
-                  <span className={PRIMARY_ACTION_FACE} aria-hidden>
-                    {isProcessing ? (
-                      <Spinner className="size-4" />
-                    ) : (
-                      <ArrowUp className="composer-primary-glyph stroke-[2.5]" />
-                    )}
-                  </span>
-                  <span className="sr-only">{t("send")}</span>
+                  {workflowName || embedded ? (
+                    sendLabel
+                  ) : (
+                    <>
+                      <span className={PRIMARY_ACTION_FACE} aria-hidden>
+                        {isProcessing ? (
+                          <Spinner className="size-4" />
+                        ) : (
+                          <ArrowUp className="composer-primary-glyph stroke-[2.5]" />
+                        )}
+                      </span>
+                      <span className="sr-only">{sendLabel}</span>
+                    </>
+                  )}
                 </Button>
               )}
             </>

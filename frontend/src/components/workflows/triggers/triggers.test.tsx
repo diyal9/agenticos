@@ -21,7 +21,15 @@ const hook = {
   rotate: { mutate: vi.fn(), isPending: false },
   renewLink: { mutate: vi.fn(), isPending: false },
 };
-vi.mock("@/hooks", () => ({ useWorkflowExposure: vi.fn(() => hook) }));
+const liveVersion = vi.hoisted(() => ({ graph: undefined as WorkflowGraph | undefined }));
+const can = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks", () => ({
+  usePermissions: () => ({ can }),
+  useWorkflowExposure: vi.fn(() => hook),
+  useWorkflowVersion: () => ({
+    version: liveVersion.graph ? { graph: liveVersion.graph } : undefined,
+  }),
+}));
 const useEventSource = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-event-sources", () => ({ useEventSource }));
 
@@ -60,6 +68,7 @@ function definition(id: string, name: string): NodeDefinition {
 
 const CATALOG = [
   definition("core.input", "Manual or API"),
+  definition("trigger.manual", "Manual"),
   definition("trigger.chat", "Chat message"),
   definition("trigger.webhook", "Webhook"),
   definition("trigger.schedule", "Schedule"),
@@ -102,9 +111,27 @@ beforeEach(() => {
   vi.clearAllMocks();
   hook.exposure = null;
   hook.isLoading = false;
+  liveVersion.graph = undefined;
+  can.mockReturnValue(false);
 });
 
 describe("TriggerPanel", () => {
+  it("opens the published run dialog only when the workflow can be started by the member", () => {
+    const view = (trigger: string) => (
+      <TriggerPanel workflow={workflow(trigger)} draft={null} catalog={CATALOG} canEdit={false} />
+    );
+    const { rerender } = render(view("trigger.manual"));
+    expect(screen.queryByRole("link", { name: "Run published version" })).toBeNull();
+    can.mockReturnValue(true);
+    rerender(view("trigger.form"));
+    expect(screen.queryByRole("link", { name: "Run published version" })).toBeNull();
+    rerender(view("trigger.manual"));
+    expect(screen.getByRole("link", { name: "Run published version" })).toHaveAttribute(
+      "href",
+      "/workflows/wf/runs?start=published",
+    );
+  });
+
   it("says a workflow never published has no live trigger yet", () => {
     render(
       <TriggerPanel
@@ -162,18 +189,22 @@ describe("TriggerPanel", () => {
     expect(screen.getByText(/The draft starts from No trigger/)).toBeTruthy();
   });
 
-  it("links a table trigger's table from the draft that has the same trigger", () => {
+  it("links a table trigger's published table when the draft points to a different one", () => {
+    liveVersion.graph = draftOf("trigger.table_record", {
+      table: { table_id: "published", schema_version: 1 },
+    });
     const { rerender } = render(
       <TriggerPanel
         workflow={workflow("trigger.table_record")}
-        draft={draftOf("trigger.table_record", { table: { table_id: "tbl", schema_version: 1 } })}
+        draft={draftOf("trigger.table_record", { table: { table_id: "draft", schema_version: 1 } })}
         catalog={CATALOG}
         canEdit
       />,
     );
     expect(screen.getByRole("link", { name: "Open the table" }).getAttribute("href")).toBe(
-      "/tables/tbl",
+      "/tables/published",
     );
+    liveVersion.graph = undefined;
     rerender(
       <TriggerPanel
         workflow={workflow("trigger.table_record")}

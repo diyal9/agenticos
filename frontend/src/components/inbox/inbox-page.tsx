@@ -1,4 +1,6 @@
 "use client";
+import { ChoiceGroup } from "@/components/ui/choice-group";
+
 
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import {
@@ -48,8 +50,12 @@ import type { Suggestion } from "@/lib/suggestions-api";
 import { timeAgo } from "@/lib/utils";
 import { usePendingApprovals } from "@/hooks/use-pending-approvals";
 import { useWaitingChatQuestions } from "@/hooks/use-waiting-chat-questions";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useProjectSignoffs } from "@/hooks/use-project-flow";
+import { Perm } from "@/types/permissions";
 import { ApprovalsWaiting } from "./approvals-waiting";
 import styles from "./inbox-row.module.css";
+import { ProjectSignoffs } from "./project-signoffs";
 import { QuestionsWaiting } from "./questions-waiting";
 import { SuggestionRows } from "./suggestion-rows";
 
@@ -89,6 +95,7 @@ export function InboxPage() {
   const ts = useTranslations("common");
   const tErrors = useTranslations("errors");
   const suggested = useSuggestions();
+  const { can } = usePermissions();
   const { suggestions } = suggested;
   const [asked, setFilter] = useUrlState("filter");
   const filter = initialFilter(asked);
@@ -97,6 +104,7 @@ export function InboxPage() {
   // anything here, so it leads the list wherever urgent things are shown.
   const pending = usePendingApprovals();
   const questions = useWaitingChatQuestions();
+  const signoffs = useProjectSignoffs(can(Perm.projectsView));
   const approvals = pending.count;
   const isLoading = suggested.isLoading || pending.isLoading;
   const error = suggested.error ?? pending.error;
@@ -105,39 +113,7 @@ export function InboxPage() {
   const showsApprovals = showsUrgent && !isLoading && !error && approvals > 0;
   const waiting = suggestions.length + approvals + questions.count;
   const showsQuestions = showsUrgent && (questions.items.length > 0 || !!questions.error);
-  const counted = !isLoading && !questions.isLoading && !error && !questions.error && waiting > 0;
-  const changeFilter = (value: string) => {
-    const next = FILTERS.find((each) => each === value);
-    if (next) setFilter(next === "all" ? null : next);
-  };
-
-  const list = (
-    <ListCard fill namedByPage title={t("title")} contentClassName="@container/inbox p-0">
-      {showsQuestions && <QuestionsWaiting questions={questions} />}
-      {showsApprovals && (
-        <ApprovalsWaiting
-          tools={pending.tools}
-          steps={pending.steps}
-          decidesAll={pending.decidesAll}
-        />
-      )}
-      {filter === "done" ? (
-        <Decided />
-      ) : isLoading || (showsUrgent && questions.isLoading) ? (
-        <LoadingState variant="skeleton-list" rows={3} className="p-5" />
-      ) : error ? (
-        <ErrorState
-          className="m-5 flex-1"
-          description={getErrorMessage(error, tErrors)}
-          cta={{ label: ts("retry"), onClick: () => void refetch() }}
-        />
-      ) : open.length === 0 ? (
-        !showsApprovals && !showsQuestions && <Nothing filter={filter} />
-      ) : (
-        <SuggestionRows items={open} expandedDetails />
-      )}
-    </ListCard>
-  );
+  const showsSignoffs = showsUrgent && (signoffs.items.length > 0 || !!signoffs.error);
 
   return (
     <div className="flex flex-1 flex-col space-y-4">
@@ -168,67 +144,92 @@ export function InboxPage() {
           </Dialog>
         }
       />
-      {/* The filters are views of the page, so they are the page's tabs above
-          the card - the strip Runs and a project use - not pills inside it. */}
-      {phone ? (
-        <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <div className="flex shrink-0 items-center gap-2" data-tour="inbox-filters">
-            <Select value={filter} onValueChange={changeFilter}>
-              <SelectTrigger aria-label={t("filterLabel")} className="h-11 min-w-0 flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {FILTERS.map((value) => {
-                  const Icon = FILTER_ICONS[value];
-                  return (
-                    <SelectItem key={value} value={value}>
-                      <span className="flex items-center gap-2">
-                        <Icon className="text-muted-foreground size-4" aria-hidden />
-                        {t(`filter.${value}`)}
-                      </span>
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-            {counted && (
-              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                {t("waiting", { count: waiting })}
-              </span>
-            )}
-          </div>
-          {list}
-        </div>
-      ) : (
-        <Tabs value={filter} className="flex min-h-0 flex-1 flex-col" onValueChange={changeFilter}>
-          <TabsList aria-label={t("filterLabel")} className="shrink-0" data-tour="inbox-filters">
-            {FILTERS.map((value) => {
-              const Icon = FILTER_ICONS[value];
-              return (
-                <TabsTrigger key={value} value={value} className="gap-1 px-2.5 sm:gap-2 sm:px-3">
-                  <Icon className="size-4 shrink-0 max-sm:hidden" aria-hidden />
-                  {t(`filter.${value}`)}
-                  {/* What waits, on the tab that shows all of it - the card
-                    below keeps no header row just to say so. */}
-                  {value === "all" && counted ? (
-                    <span
-                      aria-label={t("waiting", { count: waiting })}
-                      className="bg-foreground/10 text-foreground/80 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums sm:ms-1 sm:px-2"
-                    >
-                      {waiting}
-                    </span>
-                  ) : null}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-          {/* One panel whose value is always the active one, so every tab's
-            `aria-controls` names the list it narrows. */}
-          <TabsContent value={filter} className="mt-2 flex min-h-0 flex-1 flex-col">
-            {list}
-          </TabsContent>
-        </Tabs>
-      )}
+      <ListCard
+        fill
+        namedByPage
+        title={t("title")}
+        counted={
+          isLoading || questions.isLoading || signoffs.isLoading
+            ? null
+            : error || questions.error || signoffs.error
+              ? "—"
+              : t("waiting", {
+                  count: suggestions.length + approvals + questions.count + signoffs.items.length,
+                })
+        }
+        contentClassName="p-0"
+        headerTour="inbox-filters"
+        controls={
+          <>
+            <span id="inbox-filter-label" className="sr-only">
+              {t("filterLabel")}
+            </span>
+            <div className="hidden sm:block">
+              <ChoiceGroup
+                labelledBy="inbox-filter-label"
+                value={filter}
+                options={FILTERS.map((value) => ({
+                  value,
+                  label: t(`filter.${value}`),
+                  icon: FILTER_ICONS[value],
+                }))}
+                onChange={(value) => setFilter(value === "all" ? null : value)}
+              />
+            </div>
+            <div className="sm:hidden">
+              <Select
+                value={filter}
+                onValueChange={(value) => {
+                  const next = FILTERS.find((each) => each === value);
+                  if (next) setFilter(next === "all" ? null : next);
+                }}
+              >
+                <SelectTrigger aria-labelledby="inbox-filter-label" className="w-full sm:w-52">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FILTERS.map((value) => {
+                    const Icon = FILTER_ICONS[value];
+                    return (
+                      <SelectItem key={value} value={value}>
+                        <span className="flex items-center gap-2">
+                          <Icon className="size-4" aria-hidden />
+                          {t(`filter.${value}`)}
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+          </>
+        }
+      >
+        {showsSignoffs && <ProjectSignoffs queue={signoffs} />}
+        {showsQuestions && <QuestionsWaiting questions={questions} />}
+        {showsApprovals && (
+          <ApprovalsWaiting
+            tools={pending.tools}
+            steps={pending.steps}
+            decidesAll={pending.decidesAll}
+          />
+        )}
+        {filter === "done" ? (
+          <Decided />
+        ) : isLoading || (showsUrgent && (questions.isLoading || signoffs.isLoading)) ? (
+          <LoadingState variant="skeleton-list" rows={3} className="p-5" />
+        ) : error ? (
+          <ErrorState
+            className="m-5 flex-1"
+            description={getErrorMessage(error, tErrors)}
+            cta={{ label: ts("retry"), onClick: () => void refetch() }}
+          />
+        ) : open.length === 0 ? (
+          !showsApprovals && !showsQuestions && !showsSignoffs && <Nothing filter={filter} />
+        ) : (
+          <SuggestionRows items={open} expandedDetails />
+        )}
+      </ListCard>
     </div>
   );
 }

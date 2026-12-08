@@ -1,5 +1,5 @@
 ---
-source_sha: "d6bc842d043b"
+source_sha: "9207e31b5690"
 ---
 
 # Workflows { #workflows }
@@ -86,7 +86,7 @@ pokazują tę samą listę.
 
 Picker aplikacji pokazuje serwery z katalogu MCP także przed połączeniem; ogólna pozycja Call an MCP tool jest ukryta, a te, których nikt nie połączył, czekają pod **aplikacjami do połączenia** na końcu swojej sekcji. Połącz usługę na miejscu, a następnie wybierz wykryte narzędzie. Lista dozwolonych narzędzi połączenia nadal obowiązuje.
 
-Kanwa domyślnie pokazuje kolorowe kroki i minimapę. Na telefonie otwiera się z całym przepływem w widoku i ukrytą minimapą; **Canvas options** pokazuje ją z powrotem.
+Przy pierwszym otwarciu przepływu z maksymalnie sześcioma krokami kanwa pokazuje całość i domyślnie ukrywa minimapę. Na telefonie dotyczy to także dłuższych przepływów. Opcje kanwy pozwalają włączyć minimapę. Karta zapamiętuje przesunięcie i skalę szkicu. Przycisk dopasowania przywraca widok całości.
 
 Kroki modeli AI odsłaniają instrukcje, temperaturę i effort; puste ustawienia zachowują domyślne wartości dostawcy. Kroki **Decyzje**, na które odpowiada model decyzyjny Jev, pokazują model, pytanie i próg pewności. Send an email używa nadawcy platformy albo łączy Gmail lub Outlook i po potwierdzeniu zmienia krok na rzeczywiste narzędzie MCP tej skrzynki. Zmiana usuwa niezgodne mapowania wejścia i można ją cofnąć.
 
@@ -233,11 +233,9 @@ rozmiar od rogów; gdy jest zaznaczona, jej przycisk palety rozwija próbki kolo
 szary, żółty, zielony, niebieski, fioletowy albo czerwony - żeby ostrzeżenie
 odróżniało się od zadania.
 Notatka jest zapisana w grafie, więc wersje, przywrócenia i kopie
-workflow ją zachowują, ale nic jej nie uruchamia ani nie sprawdza. Zaznaczone połączenie
-pokazuje **+**, które wstawia następny wybrany krok w jego środek, połączony z obu stron,
-gdzie porty pasują. **Uporządkuj** (Tidy up) na dolnym pasku układa widoczne kroki od lewej do prawej
-jako jedną edycję do cofnięcia. **Opcje kanwy** (Canvas options) obok **Dodaj krok** pokazują minimapę, przełączają kroki między kolorem a trybem Prosty (patrz [Jak rysowany jest krok](#how-a-step-is-drawn)) i wypisują wszystkie skróty,
-tak jak **?**; **Tab** otwiera wybór kroku. Żaden nie działa,
+workflow ją zachowują, ale nic jej nie uruchamia ani nie sprawdza. Najedź na połączenie lub ustaw na nim fokus, aby zobaczyć **+**. Lista wskazuje oba końce i oferuje kroki o zgodnych portach. Jedno cofnięcie przywraca pierwotne połączenie. **Uporządkuj** (Tidy up) na pasku narzędzi układa widoczne kroki od lewej do prawej
+jako jedną edycję do cofnięcia, przycisk mapy pokazuje minimapę, przycisk palety przełącza kroki między kolorem a trybem Prosty (patrz [Jak rysowany jest krok](#how-a-step-is-drawn)), a przycisk klawiatury -
+albo **?** - wypisuje wszystkie skróty; **Tab** otwiera wybór kroku. Żaden nie działa,
 gdy piszesz w polu.
 
 ### Jak rysowany jest krok { #how-a-step-is-drawn }
@@ -321,7 +319,7 @@ Co robi każdy węzeł, czym się go konfiguruje i co znaczą jego błędy, opis
 ustawienia w języku czytelnika; referencja, API i wyeksportowany workflow zachowują
 angielskie nazwy.
 
-Kliknięcie zaznacza krok, a dwuklik otwiera go nad kanwą. W opublikowanej wersji lub w trybie **View only** wystarczy jedno kliknięcie. Nagłówek pokazuje nazwę kroku i jedno rozwijane podsumowanie brakującej konfiguracji. Rozwiń je, aby zobaczyć braki; wybranie pola przenosi do jego inputu. Po próbie testu lub publikacji szczegóły walidacji rozwijają się automatycznie.
+Kliknij krok, aby edytować go w prawym panelu. Kliknięcie innego kroku przełącza panel. Dwuklik lub przycisk rozwinięcia otwiera pełny edytor z parametrami, wejściami i wyjściami. W opublikowanej wersji lub w trybie **View only** wystarczy jedno kliknięcie. Nagłówek pokazuje nazwę kroku i jedno rozwijane podsumowanie brakującej konfiguracji. Rozwiń je, aby zobaczyć braki; wybranie pola przenosi do jego inputu. Po próbie testu lub publikacji szczegóły walidacji rozwijają się automatycznie.
 
 **Connect account** w kroku lub wyborze aplikacji otwiera istniejącą konfigurację kont nad workflowem. Połącz konto organizacji, zakończ konfigurację i wybierz je w kroku. Selektor sekretu oferuje **Add API key** lub **New secret**, automatycznie wybiera zapisany sekret i przechowuje w drafcie tylko jego id. Trigger bez danych aplikacji OAuth oferuje **Add credentials** na miejscu; ten sam formularz sejfu zapisuje je dla organizacji.
 
@@ -1024,7 +1022,9 @@ publicznego API.
 
 Workflow może mieć kilka niezależnych **wyzwalaczy**, np. Manual, Webhook i Schedule. Dodanie wyzwalacza zachowuje dotychczasowe wejścia i ich połączenia. Run wybiera jedno wejście i wykonuje tylko osiągalną z niego gałąź; nie czeka na inny wyzwalacz. Wspólny krok może czytać wyłącznie dane dostępne z każdego wejścia, które do niego prowadzi. Różne formaty danych znormalizuj osobno przed wspólnymi krokami.
 
-Publikacja aktywuje wszystkie skonfigurowane wejścia automatyczne z uprawnieniami publikującego. Workflow może mieć po jednym wyzwalaczu każdego rodzaju automatycznego. Ponowna publikacja zachowuje adresy i poświadczenia pozostawionych węzłów oraz usuwa skasowane rejestracje. **Trigger** w **More** pokazuje wszystkie opublikowane wejścia i ich opcje. Przełącznik **Active** w nagłówku wstrzymuje lub wznawia wszystkie rejestracje. **Test draft** pozwala wybrać wejście; API przyjmuje `entry_node_id`, ale rzeczywiste wywołanie może wybrać tylko Manual/API, nigdy wejście automatyczne.
+Publikacja aktywuje wszystkie skonfigurowane wejścia automatyczne z uprawnieniami publikującego. Workflow może mieć po jednym wyzwalaczu każdego rodzaju automatycznego. Ponowna publikacja zachowuje adresy i poświadczenia pozostawionych węzłów oraz usuwa skasowane rejestracje. **Start methods and links** w nagłówku edytora pokazuje wszystkie opublikowane wejścia i ich opcje. Przełącznik **Active** w nagłówku wstrzymuje lub wznawia wszystkie rejestracje. **Test draft** pozwala wybrać wejście; API przyjmuje `entry_node_id`, ale rzeczywiste wywołanie może wybrać tylko Manual/API, nigdy wejście automatyczne.
+
+Członkowie z uprawnieniem do uruchamiania mogą tam wybrać **Run published version** dla workflow uruchamianego ręcznie. Link do tabeli wskazuje opublikowaną wersję. Zmiana tabeli w szkicu zaczyna działać po publikacji.
 
 Wersję, która startuje od **Manual** albo **API request** albo w ogóle bez wyzwalacza, uruchamia
 każdy, kto może ją uruchomić, jako on sam: **Start a run** w Runs,
@@ -1034,7 +1034,7 @@ rozliczany i audytowany tak samo jak uruchomiony tutaj. Te drogi nie uruchamiaj�
 przyjmuje dowolny wyzwalacz, a **Start a run** otwiera go z wejściem w kształcie
 tego wyzwalacza.
 
-**Manual** to wyzwalacz, który osoba uruchamia przyciskiem **Test draft**; **API request** to ten, który wywołuje system, a **Trigger** pokazuje jego endpoint i przykładowe żądanie. Daj któremuś **pola wejścia**, a run poprosi o to, czego potrzebuje: **Test draft** i **Start a run** pokazują formularz z jednym polem na każde pole zamiast
+**Manual** to wyzwalacz, który osoba uruchamia przyciskiem **Test draft**; **API request** to ten, który wywołuje system, a **Start methods and links** pokazuje jego endpoint i przykładowe żądanie. Daj któremuś **pola wejścia**, a run poprosi o to, czego potrzebuje: **Test draft** i **Start a run** pokazują formularz z jednym polem na każde pole zamiast
 JSON-a, z typem pola, a wywołanie API, którego wejście nie pasuje, jest odrzucane z
 listą błędnych pól. Zobacz [core.input](reference/workflow-nodes.md#core-input).
 
@@ -1171,7 +1171,7 @@ Krok Form pokazuje link testowy i opublikowany przy konfiguracji. **Wygląd** us
 
 Wyzwalacz **Form** daje workflow publiczną stronę: tytuł, opis i jedno pole na
 każde zadeklarowane pole, typowane tak jak pola **Manual**, z własnymi słowami na
-przycisku i po wysłaniu. Publikacja tworzy stronę, a **Trigger** pokazuje link do
+przycisku i po wysłaniu. Publikacja tworzy stronę, a **Start methods and links** pokazuje link do
 skopiowania lub otwarcia. Każdy z linkiem wypełnia ją bez logowania, a każda
 odpowiedź pasująca do pól uruchamia jeden run jako członek, który opublikował
 formularz. Kolejne kroki czytają odpowiedzi jako `payload`, a strona runów mówi,

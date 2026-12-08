@@ -1,4 +1,5 @@
 "use client";
+import { RefreshCw } from "lucide-react";
 
 import { useResponsiveChatShell } from "@/components/layout/responsive-chat-shell";
 
@@ -13,10 +14,12 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
   type RefObject,
 } from "react";
 import { useSearchParams } from "next/navigation";
+import { useQuery, skipToken } from "@tanstack/react-query";
+import { projectFlowApi } from "@/lib/project-flow-api";
+import { qk } from "@/lib/query-keys";
 import { useLocale, useTranslations } from "next-intl";
 import { useConversations } from "@/hooks";
 import { ConversationSearchDialog } from "@/components/chat/conversation-search-dialog";
@@ -38,7 +41,6 @@ import {
 } from "@/components/ui";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from "@/components/ui";
 import { IconButton } from "@/components/ui";
-import { IconTooltip } from "@/components/ui/tooltip";
 import { useConversationAgentLabel } from "@/hooks/use-conversation-agent-label";
 import { ConversationAgents } from "@/components/agents/conversation-agents";
 import { BrandMark } from "@/components/branding/brand-mark";
@@ -56,13 +58,12 @@ import {
   useSharedConversations,
 } from "@/hooks/use-conversation-shares";
 import {
-  RefreshCw,
   Archive,
   ArchiveRestore,
   Star,
   ChevronLeft,
   ChevronDown,
-  ChevronRight,
+  PanelLeftOpen,
   GitBranch,
   LogOut,
   Users,
@@ -103,6 +104,7 @@ function sidebarLayout(value: string | null): SidebarLayout {
 }
 
 interface ConversationItemProps {
+  ambiguous?: boolean;
   layout?: SidebarLayout;
   conversation: Conversation;
   isActive: boolean;
@@ -179,6 +181,7 @@ export function RenameConversationForm({
 }
 
 function ConversationItem({
+  ambiguous,
   layout = "workspace",
   conversation,
   isActive,
@@ -209,6 +212,39 @@ function ConversationItem({
   };
 
   const displayTitle = conversation.title || t("newConversation");
+  const stages = useTranslations("projects.production.stages");
+  const projectId = ambiguous ? conversation.project_id : null;
+  const { data: flow } = useQuery({
+    queryKey: qk.projects.flow(projectId ?? ""),
+    queryFn: projectId ? () => projectFlowApi.get(projectId) : skipToken,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const node = flow?.nodes.find((item) => item.conversation_id === conversation.id);
+  const readRun = projectId && flow && !node;
+  const { data: runIds } = useQuery({
+    queryKey: qk.conversations.historyRunIds(conversation.id),
+    queryFn: readRun ? () => projectFlowApi.historyRunIds(conversation.id) : skipToken,
+    staleTime: 60_000,
+  });
+  const { data: binding } = useQuery({
+    queryKey: qk.projects.milestoneWorkflow(projectId ?? "", "production"),
+    queryFn:
+      projectId && runIds?.length
+        ? () => projectFlowApi.milestoneWorkflow(projectId, "production")
+        : skipToken,
+    staleTime: 60_000,
+  });
+  const linkedRun = runIds?.find((id) => binding?.run_ids.includes(id));
+  const stage = node?.key ?? (linkedRun ? "production" : undefined);
+  const version = displayTitle.match(
+    /\b(?:RC[- ]?\d+|Web-[a-f\d]+(?:-[a-f\d]+)?|v\d+(?:\.\d+)+)\b/i,
+  )?.[0];
+  const context = ambiguous
+    ? [stage && (stages.has(stage) ? stages(stage) : stage), version ?? linkedRun?.slice(0, 8)]
+        .filter(Boolean)
+        .join(" · ") || new Date(conversation.created_at).toLocaleString(locale)
+    : undefined;
   const unread = conversation.unread === true && !isActive;
   // The composer selection addresses the next message and does not identify
   // agents who already took part in this conversation.
@@ -301,7 +337,8 @@ function ConversationItem({
     >
       <button
         type="button"
-        aria-label={displayTitle}
+        aria-label={context ? displayTitle + " · " + context : displayTitle}
+        title={displayTitle}
         aria-current={isActive ? "page" : undefined}
         className="focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
       />
@@ -388,7 +425,7 @@ function ConversationItem({
         <p
           className={cn(
             "text-muted-foreground mt-0.5 truncate text-xs leading-4",
-            layout === "compact" && !waiting && !runningSince && "hidden",
+            layout === "compact" && !context && !waiting && !runningSince && "hidden",
           )}
         >
           {/* At work, the line says so and for how long, in place of who and
@@ -398,6 +435,8 @@ function ConversationItem({
             tTools("toolState", { status: waiting })
           ) : runningSince ? (
             <RunningFor key={runningSince} since={runningSince} />
+          ) : context ? (
+            context
           ) : (
             <>
               {agentLabel && <>{agentLabel} · </>}
@@ -881,6 +920,21 @@ function ConversationList({
     layout === "workspace",
     flat,
   );
+  const ambiguousTitles = useMemo(() => {
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    const conversationIds = new Set<string>();
+    for (const { rows } of bands) {
+      for (const row of rows) {
+        if (conversationIds.has(row.id)) continue;
+        conversationIds.add(row.id);
+        const prefix = (row.title ?? "").trim().slice(0, 14);
+        if (seen.has(prefix)) duplicates.add(prefix);
+        seen.add(prefix);
+      }
+    }
+    return duplicates;
+  }, [bands]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { isFolded, flip } = useBandFolds(bands, conversations.length, scrollerRef);
   useLayoutEffect(() => {
@@ -1060,6 +1114,9 @@ function ConversationList({
                 {!(heading !== null && isFolded(key)) &&
                   rows.map((conversation) => (
                     <ConversationItem
+                      ambiguous={ambiguousTitles.has(
+                        (conversation.title ?? "").trim().slice(0, 14),
+                      )}
                       layout={layout}
                       key={conversation.id}
                       conversation={conversation}
@@ -1315,7 +1372,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
     </p>
   ) : null;
   const toolbar = (column = false) => (
-    <div className={cn("flex shrink-0 items-center gap-0.5", column && "flex-col")}>
+    <div className="flex shrink-0 items-center gap-0.5">
       <IconButton
         size="icon"
         aria-label={ts("searchLabel")}
@@ -1325,7 +1382,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
       >
         <Search />
       </IconButton>
-      {!column && filters()}
+      {filters()}
       <IconButton
         asChild
         size="icon"
@@ -1346,18 +1403,6 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
           className={HEADER_ICON}
         >
           <RefreshCw />
-        </IconButton>
-      )}
-      {!column && (
-        <IconButton
-          size="icon"
-          data-tour="chat-start"
-          aria-label={ts("newChat")}
-          title={ts("newChat")}
-          onClick={() => startNewChat()}
-          className={HEADER_ICON}
-        >
-          <SquarePen />
         </IconButton>
       )}
     </div>
@@ -1384,12 +1429,18 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   return (
     <>
       {(isCollapsed || automatic) && (
-        <CollapsedSidebar
-          {...listProps}
-          toolbar={toolbar(true)}
-          onExpand={() => (automatic ? useChatSidebarStore.getState().open() : expand())}
-          className={className}
-        />
+        <Button
+          data-conversation-expand
+          variant="ghost"
+          size="sm"
+          className="mx-3 my-1 hidden w-fit shrink-0 gap-2 md:inline-flex"
+          title={ts("expand")}
+          aria-expanded={false}
+          onClick={() => (automatic ? useChatSidebarStore.getState().open() : expand())}
+        >
+          <PanelLeftOpen aria-hidden />
+          {ts("title")}
+        </Button>
       )}
       {!isCollapsed && (
         <aside
@@ -1487,142 +1538,5 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
         </SheetContent>
       </Sheet>
     </>
-  );
-}
-
-/** The narrow rail keeps the loaded chats and reveals each title on focus or hover. */
-function CollapsedSidebar({
-  conversations,
-  shared = [],
-  currentConversationId,
-  isLoading,
-  onLoadMore,
-  onSelect,
-  toolbar,
-  onExpand,
-  className,
-}: Pick<
-  ConversationListProps,
-  "conversations" | "shared" | "currentConversationId" | "isLoading" | "onLoadMore" | "onSelect"
-> & {
-  toolbar: ReactNode;
-  onExpand: () => void;
-  className?: string;
-}) {
-  const ts = useTranslations("chat.sidebar");
-  const rows = useMemo(
-    () => [...new Map([...conversations, ...shared].map((row) => [row.id, row])).values()],
-    [conversations, shared],
-  );
-
-  return (
-    <div
-      data-conversation-sidebar="collapsed"
-      className={cn("bg-sidebar-secondary hidden w-12 shrink-0 flex-col md:flex", className)}
-    >
-      {/* The same 48px header the list has, with its chevron where the list's is. */}
-      <div className="flex h-12 shrink-0 items-center justify-center" data-tauri-drag-region="deep">
-        <IconButton
-          size="icon"
-          onClick={onExpand}
-          data-conversation-expand
-          aria-label={ts("expand")}
-          title={ts("expand")}
-          className={HEADER_ICON}
-        >
-          <ChevronRight />
-        </IconButton>
-      </div>
-      <div className="flex shrink-0 justify-center py-2">{toolbar}</div>
-      <div
-        className="flex min-h-0 flex-1 scrollbar-none flex-col items-center gap-0.5 overflow-y-auto py-1"
-        onScroll={(event) => {
-          const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
-          if (!isLoading && scrollHeight - scrollTop - clientHeight < 100) onLoadMore?.();
-        }}
-      >
-        {rows.map((conversation) => (
-          <RailFace
-            key={conversation.id}
-            conversation={conversation}
-            active={conversation.id === currentConversationId}
-            onSelect={onSelect}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** One chat's face and its current status, if there is one. */
-function RailFace({
-  conversation,
-  active,
-  onSelect,
-}: {
-  conversation: Conversation;
-  active: boolean;
-  onSelect: (id: string) => void;
-}) {
-  const t = useTranslations("chat");
-  const ts = useTranslations("chat.sidebar");
-  // The row's own reading of "working": this tab's mark, or the listing's runs
-  // that this tab has not already seen finish.
-  const workingHere = useWorkingStore((state) => conversation.id in state.since);
-  const waiting = useWorkingStore((state) => state.waiting[conversation.id] !== undefined);
-  const finishedRuns = useWorkingStore((state) => state.finishedRuns[conversation.id]);
-  const running =
-    workingHere || (conversation.running_run_ids ?? []).some((id) => !finishedRuns?.[id]);
-  const unread = conversation.unread === true && !active;
-  const title = conversation.title || t("newConversation");
-  return (
-    <IconTooltip label={title}>
-      <button
-        type="button"
-        onClick={() => onSelect(conversation.id)}
-        aria-label={title}
-        aria-current={active ? "true" : undefined}
-        className={cn(
-          "relative flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors",
-          active ? "bg-accent" : "hover:bg-foreground/5",
-        )}
-      >
-        <span className="relative flex">
-          {conversation.agents?.length || conversation.coding_agents?.length ? (
-            <ConversationAgents
-              agents={conversation.agents}
-              codingAgents={conversation.coding_agents}
-              showName={false}
-              size="md"
-              compact
-              unframed
-            />
-          ) : (
-            <BrandMark size={36} />
-          )}
-          {unread ? (
-            <span
-              role="status"
-              aria-label={ts("unread")}
-              className="unread-dot ring-sidebar absolute -top-px -right-px h-2 w-2 rounded-full ring-2"
-            />
-          ) : waiting ? (
-            <span
-              role="status"
-              aria-label={ts("railWaiting")}
-              className="bg-warning ring-sidebar absolute -top-px -right-px h-2 w-2 rounded-full ring-2"
-            />
-          ) : running ? (
-            <span
-              role="status"
-              aria-label={ts("railWorking")}
-              className="bg-sidebar absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full"
-            >
-              <Loader2 className="text-muted-foreground size-3 animate-spin" aria-hidden />
-            </span>
-          ) : null}
-        </span>
-      </button>
-    </IconTooltip>
   );
 }

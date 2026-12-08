@@ -53,7 +53,8 @@ export default function ProjectsPage() {
   const header = (
     <PageHeader
       title={t("title")}
-      description={t("pageDescription")}
+      description={t("catalogPurpose")}
+      descriptionMode="summary"
       actions={
         canCreate ? (
           <Button data-tour="projects-new" onClick={() => setCreateOpen(true)}>
