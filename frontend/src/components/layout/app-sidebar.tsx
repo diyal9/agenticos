@@ -58,12 +58,10 @@ import {
 export { NAV_GROUPS, isActive, navSectionFor, type NavDomain } from "@/lib/nav-sections";
 
 function NavLink({
-  className,
   item,
   onNavigate,
   collapsed = false,
 }: {
-  className?: string;
   item: NavItem;
   onNavigate?: () => void;
   collapsed?: boolean;
@@ -82,14 +80,13 @@ function NavLink({
       // On the rail the label is the only thing naming this destination, so it
       // moves to `title` and `aria-label` rather than disappearing - a column
       // of eleven unlabelled icons is a column nobody can read.
-      title={collapsed || item.labelKey === "chat" ? label : undefined}
+      title={collapsed ? label : undefined}
       aria-label={collapsed ? label : undefined}
       className={cn(
         SIDEBAR_NAV_LINK,
         // One row height in both states, so collapsing the column moves no icon
         // up or down - the rail is the same list with its words taken away.
         collapsed ? "touch:min-w-10 w-9 justify-center" : "gap-2.5 px-2.5",
-        className,
       )}
     >
       <NavIcon icon={item.icon} />
@@ -300,12 +297,7 @@ function NavGroupBlock({
                 onNavigate={onNavigate}
                 collapsed={collapsed}
               >
-                <NavLink
-                  item={item}
-                  onNavigate={onNavigate}
-                  collapsed={collapsed}
-                  className={collapsed ? undefined : "touch:gap-1.5 min-w-0 flex-1"}
-                />
+                {collapsed && <NavLink item={item} onNavigate={onNavigate} collapsed />}
               </SidebarRecentConversations>
             ) : (
               <Fragment key={item.href}>

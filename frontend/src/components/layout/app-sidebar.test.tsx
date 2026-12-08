@@ -39,7 +39,7 @@ vi.mock("@/components/layout/sidebar-recent-conversations", () => ({
     collapsed: boolean;
   }) => (
     <div data-testid="recent-conversations" data-collapsed={collapsed}>
-      {children}
+      {collapsed ? children : <button type="button">chat</button>}
     </div>
   ),
 }));
@@ -130,7 +130,7 @@ describe("SidebarNav", () => {
 
     renderNav();
 
-    for (const label of ["dashboard", "chat", "agents", "skills", "activity", "routines"]) {
+    for (const label of ["dashboard", "agents", "skills", "activity", "routines"]) {
       expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
     }
   });
@@ -211,7 +211,7 @@ describe("SidebarNav", () => {
     renderNav();
 
     expect(screen.getByRole("link", { name: "agents" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "chat" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "chat" })).not.toHaveAttribute("aria-current");
   });
 
   it("folds a set-up-once group to its heading until somebody opens it", () => {
@@ -309,8 +309,8 @@ describe("SidebarNav", () => {
       "/projects/p-1",
     );
     expect(
-      within(screen.getByTestId("recent-conversations")).getByRole("link", { name: "chat" }),
-    ).toHaveAttribute("href", "/chat");
+      within(screen.getByTestId("recent-conversations")).getByRole("button", { name: "chat" }),
+    ).toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
 
@@ -374,7 +374,7 @@ describe("SidebarNav", () => {
     const onNavigate = vi.fn();
 
     render(<SidebarNav onNavigate={onNavigate} />);
-    screen.getByRole("link", { name: "chat" }).click();
+    screen.getByRole("link", { name: "projects" }).click();
 
     expect(onNavigate).toHaveBeenCalled();
   });
@@ -478,7 +478,8 @@ describe("daily-work navigation", () => {
     sidebar.openGroups = [];
     renderNav();
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/dashboard", "/chat", "/inbox", "/projects", "/workflows"]);
+    expect(hrefs).toEqual(["/dashboard", "/inbox", "/projects", "/workflows"]);
+    expect(screen.getByRole("button", { name: "chat" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "backgroundWork" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "monitoring" })).toHaveAttribute(
       "aria-expanded",
@@ -547,7 +548,7 @@ it("reports a failed navigation policy and lets the reader retry", () => {
     </ConsolePresentationContext.Provider>,
   );
   expect(screen.getByRole("alert")).toHaveTextContent("loadError");
-  expect(screen.queryByRole("link", { name: "chat" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "chat" })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "retry" }));
   expect(retry).toHaveBeenCalledOnce();
 });

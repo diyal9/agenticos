@@ -182,9 +182,9 @@ it("keeps full history accessible when the main sidebar folds", () => {
 it("folds just the rows from the chat navigation header", () => {
   state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
   render(<ChatSection collapsed={false} />);
-  const destination = screen.getByRole("link", { name: "Chat" });
-  const header = within(destination.parentElement!);
-  const disclosure = header.getByRole("button", { name: "Collapse chat history" });
+  const disclosure = screen.getByRole("button", { name: "Chat" });
+  const header = within(disclosure.parentElement!);
+  expect(header.queryByRole("link", { name: "Chat" })).not.toBeInTheDocument();
   expect(header.queryByRole("button", { name: "Chat list options" })).not.toBeInTheDocument();
   expect(screen.queryByText("Recent history")).not.toBeInTheDocument();
   expect(disclosure).toHaveAttribute("aria-expanded", "true");
@@ -193,11 +193,11 @@ it("folds just the rows from the chat navigation header", () => {
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("button", { name: "Quick question" })).not.toBeInTheDocument();
   expect(header.getByRole("link", { name: "Search chats" })).toBeInTheDocument();
-  expect(destination).toHaveAttribute("href", "/chat");
+  expect(state.push).not.toHaveBeenCalled();
   fireEvent.click(header.getByRole("button", { name: "Filters" }));
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
 
-  fireEvent.click(header.getByRole("button", { name: "Expand chat history" }));
+  fireEvent.click(disclosure);
   expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
 });
 
@@ -205,15 +205,12 @@ it("remembers the fold across page changes and keeps separate accounts and tenan
   state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
   state.pathname = "/chat";
   const chat = render(<ChatSection collapsed={false} />);
-  fireEvent.click(screen.getByRole("button", { name: "Collapse chat history" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chat" }));
   chat.unmount();
 
   state.pathname = "/projects";
   const project = render(<ChatSection collapsed={false} />);
-  expect(screen.getByRole("button", { name: "Expand chat history" })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+  expect(screen.getByRole("button", { name: "Chat" })).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByTestId("history-rows")).not.toBeInTheDocument();
 
   state.tenant = "org-b";
