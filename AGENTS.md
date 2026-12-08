@@ -24,6 +24,32 @@ For a new integration, read `native-integration` (or `mcp-connections` for an MC
 server); for an agent tool, `agent-capability`; for a reusable workflow node,
 `workflow-node`. Change only the requested surfaces and retain tenant authority.
 
+### Repository development team
+
+The main Codex chat leads development. For a multi-agent task, dispatch the roles
+defined in `.codex/agents/` according to the work that emerges:
+
+- Use `repo_architect` to trace an unfamiliar path, resolve an upstream conflict
+  or identify the contract between two components.
+- Give `backend_engineer` ownership of server changes and focused backend tests.
+  Give `console_engineer` ownership of Web, localization and frontend tests.
+- Ask `change_reviewer` for an independent check of the integrated diff or a
+  specific regression. Send actionable findings back to the owner and recheck.
+
+Give each assignment its goal, allowed paths, dependencies and acceptance check.
+Parallelize independent paths. Agree on API fields and failure behavior before
+splitting dependent frontend and backend work. Give shared files (including the
+translation workbook) one writer at a time. For a small change, use just the
+roles it needs. If new evidence changes the scope, reassign remaining work.
+
+Each delegate returns affected paths, observed results, checks run and open
+questions to the lead. The lead owns integration, Git operations and the final
+verification. If a client cannot dispatch a named role, report that limitation
+and identify which checks the lead performed directly.
+
+Example request: “请用开发团队排查切换语言后刷新会丢失的问题，按需分工，
+修好后请另一位成员复核。”
+
 ## What this is
 
 A self-hosted, open-source, multi-tenant platform for a company's AI agents.
