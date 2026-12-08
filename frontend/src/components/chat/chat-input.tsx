@@ -1013,7 +1013,11 @@ export function ChatInput({
   const primaryLabel =
     primary === "mic" ? micLabel : primary === "stop" ? t("stopGenerating") : sendLabel;
   const sendDisabled =
-    disabled || isUploading || confirmingMentions || !hasDraft || Boolean(workflowName && attachedFiles.length);
+    disabled ||
+    isUploading ||
+    confirmingMentions ||
+    !hasDraft ||
+    Boolean(workflowName && attachedFiles.length);
 
   const stopButtonRef = useRef<HTMLButtonElement>(null);
   const sendHadFocus = useRef(false);

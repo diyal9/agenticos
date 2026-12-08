@@ -47,34 +47,34 @@ export default function ChatPage() {
   // id here would short-circuit that loader and leave the chat empty on refresh.
   return (
     <PhoneChatBarProvider>
-    <div
-      className={cn(
-        "flex min-h-0 flex-1 md:has-[>[data-conversation-expand]]:flex-col",
-        SAFE_AREA_CLEARANCE,
-      )}
-    >
-      <ConversationSidebar />
-      {/* Room at the top of the transcript for
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 md:has-[>[data-conversation-expand]]:flex-col",
+          SAFE_AREA_CLEARANCE,
+        )}
+      >
+        <ConversationSidebar />
+        {/* Room at the top of the transcript for
           the buttons floating over it on a phone. */}
-      <div className="relative min-w-0 flex-1 max-md:[&_[data-chat-scroller]]:scroll-pt-20 max-md:[&_[data-transcript]]:pt-20">
-        <PhoneChatBar />
-        <ChatLayout>
-          <ChatContainer
-            composerDraft={composerDraft}
-            requestedWorkflowId={params.get("workflow")}
-            requestedConversationId={requestedConversationId}
-            requestedQuestionRunId={
-              questionConversationId === requestedConversationId ? questionRunId : null
-            }
-            emptyState={
-              example
-                ? (onPick) => <StartExample key={example} goal={example} onRun={onPick} />
-                : undefined
-            }
-          />
-        </ChatLayout>
+        <div className="relative min-w-0 flex-1 max-md:[&_[data-chat-scroller]]:scroll-pt-20 max-md:[&_[data-transcript]]:pt-20">
+          <PhoneChatBar />
+          <ChatLayout>
+            <ChatContainer
+              composerDraft={composerDraft}
+              requestedWorkflowId={params.get("workflow")}
+              requestedConversationId={requestedConversationId}
+              requestedQuestionRunId={
+                questionConversationId === requestedConversationId ? questionRunId : null
+              }
+              emptyState={
+                example
+                  ? (onPick) => <StartExample key={example} goal={example} onRun={onPick} />
+                  : undefined
+              }
+            />
+          </ChatLayout>
+        </div>
       </div>
-    </div>
     </PhoneChatBarProvider>
   );
 }

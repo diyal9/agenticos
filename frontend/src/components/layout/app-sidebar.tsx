@@ -1,7 +1,6 @@
 "use client";
 import { useMenuSidebarToggle } from "@/hooks/use-menu-sidebar-toggle";
 
-
 /**
  * The primary navigation: a column on the left, present at all times.
  *

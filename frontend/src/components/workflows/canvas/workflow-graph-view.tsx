@@ -112,7 +112,11 @@ const EMPTY_GRAPH: WorkflowGraph = {
  * before it draws (rule 3), and the same check gates the keyboard connect mode.
  * Must render inside a `<ReactFlowProvider>` (the canvas shell supplies it).
  */
-export function WorkflowGraphView({ catalog, readOnly, triggerActive = null }: WorkflowGraphViewProps) {
+export function WorkflowGraphView({
+  catalog,
+  readOnly,
+  triggerActive = null,
+}: WorkflowGraphViewProps) {
   const t = useTranslations("workflows");
   const colorMode = useResolvedTheme();
   const narrow = useNarrowScreen();

@@ -52,7 +52,11 @@ export function WorkflowCanvas({ workflow, catalog, readOnly = false }: Workflow
         <WorkspaceFullscreenButton expanded={expanded} onToggle={toggle} />
       </div>
       <ReactFlowProvider>
-        <WorkflowGraphView catalog={catalog} readOnly={readOnly} triggerActive={workflow.current_version_id === null ? null : workflow.trigger_active} />
+        <WorkflowGraphView
+          catalog={catalog}
+          readOnly={readOnly}
+          triggerActive={workflow.current_version_id === null ? null : workflow.trigger_active}
+        />
       </ReactFlowProvider>
     </div>
   );
