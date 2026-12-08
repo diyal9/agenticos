@@ -35,6 +35,19 @@ defined in `.codex/agents/` according to the work that emerges:
   Give `console_engineer` ownership of Web, localization and frontend tests.
 - Ask `change_reviewer` for an independent check of the integrated diff or a
   specific regression. Send actionable findings back to the owner and recheck.
+- Assign `qa_engineer` to user-visible changes for real acceptance testing with
+  the `review-fix` skill. QA exercises the actual entry point, records observable
+  results and routes reproducible defects to their developer via the lead. The
+  developer supplies the fix and build; QA reruns the failed case and adjacent
+  paths. Code review and business acceptance have separate outcomes.
+
+For Web UAT, use the existing Playwright conventions in the `e2e-tests` skill.
+Record scope, environment/build, test data, expected and observed behavior,
+pass/fail/blocked/not run per case, evidence, defects, retests and remaining gaps.
+Include the refactor decision and its basis. Keep evidence free of credentials,
+session state and private user data. For a requested Feishu report, agree on the
+document or folder and audience, then verify the written report before sharing
+its link. Keep the local report available when publication is pending.
 
 Give each assignment its goal, allowed paths, dependencies and acceptance check.
 Parallelize independent paths. Agree on API fields and failure behavior before
@@ -48,7 +61,7 @@ verification. If a client cannot dispatch a named role, report that limitation
 and identify which checks the lead performed directly.
 
 Example request: “请用开发团队排查切换语言后刷新会丢失的问题，按需分工，
-修好后请另一位成员复核。”
+修好后请 QA 在真实浏览器里复验，并汇报验证结果。”
 
 ## What this is
 
