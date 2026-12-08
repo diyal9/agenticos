@@ -231,7 +231,7 @@ class ProjectService:
         )
         # And one that still answers at all: a default archived, unpublished or
         # switched off since it was set is offered no more than one never allowed.
-        runnable_agents = await self._answering(
+        runnable_agents = await self.answering_agent_ids(
             [agent for agent in agents.values() if agent.id in runnable_agents]
         )
         moves = await job_repo.for_project_moves(
@@ -766,13 +766,27 @@ class ProjectService:
                 "change - start a new project for another one",
             )
 
-    async def _answering(self, agents: list[Agent]) -> set[UUID]:
+    async def answering_agent_ids(self, agents: list[Agent]) -> set[UUID]:
         """Those a chat started with gets an answer from: published, not archived,
         and not an assistant its organization switched off."""
+        if not agents:
+            return set()
+        candidates = [
+            agent
+            for agent in agents
+            if agent.status == AgentStatus.PUBLISHED.value and agent.current_version_id is not None
+        ]
+        versions = await agent_repo.get_versions_by_ids(
+            self.db,
+            [agent.current_version_id for agent in candidates if agent.current_version_id],
+            organization_id=agents[0].organization_id,
+        )
         published = [
             agent.id
-            for agent in agents
-            if agent.status != AgentStatus.ARCHIVED.value and agent.current_version_id is not None
+            for agent in candidates
+            if agent.current_version_id is not None
+            and (version := versions.get(agent.current_version_id)) is not None
+            and version.agent_id == agent.id
         ]
         return set(published) - await organization_assistant_repo.switched_off(self.db, published)
 
@@ -784,7 +798,7 @@ class ProjectService:
             self.db, ctx, agent, Perm.AGENTS_RUN, resource_type=AGENT
         ):
             raise refused_field("default_agent_id", "Choose a default agent you can run")
-        if agent.id not in await self._answering([agent]):
+        if agent.id not in await self.answering_agent_ids([agent]):
             raise refused_field(
                 "default_agent_id",
                 "Choose a published agent, not one archived or switched off - a new chat "

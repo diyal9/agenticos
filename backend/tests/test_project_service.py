@@ -209,8 +209,14 @@ class TestCreatingAndChanging:
     async def test_an_update_checks_the_new_default_agent_and_is_recorded(self) -> None:
         project = _project()
         service = _service(project, Perm.PROJECTS_VIEW, Perm.PROJECTS_EDIT, Perm.AGENTS_RUN)
+        agent = MagicMock(id=uuid.uuid4(), status="published", current_version_id=uuid.uuid4())
         with (
-            patch.object(module.agent_repo, "get", AsyncMock(return_value=MagicMock())),
+            patch.object(module.agent_repo, "get", AsyncMock(return_value=agent)),
+            patch.object(
+                module.agent_repo,
+                "get_versions_by_ids",
+                AsyncMock(return_value={agent.current_version_id: MagicMock(agent_id=agent.id)}),
+            ),
             patch.object(
                 module.organization_assistant_repo, "switched_off", AsyncMock(return_value=set())
             ),
@@ -252,6 +258,11 @@ class TestCreatingAndChanging:
         agent = MagicMock(id=uuid.uuid4(), status="published", current_version_id=uuid.uuid4())
         with (
             patch.object(module.agent_repo, "get", AsyncMock(return_value=agent)),
+            patch.object(
+                module.agent_repo,
+                "get_versions_by_ids",
+                AsyncMock(return_value={agent.current_version_id: MagicMock(agent_id=agent.id)}),
+            ),
             patch.object(
                 module.organization_assistant_repo,
                 "switched_off",
@@ -401,6 +412,11 @@ class TestListing:
                 module.agent_repo,
                 "get_many",
                 AsyncMock(return_value={agent.id: agent, hidden.id: hidden, archived.id: archived}),
+            ),
+            patch.object(
+                module.agent_repo,
+                "get_versions_by_ids",
+                AsyncMock(return_value={agent.current_version_id: MagicMock(agent_id=agent.id)}),
             ),
             patch.object(
                 module.organization_assistant_repo, "switched_off", AsyncMock(return_value=set())

@@ -1,6 +1,7 @@
 """Project membership is distinct from access to the linked resource."""
 
 from uuid import UUID
+from typing import Literal
 
 from pydantic import Field
 
@@ -33,3 +34,28 @@ class ProjectResourcesAdd(BaseSchema):
 
 class ProjectEntrypointUpdate(BaseSchema):
     workflow_id: UUID | None
+
+
+class ProjectResourceReadiness(BaseSchema):
+    resource_id: UUID | None
+    can_view: bool
+    can_use: bool
+    status: Literal[
+        "ready", "missing_project_use", "missing_resource_view", "missing_resource_use", "unavailable"
+    ]
+
+
+class ProjectAccessReadiness(BaseSchema):
+    can_view: bool
+    can_use: bool
+
+
+class ProjectMemberReadiness(BaseSchema):
+    user_id: UUID
+    project: ProjectAccessReadiness
+    default_agent: ProjectResourceReadiness | None
+    entrypoint_workflow: ProjectResourceReadiness | None
+
+
+class ProjectResourceReadinessList(BaseSchema):
+    items: list[ProjectMemberReadiness]

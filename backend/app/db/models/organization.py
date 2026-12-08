@@ -98,6 +98,9 @@ class InvitationStatus(enum.StrEnum):
     REVOKED = "revoked"
 
 
+ProjectInvitationGrant = Literal["read", "use", "edit"]
+
+
 class Organization(Base, TimestampMixin):
     """Organization - the primary multi-tenant unit. Every user gets a Personal org on signup."""
 
@@ -464,6 +467,10 @@ class Invitation(Base):
     # is exactly why it is the same table and not a second one.
     email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     role: Mapped[str] = mapped_column(String(20), nullable=False, default=OrgRole.MEMBER.value)
+    # Keep the target UUID after a project is deleted so acceptance can refuse
+    # instead of silently turning a project invitation into an organization one.
+    project_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    grant: Mapped[ProjectInvitationGrant | None] = mapped_column(String(16), nullable=True)
     # How many people a link admits. Null is unlimited; an email invitation
     # ignores it, because an address is its own limit of one.
     max_uses: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -511,6 +518,11 @@ class Invitation(Base):
     organization: Mapped[Organization] = relationship("Organization", back_populates="invitations")
 
     __table_args__ = (
+        CheckConstraint(
+            '(project_id IS NULL AND "grant" IS NULL) OR '
+            "(project_id IS NOT NULL AND \"grant\" IN ('read', 'use', 'edit'))",
+            name="ck_invitation_project_grant",
+        ),
         Index(
             "uq_pending_invitation",
             "organization_id",

@@ -9,19 +9,29 @@ from app.core.permissions import AuthContext, Perm
 from app.db.models.agent import Agent
 from app.db.models.artifact import Artifact
 from app.db.models.project_resource import ProjectResourceKind
+from app.db.models.workflow import Workflow, WorkflowStatus
+from app.repositories import agent as agent_repo
 from app.repositories import project_resource as resource_repo
+from app.repositories import workflow as workflow_repo
 from app.schemas.project_resource import (
+    ProjectAccessReadiness,
+    ProjectMemberReadiness,
     ProjectResourceList,
     ProjectResourceRead,
+    ProjectResourceReadiness,
+    ProjectResourceReadinessList,
     ProjectResourceRef,
 )
 from app.services.access import (
     AGENT,
     ARTIFACT,
+    PROJECT,
     TABLE,
     WORKFLOW,
+    OwnedResource,
     ResourceType,
     accessible_ids,
+    member_context,
     resolve_access,
 )
 from app.services.project import ProjectService
@@ -38,6 +48,141 @@ class ProjectResourceService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    async def readiness(
+        self, ctx: AuthContext, project_id: UUID, *, user_ids: list[UUID]
+    ) -> ProjectResourceReadinessList:
+        """Report live project and selected resource access for named organization members.
+
+        An editor may inspect another member; a viewer may inspect only themselves.
+        Hidden resources never reveal their identifier through this response.
+        """
+        project = await self.projects.get(ctx, project_id)
+        targets = list(dict.fromkeys(user_ids or ([ctx.user_id] if ctx.user_id else [])))
+        if not targets or len(targets) > 50:
+            raise BadRequestError(message="Choose between 1 and 50 members")
+        if any(user_id != ctx.user_id for user_id in targets):
+            await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_EDIT)
+
+        agent = (
+            await agent_repo.get(
+                self.db, project.default_agent_id, organization_id=ctx.organization_id
+            )
+            if project.default_agent_id is not None
+            else None
+        )
+        linked_workflows = await resource_repo.list_resources(
+            self.db,
+            organization_id=ctx.organization_id,
+            project_id=project_id,
+            kind=ProjectResourceKind.WORKFLOW,
+        )
+        workflow = next(
+            (
+                row
+                for link, row in linked_workflows
+                if link.is_entrypoint and isinstance(row, Workflow)
+            ),
+            None,
+        )
+        agent_answering = agent is not None and agent.id in await self.projects.answering_agent_ids(
+            [agent]
+        )
+        workflow_answering = False
+        if (
+            workflow is not None
+            and workflow.status == WorkflowStatus.PUBLISHED.value
+            and workflow.current_version_id is not None
+        ):
+            version = await workflow_repo.get_version(
+                self.db, workflow.current_version_id, organization_id=ctx.organization_id
+            )
+            workflow_answering = version is not None and version.workflow_id == workflow.id
+        items: list[ProjectMemberReadiness] = []
+        for user_id in targets:
+            target = await member_context(
+                self.db, organization_id=ctx.organization_id, user_id=user_id
+            )
+            if target is None:
+                raise NotFoundError(message="Member not found", details={"user_id": user_id})
+            project_view = await resolve_access(
+                self.db, target, project, Perm.PROJECTS_VIEW, resource_type=PROJECT
+            )
+            project_use = await resolve_access(
+                self.db, target, project, Perm.PROJECTS_USE, resource_type=PROJECT
+            )
+            items.append(
+                ProjectMemberReadiness(
+                    user_id=user_id,
+                    project=ProjectAccessReadiness(can_view=project_view, can_use=project_use),
+                    default_agent=await self._resource_readiness(
+                        ctx,
+                        target,
+                        agent,
+                        AGENT,
+                        Perm.AGENTS_CONFIGURATION,
+                        Perm.AGENTS_RUN,
+                        project_use=project_use,
+                        configured=project.default_agent_id is not None,
+                        operational=agent_answering,
+                    ),
+                    entrypoint_workflow=await self._resource_readiness(
+                        ctx,
+                        target,
+                        workflow,
+                        WORKFLOW,
+                        Perm.WORKFLOWS_VIEW,
+                        Perm.WORKFLOWS_RUN,
+                        project_use=project_use,
+                        configured=workflow is not None,
+                        operational=workflow_answering,
+                    ),
+                )
+            )
+        return ProjectResourceReadinessList(items=items)
+
+    async def _resource_readiness(
+        self,
+        caller: AuthContext,
+        target: AuthContext,
+        resource: OwnedResource | None,
+        resource_type: ResourceType,
+        view_perm: Perm,
+        use_perm: Perm,
+        *,
+        project_use: bool,
+        configured: bool,
+        operational: bool,
+    ) -> ProjectResourceReadiness | None:
+        if not configured:
+            return None
+        if resource is None or not await resolve_access(
+            self.db, caller, resource, view_perm, resource_type=resource_type
+        ):
+            return ProjectResourceReadiness(
+                resource_id=None, can_view=False, can_use=False, status="unavailable"
+            )
+        can_view = await resolve_access(
+            self.db, target, resource, view_perm, resource_type=resource_type
+        )
+        granted_use = await resolve_access(
+            self.db, target, resource, use_perm, resource_type=resource_type
+        )
+        can_use = granted_use and operational
+        status = (
+            "unavailable"
+            if not operational
+            else "missing_project_use"
+            if not project_use
+            else "ready"
+            if can_use
+            else "missing_resource_view"
+            if not can_view
+            else "missing_resource_use"
+        )
+        return ProjectResourceReadiness(
+            resource_id=resource.id, can_view=can_view, can_use=can_use, status=status
+        )
 
     async def member_ids(
         self, ctx: AuthContext, project_id: UUID, kind: ProjectResourceKind

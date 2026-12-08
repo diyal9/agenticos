@@ -14,6 +14,7 @@ from app.db.models.organization import (
     Organization,
     OrganizationMember,
     OrgRole,
+    ProjectInvitationGrant,
 )
 
 _INVITE_TTL_DAYS = 7
@@ -215,6 +216,8 @@ async def create(
     email: str | None,
     role: str = OrgRole.MEMBER.value,
     invited_by_user_id: UUID,
+    project_id: UUID | None = None,
+    grant: ProjectInvitationGrant | None = None,
     ttl_days: int = _INVITE_TTL_DAYS,
     max_uses: int | None = None,
     email_domain: str | None = None,
@@ -224,6 +227,8 @@ async def create(
         # Null means a link: one row anybody holding the token may accept.
         email=email.lower() if email else None,
         role=role,
+        project_id=project_id,
+        grant=grant,
         max_uses=max_uses,
         email_domain=email_domain.lower() if email_domain else None,
         invited_by_user_id=invited_by_user_id,

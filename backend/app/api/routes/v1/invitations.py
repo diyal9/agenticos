@@ -30,6 +30,7 @@ from app.api.public_api import PUBLIC
 from app.api.routes.v1._stored_bytes import stored_image_response
 from app.core.exceptions import NotFoundError
 from app.core.permissions import Perm
+from app.db.models.resource_grant import GrantLevel
 from app.schemas.organization import (
     InvitationAccepted,
     InvitationCreate,
@@ -64,7 +65,10 @@ async def create_invitation(
     service: InvitationSvc,
     ctx: PathOrgAuth,
 ) -> Any:
-    """Invite a user to the organization by email. Requires Owner or Admin.
+    """Invite a user by email, optionally granting a project in the same organization.
+
+    `project_id` and `grant` must be supplied together. The inviter needs project
+    edit access in addition to the organization invitation permission.
 
     The token is shown once, here. It is emailed to the invitee as well; this
     copy is for the inviter, whose mail may not arrive. No later request returns
@@ -75,13 +79,20 @@ async def create_invitation(
     nobody (#1484).
     """
     invite, delivered = await service.invite(
-        org_id, data.email, data.role, requester_id=ctx.subject_id
+        org_id,
+        data.email,
+        data.role,
+        requester_id=ctx.subject_id,
+        project_id=data.project_id,
+        grant=GrantLevel(data.grant) if data.grant else None,
     )
     return InvitationCreated(
         id=invite.id,
         organization_id=invite.organization_id,
         email=invite.email,
         role=invite.role,
+        project_id=invite.project_id,
+        grant=invite.grant,
         status=invite.status,
         invitation_token=invite.token,
         email_delivered=delivered,
@@ -161,6 +172,8 @@ async def list_invitations(
             organization_id=inv.organization_id,
             email=inv.email,
             role=inv.role,
+            project_id=inv.project_id,
+            grant=inv.grant,
             status=inv.status,
             max_uses=inv.max_uses,
             used_count=inv.used_count,
@@ -241,7 +254,7 @@ async def accept_received_invitation(
 ) -> Any:
     """Accept by id only when this session proved the account's current mailbox."""
     invite = await service.accept_received(invitation_id, user.id, session_id)
-    return InvitationAccepted(organization_id=invite.organization_id)
+    return InvitationAccepted(organization_id=invite.organization_id, project_id=invite.project_id)
 
 
 @token_router.post("/invitations/stage", response_model=InvitationStaged)
@@ -323,7 +336,7 @@ async def accept_staged_invitation(
         raise NotFoundError(message="Invitation not found or already used")
     invite = await service.accept(token, accepting_user_id=user.id)
     await staging.redeem(handle)
-    return InvitationAccepted(organization_id=invite.organization_id)
+    return InvitationAccepted(organization_id=invite.organization_id, project_id=invite.project_id)
 
 
 @token_router.post("/invitations/{token}/accept", response_model=InvitationAccepted)
@@ -332,13 +345,13 @@ async def accept_invitation(
     service: InvitationSvc,
     user: CurrentUser,
 ) -> Any:
-    """Accept an invitation token. Adds the current user to the organization.
+    """Accept an invitation token, joining its organization and optional project.
 
     Answers with the organization joined, so the console can switch to it: the
     person accepted an invitation to work there (#2156).
     """
     invite = await service.accept(token, accepting_user_id=user.id)
-    return InvitationAccepted(organization_id=invite.organization_id)
+    return InvitationAccepted(organization_id=invite.organization_id, project_id=invite.project_id)
 
 
 @token_router.delete(

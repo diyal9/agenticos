@@ -30,6 +30,8 @@ def _pending(**over: object) -> SimpleNamespace:
         "expires_at": datetime.now(UTC) + timedelta(days=7),
         "organization_id": "org-1",
         "role": "member",
+        "project_id": None,
+        "grant": None,
     }
     base.update(over)
     return SimpleNamespace(**base)

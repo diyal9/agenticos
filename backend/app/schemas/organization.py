@@ -3,19 +3,37 @@
 import re
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, EmailStr, Field, JsonValue, field_validator
+from pydantic import (
+    AfterValidator,
+    EmailStr,
+    Field,
+    JsonValue,
+    field_validator,
+    model_validator,
+)
 
 from app.core.chat_costs import ChatCostVisibility
 from app.core.currency import CurrencyCode
 from app.core.permissions import OrgRoleName
-from app.db.models.organization import MembershipSourceLiteral, OnboardingStep, ProactiveTiming
+from app.db.models.organization import (
+    MembershipSourceLiteral,
+    OnboardingStep,
+    ProactiveTiming,
+)
 from app.db.models.watch import MIN_WATCH_MINUTES
 from app.schemas.base import BaseSchema, TimestampSchema
-from app.schemas.console_experience import ChatHomeOverrides, OnboardingReminderOverrides
-from app.schemas.console_presentation import ConsoleNotices, RoleConsoleChanges, StoredRoleConsole
+from app.schemas.console_experience import (
+    ChatHomeOverrides,
+    OnboardingReminderOverrides,
+)
+from app.schemas.console_presentation import (
+    ConsoleNotices,
+    RoleConsoleChanges,
+    StoredRoleConsole,
+)
 from app.schemas.currency import MonetaryInputSchema
 from app.schemas.onboarding import MemberSetupPolicy
 from app.schemas.user import UserRead
@@ -386,6 +404,14 @@ InvitableRole = Annotated[str, AfterValidator(_invitable_role)]
 class InvitationCreate(BaseSchema):
     email: EmailStr = Field(max_length=255)
     role: InvitableRole = "member"
+    project_id: UUID | None = None
+    grant: Literal["read", "use", "edit"] | None = None
+
+    @model_validator(mode="after")
+    def project_and_grant_together(self) -> Self:
+        if (self.project_id is None) != (self.grant is None):
+            raise ValueError("project_id and grant must be provided together")
+        return self
 
 
 class InviteLinkCreate(BaseSchema):
@@ -425,6 +451,10 @@ class InvitationRead(BaseSchema):
     # Null makes this a link rather than an invitation to one address.
     email: str | None = None
     role: str
+    project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    grant: Literal["read", "use", "edit"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     status: str
     max_uses: int | None = None
     used_count: int = 0
@@ -482,9 +512,10 @@ class InvitationStageRequest(BaseSchema):
 
 
 class InvitationAccepted(BaseSchema):
-    """The organization an accepted invitation joined, for the console to switch to."""
+    """The joined organization and optional project destination for the console."""
 
     organization_id: UUID
+    project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class InvitationStaged(BaseSchema):
@@ -511,6 +542,10 @@ class StagedInvitationPreview(BaseSchema):
     organization_name: str
     organization_avatar_color: int | None = None
     role: str
+    project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    grant: Literal["read", "use", "edit"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     email: str | None = None
 
 
@@ -527,4 +562,8 @@ class ReceivedInvitation(BaseSchema):
     organization_has_avatar: bool = False
     organization_avatar_color: int | None = None
     role: str
+    project_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    grant: Literal["read", "use", "edit"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     expires_at: datetime

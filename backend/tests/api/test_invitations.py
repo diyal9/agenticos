@@ -45,6 +45,8 @@ def _invitation() -> SimpleNamespace:
         organization_id=_ORGANIZATION_ID,
         email="invitee@example.com",
         role="member",
+        project_id=None,
+        grant=None,
         status="pending",
         # A row with an address is an email invitation; the link fields are the
         # shape a link takes and an invitation simply does not use.
@@ -170,6 +172,50 @@ class TestListingDoesNotHandOutTokens:
 
 
 class TestCreatingReturnsTheTokenOnce:
+    async def test_project_target_and_grant_travel_together(
+        self, client: AsyncClient, service: MagicMock
+    ) -> None:
+        project_id = uuid4()
+        row = _invitation()
+        row.project_id = project_id
+        row.grant = "use"
+        service.invite = AsyncMock(return_value=(row, True))
+
+        response = await client.post(
+            _org_url("/invitations"),
+            json={
+                "email": "invitee@example.com",
+                "role": "member",
+                "project_id": str(project_id),
+                "grant": "use",
+            },
+        )
+
+        assert response.status_code == 201
+        assert response.json()["project_id"] == str(project_id)
+        assert response.json()["grant"] == "use"
+        assert service.invite.await_args.kwargs["project_id"] == project_id
+
+    async def test_project_target_requires_grant(
+        self, client: AsyncClient, service: MagicMock
+    ) -> None:
+        response = await client.post(
+            _org_url("/invitations"),
+            json={"email": "invitee@example.com", "project_id": str(uuid4())},
+        )
+        assert response.status_code == 422
+        service.invite.assert_not_awaited()
+
+    async def test_grant_requires_project_target(
+        self, client: AsyncClient, service: MagicMock
+    ) -> None:
+        response = await client.post(
+            _org_url("/invitations"),
+            json={"email": "invitee@example.com", "grant": "use"},
+        )
+        assert response.status_code == 422
+        service.invite.assert_not_awaited()
+
     async def test_the_inviter_gets_the_token_back(self, client: AsyncClient) -> None:
         """Sending the email can fail - the service logs it and carries on - so the
         person who just invited somebody gets the link they can pass on by hand."""
@@ -333,6 +379,24 @@ class TestStagingKeepsTheTokenOffTheSignInTrip:
         assert response.status_code == 200
         assert response.json() == {"organization_id": str(_ORGANIZATION_ID)}
 
+    @pytest.mark.parametrize("path", ["staged/accept", f"{_TOKEN}/accept"])
+    async def test_project_acceptance_names_the_destination(
+        self, client: AsyncClient, service: MagicMock, path: str
+    ) -> None:
+        row = _invitation()
+        row.project_id = uuid4()
+        row.grant = "use"
+        service.accept = AsyncMock(return_value=row)
+        headers = {"X-Invitation-Handle": "an-opaque-handle"} if path == "staged/accept" else {}
+
+        response = await client.post(_token_url(f"/{path}"), headers=headers)
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "organization_id": str(_ORGANIZATION_ID),
+            "project_id": str(row.project_id),
+        }
+
     async def test_a_replayed_or_expired_handle_is_a_clean_miss(
         self, client: AsyncClient, service: MagicMock, staging: MagicMock
     ) -> None:
@@ -363,6 +427,28 @@ class TestStagingKeepsTheTokenOffTheSignInTrip:
         assert staging.peek.await_args.args[0] == "an-opaque-handle"
         staging.redeem.assert_not_awaited()
         assert service.preview.await_args.args[0] == _TOKEN
+
+    async def test_project_preview_includes_target_and_grant(
+        self, client: AsyncClient, service: MagicMock
+    ) -> None:
+        project_id = uuid4()
+        service.preview = AsyncMock(
+            return_value={
+                "organization_name": "Acme",
+                "role": "member",
+                "email": "invitee@example.com",
+                "project_id": project_id,
+                "grant": "use",
+            }
+        )
+
+        response = await client.get(
+            _token_url("/staged"), headers={"X-Invitation-Handle": "an-opaque-handle"}
+        )
+
+        assert response.status_code == 200
+        assert response.json()["project_id"] == str(project_id)
+        assert response.json()["grant"] == "use"
 
     async def test_previewing_a_spent_handle_is_a_clean_miss(
         self, client: AsyncClient, service: MagicMock, staging: MagicMock
@@ -430,6 +516,23 @@ async def test_recipient_accepts_by_id_without_returning_a_bearer_token(client, 
     assert response.status_code == 200
     assert response.json() == {"organization_id": str(_ORGANIZATION_ID)}
     assert service.accept_received.await_args.args[0] == _INVITATION_ID
+
+
+async def test_project_recipient_acceptance_returns_destination(client, service):
+    row = _invitation()
+    row.project_id = uuid4()
+    row.grant = "edit"
+    service.accept_received = AsyncMock(return_value=row)
+
+    response = await client.post(
+        f"{settings.API_V1_STR}/invitations/received/{_INVITATION_ID}/accept"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "organization_id": str(_ORGANIZATION_ID),
+        "project_id": str(row.project_id),
+    }
 
 
 async def test_received_invitations_require_authentication(client):

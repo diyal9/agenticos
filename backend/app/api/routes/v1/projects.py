@@ -44,6 +44,7 @@ from app.schemas.project import (
 from app.schemas.project_resource import (
     ProjectEntrypointUpdate,
     ProjectResourceList,
+    ProjectResourceReadinessList,
     ProjectResourceRef,
     ProjectResourcesAdd,
 )
@@ -330,6 +331,21 @@ async def list_project_resources(
 ) -> Any:
     """Linked resources the caller may already view; project membership grants no access."""
     return await service.list_resources(ctx, project_id, search=q)
+
+
+@router.get("/{project_id}/resource-readiness", response_model=ProjectResourceReadinessList)
+async def project_resource_readiness(
+    project_id: UUID,
+    service: ProjectResourceSvc,
+    ctx: Auth,
+    user_id: list[UUID] = Query(default_factory=list, max_length=50),
+) -> Any:
+    """Check live access for up to 50 named members, or the caller if omitted.
+
+    Inspecting another member requires project edit access. A resource hidden
+    from the caller appears unavailable without its identifier; no grant changes.
+    """
+    return await service.readiness(ctx, project_id, user_ids=user_id)
 
 
 @router.post("/{project_id}/resources", response_model=ProjectResourceList)

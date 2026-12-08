@@ -16,13 +16,22 @@ from app.core.exceptions import (
 )
 from app.core.permissions import Perm, assignable_roles, role_has
 from app.db.models.organization import Invitation, InvitationStatus, Organization
-from app.repositories import invitation_repo, member_repo, organization_repo, user_repo
+from app.db.models.resource_grant import GrantLevel
+from app.repositories import (
+    invitation_repo,
+    member_repo,
+    organization_repo,
+    resource_grant_repo,
+    user_repo,
+)
 from app.schemas.organization import ReceivedInvitation, StagedInvitationPreview
+from app.services.access import decider_context
 from app.services.deployment_settings import DeploymentSettingsService
 from app.services.email.service import get_email_service
 from app.services.invitation_admission import admits_anyone
 from app.services.mfa import require_organization_session
 from app.services.proactive import ProactiveService
+from app.services.project import ProjectService
 from app.services.session import SessionService
 
 logger = logging.getLogger(__name__)
@@ -60,6 +69,8 @@ class InvitationService:
                 organization_has_avatar=bool(organization.avatar_url),
                 organization_avatar_color=organization.avatar_color,
                 role=invite.role,
+                project_id=invite.project_id,
+                grant=invite.grant,
                 expires_at=invite.expires_at,
             )
             for invite, organization in rows
@@ -129,6 +140,9 @@ class InvitationService:
         email: str,
         role: str,
         requester_id: UUID,
+        *,
+        project_id: UUID | None = None,
+        grant: GrantLevel | None = None,
     ) -> tuple[Invitation, bool]:
         """Create the invitation, and say whether the email carrying it went out.
 
@@ -158,6 +172,20 @@ class InvitationService:
                 details={"role": role},
             )
 
+        if (project_id is None) != (grant is None):
+            raise BadRequestError(message="Project and grant must be provided together")
+        if grant is not None and grant not in {GrantLevel.READ, GrantLevel.USE, GrantLevel.EDIT}:
+            raise BadRequestError(message="Choose read, use or edit for the project")
+        if project_id is not None:
+            if not role_has(requester.role, Perm.ROLES_MANAGE):
+                raise AuthorizationError(message="Project invitations require role management")
+            inviter = await decider_context(
+                self.db, organization_id=organization_id, user_id=requester_id
+            )
+            if inviter is None:
+                raise AuthorizationError(message="Project edit access is required")
+            await ProjectService(self.db).get(inviter, project_id, perm=Perm.PROJECTS_EDIT)
+
         normalized_email = email.lower()
 
         existing_user = await user_repo.get_by_email(self.db, normalized_email)
@@ -186,6 +214,8 @@ class InvitationService:
             email=normalized_email,
             role=role,
             invited_by_user_id=requester_id,
+            project_id=project_id,
+            grant=grant.value if grant else None,
         )
         await record_audit(
             self.db,
@@ -194,7 +224,12 @@ class InvitationService:
             action="invitation.created",
             target_type="invitation",
             target_id=str(invite.id),
-            details={"email": normalized_email, "role": role},
+            details={
+                "email": normalized_email,
+                "role": role,
+                "project_id": str(project_id) if project_id else None,
+                "grant": grant.value if grant else None,
+            },
         )
         delivered = False
         try:
@@ -340,6 +375,8 @@ class InvitationService:
             organization_name=organization.name,
             organization_avatar_color=organization.avatar_color,
             role=invite.role,
+            project_id=invite.project_id,
+            grant=invite.grant,
             email=invite.email,
         )
 
@@ -428,6 +465,51 @@ class InvitationService:
                 )
 
         await self._refuse_a_member(invite, accepting_user_id)
+        if invite.project_id is not None:
+            current_inviter = (
+                await member_repo.get(
+                    self.db,
+                    organization_id=invite.organization_id,
+                    user_id=invite.invited_by_user_id,
+                    for_update=True,
+                )
+                if invite.invited_by_user_id is not None
+                else None
+            )
+            if (
+                current_inviter is None
+                or not role_has(current_inviter.role, Perm.MEMBERS_MANAGE)
+                or not role_has(current_inviter.role, Perm.ROLES_MANAGE)
+                or invite.role not in assignable_roles(current_inviter.role)
+                or invite.grant not in {"read", "use", "edit"}
+            ):
+                raise BadRequestError(
+                    message="Invited project is no longer available",
+                    code="INVITATION_PROJECT_UNAVAILABLE",
+                )
+            inviter = (
+                await decider_context(
+                    self.db,
+                    organization_id=invite.organization_id,
+                    user_id=invite.invited_by_user_id,
+                )
+                if invite.invited_by_user_id is not None
+                else None
+            )
+            if inviter is None:
+                raise BadRequestError(
+                    message="Invited project is no longer available",
+                    code="INVITATION_PROJECT_UNAVAILABLE",
+                )
+            try:
+                await ProjectService(self.db).get(
+                    inviter, invite.project_id, perm=Perm.PROJECTS_EDIT
+                )
+            except (NotFoundError, AuthorizationError) as exc:
+                raise BadRequestError(
+                    message="Invited project is no longer available",
+                    code="INVITATION_PROJECT_UNAVAILABLE",
+                ) from exc
         org = await organization_repo.get_by_id(self.db, invite.organization_id)
         seats_limit = getattr(org, "seats_limit", None) if org is not None else None
         if seats_limit is not None:
@@ -443,6 +525,16 @@ class InvitationService:
             user_id=accepting_user_id,
             role=invite.role,
         )
+        if invite.project_id is not None:
+            await resource_grant_repo.upsert(
+                self.db,
+                organization_id=invite.organization_id,
+                subject_user_id=accepting_user_id,
+                resource_type="project",
+                resource_id=invite.project_id,
+                level=GrantLevel(invite.grant),
+                created_by_user_id=invite.invited_by_user_id,
+            )
         await ProactiveService(self.db).queue_welcome(invite.organization_id, accepting_user_id)
         if invite.email is None:
             # A link stays open for the next person; an email invitation is
