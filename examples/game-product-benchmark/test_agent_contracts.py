@@ -49,6 +49,49 @@ class AgentSchemaTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pinned independent reviewer"):
             prepare("agent:review", bound | {"reviewer": dict(reviewer, version_id="")})
 
+    def test_handoff_audits_three_completed_real_receipts_and_signed_files(self):
+        packet = next(args["packet"] for action, args, _ in examples() if action == "finish")
+        artifact = packet["records"]["review"]["artifact"]
+        args = {
+            "packet": packet,
+            "document_checksum": artifact,
+            "preview_text": prepare("export", {"packet": packet})["documents"]["prd_md"],
+        }
+        context = json.loads(prepare("agent:handoff", args)["prompt"].split("\n", 1)[1])
+        self.assertEqual(context["signed_prd"]["file"], artifact)
+        self.assertEqual(context["signed_prd"]["producer_signature"], packet["records"]["signature"])
+        draft = context["draft_template"]
+        for row in draft["checks"]:
+            delivery = context["deliveries"][row["team"]]
+            self.assertEqual(delivery["receipt"]["approval"], packet["records"]["receipt_" + row["team"]]["approval"])
+            self.assertEqual(delivery["work_order"], packet["orders"][row["team"]])
+            self.assertEqual(row["source_file_id"], delivery["file"]["file_id"])
+            self.assertEqual(row["verdict"], "")
+            row["verdict"] = "pass"
+        answer = {"draft": draft, "blockers": [], "evidence_refs": []}
+        bound = {"packet": packet, "agent": answer, "agent_id": "coordinator", "agent_run_id": "actual-run"}
+        Draft202012Validator(agent_schema("handoff")).validate(answer)
+        checked = json.loads(prepare("verify_handoff_audit", bound)["audit_json"])
+        self.assertEqual(checked["answer"], answer)
+        self.assertEqual(checked["agent_run_id"], "actual-run")
+        rows = draft["checks"]
+        for bad in (
+            [*rows[:2]],
+            [*rows[:2], rows[0]],
+            [*rows[:2], dict(rows[2], verdict="fail")],
+            [*rows[:2], dict(rows[2], source_file_id=rows[0]["source_file_id"])],
+            [*rows[:2], dict(rows[2], subject_sha256="0" * 64)],
+            [*rows[:2], dict(rows[2], recipient_user_id="unknown")],
+        ):
+            with self.subTest(rows=bad), self.assertRaises(ValueError):
+                prepare("verify_handoff_audit", bound | {"agent": dict(answer, draft=dict(draft, checks=bad))})
+        with self.assertRaisesRegex(ValueError, "交接审计存在未解决问题"):
+            prepare("verify_handoff_audit", bound | {"agent": dict(answer, blockers=["待补件"])})
+        with self.assertRaisesRegex(ValueError, "version"):
+            prepare("verify_handoff_audit", bound | {"agent": dict(answer, draft=dict(draft, version="older"))})
+        with self.assertRaisesRegex(ValueError, "signed PRD bytes"):
+            prepare("agent:handoff", args | {"preview_text": "wrong file"})
+
     def test_coordinator_must_return_per_team_checks_and_preserve_blockers(self):
         check = Draft202012Validator(agent_schema("orders"))
         answer = {

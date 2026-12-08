@@ -104,7 +104,19 @@ def sample(action, packet):
         data = {
             "manifest": manifest,
             "manifest_sha256": fingerprint,
-            "qa": reference | {"steps": {k: statement(k) for k in LOOP}},
+            "qa": reference
+            | {
+                "steps": {k: statement(k) for k in LOOP},
+                "case_results": [
+                    {
+                        "id": case["id"],
+                        "observed": "Recorded result for " + case["id"],
+                        "source": source,
+                        "verdict": "pass",
+                    }
+                    for case in packet["records"]["intake"]["data"]["acceptance"]
+                ],
+            },
             "feedback": reference | {"text": "I finished one session and restarted."},
             "open_issues": [],
         }
@@ -316,6 +328,33 @@ class ValidatorTest(unittest.TestCase):
         ):
             with self.subTest(override=override), self.assertRaises(ValueError):
                 run_action("play", args | override)
+
+    def test_same_build_play_observes_every_signed_intake_acceptance(self):
+        data = sample("intake", root())
+        data["draft"]["acceptance"].append(dict(data["draft"]["acceptance"][0], id="C2"))
+        first = run_action("intake", data)
+        scoped = run_action("scope", sample("scope", first))
+        args = sample("play", scoped)
+        rows = args["draft"]["qa"]["case_results"]
+        actual = run_action("play", args)
+        self.assertEqual(actual["records"]["play"]["data"]["qa"]["case_results"], rows)
+        for bad in (
+            [],
+            rows[:1],
+            rows + [rows[0]],
+            [rows[0], dict(rows[1], id="C3")],
+            [rows[0], dict(rows[1], verdict="fail")],
+            [rows[0], dict(rows[1], observed="")],
+            [rows[0], dict(rows[1], source="unknown")],
+        ):
+            invalid = copy.deepcopy(args)
+            invalid["draft"]["qa"]["case_results"] = bad
+            with self.subTest(rows=bad), self.assertRaises(ValueError):
+                run_action("play", invalid)
+        json_record = prepare("human:play", {"packet": scoped})["proposal"]
+        skeleton = json.loads(json_record)["submission"]["draft"]["qa"]["case_results"]
+        self.assertEqual([r["id"] for r in skeleton], ["C1", "C2"])
+        self.assertTrue(all(r["observed"] == r["source"] == r["verdict"] == "" for r in skeleton))
 
     def test_original_manifest_bom_and_binary_checksum_bind_the_reviewed_bytes(self):
         args = next(args for action, args, _ in examples() if action == "play")

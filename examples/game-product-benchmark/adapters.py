@@ -15,6 +15,7 @@ ACTIONS = {
     "review": "独立逐条审查",
     "signature": "制作人签版",
     "orders": "三方工单拆分",
+    "handoff": "三方回执完成后的交接审计",
     "receipt_art": "美术接单",
     "receipt_server": "服务端接单",
     "receipt_client": "客户端接单",
@@ -85,7 +86,13 @@ def blank(action):
                 "",
             ),
             "manifest_sha256": "",
-            "qa": {"build_id": "", "manifest_sha256": "", "source": "", "steps": loop},
+            "qa": {
+                "build_id": "",
+                "manifest_sha256": "",
+                "source": "",
+                "case_results": [{"id": "", "observed": "", "source": "", "verdict": ""}],
+                "steps": loop,
+            },
             "feedback": {
                 "build_id": "",
                 "manifest_sha256": "",
@@ -135,6 +142,13 @@ def blank(action):
                 }
             ],
         }
+    if action == "handoff":
+        return {
+            "version": "",
+            "checks": [
+                {"team": "", "recipient_user_id": "", "source_file_id": "", "subject_sha256": "", "verdict": ""}
+            ],
+        }
     if action == "orders":
         return {
             "checks": [
@@ -151,6 +165,16 @@ def blank(action):
     return {"version": "", "subject_sha256": ""}
 
 
+def template_for(packet, action):
+    template = blank(action)
+    if action == "play" and "intake" in packet.get("records", {}):
+        template["qa"]["case_results"] = [
+            {"id": case["id"], "observed": "", "source": "", "verdict": ""}
+            for case in packet["records"]["intake"]["data"]["acceptance"]
+        ]
+    return template
+
+
 def brief_for(packet, action):
     brief = packet["brief"]
     if isinstance(brief, str) and brief.lstrip().startswith("{"):
@@ -162,7 +186,7 @@ def brief_for(packet, action):
 
 
 def prompt_for(packet, action, args):
-    template = blank(action)
+    template = template_for(packet, action)
     brief, supplied = brief_for(packet, action)
     previous = {
         "scope": ["intake"],
@@ -231,6 +255,32 @@ def prompt_for(packet, action, args):
     if action == "orders":
         context["recipients"] = packet["recipient_user_ids"]
         context["signature"] = records["signature"]["approval"]
+    if action == "handoff":
+        delivery, checks = handoff_material(packet)
+        prd = records["prd"]
+        review = records["review"]
+        signature = records["signature"]
+        actual = args["document_checksum"]
+        preview = args["preview_text"]
+        if (
+            actual != review["artifact"]
+            or actual["sha256"] != signature["data"]["subject_sha256"]
+            or (hashlib.sha256(preview.encode("utf-8")).hexdigest() != actual["sha256"])
+        ):
+            raise ValueError("Handoff audit requires the signed PRD bytes")
+        context["signed_prd"] = {
+            "file": actual,
+            "text": preview,
+            "author": prd["agent"],
+            "reviewer": review["agent"],
+            "independent_review": review["data"],
+            "producer_signature": signature,
+        }
+        context["deliveries"] = delivery
+        context["draft_template"] = {
+            "version": packet["version"],
+            "checks": [dict(row, verdict="") for row in checks.values()],
+        }
     instructions = (
         "处理「" + ACTIONS[action] + "」。按 draft_template 的精确结构返回 draft、blockers、"
         "evidence_refs。provided_record 是输入方提供的本步材料。逐项核对可定位来源、版本与原话，"
@@ -266,6 +316,21 @@ def prompt_for(packet, action, args):
             )
         else:
             instructions += "正式项目的任何试玩、手感或可玩性结论都必须追溯到真实同版游戏证据。"
+    if action == "handoff":
+        instructions += (
+            "审计时三方已各自对其文件提交回执，deliveries 为三个原生审批节点绑定的真实文件、工单条款、人员、备注和服务器时间，"
+            "signed_prd 是同一待签文件的实际全文、字节 SHA-256、独立校审和制作人签版记录。"
+            "按文件与审批原文判断版本、责任和验收覆盖，逐行记录检查及问题，不替任何人确认。"
+            "本流程需要一次独立 PRD 校审、一次制作人签版、三个接收方分别收件；没有额外的三方 PRD 会签步骤。"
+            "身份依据是工作台实际审批账号 UUID。"
+        )
+        if packet["mode"] == "rehearsal":
+            instructions += (
+                "本轮为具名 owner 的三次分开演练审批，仅确认三项测试事件真实、各自匹配这份工单。"
+                "这些记录不证明三个自然人履职，不授予真实开工。"
+            )
+        else:
+            instructions += "正式交接的三个接收账号必须互异，各方只能签自己的工单。"
     prompt = instructions + "\n" + dump(context)
     if len(prompt) > 32000:
         raise ValueError("Role prompt exceeds 32000 characters; shorten the source excerpts and keep their references")
@@ -296,7 +361,7 @@ def subject_key(action):
 
 
 def human_for(packet, action, args):
-    template = blank(action)
+    template = template_for(packet, action)
     target = subject_key(action)
     who = packet["recipient_user_ids"][action[8:]] if action.startswith("receipt_") else packet["producer_user_id"]
     if not isinstance(who, str) or not who.strip():
@@ -358,6 +423,7 @@ def human_for(packet, action, args):
                 "evidence_refs": [],
             }
         if action == "play":
+            detail += "\n请按 01 制作人已签的每个验收 ID 登记同一候选的观察、来源与结论，遇到失败应退回。"
             outer = supplied if isinstance(supplied, dict) else {}
             proposal = {
                 "submission": proposal,
@@ -464,11 +530,7 @@ def export_for(packet, files):
         ),
     }
     for role in TEAMS:
-        docs[role + "_md"] = document(
-            packet,
-            {"art": "美术工单", "server": "服务端工单", "client": "客户端工单"}[role],
-            packet.get("orders", {}).get(role),
-        )
+        docs[role + "_md"] = order_document(packet, role)
     for name in ("structure", "rationale", "playable", "votes"):
         full = docs[name + "_md"]
         docs[name + "_summary_md"] = document(
@@ -505,6 +567,76 @@ def export_for(packet, files):
     return {"packet": packet, "message": message, "documents": docs, "artifacts": files}
 
 
+def order_document(packet, role):
+    title = {"art": "美术工单", "server": "服务端工单", "client": "客户端工单"}[role]
+    return document(packet, title, packet.get("orders", {}).get(role))
+
+
+def handoff_material(packet):
+    deliveries = {}
+    rows = {}
+    for role in TEAMS:
+        order = packet["orders"][role]
+        receipt = packet["records"]["receipt_" + role]
+        actual = receipt["artifact"]
+        decision = receipt["approval"]
+        subject = receipt["data"]
+        raw = order_document(packet, role).encode("utf-8")
+        if (
+            hashlib.sha256(raw).hexdigest() != actual["sha256"]
+            or len(raw) != actual["byte_size"]
+            or order["version"] != packet["version"]
+            or actual["sha256"] != subject["subject_sha256"]
+            or subject["version"] != packet["version"]
+            or order["recipient_user_id"] != decision["actor_id"]
+            or decision["actor_id"] != packet["recipient_user_ids"][role]
+            or order["prd_sha256"] != packet["records"]["review"]["artifact"]["sha256"]
+        ):
+            raise ValueError("Invalid file, version or real approval actor for " + role)
+        deliveries[role] = {"work_order": order, "file": actual, "receipt": receipt}
+        rows[role] = {
+            "team": role,
+            "recipient_user_id": decision["actor_id"],
+            "source_file_id": actual["file_id"],
+            "subject_sha256": actual["sha256"],
+        }
+    return deliveries, rows
+
+
+def verify_handoff_audit(packet, args):
+    answer = wrapper(args["agent"])
+    if answer["blockers"]:
+        raise ValueError("交接审计存在未解决问题：" + dump(answer["blockers"]))
+    draft = obj(answer["draft"])
+    if (
+        set(draft) != {"version", "checks"}
+        or draft["version"] != packet["version"]
+        or not isinstance(draft["checks"], list)
+    ):
+        raise ValueError("Invalid handoff audit version or checks")
+    _, expected = handoff_material(packet)
+    checked = set()
+    for row in draft["checks"]:
+        team = row.get("team")
+        if team not in expected or team in checked or row != dict(expected[team], verdict="pass"):
+            raise ValueError("Incorrect file, recipient, team or verdict in the handoff audit")
+        checked.add(team)
+    if checked != set(TEAMS):
+        raise ValueError("Handoff audit must cover the three signed work orders")
+    return {
+        "audit_json": dump(
+            {
+                "mode": packet["mode"],
+                "round_id": packet["round_id"],
+                "project_id": packet["project_id"],
+                "agent_run_id": args["agent_run_id"],
+                "agent_id": args["agent_id"],
+                "answer": answer,
+            }
+        )
+    }
+
+
 def prepare(operation, args):
     if operation == "files":
         return {"artifact": args["artifact"], "manifest": args["manifest"]}
@@ -516,6 +648,8 @@ def prepare(operation, args):
     packet = obj(args["packet"])
     if operation == "export":
         return export_for(packet, args.get("files", []))
+    if operation == "verify_handoff_audit":
+        return verify_handoff_audit(packet, args)
     if operation == "parse_play":
         return parse_play(packet, args["record"])
     if operation.startswith("agent:"):

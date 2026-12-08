@@ -379,7 +379,7 @@ def play(data, packet, original, manifest_sha256):
         json.loads(original) == manifest and data["manifest_sha256"] == manifest_sha256,
         "Draft must identify the exact original manifest file bytes",
     )
-    qa = shape(data["qa"], ("build_id", "manifest_sha256", "steps", "source"), "qa")
+    qa = shape(data["qa"], ("build_id", "manifest_sha256", "steps", "source", "case_results"), "qa")
     feedback = shape(data["feedback"], ("build_id", "manifest_sha256", "text", "source"), "feedback")
     for item in (qa, feedback):
         require(
@@ -388,6 +388,14 @@ def play(data, packet, original, manifest_sha256):
         )
         located(item["source"], "same-build evidence")
     statements(qa["steps"], LOOP, "observations")
+    accepted = indexed(packet["records"]["intake"]["data"]["acceptance"], "signed intake acceptance")
+    observed = indexed(qa["case_results"], "play case results")
+    require(set(accepted) == set(observed), "Same-build QA must cover every signed intake acceptance ID exactly once")
+    for row in observed.values():
+        shape(row, ("id", "observed", "source", "verdict"), "play case result")
+        clean(row["observed"], "play case observation")
+        located(row["source"], "play case source")
+        require(row["verdict"] == "pass", "A signed acceptance case failed the same-build playtest")
     clean(feedback["text"], "producer feedback")
     require(data["open_issues"] == [], "Unresolved playtest issues")
     packet["build_id"] = manifest["build_id"]

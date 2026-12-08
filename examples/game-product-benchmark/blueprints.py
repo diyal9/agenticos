@@ -381,17 +381,8 @@ def phase_four() -> dict:
         "signature_confirm", "signature", reviewed, reviewed, "制作人本人核对同一个完整文件并签版"
     )
     signed = flow.signed("signature", "signature", reviewed, signature, "核验实际制作人对同稿同版的签版")
-    coordinator = flow.agent("handoff", "orders", "handoff-coordinator", signed, "开工交接 · 核对人员、条款与待办")
-    guard = flow.script(
-        "handoff_checked",
-        "阻止交接缺件进入拆单",
-        "p = args['packet']\na = args['agent']\nif a.get('blockers'):\n    raise ValueError('交接存在未解决缺口：' + str(a['blockers']))\np",
-    )
-    flow.bind(guard, "args/packet", signed, ["result"])
-    flow.bind(guard, "args/agent", coordinator, ["structured"])
-    flow.edge(coordinator, guard)
-    orders = flow.validator("orders", "orders", "按签版原文生成三方工单及各自指纹", guard)
-    flow.edge(guard, orders)
+    orders = flow.validator("orders", "orders", "按签版原文生成三方工单及各自指纹", signed)
+    flow.edge(signed, orders)
     previous = flow.export(
         orders,
         [("art_md", "送达-美术工单.md"), ("server_md", "送达-服务端工单.md"), ("client_md", "送达-客户端工单.md")],
@@ -421,12 +412,26 @@ def phase_four() -> dict:
         for key in ("sha256", "file_id", "byte_size"):
             flow.bind(packet, "args/document_" + key, order_checksums[role], [key])
         previous = packet
-    finished = flow.validator("finish", "finish", "三方齐备才结束；演练永不标记正式放行", packet)
-    flow.edge(packet, finished)
+    coordinator = flow.agent(
+        "handoff", "handoff", "handoff-coordinator", packet, "开工交接 · 审计签版、三份文件和真实回执"
+    )
+    flow.bind("handoff_prompt", "args/document_checksum", preview_checksum)
+    flow.bind("handoff_prompt", "args/preview_text", preview_text, ["text"])
+    audit = flow.adapter("handoff_checked", "verify_handoff_audit", "逐方验证审计的角色、版本、文件、签收人与结论")
+    flow.bind(audit, "args/packet", packet, ["result"])
+    flow.bind(audit, "args/agent", coordinator, ["structured"])
+    flow.bind(audit, "args/agent_run_id", coordinator, ["agent_run_id"])
+    flow.literal(audit, "args/agent_id", {"$agent_id": "handoff-coordinator"})
+    flow.edge(coordinator, audit)
+    audit_file = flow.node("handoff_file", "convert.text_to_file", "留存独立交接审计", {"filename": "04-交接审计.json"})
+    flow.bind(audit_file, "text", audit, ["result", "audit_json"])
+    flow.edge(audit, audit_file)
+    finished = flow.validator("finish", "finish", "三方齐备及审计通过才结束；演练永不标记正式放行", packet)
+    flow.edge(audit_file, finished)
     flow.export(
         finished,
         [("receipts_md", "04-签认与三方回执.md"), ("packet_json", "04-交付档案.json")],
-        extra_files=[preview_file, *order_files],
+        extra_files=[preview_file, *order_files, audit_file],
     )
     return flow.data
 

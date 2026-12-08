@@ -167,7 +167,19 @@ def fixture(owner: str, batch: str) -> dict:
         "submission": {
             "manifest": manifest,
             "manifest_sha256": manifest_hash,
-            "qa": dict(same, steps=steps),
+            "qa": dict(
+                same,
+                steps=steps,
+                case_results=[
+                    {
+                        "id": c["id"],
+                        "observed": "文档协议演练解释器观察值（非游戏实机）：" + compact(traces[c["id"]]["observed"]),
+                        "source": c["evidence"],
+                        "verdict": "pass" if traces[c["id"]]["matches_expected"] else "fail",
+                    }
+                    for c in criteria
+                ],
+            ),
             "feedback": dict(same, text="演练样本记录覆盖结算与重开。"),
             "open_issues": [],
         },
@@ -241,8 +253,8 @@ def fixture(owner: str, batch: str) -> dict:
                 "fixture_file_sha256": manifest["artifact_sha256"],
                 "fixture_bytes_text": body,
             },
-            "orders": {
-                "current_task": "签版后的拆单前置核对：核对版本、真实签版、三方接收人、条款和AC-01至AC-04。工单与真人独立回执分别由后续步骤产生，本步骤没有回执。",
+            "handoff": {
+                "current_task": "三项原生收件回执完成后，仅按真实演练记录核对签版、工单文件、收件账号、条款和AC-01至AC-04。",
                 "handoff_recipients": dict.fromkeys(TEAMS, owner),
                 "version": version,
                 "delegation": "单一owner仅作流程演练。",

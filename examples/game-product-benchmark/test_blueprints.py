@@ -1,7 +1,7 @@
 """Assert trust boundaries on the graphs before the server validates their full contracts."""
 
 import unittest
-from uuid import UUID, NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from blueprints import blueprints
 from compiler import compile_blueprint
@@ -88,6 +88,24 @@ class BlueprintTest(unittest.TestCase):
             self.assertEqual(checks["args/artifact_" + field]["source"], "checksum")
         checksum = next(n for n in flow["nodes"] if n["key"] == "checksum")
         self.assertEqual(checksum["definition_id"], "file.checksum")
+
+    def test_handoff_audit_runs_after_all_receipts_and_before_final_export(self):
+        graph = next(b for b in blueprints() if b["key"] == "04")
+        outgoing = {(edge[0], edge[2]) for edge in graph["edges"]}
+        for edge in (
+            ("signature", "orders"),
+            ("receipt_client", "handoff_prompt"),
+            ("handoff_prompt", "handoff"),
+            ("handoff", "handoff_checked"),
+            ("handoff_checked", "handoff_file"),
+            ("handoff_file", "finish"),
+        ):
+            self.assertIn(edge, outgoing)
+        bindings = {(b["target"], b["field"]): b.get("source") for b in graph["bindings"]}
+        self.assertEqual(bindings["handoff_prompt", "args/packet"], "receipt_client")
+        self.assertEqual(bindings["handoff_checked", "args/agent_run_id"], "handoff")
+        self.assertEqual(bindings["handoff_file", "text"], "handoff_checked")
+        self.assertIn("handoff_file", {b.get("source") for b in graph["bindings"] if b["target"] == "collect"})
 
     def test_main_has_only_a_new_round_entry_and_records_all_child_runs(self) -> None:
         flow = next(b for b in blueprints() if b["key"] == "main")
