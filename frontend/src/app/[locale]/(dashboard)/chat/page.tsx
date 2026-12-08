@@ -56,7 +56,7 @@ export default function ChatPage() {
         <ConversationSidebar />
         {/* Room at the top of the transcript for
           the buttons floating over it on a phone. */}
-        <div className="relative min-w-0 flex-1 max-md:[&_[data-chat-scroller]]:scroll-pt-20 max-md:[&_[data-transcript]]:pt-20">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col max-md:[&_[data-chat-scroller]]:scroll-pt-20 max-md:[&_[data-transcript]]:pt-20">
           <PhoneChatBar />
           <ChatLayout>
             <ChatContainer

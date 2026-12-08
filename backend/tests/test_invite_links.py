@@ -19,7 +19,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.exceptions import AuthorizationError, BadRequestError
-from app.db.models.organization import InvitationStatus, OrgRole
+from app.db.models.organization import Invitation, InvitationStatus, OrgRole
 from app.schemas.organization import InvitationCreate, InviteLinkCreate
 from app.services.invitation import InvitationService
 
@@ -38,8 +38,8 @@ def _member(role: str = OrgRole.OWNER.value):
     return member
 
 
-def _link(**overrides):
-    invite = MagicMock()
+def _link(**overrides: object) -> Invitation:
+    invite = Invitation()
     invite.id = uuid.uuid4()
     invite.organization_id = uuid.uuid4()
     invite.email = None
@@ -47,6 +47,7 @@ def _link(**overrides):
     invite.status = InvitationStatus.PENDING.value
     invite.max_uses = None
     invite.used_count = 0
+    invite.reserved_emails = []
     invite.email_domain = None
     invite.expires_at = datetime.now(UTC) + timedelta(days=7)
     for key, value in overrides.items():

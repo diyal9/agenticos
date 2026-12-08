@@ -1436,6 +1436,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
           size="sm"
           className="mx-3 my-1 hidden w-fit shrink-0 gap-2 md:inline-flex"
           title={ts("expand")}
+          aria-label={ts("expand")}
           aria-expanded={false}
           onClick={() => (automatic ? useChatSidebarStore.getState().open() : expand())}
         >
