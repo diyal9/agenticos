@@ -2010,7 +2010,11 @@
       "searchMatches": "{count, plural, one {# mensagem correspondente} other {# mensagens correspondentes}}",
       "searchKeys": "↑ ↓ para navegar · Enter para abrir · Esc para fechar",
       "groupedView": "Agrupar chats por projeto",
-      "board": "Quadro"
+      "board": "Quadro",
+      "recentOrdinary": "Conversas comuns",
+      "allHistory": "Todo o histórico de conversas",
+      "loadingHistory": "A carregar o histórico de conversas…",
+      "historyFailed": "Não foi possível carregar o histórico de conversas."
     },
     "skipComment": "Pular comentário",
     "sourceCount": "{count, plural, =1 {1 fonte} other {# fontes}}",
@@ -6709,8 +6713,8 @@
         "body": "A descrição, as instruções e os arquivos que a linha exibida usa agora, para ler sem abrir o editor."
       },
       "organization-switcher": {
-        "title": "A sua organização",
-        "body": "Aqui aparece a empresa ou organização em que está a trabalhar. Mude de organização no menu da conta. Abra os projetos na barra lateral; a página do projeto ou o chat mostra o projeto atual."
+        "title": "Mudar de organização",
+        "body": "Abra o menu da conta para ver a organização atual ou mudar para outra. Os projetos e as conversas ficam na barra lateral esquerda."
       },
       "workflow-run-id": {
         "title": "Identificar esta execução",

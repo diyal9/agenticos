@@ -44,7 +44,7 @@ test.describe("Onboarding", () => {
       ).toHaveCount(0);
       await page.getByRole("link", { name: "Open the app", exact: true }).click();
       await expect(page).toHaveURL(/\/chat$/);
-      await expect(page.getByRole("heading", { name: DASHBOARD_GREETING })).toBeVisible();
+      await expect(page.locator(".composer-box").getByRole("textbox")).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Check invitations", exact: true }),
       ).toHaveCount(0);
@@ -59,7 +59,7 @@ test.describe("Onboarding", () => {
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "More information" }).click();
     await page.getByRole("button", { name: HELP }).click();
-    await expect(page.locator(TITLE)).toHaveText("Your organization");
+    await expect(page.locator(TITLE)).toHaveText("Switch organizations");
     await page.locator(NEXT).click();
     await expect(page.locator(TITLE)).toHaveText("Pick the period");
     await page.locator(CLOSE).click();
@@ -88,7 +88,7 @@ test.describe("Onboarding", () => {
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "More information" }).click();
     await page.getByRole("button", { name: HELP }).click();
-    await expect(page.locator(TITLE)).toHaveText("Your organization");
+    await expect(page.locator(TITLE)).toHaveText("Switch organizations");
 
     await page.evaluate(() => {
       const host = document.createElement("extension-prompt");

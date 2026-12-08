@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "40d758b80d0b"
+source_sha: "5ee525ea0209"
 ---
 
 # Projekte { #projects }
@@ -25,9 +25,9 @@ entscheidet nur, wo ein Chat anfängt.
 Eine Organisation ist die Grenze für Mitgliedschaft und Sicherheit eines
 Unternehmens; Projekte ordnen die Arbeit darin. Ein Konto kann ohne erneute
 Anmeldung mehreren Projekten angehören. Öffne ein kürzlich genutztes Projekt
-aus der Seitenleiste oder durchsuche die vollständige Seite **Projekte**. Oben
-in der Seitenleiste steht die aktive Organisation; wechsle sie bei Bedarf im
-Kontomenü. Die Projektseite oder ein Projekt-Chat bestimmt den Kontext; andere
+aus der Seitenleiste oder durchsuche die vollständige Seite **Projekte**. Im
+Kontomenü siehst du die aktive Organisation und kannst sie wechseln. Die
+Projektseite oder ein Projekt-Chat bestimmt den Kontext; andere
 Bereiche werden nicht stillschweigend nach dem letzten Projekt gefiltert.
 
 ## Aufgabentabelle und automatische Verfolgung { #task-table-and-automatic-tracking }
@@ -437,9 +437,10 @@ mit ihm.
 
 - **Projekte** in der Seitenleiste listet die drei zuletzt genutzten über dem
   Link zu allen. Ein Symbol kennzeichnet Projekte mit einer noch ungelesenen Chatantwort.
-- Die Chat-Liste führt jeden Chat in den Projekten, die du sehen kannst - deine
-  und die deiner Kolleginnen und Kollegen - unter dem Namen des Projekts, über
-  den Chats außerhalb von Projekten.
+- Der Bereich **Chats** derselben Seitenleiste führt aktuelle Chats in den Projekten,
+  die du sehen kannst - deine und die deiner Kolleginnen und Kollegen - unter
+  dem Projektnamen, über gewöhnlichen Chats ohne Projekt. Die Chatseite fügt
+  keine zweite Verlaufsspalte hinzu. Ältere Gespräche findest du im vollständigen Verlauf.
 - Die Karte **Projekte** im Dashboard zeigt eine Reihe davon, mit den Chats in
   jedem.
 - `GET /api/v1/projects` und seine Unterrouten gehören zur öffentlichen API, sodass

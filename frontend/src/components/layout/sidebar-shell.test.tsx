@@ -20,8 +20,7 @@ vi.mock("@/components/settings/console-navigation-dialog", () => ({
  * The blocks are stubbed because this is a test about arrangement, not about
  * their contents - each of those is asserted where it lives. What can go wrong
  * here is positional, and positional mistakes are invisible until the column is
- * full: a long nav that scrolls the organization out of reach, or pushes
- * signing out past the bottom of the screen.
+ * full: a long nav that pushes signing out past the bottom of the screen.
  */
 vi.mock("./sidebar-promotions", () => ({
   SidebarPromotions: () => null,
@@ -40,16 +39,6 @@ vi.mock("@/components/layout/notification-bell", () => ({
 vi.mock("@/components/layout/sidebar-user", () => ({
   SidebarUser: ({ compact }: { compact?: boolean }) => (
     <button>{compact ? "the account avatar" : "the account menu"}</button>
-  ),
-}));
-vi.mock("@/components/layout/organization-identity", () => ({
-  OrganizationIdentity: ({ collapsed }: { collapsed?: boolean }) => (
-    <div
-      role="status"
-      aria-label={collapsed ? "the organization avatar" : "the organization identity"}
-    >
-      {collapsed ? "the organization avatar" : "the organization identity"}
-    </div>
   ),
 }));
 vi.mock("@/components/language-switcher", () => ({
@@ -72,15 +61,12 @@ function follows(earlier: HTMLElement, later: HTMLElement): boolean {
 }
 
 describe("SidebarShell", () => {
-  it("shows organization identity before chat, search and destinations", () => {
+  it("starts with new chat rather than a duplicate organization label", () => {
     renderShell();
-    const identity = screen.getByRole("status", { name: "the organization identity" });
-    for (const following of [
-      screen.getByRole("link", { name: "New chat" }),
-      screen.getByRole("navigation"),
-    ]) {
-      expect(follows(identity, following)).toBe(true);
-    }
+    expect(screen.queryByRole("status", { name: /organization/i })).not.toBeInTheDocument();
+    expect(
+      follows(screen.getByRole("link", { name: "New chat" }), screen.getByRole("navigation")),
+    ).toBe(true);
   });
 
   it("leaves search to the sidebar header", () => {
@@ -112,9 +98,6 @@ describe("SidebarShell", () => {
     const scroller = screen.getByRole("navigation").parentElement;
     expect(scroller).toHaveClass("overflow-y-auto");
     expect(scroller).not.toContainElement(screen.getByRole("button", { name: "the account menu" }));
-    expect(scroller).not.toContainElement(
-      screen.getByRole("status", { name: "the organization identity" }),
-    );
   });
 
   it("keeps the actions out of the destination list", () => {
@@ -152,22 +135,6 @@ describe("SidebarShell", () => {
     renderShell({ collapsed: true });
 
     expect(screen.getByRole("button", { name: "the account avatar" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "the organization avatar" })).toBeInTheDocument();
-    expect(
-      follows(
-        screen.getByRole("status", { name: "the organization avatar" }),
-        screen.getByRole("navigation"),
-      ),
-    ).toBe(true);
-  });
-
-  it("keeps organization identity read-only in mobile navigation", () => {
-    const onNavigate = vi.fn();
-    renderShell({ onNavigate });
-
-    fireEvent.click(screen.getByRole("status", { name: "the organization identity" }));
-
-    expect(onNavigate).not.toHaveBeenCalled();
   });
 
   it("draws no collapse control, which belongs on the column's own title bar", () => {

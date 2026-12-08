@@ -2010,7 +2010,11 @@
       "searchMatches": "{count, plural, one {# overeenkomend bericht} other {# overeenkomende berichten}}",
       "searchKeys": "↑ ↓ om te navigeren · Enter om te openen · Esc om te sluiten",
       "groupedView": "Chats groeperen per project",
-      "board": "Bord"
+      "board": "Bord",
+      "recentOrdinary": "Gewone chats",
+      "allHistory": "Volledige chatgeschiedenis",
+      "loadingHistory": "Chatgeschiedenis wordt geladen…",
+      "historyFailed": "De chatgeschiedenis kon niet worden geladen."
     },
     "skipComment": "Opmerking overslaan",
     "sourceCount": "{count, plural, =1 {1 bron} other {# bronnen}}",
@@ -6709,8 +6713,8 @@
         "body": "De beschrijving, instructies en bestanden die de getoonde lijn nu aanbiedt, om te lezen zonder de editor te openen."
       },
       "organization-switcher": {
-        "title": "Je organisatie",
-        "body": "Hier staat de organisatie of het bedrijf waarin je werkt. Wissel van organisatie via het accountmenu. Open projecten vanuit de zijbalk; de projectpagina of chat toont het huidige project."
+        "title": "Van organisatie wisselen",
+        "body": "Open het accountmenu om je huidige organisatie te zien of naar een andere te wisselen. Projecten en chats staan in de linkerzijbalk."
       },
       "workflow-run-id": {
         "title": "Deze run identificeren",

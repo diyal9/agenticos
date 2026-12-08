@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "40d758b80d0b"
+source_sha: "5ee525ea0209"
 ---
 
 # Projekty { #projects }
@@ -23,8 +23,8 @@ tym, z kim czat się zaczyna.
 Organizacja wyznacza granicę członkostwa i bezpieczeństwa firmy, a projekty
 porządkują pracę w jej ramach. Jedno konto może należeć do kilku projektów bez
 ponownego logowania. Otwórz ostatni projekt z panelu bocznego albo przeszukaj
-pełną stronę **Projekty**. Górna część panelu pokazuje aktywną organizację;
-zmienisz ją w menu konta. Kontekst wynika ze strony projektu lub czatu
+pełną stronę **Projekty**. Menu konta pokazuje aktywną organizację i pozwala
+ją zmienić. Kontekst wynika ze strony projektu lub czatu
 projektowego; inne obszary nie są po cichu filtrowane według ostatniego projektu.
 
 ## Tabela zadań i automatyczne śledzenie { #task-table-and-automatic-tracking }
@@ -411,8 +411,9 @@ sięgał do niego już tylko projekt, więc znika razem z nim.
 
 - **Projekty** w pasku bocznym pokazują trzy ostatnio używanych, nad linkiem do
   wszystkich. Ikona nowej odpowiedzi oznacza projekt z nieprzeczytaną odpowiedzią w chacie.
-- Lista czatów pokazuje każdy czat w projektach, które widzisz - twoje i twoich
-  współpracowników - pod nazwą projektu, nad czatami spoza projektów.
+- Sekcja **Czaty** tego samego panelu pokazuje ostatnie czaty w projektach, które
+  widzisz - twoje i współpracowników - pod nazwą projektu, nad zwykłymi czatami
+  spoza projektów. Starsze rozmowy znajdziesz w pełnej historii. Strona czatu nie dodaje drugiej kolumny historii.
 - Karta **Projekty** na dashboardzie pokazuje ich rząd, z czatami w każdym.
 - `GET /api/v1/projects` i trasy pod nim należą do publicznego API, więc skrypt
   może utworzyć projekt i wypełnić go plikami. Zobacz [API](api.md).

@@ -114,9 +114,8 @@ test.describe("Chat", () => {
     // Inside `main`: the layout's navigation is a `complementary` landmark too,
     // and it is the one that comes first in the DOM.
     await page.reload();
-    // The list starts folded to its rail until the reader opens it.
-    await page.getByRole("button", { name: "Expand conversations sidebar", exact: true }).click();
-    const conversations = page.getByRole("main").getByRole("complementary");
+    await page.getByRole("link", { name: "All chat history", exact: true }).click();
+    const conversations = page.getByRole("dialog", { name: "Chats", exact: true });
     await expect(conversations.getByText(message)).toBeVisible();
     await conversations.getByRole("button", { name: message, exact: true }).click();
     await expect(page.getByRole("main").getByText(message).first()).toBeVisible();

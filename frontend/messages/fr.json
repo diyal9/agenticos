@@ -6488,8 +6488,8 @@
         "body": "La description, les instructions et les fichiers que la lignée affichée sert actuellement, à lire sans ouvrir l’éditeur."
       },
       "organization-switcher": {
-        "title": "Votre organisation",
-        "body": "Ce nom indique l’entreprise ou l’organisation dans laquelle vous travaillez. Changez d’organisation depuis le menu du compte. Ouvrez les projets dans la barre latérale ; la page du projet ou le chat affiche le projet actuel."
+        "title": "Changer d’organisation",
+        "body": "Ouvrez le menu du compte pour voir l’organisation actuelle ou en choisir une autre. Les projets et les chats restent dans la barre latérale gauche."
       },
       "workflow-run-id": {
         "title": "Identifier ce run",

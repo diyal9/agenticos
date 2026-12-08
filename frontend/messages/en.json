@@ -2010,7 +2010,11 @@
       "searchMatches": "{count, plural, one {# matching message} other {# matching messages}}",
       "searchKeys": "↑ ↓ to navigate · Enter to open · Esc to close",
       "groupedView": "Group chats by project",
-      "board": "Board"
+      "board": "Board",
+      "recentOrdinary": "Recent chats",
+      "allHistory": "All chat history",
+      "loadingHistory": "Loading chat history…",
+      "historyFailed": "Chat history could not be loaded."
     },
     "skipComment": "Skip comment",
     "sourceCount": "{count, plural, =1 {1 source} other {# sources}}",
@@ -6845,8 +6849,8 @@
         "body": "The description, instructions and files the line shown serves now, to read without opening the editor."
       },
       "organization-switcher": {
-        "title": "Your organization",
-        "body": "This is the company or organization you're working in. Switch organizations from the account menu. Open projects from the sidebar; the project page or chat shows the current project."
+        "title": "Switch organizations",
+        "body": "Open your account menu to see the current organization and switch to another one. Projects and chats stay in the left sidebar."
       },
       "workflow-run-id": {
         "title": "Identify this run",

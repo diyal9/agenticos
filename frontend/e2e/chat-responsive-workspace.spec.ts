@@ -34,24 +34,19 @@ test("sidebars yield in order before a workspace can cover the conversation", as
     await expect(panel).toBeVisible();
     const nav = page.locator("[data-app-sidebar]");
     const list = page.locator("[data-conversation-sidebar]:visible");
-    // The list starts folded until the reader opens it; opened, it stays open
-    // wherever the width allows. Wide first, or the rail would open the sheet.
     await page.setViewportSize({ width: 1600, height: 900 });
-    await page.getByRole("button", { name: "Expand conversations sidebar", exact: true }).click();
-    for (const [width, navigationCollapsed, listCollapsed] of [
-      [1600, false, false],
-      [1340, false, true],
-      [1100, true, true],
-      [1024, true, true],
-      [1600, false, false],
+    for (const [width, navigationCollapsed] of [
+      [1600, false],
+      [1340, false],
+      [1100, true],
+      [1024, true],
+      [1600, false],
     ] as const) {
       await page.setViewportSize({ width, height: 900 });
       await expect
         .poll(() => nav.getAttribute("data-collapsed"))
         .toBe(navigationCollapsed ? "" : null);
-      if (listCollapsed)
-        await expect(list).toHaveAttribute("data-conversation-sidebar", "collapsed");
-      else await expect(list).not.toHaveAttribute("data-conversation-sidebar", "collapsed");
+      await expect(list).toHaveCount(0);
       await expect
         .poll(async () => {
           const chat = await page.locator("[data-chat-scroller]").boundingBox();

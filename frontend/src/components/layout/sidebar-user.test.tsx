@@ -76,7 +76,7 @@ describe("SidebarUser", () => {
       reload: vi.fn(),
       back: vi.fn(),
       forward: vi.fn(),
-      prefetch: vi.fn(),
+      prefetch: vi.fn<NextRouter["prefetch"]>().mockResolvedValue(undefined),
       beforePopState: vi.fn(),
       events: { on: vi.fn(), off: vi.fn(), emit: vi.fn() },
     };

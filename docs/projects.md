@@ -22,8 +22,8 @@ chat begins.
 An organization is the company's membership and security boundary; projects
 organize work within it. One account can join several projects without another
 sign-in. Open a recent project from the sidebar, or search the full **Projects**
-page. The upper sidebar names the active organization; switch it from the account
-menu when needed. A project page or project chat supplies its own context;
+page. The account menu shows the active organization and lets you switch it.
+A project page or project chat supplies its own context;
 opening another area does not silently filter it by the last project.
 
 ## Task table and automatic tracking
@@ -406,8 +406,9 @@ was deleted, which only the project still reached and which goes with it.
 
 - **Projects** in the sidebar lists the three you used most recently, above the
   link to all of them. An unread-answer icon marks a project with a chat response you have not read.
-- The chat list files every chat in the projects you can see - yours and your
-  teammates' - under the project's name, above the chats outside any project.
+- The **Chats** section of the same sidebar files recent chats in the projects
+  you can see - yours and your teammates' - under the project's name, above
+  ordinary chats outside any project. Open the full history for older records. The chat page adds no second history column.
 - The dashboard's **Projects** card shows a row of them, with the chats in each.
 - `GET /api/v1/projects` and its sub-routes are part of the public API, so a
   script can create a project and fill it with files. See [the API](api.md).

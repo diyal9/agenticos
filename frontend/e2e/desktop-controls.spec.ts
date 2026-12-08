@@ -322,18 +322,9 @@ test.describe("desktop pointer controls", () => {
       await page.goto(`/chat?id=${encodeURIComponent(id)}&sidebar=workspace`);
       const composer = page.getByRole("textbox", { name: /^Message / });
       await expect(composer).toBeVisible();
-      const expandConversations = page.getByRole("button", {
-        name: "Expand conversations sidebar",
-        exact: true,
-      });
-      const collapseConversations = page.getByRole("button", {
-        name: "Collapse conversations sidebar",
-        exact: true,
-      });
-      // Establish the wide-column starting point through the saved preference's own control.
-      await expect(expandConversations.or(collapseConversations)).toBeVisible();
-      if (await collapseConversations.isVisible()) await collapseConversations.click();
-      await expect(expandConversations).toBeVisible();
+      const openHistory = page.getByRole("link", { name: "All chat history", exact: true });
+      await expect(openHistory).toBeVisible();
+      await expect(page.locator("[data-conversation-sidebar]:visible")).toHaveCount(0);
       await settleEntrances(page);
       await page.getByRole("button", { name: "Open workspace", exact: true }).click();
       await page.getByRole("tab", { name: "Files", exact: true }).click();
@@ -400,9 +391,9 @@ test.describe("desktop pointer controls", () => {
 
       // At this width expansion uses a drawer, preserving room for both panes.
       await page.setViewportSize({ width: 1460, height: 1000 });
-      await expect(expandConversations).toBeVisible();
+      await expect(openHistory).toBeVisible();
       const beforeDrawer = await dockGeometry();
-      await expandConversations.click();
+      await openHistory.click();
       const conversations = page.getByRole("dialog", { name: "Chats", exact: true });
       await expect(conversations).toBeVisible();
       await expect(
@@ -410,7 +401,7 @@ test.describe("desktop pointer controls", () => {
       ).toBeVisible();
       await expect.poll(dockGeometry).toEqual(beforeDrawer);
       await conversations.getByRole("button", { name: "Close", exact: true }).click();
-      await expect(expandConversations).toBeVisible();
+      await expect(openHistory).toBeVisible();
       await expect(resize).toBeVisible();
       expect(beforeDrawer.container - beforeDrawer.files).toBeGreaterThanOrEqual(360);
 

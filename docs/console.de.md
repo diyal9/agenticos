@@ -1,5 +1,5 @@
 ---
-source_sha: "84506f7534f1"
+source_sha: "b3fbb55f390e"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -14,11 +14,13 @@ Seitentitel, Listensteuerung und Tabellenköpfe verwenden eine kompakte Hierarch
 
 # Die Konsole { #the-console }
 
-Oben in der Seitenleiste steht die aktive Organisation. Öffne kürzlich genutzte
-Projekte im Bereich **Projekte** oder durchsuche die vollständige Projektseite.
-Die Projektseite oder ein Projekt-Chat zeigt seinen Kontext ohne zweite Auswahl
-über der Navigation. Wenn du mehreren Organisationen angehörst, wechsle im
-Kontomenü. Beides nutzt dasselbe Konto und dieselbe Sitzung.
+Unter der Marke beginnt die Seitenleiste mit **Neuer Chat**. Der Bereich
+**Projekte** öffnet kürzlich genutzte Projekte oder die vollständige, durchsuchbare
+Projektseite. Projektchats und gewöhnliche Chats stehen im selben Seitenmenü;
+Projektgespräche sind nach Projektnamen gruppiert. Eine Projektseite oder ein
+Projektchat zeigt seinen Kontext, ein gewöhnlicher Chat hat keinen Projektkontext.
+Wenn du mehreren Organisationen angehörst, wechsle im Kontomenü. Beides nutzt
+dasselbe Konto und dieselbe Sitzung.
 
 Neue generierte Inbox-Vorschläge enthalten eine direkt verwendbare Handlungsanfrage statt einer Frage mit einer Eintrags-ID. Bei wiederkehrender Arbeit bleiben die zugrunde liegenden Anfragen mit lokalem Datum, Wochentag und Zeitzone erhalten, damit ein vorgeschlagener Zeitplan auf Belegen beruht. Die Auswahl erstellt einen bearbeitbaren Entwurf und sendet ihn niemals automatisch. Auf dem Telefon zeigt der Chat zwei Startvorschläge, auf breiteren Bildschirmen weiterhin vier.
 
@@ -48,7 +50,10 @@ Browser, Desktop und Dateien teilen sich eine Workspace-Breite: anfangs 55%, ver
 
 Zur Symbolleiste eingeklappt, behält die Navigation unten die Glocke, die Einstellungen und deinen Avatar und überlässt die Konsolenversion der vollen Spalte; ein Update zeigt sich weiterhin als grüner Pfeil. Eine eingeklappte Gruppe ist ein einzelnes ⋯, das sie öffnet, eine offene eine schlichte Linie.
 
-Die Gesprächsliste in /chat startet auf ihre Leiste eingeklappt, oben mit Aufklappsteuerung, neuem Chat und Suche. Das Aufklappen wird für Ihr Konto in diesem Browser gespeichert, bis Sie sie wieder einklappen. Wenn das Fenster schmaler wird, klappt zuerst die Gesprächsliste ein, danach die Anwendungsnavigation. Eine automatisch eingeklappte Seitenleiste öffnet sich als Schublade, damit Chat und Workspace Platz behalten. Ein breiteres Fenster stellt das Layout wieder her, ohne gespeicherte Einstellungen zu ändern.
+Die Chatseite verwendet die Anwendungsseitenleiste für Projektchats und gewöhnliche
+Chats. Neben dem Gespräch öffnet sich keine zweite Verlaufsspalte. Die Seitenleiste
+lässt sich auf eine Symbolleiste einklappen; auf schmalen Bildschirmen öffnet
+eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
 
 Workspace bleibt deaktiviert, bis das Gespräch eine Nachricht enthält; das Öffnen erstellt kein leeres Gespräch. Danach öffnet oder schließt die Ordnerschaltfläche das Panel und stellt den letzten Tab wieder her. Ist Desktop im Chat verfügbar, öffnet ein Klick auf einen Computer-use-Screenshot dieses Desktop-Panel.
 
@@ -436,12 +441,11 @@ eine Benachrichtigung und eine Direktnachricht von jedem ihrer Slack-, Teams-
 und Mattermost-Bots, der Sie kennt, was neu ist. Jeder Fund steht nur in einem
 Briefing.
 
-Der Organisationswechsler steht unter dem Logo oben in der Seitenleiste und zeigt
-den Namen und Avatar der aktiven Organisation. Öffnen Sie ihn, um die
-Organisation zu wechseln, Organisationen zu verwalten oder eine neue anzulegen.
-In der eingeklappten Seitenleiste bleibt der Avatar als Wechsler erhalten; das
-Menü auf dem Smartphone bietet dasselbe Bedienelement. Die Kontoeinstellungen
-bleiben im Kontomenü unten.
+Unter der Marke steht keine Organisationszeile mehr. Im Kontomenü siehst du die
+aktive Organisation und kannst zu einer anderen wechseln, der du angehörst.
+Dasselbe Menü ist in der eingeklappten Seitenleiste und auf dem Smartphone
+verfügbar. Verwaltung und Erstellung von Organisationen bleiben an die
+bisherigen Berechtigungen gebunden.
 
 Die Suche steht oberhalb der Navigationsziele; am Computer ist ihr Tastenkürzel
 sichtbar. Benachrichtigungen und Kontomenü bleiben unterhalb der scrollbaren Liste.
@@ -1586,7 +1590,7 @@ Am Desktop benennen Tabs die Ziele. Am Telefon beschreibt das Abschnittsmenü je
 
 Gruppen der Seitenleiste öffnen und schließen sich fließend. Verborgene Ziele erhalten keinen Fokus; beim Einklappen bleibt das aktuelle Ziel sichtbar. Animationen beachten deine Darstellungseinstellungen; bei reduzierter Bewegung bleiben diese Bedienelemente statisch.
 
-**API & MCP** öffnet über den Haupttab die API-Schlüssel. Bestehende MCP-Links führen weiterhin zu den MCP-Clients. Die mobile Einrichtung ist unter **Konto und Sicherheit** verlinkt. Unter **Admin → Benutzer** zeigt die **Übersicht** Organisationen, Sitzungen und letzte Unterhaltungen. Unter **Kontoaktionen** stehen das Zurücksetzen des Passworts und Zugriffsänderungen mit einer Erklärung der Folgen. Das Profil ist eine Spalte von Karten - Identität, Agentenkontext, Erscheinungsbild, Chat-Startseite, Chat- und Coding-Konten, persönliche Modellschlüssel und das Vergessen Ihres Gedächtnisses -, deren Formulare eine Speicherleiste teilen. Listen füllen die verfügbare Höhe. Organisationen und Gruppen öffnen über **Organisationen verwalten** im Workspace-Wechsler statt über doppelte Sidebar-Einträge. Leere Seiten, Listen und Tabellen teilen dieselbe Illustration. Directory wartet auf Berechtigungen und Daten, bevor es eine einzelne Aktion zum Erstellen einer Zuordnung zeigt.
+**API & MCP** öffnet über den Haupttab die API-Schlüssel. Bestehende MCP-Links führen weiterhin zu den MCP-Clients. Die mobile Einrichtung ist unter **Konto und Sicherheit** verlinkt. Unter **Admin → Benutzer** zeigt die **Übersicht** Organisationen, Sitzungen und letzte Unterhaltungen. Unter **Kontoaktionen** stehen das Zurücksetzen des Passworts und Zugriffsänderungen mit einer Erklärung der Folgen. Das Profil ist eine Spalte von Karten - Identität, Agentenkontext, Erscheinungsbild, Chat-Startseite, Chat- und Coding-Konten, persönliche Modellschlüssel und das Vergessen Ihres Gedächtnisses -, deren Formulare eine Speicherleiste teilen. Listen füllen die verfügbare Höhe. Organisationen und Gruppen öffnen über **Organisationen verwalten** im Kontomenü statt über doppelte Sidebar-Einträge. Leere Seiten, Listen und Tabellen teilen dieselbe Illustration. Directory wartet auf Berechtigungen und Daten, bevor es eine einzelne Aktion zum Erstellen einer Zuordnung zeigt.
 
 Persönliche Einstellungen haben keinen eigenen Assistant-Tab mehr. Seitenhinweise stehen unter **Account**; die alte URL `/settings/assistant` leitet dorthin weiter. **Inbox preferences** enthält den persönlichen Schalter für die Zustellung nächtlicher Vorschläge. Verlauf und Wiederherstellung bleiben im Inbox. Organisationsmodelle, Budgets, Speicherpflege und Voice bleiben unter **AI & services**. Formularbeschriftungen haben eine gemeinsame Mindestzeilenhöhe, auch mit Inline-Hilfe. Standard-Eingaben und Auswahllisten sind gleich hoch; bei groben Zeigegeräten sind die Berührungsflächen größer. Kompakte Tabellenfilter behalten ihre eigene Größe. Die MCP-Einrichtung besitzt einen eigenen Rahmen statt eines zweiten umschließenden Containers.
 

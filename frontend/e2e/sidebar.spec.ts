@@ -85,7 +85,6 @@ test.describe("Sidebar", () => {
     // which one it is on.
     await page.reload();
     const switcher = column(page).getByRole("button", { name: ACCOUNT });
-    await expect(column(page).getByRole("status", { name: SECOND_ORG, exact: true })).toBeVisible();
     await expect(switcher).toBeVisible();
     await switcher.click();
     await expect(page.getByRole("menuitem", { name: SECOND_ORG })).toHaveAttribute(

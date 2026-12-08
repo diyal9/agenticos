@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "40d758b80d0b"
+source_sha: "5ee525ea0209"
 ---
 
 # Proyectos { #projects }
@@ -25,9 +25,9 @@ predeterminado solo decide dónde empieza un chat.
 La organización es el límite de miembros y seguridad de la empresa; los
 proyectos organizan el trabajo dentro de ella. Una cuenta puede participar en
 varios proyectos sin volver a iniciar sesión. Abre un proyecto reciente desde
-la barra lateral o busca en la página completa de **Proyectos**. La parte
-superior de la barra muestra la organización activa; cámbiala desde el menú de
-la cuenta cuando haga falta. La página o el chat del proyecto establece su
+la barra lateral o busca en la página completa de **Proyectos**. El menú de la
+cuenta muestra la organización activa y permite cambiarla. La página o el chat
+del proyecto establece su
 contexto; las demás áreas no se filtran en silencio por el último proyecto.
 
 ## Tabla de tareas y seguimiento automático { #task-table-and-automatic-tracking }
@@ -433,9 +433,10 @@ borró su cuenta: solo el proyecto llegaba a él, así que se va con el proyecto
 
 - **Proyectos** en la barra lateral muestra los tres usados más recientemente,
   encima del enlace a todos. Un icono indica los proyectos con una respuesta de chat que todavía no has leído.
-- La lista de chats agrupa cada chat de los proyectos que puedes ver - los tuyos y
-  los de tus compañeros - bajo el nombre del proyecto, encima de los chats que no
-  están en ningún proyecto.
+- La sección **Chats** de la misma barra agrupa los chats recientes de los proyectos que
+  puedes ver - los tuyos y los de tus compañeros - bajo el nombre del proyecto,
+  encima de los chats normales sin proyecto. La página de chat no añade otra
+  columna de historial.
 - La tarjeta **Proyectos** del dashboard muestra una fila de ellos, con los chats
   en cada uno.
 - `GET /api/v1/projects` y sus subrutas forman parte de la API pública, así que un

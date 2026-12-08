@@ -47,13 +47,8 @@ export default function ChatPage() {
   // id here would short-circuit that loader and leave the chat empty on refresh.
   return (
     <PhoneChatBarProvider>
-      <div
-        className={cn(
-          "flex min-h-0 flex-1 md:has-[>[data-conversation-expand]]:flex-col",
-          SAFE_AREA_CLEARANCE,
-        )}
-      >
-        <ConversationSidebar />
+      <div className={cn("flex min-h-0 flex-1", SAFE_AREA_CLEARANCE)}>
+        <ConversationSidebar historyOnly />
         {/* Room at the top of the transcript for
           the buttons floating over it on a phone. */}
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col max-md:[&_[data-chat-scroller]]:scroll-pt-20 max-md:[&_[data-transcript]]:pt-20">
