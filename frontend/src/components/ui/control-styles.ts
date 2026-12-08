@@ -77,6 +77,8 @@ export const TAB_TRIGGER = `${CONTROL_FOCUS} touch:min-h-11 inline-flex min-h-9 
 /** Primary destinations and recent projects share one navigation rhythm and selection. */
 export const SIDEBAR_NAV_LINK = `${CONTROL_FOCUS} sidebar-nav-link touch:min-h-11 relative flex h-9 shrink-0 items-center rounded-lg text-sm font-normal text-foreground/80 transition-colors duration-[var(--duration-fast)] focus-visible:-outline-offset-2 hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:hover:bg-accent`;
 
+export const SIDEBAR_ICON_ACTION = `${CONTROL_FOCUS} pressable-icon text-muted-foreground touch:size-11 relative inline-flex size-7 shrink-0 items-center justify-center rounded-md p-0 outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:-outline-offset-2 data-[state=open]:bg-accent data-[state=open]:text-foreground [&_svg]:size-3.5`;
+
 /**
  * A phone's chrome buttons: round, frosted and floating, as a phone's own apps
  * draw the controls over their content. A group shares one pill of them.

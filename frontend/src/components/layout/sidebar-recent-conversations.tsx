@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { ChevronDown, Ellipsis, History, Search, SquareKanban } from "lucide-react";
+import { ChevronDown, ChevronRight, Ellipsis, History, Search, SquareKanban } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ConversationList } from "@/components/chat/conversation-sidebar";
@@ -13,7 +13,11 @@ import {
   splitSort,
   type ConversationSort,
 } from "@/components/chat/conversation-filters";
-import { Button } from "@/components/ui/button";
+import {
+  CONTROL_FOCUS,
+  SIDEBAR_ICON_ACTION,
+  SIDEBAR_NAV_LINK,
+} from "@/components/ui/control-styles";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +37,7 @@ import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const PAGE = 8;
+const FOOTER_ACTION = `${CONTROL_FOCUS} text-muted-foreground hover:bg-foreground/5 hover:text-foreground touch:min-h-11 inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:-outline-offset-2`;
 
 /** Reuses the full chat rows and bands in the global navigation. */
 export function SidebarRecentConversations({
@@ -166,19 +171,23 @@ function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
     );
 
   return (
-    <div data-conversation-sidebar="workspace" className="min-w-0 pb-2">
-      <div className="flex items-center gap-0.5 px-3 py-1">
+    <div data-conversation-sidebar="workspace" className="min-w-0 pb-0.5">
+      <div className="flex min-w-0 items-center gap-0.5">
         <button
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="text-muted-foreground hover:text-foreground flex min-w-0 flex-1 items-center gap-1 text-left text-xs font-medium"
+          className={cn(SIDEBAR_NAV_LINK, "min-w-0 flex-1 gap-2.5 px-2.5 text-start outline-none")}
         >
-          <span className="truncate">{t("recentHistory")}</span>
-          <ChevronDown
-            className={cn("size-3.5 shrink-0 transition-transform", !open && "-rotate-90")}
+          <ChevronRight
+            className={cn(
+              "text-muted-foreground size-[18px] shrink-0 transition-transform motion-reduce:transition-none",
+              open && "rotate-90",
+            )}
+            strokeWidth={1.75}
             aria-hidden
           />
+          <span className="truncate">{t("recentHistory")}</span>
         </button>
         <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
         <ConversationFilters
@@ -195,13 +204,18 @@ function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
           onViewChange={(value) => change(() => setView(value))}
           grouped={grouped}
           onGroupedChange={(value) => change(() => setGrouped(value))}
-          compact
+          navigation
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" size="icon" aria-label={t("listOptions")}>
-              <Ellipsis className="size-4" aria-hidden />
-            </Button>
+            <button
+              type="button"
+              title={t("listOptions")}
+              aria-label={t("listOptions")}
+              className={SIDEBAR_ICON_ACTION}
+            >
+              <Ellipsis aria-hidden />
+            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
@@ -279,20 +293,19 @@ function RecentHistory({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
           }}
         />
       )}
-      {open && hasMore && !list.listLoading && !projectList.listLoading && !list.listError && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={moreLoading}
-          onClick={() => void more()}
-          className="text-muted-foreground mx-3 mt-1 h-8 justify-start px-2 text-xs"
-        >
-          {t("moreHistory")}
-        </Button>
-      )}
       {open && (
-        <div className="px-3 pt-1">
+        <div className="mt-0.5 flex min-w-0 flex-wrap items-center justify-end gap-x-1">
+          {hasMore && !list.listLoading && !projectList.listLoading && !list.listError && (
+            <button
+              type="button"
+              disabled={moreLoading}
+              onClick={() => void more()}
+              className={cn(FOOTER_ACTION, "me-auto disabled:opacity-50")}
+            >
+              {t("moreHistory")}
+              <ChevronDown className="size-3 shrink-0" aria-hidden />
+            </button>
+          )}
           <HistoryLink onNavigate={onNavigate} conversationId={historyConversationId} />
         </div>
       )}
@@ -313,24 +326,19 @@ function HistoryLink({
 }) {
   const t = useTranslations("chat.sidebar");
   const label = t(search ? "searchLabel" : "allHistory");
+  const iconOnly = search || collapsed;
   return (
     <Link
       href={historyHref(search ? "search" : "1", conversationId)}
       onClick={onNavigate}
-      aria-label={collapsed || search ? label : undefined}
-      title={collapsed || search ? label : undefined}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
       className={cn(
-        "text-muted-foreground hover:text-foreground hover:bg-foreground/5 flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs",
-        search && "w-8 justify-center p-0",
-        collapsed && "w-9 justify-center p-0",
+        iconOnly ? SIDEBAR_ICON_ACTION : FOOTER_ACTION,
+        collapsed && "touch:size-11 size-9 [&_svg]:size-4",
       )}
     >
-      {search ? (
-        <Search className="size-4" aria-hidden />
-      ) : (
-        <History className="size-4" aria-hidden />
-      )}
-      {!search && !collapsed && label}
+      {search ? <Search aria-hidden /> : collapsed ? <History aria-hidden /> : label}
     </Link>
   );
 }

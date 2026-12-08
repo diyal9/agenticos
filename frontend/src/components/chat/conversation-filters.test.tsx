@@ -187,15 +187,17 @@ describe("conversations opened over the API (#2122)", () => {
   });
 });
 
-it("opens a compact header filter below the trigger rather than outside a phone sheet", async () => {
-  mount({ compact: true });
+it.each([
+  { placement: "compact header", props: { compact: true }, align: "start" },
+  { placement: "navigation", props: { navigation: true }, align: "end" },
+])("opens the $placement filter under its icon", async ({ props, align }) => {
+  mount(props);
   const trigger = screen.getByRole("button", { name: "Filter and sort" });
   expect(trigger).not.toHaveTextContent("Filter and sort");
   await userEvent.click(trigger);
-  expect(screen.getByRole("dialog", { name: "Filter and sort" })).toHaveAttribute(
-    "data-side",
-    "bottom",
-  );
+  const dialog = screen.getByRole("dialog", { name: "Filter and sort" });
+  expect(dialog).toHaveAttribute("data-side", "bottom");
+  expect(dialog).toHaveAttribute("data-align", align);
 });
 
 it("moves between active and archived with one keyboard radio-group stop", async () => {

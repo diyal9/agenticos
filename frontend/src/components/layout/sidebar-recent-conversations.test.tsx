@@ -165,6 +165,23 @@ it("keeps search and full history accessible when the main sidebar folds", () =>
   expect(state.listQueries).toHaveBeenCalledWith("exclude", false);
 });
 
+it("folds just the rows while keeping the history toolbar operable", () => {
+  state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
+  render(<SidebarRecentConversations collapsed={false} />);
+  const disclosure = screen.getByRole("button", { name: "Recent history" });
+  expect(disclosure).toHaveAttribute("aria-expanded", "true");
+
+  fireEvent.click(disclosure);
+  expect(disclosure).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("button", { name: "Quick question" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Search chats" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  expect(disclosure).toHaveAttribute("aria-expanded", "false");
+
+  fireEvent.click(disclosure);
+  expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
+});
+
 it("keeps the selected chat deep link when opening history or search", () => {
   state.pathname = "/chat";
   state.search = "id=chat-a";
