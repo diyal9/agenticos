@@ -8,6 +8,8 @@ import type {
   WorkflowGraph,
 } from "@/lib/workflows/types";
 
+import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
+
 import { clearOf, loopStepsOf, planInsertion, withLiveScopes } from "./insertion";
 import { NODE_HEIGHT, NODE_WIDTH } from "./node-size";
 
@@ -437,6 +439,75 @@ describe("a step put into a connection", () => {
       target_node_id: "b",
       target_port: "in",
     });
+  });
+
+  it("routes final text through an inserted Python script and restores the original on undo", () => {
+    const final = def("core.output", [port("in", "input")]);
+    const script = def("code.python.simple", STEP.ports);
+    const g = graph([node("a", INPUT), node("b", final)], [edge("a", "out", "b")]);
+    g.bindings.push({
+      target_node_id: "b",
+      target_field: "text",
+      source: {
+        kind: "template",
+        parts: [
+          "Notes: ",
+          { kind: "node_output", node_id: "a", port: "out", field_path: ["notes"] },
+        ],
+      },
+    });
+    const planned = plan(g, script, {
+      between: g.edges[0],
+      definitions: definitionsOf(g, { [INPUT.id]: INPUT, [final.id]: final }),
+    });
+    const store = useWorkflowEditorStore.getState;
+    store().seedGraph(g);
+    store().insertNode(planned);
+    expect(store().graph?.bindings).toContainEqual({
+      ...g.bindings[0],
+      target_node_id: "new",
+      target_field: "args/value",
+    });
+    expect(store().graph?.bindings.filter((binding) => binding.target_node_id === "b")).toEqual([
+      {
+        ...g.bindings[0],
+        source: {
+          kind: "template",
+          parts: [{ kind: "node_output", node_id: "new", port: "out", field_path: ["result"] }],
+        },
+      },
+    ]);
+    expect(planned.node.config.code).toBe('args["value"]');
+    store().undo();
+    expect(store().graph).toEqual(g);
+  });
+
+  it("leaves final text referencing another branch under the designer's control", () => {
+    const final = def("core.output", [port("in", "input")]);
+    const g = graph(
+      [node("a", INPUT), node("b", final), node("other", INPUT)],
+      [edge("a", "out", "b")],
+    );
+    g.bindings.push({
+      target_node_id: "b",
+      target_field: "text",
+      source: {
+        kind: "template",
+        parts: ["a", "other"].map((node_id) => ({
+          kind: "node_output",
+          node_id,
+          port: "out",
+          field_path: ["text"],
+        })),
+      },
+    });
+    const planned = plan(g, def("code.python.simple", STEP.ports), {
+      between: g.edges[0],
+      definitions: definitionsOf(g, { [INPUT.id]: INPUT, [final.id]: final }),
+    });
+    expect(planned.split?.tail).toBeTruthy();
+    expect(planned.split?.replacement).toBeUndefined();
+    expect(planned.bindings.some((binding) => binding.target_field === "args/value")).toBe(false);
   });
 
   it("ends the flow at a step with nowhere to go on to", () => {

@@ -1,4 +1,5 @@
 import { deriveScopes } from "@/components/workflows/validation/topology";
+import { outputRefs } from "@/lib/workflows/types";
 import type { NodeInsertion } from "@/stores/workflow-editor-store";
 import type {
   Binding,
@@ -443,6 +444,39 @@ function splitting(
           without,
           definitions,
         );
+  // A script inserted just before the final text transforms what would have been
+  // returned. Preserve the existing expression (including template formatting).
+  const text =
+    definition.id === "code.python.simple" && target.definition_id === "core.output" && onward
+      ? graph.bindings.find(
+          (binding) =>
+            binding.target_node_id === target.id &&
+            binding.target_field === "text" &&
+            outputRefs(binding.source).some(
+              (ref) => ref.node_id === source.id && ref.port === edge.source_port,
+            ) &&
+            outputRefs(binding.source).every(
+              (ref) => ref.node_id === source.id && ref.port === edge.source_port,
+            ),
+        )
+      : undefined;
+  const replacement: Binding | undefined =
+    text && onward
+      ? {
+          ...text,
+          source: {
+            kind: "template",
+            parts: [
+              {
+                kind: "node_output",
+                node_id: id,
+                port: onward.edge.source_port,
+                field_path: ["result"],
+              },
+            ],
+          },
+        }
+      : undefined;
   const middle = {
     x: (source.layout.x + target.layout.x) / 2,
     y: (source.layout.y + target.layout.y) / 2,
@@ -450,13 +484,19 @@ function splitting(
   return {
     node: {
       ...blankStep(definition, id, source.scope_id ?? null),
+      ...(text && { config: { code: 'args["value"]' } }),
       layout: clearOf(visible, middle, footprint, own),
     },
     edge: head.edge,
-    bindings: head.bindings,
+    bindings: text
+      ? [
+          ...head.bindings.filter((binding) => binding.target_field !== "args"),
+          { target_node_id: id, target_field: "args/value", source: text.source },
+        ]
+      : head.bindings,
     becomesEntry: false,
     replaces: null,
-    split: { edgeId: edge.id, tail: onward?.edge ?? null },
+    split: { edgeId: edge.id, tail: onward?.edge ?? null, ...(replacement && { replacement }) },
   };
 }
 

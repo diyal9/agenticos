@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Inserting a Python step on the connection supplying final workflow text now routes that text through the script, including its original template formatting.
+
 - Workflow designers can copy a flow to a draft and edit step names and Python scripts directly in the canvas side panel.
 
 - Edit a workflow step in a side panel, insert a compatible step directly on a connection, and open short workflows with every step in view.
