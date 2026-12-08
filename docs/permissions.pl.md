@@ -1,5 +1,5 @@
 ---
-source_sha: "74e013a04917"
+source_sha: "dc870839b5b3"
 ---
 
 # Uprawnienia { #permissions }
@@ -271,6 +271,14 @@ Link jest pokazywany raz, ponieważ jest poświadczeniem na okaziciela: nic go n
 cachuje, żadne listowanie go nie niesie i żadne późniejsze żądanie go nie zwraca.
 Zamknięcie dialogu jest więc momentem, w którym znika — zaproszenie pozostaje
 oczekujące i można je unieważnić, ale świeży link oznacza świeże zaproszenie.
+
+Osoba uprawniona do zapraszania do organizacji może w tym samym zaproszeniu
+wskazać projekt, wybierając rolę organizacyjną oraz grant `read`, `use` lub
+`edit` do projektu. Przyjęcie ponownie sprawdza zaproszenie i aktualne
+uprawnienia zapraszającego, po czym w jednej transakcji tworzy członkostwo i
+grant projektowy. Istniejących członków dodaje się przez **Udostępnij** w
+projekcie. Sama możliwość edycji projektu nie uprawnia do zaproszenia nowego
+członka organizacji.
 
 **Konsola wylicza tę samą relację, zamiast dostawać ją podaną.**
 

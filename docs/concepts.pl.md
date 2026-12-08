@@ -1,5 +1,5 @@
 ---
-source_sha: "369e4ff82c40"
+source_sha: "da6b930e6e91"
 ---
 
 # Koncepcje { #concepts }
@@ -729,6 +729,14 @@ zapasowych.
 ## Organizacje { #organizations }
 
 Każdy zasób jest przypisany do organizacji.
+
+Organizacja jest granicą tenanta, zwykle firmy lub niezależnie zarządzanej
+jednostki, a nie zespołem projektowym. Jedna osoba może należeć do kilku
+organizacji na jednym koncie i zmieniać aktywną w menu konta. W obrębie firmy
+używaj [projektów](projects.md) dla zespołów i pracy ciągłej. Przed połączeniem
+zespołu błędnie utworzonego jako osobna organizacja spisz jego członków,
+projekty, agentów, workflowy, poświadczenia, budżety i historię runów;
+zmiana nazwy nie przenosi ich między tenantami.
 
 Izolacja jest egzekwowana przez **schemat** — kolumny `NOT NULL`, ograniczenia
 check, ograniczenia unikalności o zasięgu jednego tenanta — a nie tylko przez

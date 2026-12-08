@@ -1,5 +1,11 @@
 # The console
 
+The top of the sidebar names the active organization. Open recent projects from
+the **Projects** section, or search the full Projects page; the project page or
+chat shows its own context without a second picker above the navigation. Switch
+organizations from the account menu when you belong to more than one. The same
+account and session serve both actions.
+
 The model picker keeps its header, provider tabs and search in place while the model and provider lists scroll independently. Dashboard tab changes retain their short transition; entering the dashboard or restoring browser history does not animate the entire panel. The avatar carousel remains available beside an uploaded photo, with a hint that color changes affect the avatar shown when the photo is unavailable.
 
 **Refresh models** in a provider catalog fetches the list again while keeping your search and selection. Next to saved organization models, it reloads the saved profiles instead. Refresh does not save a model or start an agent. Endpoint, Vault key, API type and region controls appear when the provider supports them; personal subscriptions use their connected account settings.

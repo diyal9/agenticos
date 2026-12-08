@@ -1,5 +1,5 @@
 ---
-source_sha: "369e4ff82c40"
+source_sha: "da6b930e6e91"
 ---
 
 # Begriffe { #concepts }
@@ -770,6 +770,15 @@ Credential, das jeder von ihnen will, und das Verhalten von Fallbacks.
 ## Organisationen { #organizations }
 
 Jede Ressource ist unter einer Organisation abgelegt.
+
+Eine Organisation ist eine Mandantengrenze, gewöhnlich ein Unternehmen oder
+eine eigenständig verwaltete Einheit, keine Projektgruppe. Eine Person kann
+mit einem Konto mehreren Organisationen angehören und die aktive im Kontomenü
+wechseln. Nutze innerhalb eines Unternehmens [Projekte](projects.md) für Teams
+und laufende Arbeit. Bevor du ein versehentlich als eigene Organisation
+angelegtes Team zusammenführst, erfasse Mitglieder, Projekte, Agenten,
+Workflows, Zugangsdaten, Budgets und Run-Verlauf; Umbenennen überträgt nichts
+davon über Mandantengrenzen hinweg.
 
 Die Isolation wird vom **Schema** durchgesetzt — `NOT NULL`-Spalten,
 Check-Constraints, je Mandant gefasste Unique-Constraints — statt nur von der

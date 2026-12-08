@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "abc23bedee41"
+source_sha: "40d758b80d0b"
 ---
 
 # Projekte { #projects }
@@ -21,6 +21,14 @@ Chat teilt:
 Ein Projekt hat außerdem einen **Standard-Agent**, mit dem ein neuer Chat darin
 beginnt. Antworten kann in einem Projekt-Chat trotzdem jeder Agent; der Standard
 entscheidet nur, wo ein Chat anfängt.
+
+Eine Organisation ist die Grenze für Mitgliedschaft und Sicherheit eines
+Unternehmens; Projekte ordnen die Arbeit darin. Ein Konto kann ohne erneute
+Anmeldung mehreren Projekten angehören. Öffne ein kürzlich genutztes Projekt
+aus der Seitenleiste oder durchsuche die vollständige Seite **Projekte**. Oben
+in der Seitenleiste steht die aktive Organisation; wechsle sie bei Bedarf im
+Kontomenü. Die Projektseite oder ein Projekt-Chat bestimmt den Kontext; andere
+Bereiche werden nicht stillschweigend nach dem letzten Projekt gefiltert.
 
 ## Aufgabentabelle und automatische Verfolgung { #task-table-and-automatic-tracking }
 
@@ -375,6 +383,13 @@ Ein Projekt ist privat für seinen Ersteller, bis er es teilt - mit demselben
 [Abteilungen](departments.md) oder die ganze Organisation, jeweils auf einer
 Stufe.
 
+Bestehende Organisationsmitglieder fügst du über **Teilen** hinzu. Eine
+berechtigte Person kann neue Mitglieder mit einer Organisationsrolle und einem
+Projekt-Grant einladen; beim Annehmen entstehen Mitgliedschaft und Projektzugriff
+gemeinsam. Wer ein Projekt bearbeiten, aber keine Organisationseinladungen
+verschicken darf, bittet eine berechtigte Person darum. Ein Projekt-Grant
+gewährt keinen Zugriff auf verknüpfte Agenten oder Workflows.
+
 | Grant-Stufe | Berechtigung    | Was sie erlaubt                                                                    |
 | ----------- | --------------- | ---------------------------------------------------------------------------------- |
 | `read`      | `projects:view` | Das Projekt, seine Dateien und Anweisungen sehen                                   |
@@ -449,6 +464,15 @@ Beim Löschen eines Projekts werden auch seine Gedächtniseinträge und abgeleit
 Der Tab **Ressourcen** gruppiert vorhandene Agenten, Workflows, Apps und Tabellen, ohne sie zu kopieren. Wähle **Vorhandene Ressourcen hinzufügen**, markiere ein oder mehrere Elemente und lege bei Bedarf einen verknüpften Workflow als Hauptworkflow fest. Eine Ressource kann mehreren Projekten angehören. Die Liste lässt sich nach Name oder Beschreibung durchsuchen; die Agenten- und Workflow-Kataloge bieten ebenfalls einen Projektfilter. Projektnamen sind über die Befehlspalette auffindbar.
 
 Verknüpfungen gewähren keinen Zugriff: Jede Ressource behält ihre Berechtigungen, Versionen und Zeitpläne. Das Entfernen einer Verknüpfung oder Löschen eines Projekts lässt die ursprüngliche Ressource bestehen. Das Löschen einer Ressource entfernt ihre Verknüpfungen. Das Festlegen eines Hauptworkflows führt ihn nicht aus.
+
+Prüfe den Zugriff benannter Projektmitglieder, bevor du den
+Standard-Agent oder Hauptworkflow einsetzt. Ein fehlender `use`-Grant für das
+Projekt und ein fehlender Ressourcen-Grant sind unterschiedliche Hindernisse.
+Eine zum Teilen berechtigte Person muss den Ressourcenzugriff ausdrücklich
+gewähren; die Verknüpfung tut das nicht. Beim Start eines Chats oder Workflow-
+Runs wird der Zugriff erneut geprüft. Prüfe in organisationsweit zugänglichen
+Projekten die vorgesehenen Beteiligten, wenn sie hinzukommen: Eine einzelne
+Prüfung garantiert keinen Zugriff für künftige Mitglieder.
 
 Ein Projekt öffnet standardmäßig **Chats**; ein Link mit einem bestimmten Tab öffnet weiterhin diesen Tab. Das Plus neben einem kürzlich verwendeten Projekt in der Chat-Seitenleiste startet dort einen neuen Chat. Schreibgeschützte Projekte bieten diese Aktion nicht an.
 

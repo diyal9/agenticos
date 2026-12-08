@@ -21,6 +21,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Organization invitations can include a project grant. A project's default agent
+  and main workflow show named members' effective access before use.
+
 - The employee dashboard shows assigned handoffs, the member’s latest workflow run and runnable workflows. Game project cards identify the signed build and its H5 result alongside outstanding device evidence.
 
 - The web console supports Simplified Chinese in the language picker and account preferences. The local preview can publish translation edits from the existing bilingual workbook.
@@ -60,6 +63,10 @@ Two things are versioned separately from this file and worth knowing about:
   from the review workbook and refresh the same workbook after deployment.
 
 ### Changed
+
+- The sidebar shows the active organization without a second project picker;
+  projects stay in the Projects section and organization switching moves to the
+  account menu. Project and resource permissions remain independent.
 
 - The inbox opens each project sign-off at its exact deliverable version. The
   project carries the signed playable ZIP through review, Workbench handoff,

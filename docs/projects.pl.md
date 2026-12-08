@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "abc23bedee41"
+source_sha: "40d758b80d0b"
 ---
 
 # Projekty { #projects }
@@ -19,6 +19,13 @@ klienta. Trzyma dwie rzeczy wspólne dla każdego czatu w nim rozpoczętego:
 Projekt ma też **domyślnego agenta**, z którym zaczyna się nowy czat w nim.
 W czacie projektu nadal może odpowiadać każdy agent; domyślny decyduje tylko o
 tym, z kim czat się zaczyna.
+
+Organizacja wyznacza granicę członkostwa i bezpieczeństwa firmy, a projekty
+porządkują pracę w jej ramach. Jedno konto może należeć do kilku projektów bez
+ponownego logowania. Otwórz ostatni projekt z panelu bocznego albo przeszukaj
+pełną stronę **Projekty**. Górna część panelu pokazuje aktywną organizację;
+zmienisz ją w menu konta. Kontekst wynika ze strony projektu lub czatu
+projektowego; inne obszary nie są po cichu filtrowane według ostatniego projektu.
 
 ## Tabela zadań i automatyczne śledzenie { #task-table-and-automatic-tracking }
 
@@ -353,6 +360,12 @@ Projekt jest prywatny dla swojego twórcy, dopóki go nie udostępni - tym samym
 oknem **Udostępnij**, którego używa agent czy skill: osobom,
 [działom](departments.md) albo całej organizacji, każdemu na jakimś poziomie.
 
+Istniejącego członka organizacji dodaj przez **Udostępnij**. Nową osobę może
+zaprosić uprawniony członek organizacji, wskazując rolę organizacyjną i grant
+projektowy; przyjęcie zaproszenia nadaje oba dostępy razem. Edytor projektu
+bez uprawnienia do zapraszania prosi o wysłanie zaproszenia osobę uprawnioną.
+Sam grant projektowy nie daje dostępu do powiązanych agentów ani workflowów.
+
 | Poziom grantu | Uprawnienie     | Na co pozwala                                                |
 | ------------- | --------------- | ------------------------------------------------------------ |
 | `read`        | `projects:view` | Widzieć projekt, jego pliki i instrukcje                     |
@@ -422,6 +435,14 @@ Usunięcie projektu usuwa również jego wpisy pamięci i pochodne udostępnione
 Karta **Zasoby** grupuje istniejących agentów, workflowy, aplikacje i tabele bez ich kopiowania. Wybierz **Dodaj istniejące zasoby**, zaznacz jeden lub kilka elementów i opcjonalnie oznacz powiązany workflow jako główny. Zasób może należeć do kilku projektów. Listę można przeszukiwać po nazwie lub opisie; katalogi agentów i workflowów mają też filtr projektu. Nazwy projektów są dostępne w wyszukiwaniu palety poleceń.
 
 Powiązania nie nadają dostępu: każdy zasób zachowuje własne uprawnienia, wersje i harmonogramy. Usunięcie powiązania lub projektu pozostawia oryginalny zasób. Usunięcie zasobu usuwa jego powiązania. Oznaczenie głównego workflow nie uruchamia go.
+
+Przed użyciem domyślnego agenta lub głównego workflow sprawdź dostęp
+dla wskazanych członków projektu. Brak grantu `use` do projektu i brak grantu
+do zasobu to osobne przeszkody. Dostęp do zasobu musi jawnie nadać osoba
+uprawniona do jego udostępniania; samo powiązanie tego nie robi. Dostęp jest
+sprawdzany ponownie przy rozpoczęciu chatu lub uruchomieniu workflow. W
+projekcie dostępnym całej organizacji sprawdzaj uczestników w miarę dołączania;
+jedno sprawdzenie nie gwarantuje dostępu przyszłym członkom.
 
 Projekt domyślnie otwiera kartę **Chaty**; link wskazujący konkretną kartę nadal ją otwiera. Plus obok ostatniego projektu w panelu bocznym chatu rozpoczyna w nim nowy chat. Projekty tylko do odczytu nie oferują tej akcji.
 

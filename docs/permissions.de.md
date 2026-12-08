@@ -1,5 +1,5 @@
 ---
-source_sha: "74e013a04917"
+source_sha: "dc870839b5b3"
 ---
 
 # Berechtigungen { #permissions }
@@ -288,6 +288,14 @@ ihn, keine Auflistung trägt ihn, und keine spätere Anfrage gibt ihn zurück. D
 Dialog zu schließen ist daher der Moment, in dem er weg ist — die Einladung
 bleibt ausstehend und kann widerrufen werden, aber ein frischer Link bedeutet
 eine frische Einladung.
+
+Wer zur Organisation einladen darf, kann mit derselben Einladung ein Projekt
+angeben und sowohl die Organisationsrolle als auch dessen Grant `read`, `use`
+oder `edit` wählen. Bei Annahme werden Einladung und aktuelle Berechtigung der
+einladenden Person erneut geprüft; Mitgliedschaft und Projekt-Grant entstehen
+in einer Transaktion. Bestehende Mitglieder werden über **Teilen** im Projekt
+hinzugefügt. Das Bearbeiten eines Projekts allein berechtigt nicht dazu, neue
+Organisationsmitglieder einzuladen.
 
 **Die Konsole rechnet dieselbe Beziehung aus, statt sie gesagt zu bekommen.**
 

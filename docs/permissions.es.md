@@ -1,5 +1,5 @@
 ---
-source_sha: "74e013a04917"
+source_sha: "dc870839b5b3"
 ---
 
 # Permisos { #permissions }
@@ -281,6 +281,14 @@ cachea, ningún listado lo lleva, y ninguna petición posterior lo devuelve.
 Cerrar el diálogo es por tanto el momento en que desaparece — la invitación sigue
 pendiente y se puede revocar, pero un enlace nuevo significa una invitación
 nueva.
+
+Quien tiene permiso para invitar a la organización puede indicar un proyecto
+en la misma invitación y elegir tanto el rol de organización como el permiso
+`read`, `use` o `edit` del proyecto. Al aceptar se vuelven a comprobar la
+invitación y la autoridad actual de quien invita; la membresía y el permiso
+del proyecto se crean en una sola transacción. Los miembros existentes se
+añaden mediante **Compartir** en el proyecto. Poder editar un proyecto no
+autoriza por sí solo a invitar a nuevos miembros de la organización.
 
 **La consola calcula esa misma relación en vez de que se la digan.**
 

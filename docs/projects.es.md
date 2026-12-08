@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "abc23bedee41"
+source_sha: "40d758b80d0b"
 ---
 
 # Proyectos { #projects }
@@ -21,6 +21,14 @@ iniciado en él:
 Un proyecto tiene también un **agent predeterminado**, con el que empieza un chat
 nuevo en él. En un chat del proyecto puede responder cualquier agent; el
 predeterminado solo decide dónde empieza un chat.
+
+La organización es el límite de miembros y seguridad de la empresa; los
+proyectos organizan el trabajo dentro de ella. Una cuenta puede participar en
+varios proyectos sin volver a iniciar sesión. Abre un proyecto reciente desde
+la barra lateral o busca en la página completa de **Proyectos**. La parte
+superior de la barra muestra la organización activa; cámbiala desde el menú de
+la cuenta cuando haga falta. La página o el chat del proyecto establece su
+contexto; las demás áreas no se filtran en silencio por el último proyecto.
 
 ## Tabla de tareas y seguimiento automático { #task-table-and-automatic-tracking }
 
@@ -372,6 +380,13 @@ Un proyecto es privado para quien lo creó hasta que lo comparte, con el mismo
 diálogo **Compartir** que usa un agent o un skill: personas,
 [departamentos](departments.md) o toda la organización, cada uno con un nivel.
 
+Añade a un miembro existente de la organización mediante **Compartir**. Una
+persona autorizada puede invitar a alguien nuevo con un rol de organización y
+un permiso de proyecto; al aceptar se crean juntos la membresía y el acceso al
+proyecto. Quien puede editar el proyecto pero no invitar a la organización debe
+pedirlo a una persona autorizada. El permiso del proyecto no da acceso a los
+agentes ni a los workflows vinculados.
+
 | Nivel de permiso | Permiso         | Lo que permite                                                             |
 | ---------------- | --------------- | -------------------------------------------------------------------------- |
 | `read`           | `projects:view` | Ver el proyecto, sus archivos y sus instrucciones                          |
@@ -444,6 +459,15 @@ Eliminar un proyecto también borra sus entradas de memoria y copias compartidas
 La pestaña **Recursos** agrupa agentes, workflows, aplicaciones y tablas existentes sin copiarlos. Elige **Añadir recursos existentes**, selecciona uno o varios elementos y, si quieres, marca un workflow vinculado como principal. Un recurso puede pertenecer a varios proyectos. Busca en la lista por nombre o descripción; los catálogos de agentes y workflows también ofrecen un filtro de proyecto. Los nombres de proyectos se encuentran en la paleta de comandos.
 
 Los vínculos no conceden acceso: cada recurso conserva sus propios permisos, versiones y horarios. Quitar un vínculo o eliminar un proyecto mantiene intacto el recurso original. Eliminar un recurso elimina sus vínculos. Marcar un workflow principal no lo ejecuta.
+
+Comprueba el acceso de miembros concretos del proyecto antes
+de depender del agent predeterminado o del workflow principal. La falta de
+permiso `use` para el proyecto y la falta de permiso para el recurso son
+obstáculos distintos. Alguien autorizado para compartir el recurso debe
+conceder acceso expresamente; el vínculo no lo hace. Se vuelve a comprobar el
+acceso al iniciar un chat o ejecutar un workflow. En proyectos abiertos a toda
+la organización, comprueba a los participantes previstos cuando se incorporen:
+una comprobación no garantiza acceso a futuros miembros.
 
 Un proyecto abre **Chats** por defecto; un enlace a una pestaña concreta sigue abriendo esa pestaña. Usa el signo más junto a un proyecto reciente en la barra lateral del chat para iniciar allí un nuevo chat. Los proyectos de solo lectura no ofrecen esta acción.
 

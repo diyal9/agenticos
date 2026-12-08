@@ -700,6 +700,14 @@ credential each one wants, and how fallbacks behave.
 
 Every resource is filed under an organization.
 
+An organization is a tenant boundary, normally a company or an independently
+governed unit, rather than a project team. A person can belong to several
+organizations with one account and switch the active one from the account menu.
+Within a company, use [projects](projects.md) for teams and ongoing work.
+Before consolidating a team mistakenly created as another organization, inventory
+its members, projects, agents, workflows, credentials, budgets and run history;
+renaming it does not transfer any of these across tenant boundaries.
+
 Isolation is enforced by the **schema** — `NOT NULL` columns, check constraints,
 unique constraints scoped per tenant — rather than only by the service layer, so a
 missed `WHERE` clause is a constraint violation instead of a data leak.

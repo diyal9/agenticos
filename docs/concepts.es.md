@@ -1,5 +1,5 @@
 ---
-source_sha: "369e4ff82c40"
+source_sha: "da6b930e6e91"
 ---
 
 # Conceptos { #concepts }
@@ -737,6 +737,15 @@ credencial que quiere cada uno, y cómo se comportan los fallbacks.
 ## Organizaciones { #organizations }
 
 Todos los recursos están archivados bajo una organización.
+
+Una organización es el límite de un tenant, normalmente una empresa o una
+unidad administrada por separado, no un equipo de proyecto. Una persona puede
+pertenecer a varias organizaciones con una sola cuenta y cambiar la activa en
+el menú de la cuenta. Dentro de una empresa, usa [proyectos](projects.md) para
+los equipos y el trabajo continuo. Antes de reunir un equipo creado por error
+como otra organización, inventaría sus miembros, proyectos, agentes, workflows,
+credenciales, presupuestos e historial de runs; cambiarle el nombre no
+traslada nada de esto entre tenants.
 
 El aislamiento lo impone el **esquema** — columnas `NOT NULL`, restricciones
 check, restricciones únicas acotadas por tenant — y no solo la capa de servicio,

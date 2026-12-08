@@ -257,6 +257,13 @@ listing carries it, and no later request returns it. Closing the dialog is
 therefore the moment it is gone — the invitation stays pending and can be revoked,
 but a fresh link means a fresh invitation.
 
+An organization inviter may target a project in the same invitation, choosing
+both the organization role and the project's `read`, `use` or `edit` grant.
+Acceptance rechecks the invitation and the inviter's current authority, then
+creates membership and the project grant in one transaction. Existing members
+are added with the project's **Share** control. Editing a project alone does
+not authorize inviting a new organization member.
+
 **The console computes the same relation rather than being told it.**
 
 Every role picker — the two invite dialogs and the member details panel — offers what
