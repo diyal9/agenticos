@@ -44,3 +44,24 @@
     min-height: 44px;
   }
 }
+
+.canvas :global(.react-flow__edge:not(.selected)) [data-edge-insert] {
+  opacity: 0;
+  pointer-events: none;
+}
+.canvas :global(.react-flow__edge:is(:hover, :focus-within)) [data-edge-insert] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.canvas
+  :global(
+    .react-flow__edge:has([data-edge-insert]):is(:hover, :focus-within) .react-flow__edge-path
+  ) {
+  stroke-width: 3;
+}
+
+@media (min-width: 40rem) {
+  .canvas [data-inspecting="true"] [data-canvas-toolbar] {
+    right: calc(min(23rem, 43%) + 0.75rem);
+  }
+}

@@ -40,6 +40,8 @@ import { useWorkflowNodeStyleStore } from "@/stores/workflow-node-style-store";
 import { useNarrowScreen } from "@/hooks/use-narrow-screen";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 
+import { buildCatalogMap, definitionsByNode, isErrorPort } from "./graph-adapter";
+import { portSchema, portShapesCompatible } from "../validation";
 import { ScopeBreadcrumb } from "./scope-breadcrumb";
 
 interface CanvasToolbarProps {
@@ -48,6 +50,7 @@ interface CanvasToolbarProps {
   readOnly: boolean;
   /** Whether the graph in view has no steps - the picker then opens from its middle. */
   empty: boolean;
+  short?: boolean;
   onAdd: (definition: NodeDefinition, config?: Record<string, unknown>) => void;
   /** Arrange the steps in view left to right. */
   onTidy: () => void;
@@ -68,6 +71,7 @@ export function CanvasToolbar({
   problems,
   readOnly,
   empty,
+  short = false,
   onAdd,
   onTidy,
 }: CanvasToolbarProps) {
@@ -83,7 +87,7 @@ export function CanvasToolbar({
   const setOverlay = useWorkflowEditorStore((state) => state.setOverlay);
   const onPhone = useNarrowScreen();
   const minimapShown = useWorkflowEditorStore((state) =>
-    onPhone ? state.phoneMinimapShown : state.minimapShown,
+    onPhone ? state.phoneMinimapShown : (state.minimapShown ?? !short),
   );
   const toggleMinimap = useWorkflowEditorStore((state) => state.toggleMinimap);
   const tableDrift = useWorkflowEditorStore((state) => state.tableDrift);
@@ -95,10 +99,28 @@ export function CanvasToolbar({
   const setAdding = (open: boolean) => setOverlay(open ? "picker" : null);
   const [listing, setListing] = useState(false);
 
-  const offered = useMemo(
-    () => catalog.filter((definition) => isAddableInScope(definition, scopePath)),
-    [catalog, scopePath],
-  );
+  const splitId = useWorkflowEditorStore((state) => state.splitEdgeId);
+  const split = graph?.edges.find((edge) => edge.id === splitId);
+  const offered = useMemo(() => {
+    const available = catalog.filter((def) => isAddableInScope(def, scopePath));
+    if (!graph || !split) return available;
+    const definitions = definitionsByNode(graph, buildCatalogMap(catalog));
+    const source = definitions.get(split.source_node_id);
+    const target = definitions.get(split.target_node_id);
+    if (!source || !target) return [];
+    const from = portSchema(source, split.source_port, "output");
+    const to = portSchema(target, split.target_port, "input");
+    return available.filter((def) => {
+      const input = def.ports.find((port) => port.kind === "input");
+      const output = def.ports.find((port) => port.kind === "output" && !isErrorPort(port));
+      return (
+        input &&
+        output &&
+        portShapesCompatible(from, input.schema) &&
+        portShapesCompatible(output.schema, to)
+      );
+    });
+  }, [catalog, scopePath, graph, split]);
   const names = useMemo(
     () => nodeNames(graph, { items: catalog, total: catalog.length }),
     [graph, catalog],
@@ -114,9 +136,17 @@ export function CanvasToolbar({
       className="w-[22rem] p-0"
       onCloseAutoFocus={(event) => event.preventDefault()}
     >
+      {split && (
+        <p className="border-b px-3 py-2 text-sm font-medium">
+          {t("insertBetweenSteps", {
+            source: names.get(split.source_node_id) ?? split.source_node_id,
+            target: names.get(split.target_node_id) ?? split.target_node_id,
+          })}
+        </p>
+      )}
       <NodePicker
         offered={offered}
-        draggable
+        draggable={!split}
         onPick={(definition, config) => {
           // Added before the picker closes: closing forgets the connection it was for.
           onAdd(definition, config);
@@ -129,7 +159,7 @@ export function CanvasToolbar({
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3">
+      <div data-canvas-toolbar className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3">
         <div className="panel pointer-events-auto flex flex-wrap items-center gap-1 rounded-2xl p-1.5">
           {!readOnly && !empty && (
             <Popover open={adding} onOpenChange={setAdding}>
@@ -168,7 +198,7 @@ export function CanvasToolbar({
               <DropdownMenuCheckboxItem
                 className="gap-3"
                 checked={minimapShown}
-                onCheckedChange={() => toggleMinimap(onPhone)}
+                onCheckedChange={() => toggleMinimap(onPhone, !short)}
               >
                 <MapIcon className="size-4" />
                 {t(minimapShown ? "toolbarHideMinimap" : "toolbarShowMinimap")}

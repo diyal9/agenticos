@@ -216,7 +216,7 @@ export interface WorkflowEditorState {
   /** The connection a step picked next goes into the middle of, when one was asked. */
   splitEdgeId: Uuid | null;
   /** Whether the canvas shows its minimap. */
-  minimapShown: boolean;
+  minimapShown: boolean | null;
   /**
    * Whether it does on a phone: a choice of its own, off until made, so a narrow
    * screen neither inherits the desktop's minimap nor overwrites that preference.
@@ -296,7 +296,7 @@ export interface WorkflowEditorState {
   /** Open the picker to put a step into the middle of `edgeId`. */
   beginSplit: (edgeId: Uuid) => void;
   /** Show or hide the minimap - the phone's own choice when `onPhone`. */
-  toggleMinimap: (onPhone?: boolean) => void;
+  toggleMinimap: (onPhone?: boolean, shownByDefault?: boolean) => void;
   /** Move steps to new places at once - one undoable edit. */
   moveNodes: (layouts: ReadonlyMap<Uuid, NodePosition>) => void;
   /** Give a step a size - or `null` to put it back to the default - as one undoable edit. */
@@ -575,7 +575,7 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
     generation: 0,
     expectedRevision: null,
     // The builder's own view preference: kept across workflows, not a draft's.
-    minimapShown: true,
+    minimapShown: null,
     phoneMinimapShown: false,
     ...CLEARED,
 
@@ -916,11 +916,11 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
 
     beginSplit: (edgeId) => set({ overlay: "picker", splitEdgeId: edgeId }),
 
-    toggleMinimap: (onPhone = false) =>
+    toggleMinimap: (onPhone = false, shownByDefault = true) =>
       set(
         onPhone
           ? { phoneMinimapShown: !get().phoneMinimapShown }
-          : { minimapShown: !get().minimapShown },
+          : { minimapShown: !(get().minimapShown ?? shownByDefault) },
       ),
 
     moveNodes: (layouts) => {

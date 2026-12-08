@@ -216,6 +216,7 @@ const PRIMARY_INPUT: Readonly<Record<string, readonly string[]>> = {
 
 /** Everything a recursive field needs beyond its own schema, value and path. */
 interface FieldCtx {
+  compact?: boolean;
   /** Static configuration for one function called by Python, never a graph binding. */
   actionAlias?: string;
   node: NodeInstance;
@@ -343,6 +344,7 @@ function CollectionPin({
 
 /** One of the organization's models, for a step that asks one directly. */
 function ModelProfilePin({
+  compact = false,
   value,
   purpose = "chat",
   disabled,
@@ -350,6 +352,7 @@ function ModelProfilePin({
 }: {
   value: unknown;
   purpose?: "chat" | "decision";
+  compact?: boolean;
   disabled?: boolean;
   onChange: (value: unknown) => void;
 }) {
@@ -360,7 +363,8 @@ function ModelProfilePin({
       purpose={purpose}
       profiles={profiles}
       profilesStatus={profilesStatus}
-      allowAdd={can(Perm.connectionsManage)}
+      compact={compact}
+      allowAdd={!compact && can(Perm.connectionsManage)}
       value={strOrNull(value)}
       onChange={(id) => onChange(id ?? undefined)}
       disabled={disabled}
@@ -396,6 +400,7 @@ function MemberPin({
 
 /** A static config leaf whose value is a pinned resource, edited through a picker. */
 function ResourcePin({
+  compact,
   nodeId,
   actionAlias,
   kind,
@@ -408,6 +413,7 @@ function ResourcePin({
   onChange,
 }: {
   nodeId: Uuid;
+  compact?: boolean;
   actionAlias?: string;
   kind: ResourceKind;
   schema: Schema;
@@ -517,6 +523,7 @@ function ResourcePin({
       <div className="space-y-1.5">
         {kind === "model_profile" ? (
           <ModelProfilePin
+            compact={compact}
             value={value}
             disabled={disabled}
             onChange={onChange}
@@ -574,6 +581,7 @@ function ConfigLeaf({
       <div className="space-y-1.5">
         {!labelled && <Label>{label}</Label>}
         <ResourcePin
+          compact={ctx.compact}
           nodeId={ctx.node.id}
           actionAlias={ctx.actionAlias}
           kind={resource}
@@ -1356,6 +1364,7 @@ function InputNode({ schema, name, required, path, defs, ctx }: FieldProps) {
 }
 
 export interface NodeFormProps {
+  compact?: boolean;
   /** Allows a problem link to open the named Python action. */
   editingAction?: ActionEditorSelection;
   definition: NodeDefinition;
@@ -1405,6 +1414,7 @@ function NodeFields({
   upsertBinding,
   removeBinding,
   toolSchema,
+  compact = false,
   editingAction,
   actionAlias,
 }: NodeFormProps & {
@@ -1418,6 +1428,7 @@ function NodeFields({
   const [revealed, setRevealed] = useState<ReadonlySet<string> | null>(null);
   const allShown = revealed !== null;
   const ctx: FieldCtx = {
+    compact,
     actionAlias,
     node,
     graph,
@@ -1490,6 +1501,7 @@ function NodeFields({
       : objectFields(configSchema, defsOf(configSchema)).filter(
           (entry) =>
             entry.schema["x-internal"] !== true &&
+            (!compact || definition.id !== "ai.prompt" || ["model_profile_id", "instructions"].includes(entry.name)) &&
             (definition.id !== "code.python.actions" ||
               (entry.name !== "use_workflow_tools" &&
                 (entry.name !== "actions" || Object.keys(record(node.config.actions)).length > 0))),

@@ -9,17 +9,21 @@ const FIT_VIEW_READ_ONLY = { padding: 0.15, minZoom: 0.5, maxZoom: 1 };
  * already runs off both edges, so the first look shows all of it and pinching reads it.
  */
 // The graph determines its overview scale; a fixed floor clips longer flows.
-const NARROW_MIN_ZOOM = 0;
+const OVERVIEW_MIN_ZOOM = 0;
 /** How far the builder may zoom out by hand. */
 const MIN_ZOOM = 0.3;
 
-/** How the canvas frames its graph on entry. */
-export function fitViewOptions(readOnly: boolean, narrow: boolean): FitViewOptions {
+/** Small workflows open as an overview and leave the minimap folded. */
+export function isShortFlow(count: number): boolean {
+  return count > 0 && count <= 6;
+}
+
+export function fitViewOptions(readOnly: boolean, overview: boolean): FitViewOptions {
   const base = readOnly ? FIT_VIEW_READ_ONLY : FIT_VIEW;
-  return narrow ? { ...base, minZoom: NARROW_MIN_ZOOM } : base;
+  return overview ? { ...base, minZoom: OVERVIEW_MIN_ZOOM } : base;
 }
 
 /** The furthest out the canvas lets anyone zoom - never past what its own framing used. */
-export function minZoomFor(narrow: boolean): number {
-  return narrow ? NARROW_MIN_ZOOM : MIN_ZOOM;
+export function minZoomFor(overview: boolean): number {
+  return overview ? OVERVIEW_MIN_ZOOM : MIN_ZOOM;
 }
