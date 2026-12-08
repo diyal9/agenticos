@@ -16967,6 +16967,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Odoo Projects: Güncelle (görevler)",
         "description": "project.task: body (ids, values) ile günceller; en fazla 100 kayıt. Değerler skaler veya link/set/clear ilişki kimlikleridir. İlişkili kayıtları kendi araçlarıyla güncelleyin."
+      },
+      "workbench_project": {
+        "name": "Proje oluştur veya bağla",
+        "description": "Projeyi kimliğine veya adına göre bulur ya da izin varsa oluşturur."
+      },
+      "workbench_prototype": {
+        "name": "Workbench ile prototip oluştur",
+        "description": "Görev özetini Workbench’e gönderir ve oynanabilir aday sürümü alır."
+      },
+      "workbench_rework_source": {
+        "name": "Düzeltme için temel sürümü oku",
+        "description": "Bu projenin reddedilen aday sürümünü ve yeniden test gereksinimlerini yükler."
+      },
+      "workbench_candidate_retest": {
+        "name": "Aday sürümü Workbench ile yeniden test et",
+        "description": "Yeni aday sürümün parmak izine göre tarayıcı testlerini çalıştırır."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Teslim kanıtlarını doğrula",
+        "description": "Özgün teslim belgesi dosyalarını doğrular ve gözlemleri bölümlerine göre çıkarır."
       }
     },
     "port": {
@@ -24671,6 +24691,77 @@
           },
           "body": {
             "title": "İstek gövdesi"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Proje"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Görev özeti"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Teslim belgesi"
+          },
+          "decision": {
+            "title": "Karar"
+          },
+          "reason": {
+            "title": "Gerekçe"
+          },
+          "implementation": {
+            "title": "Uygulama gereksinimleri"
+          },
+          "signed": {
+            "title": "İmzalı belgeler"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Proje kimliği"
+          },
+          "contract__candidate_sha256": {
+            "title": "Aday sürüm SHA-256"
+          },
+          "contract__expectations": {
+            "title": "Beklenen sonuçlar"
+          },
+          "contract__suite": {
+            "title": "Test paketi"
+          },
+          "contract__browser_cases": {
+            "title": "Tarayıcı test senaryoları"
+          },
+          "project_id": {
+            "title": "Proje kimliği"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Görev"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Teslim belgesi"
           }
         }
       }

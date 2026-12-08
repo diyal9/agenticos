@@ -132,25 +132,17 @@ describe("the chat with a workflow picked to answer", () => {
     mount(true);
     await userEvent.click(await screen.findByRole("button", { name: "Use a workflow once" }));
     await userEvent.click(await screen.findByRole("button", { name: "Lead triage" }));
-    expect(
-      await screen.findByText(
-        "This message starts one published run. Its status and result appear here, then you can continue the discussion.",
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("For this run · Lead triage")).toBeVisible();
     await sendMessage();
     await waitFor(() => expect(FakeSocket.opened).toHaveLength(1));
     expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
-    expect(
-      screen.queryByText(
-        "This message starts one published run. Its status and result appear here, then you can continue the discussion.",
-      ),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Run once" })).toBeNull();
   });
 
   it("sends the message to the workflow's socket, in a conversation it opens", async () => {
     useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: "wf-1" });
     mount();
-    await screen.findByRole("button", { name: "Agent: Lead triage" });
+    await screen.findByRole("button", { name: "Run once" });
 
     await sendMessage();
 
@@ -167,11 +159,7 @@ describe("the chat with a workflow picked to answer", () => {
     mount(true);
     await userEvent.click(await screen.findByRole("button", { name: "Switch back to chat" }));
     expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
-    expect(
-      screen.queryByText(
-        "This message starts one published run. Its status and result appear here, then you can continue the discussion.",
-      ),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Run once" })).toBeNull();
     expect(FakeSocket.opened).toHaveLength(0);
   });
 

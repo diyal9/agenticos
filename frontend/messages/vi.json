@@ -4514,6 +4514,8 @@
       "title": "Tham gia {organization}",
       "signUp": "Bạn được mời với vai trò {role}. Hãy tạo tài khoản và bạn sẽ vào workspace ngay.",
       "signIn": "Bạn được mời với vai trò {role}. Hãy đăng nhập và bạn sẽ vào workspace ngay.",
+      "projectSignIn": "Bạn được mời với vai trò {role}. Đăng nhập để xem dự án và quyết định có tham gia hay không.",
+      "projectSignUp": "Bạn được mời với vai trò {role}. Tạo tài khoản để xem dự án và quyết định có tham gia hay không.",
       "joining": "Đang tham gia {organization}…"
     },
     "failure": {
@@ -22444,6 +22446,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Dự án Odoo: Cập nhật nhiệm vụ",
         "description": "dự án.task: việc cập nhật cơ thể (d, giá trị); với số lượng nhất 100 đĩa. Giá trị là trường vô hướng hoặc liên kết/set/ clear connection IDs. Cập nhật hồ sơ liên quan với công cụ riêng."
+      },
+      "workbench_project": {
+        "name": "Tạo hoặc liên kết dự án",
+        "description": "Tìm dự án theo mã hoặc tên, hoặc tạo dự án nếu có quyền."
+      },
+      "workbench_prototype": {
+        "name": "Tạo nguyên mẫu trong Workbench",
+        "description": "Gửi yêu cầu đến Workbench và nhận lại bản ứng viên có thể chơi được."
+      },
+      "workbench_rework_source": {
+        "name": "Đọc cơ sở để chỉnh sửa",
+        "description": "Tải bản ứng viên bị từ chối và các yêu cầu kiểm thử lại của dự án này."
+      },
+      "workbench_candidate_retest": {
+        "name": "Kiểm thử lại bản ứng viên trong Workbench",
+        "description": "Chạy các phép kiểm tra trình duyệt theo dấu vân tay của bản ứng viên mới."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Xác minh bằng chứng bàn giao",
+        "description": "Kiểm tra các tệp biên nhận gốc và trích xuất ghi nhận theo từng phần."
       }
     },
     "port": {
@@ -30148,6 +30170,77 @@
           },
           "parameters": {
             "title": "Nhận diện"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Dự án"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Mô tả yêu cầu"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Biên nhận"
+          },
+          "decision": {
+            "title": "Quyết định"
+          },
+          "reason": {
+            "title": "Lý do"
+          },
+          "implementation": {
+            "title": "Yêu cầu triển khai"
+          },
+          "signed": {
+            "title": "Tài liệu đã ký"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Mã dự án"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 của bản ứng viên"
+          },
+          "contract__expectations": {
+            "title": "Kết quả mong đợi"
+          },
+          "contract__suite": {
+            "title": "Bộ kiểm thử"
+          },
+          "contract__browser_cases": {
+            "title": "Ca kiểm thử trình duyệt"
+          },
+          "project_id": {
+            "title": "Mã dự án"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Tác vụ"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Biên nhận"
           }
         }
       }

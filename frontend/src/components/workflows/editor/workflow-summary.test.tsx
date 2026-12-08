@@ -165,7 +165,7 @@ describe("WorkflowSummary", () => {
     expect(checks()).toEqual([
       ["ready", "Starts with Manual start"],
       ["ready", "Every step is set up"],
-      ["ready", "Live · version 4"],
+      ["ready", "Published · version 4"],
     ]);
   });
 
@@ -183,7 +183,7 @@ describe("WorkflowSummary", () => {
       ["problem", "Manual start: Pick when it runs."],
       ["problem", "Draft a reply: Choose a model."],
       ["problem", "Two steps have no way in."],
-      ["ready", "Live · version 4"],
+      ["ready", "Published · version 4"],
     ]);
     // A problem with no step has nothing to open.
     expect(screen.queryByRole("button", { name: /no way in/ })).toBeNull();
@@ -244,7 +244,7 @@ describe("WorkflowSummary", () => {
     [{ current_version_id: null, status: "draft" }, "Draft"],
     [{ trigger_active: true }, "Active"],
     [{ trigger_active: false }, "Paused"],
-    [{ trigger_active: null }, "Live"],
+    [{ trigger_active: null }, "Published"],
   ] as const)("states where %o stands as %s", (overrides, label) => {
     render(<WorkflowSummary workflow={workflow(overrides)} catalog={catalog} editing={false} />);
     expect(detail("Status")).toBe(label);

@@ -96,11 +96,7 @@ export function WorkflowCard({
           aria-label={tc("openNamed", { name: workflow.name })}
         />
         <ResourceCardHeader className="pointer-events-none">
-          <StatusRing
-            tone={archived ? "off" : live ? "live" : "draft"}
-            label={archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
-            shape="tile"
-          >
+          <StatusRing tone={archived ? "off" : live ? "live" : "draft"} shape="tile">
             <ResourceIcon kind="workflow" icon={workflow.icon} />
           </StatusRing>
           <div className="min-w-0 flex-1 space-y-1.5">

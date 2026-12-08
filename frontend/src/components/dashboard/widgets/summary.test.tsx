@@ -62,7 +62,8 @@ describe("the summary strip", () => {
 
     expect(screen.getByText("完成率")).toBeVisible();
     expect(screen.getByText("75%")).toBeVisible();
-    expect(screen.getByText("共 40 次运行")).toBeVisible();
+    expect(screen.getByText(/共 40 次运行/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "6 次失败" })).toBeVisible();
   });
 
   it("counts a cancelled run in the denominator, as the Outcomes donut does", () => {

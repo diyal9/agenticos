@@ -100,6 +100,7 @@ const SHARING: ResourceSharing = {
 vi.mock("@/lib/api-client", () => ({ apiClient: { get: vi.fn(), patch: vi.fn() } }));
 
 vi.mock("@/hooks", async () => ({
+  usePermissions: (await import("@/hooks/use-permissions")).usePermissions,
   useSharing: (await import("@/hooks/use-sharing")).useSharing,
   useMembers: () => ({ members: [] }),
   useGroups: () => ({ groups: [] }),
@@ -243,6 +244,9 @@ beforeEach(() => {
   state.catalogError = null;
   state.noWorkflow = false;
   vi.clearAllMocks();
+  vi.mocked(apiClient.get).mockImplementation(async (path) =>
+    path === "/workflows/w1/sharing" ? SHARING : { permissions: [] },
+  );
 });
 
 afterEach(() => {
@@ -428,11 +432,12 @@ describe("the workflow editor page header", () => {
     );
   });
 
-  it("keeps how it starts one click away, in More", async () => {
+  it("opens start methods and links directly from the header", async () => {
     await renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "More" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Trigger" }));
-    expect(await screen.findByRole("heading", { name: "Trigger" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Start methods and links" }));
+    expect(
+      await screen.findByRole("heading", { name: "Start methods and links" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps the header focused on the canvas and edits the name and description in Settings", async () => {
@@ -551,10 +556,6 @@ describe("a workflow's settings", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
   }
 
-  beforeEach(() => {
-    vi.mocked(apiClient.get).mockResolvedValue(SHARING);
-  });
-
   it("opens from the header and saves what the form hands over, then closes", async () => {
     await renderPage();
     await openSettings();
@@ -577,14 +578,16 @@ describe("a workflow's settings", () => {
     client.setQueryData(catalog, ["unrelated node catalog"]);
 
     let sharing = SHARING;
-    vi.mocked(apiClient.get).mockImplementation(async () => sharing);
+    vi.mocked(apiClient.get).mockImplementation(async (path) =>
+      path === "/workflows/w1/sharing" ? sharing : { permissions: [] },
+    );
     vi.mocked(apiClient.patch).mockImplementation(async (_path, body) => {
       sharing = { ...sharing, visibility: (body as { visibility: Visibility }).visibility };
       return sharing;
     });
 
     await renderPage(client);
-    expect(apiClient.get).not.toHaveBeenCalled();
+    expect(apiClient.get).not.toHaveBeenCalledWith("/workflows/w1/sharing");
     await openSettings();
     expect(screen.getByRole("region", { name: "Access" })).toBeInTheDocument();
 

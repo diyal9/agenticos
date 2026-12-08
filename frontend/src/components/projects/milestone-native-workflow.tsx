@@ -114,6 +114,7 @@ function MilestoneNativeRun({ runId, buildSigned }: { runId: string; buildSigned
   const { run, nodes, error, graph } = useWorkflowRun(runId);
   if (error) return <p role="alert">{getErrorMessage(error, errors)}</p>;
   if (!run) return null;
+  const problem = run.error;
   return (
     <div className="space-y-2 text-sm">
       <WorkflowRunStatusBadge status={run.status} />
@@ -129,7 +130,11 @@ function MilestoneNativeRun({ runId, buildSigned }: { runId: string; buildSigned
       >
         {t("runDetails")}
       </Link>
-      {run.error && <p role="alert">{run.error.message}</p>}
+      {problem && (
+        <p role="alert">
+          {problem.code}: {problem.message}
+        </p>
+      )}
       <details>
         <summary className="text-muted-foreground cursor-pointer">{t("steps")}</summary>
         <ol className="space-y-1">

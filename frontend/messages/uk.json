@@ -4526,6 +4526,8 @@
       "title": "Приєднатися до {organization}",
       "signUp": "Вас запрошено з роллю {role}. Створіть обліковий запис, і ви одразу опинитеся в робочому просторі.",
       "signIn": "Вас запрошено з роллю {role}. Увійдіть, і ви одразу опинитеся в робочому просторі.",
+      "projectSignIn": "Вас запрошено з роллю {role}. Увійдіть, щоб переглянути проєкт і вирішити, чи приєднуватися.",
+      "projectSignUp": "Вас запрошено з роллю {role}. Створіть обліковий запис, щоб переглянути проєкт і вирішити, чи приєднуватися.",
       "joining": "Приєднання до {organization}…"
     },
     "failure": {
@@ -22381,6 +22383,26 @@
       "integration_word_write_document": {
         "description": "Створіть або замініть документ Word за допомогою title і paragraphs. Ім’я файлу має закінчуватися на .docx.",
         "name": "Word: записати документ"
+      },
+      "workbench_project": {
+        "name": "Створити або прив’язати проєкт",
+        "description": "Знайти проєкт за ідентифікатором чи назвою або створити його за наявності дозволу."
+      },
+      "workbench_prototype": {
+        "name": "Створити прототип у Workbench",
+        "description": "Надіслати опис завдання до Workbench і отримати версію для гри."
+      },
+      "workbench_rework_source": {
+        "name": "Завантажити основу для доопрацювання",
+        "description": "Завантажити відхилену версію та вимоги до повторної перевірки цього проєкту."
+      },
+      "workbench_candidate_retest": {
+        "name": "Повторно перевірити версію в Workbench",
+        "description": "Виконати тести в браузері для відбитка нової версії-кандидата."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Перевірити докази отримання",
+        "description": "Перевірити оригінали файлів підтвердження та виділити спостереження за розділами."
       }
     },
     "port": {
@@ -30085,6 +30107,77 @@
           },
           "query": {
             "title": "Запит"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Проєкт"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Опис завдання"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Підтвердження отримання"
+          },
+          "decision": {
+            "title": "Рішення"
+          },
+          "reason": {
+            "title": "Причина"
+          },
+          "implementation": {
+            "title": "Вимоги до реалізації"
+          },
+          "signed": {
+            "title": "Підписані матеріали"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Ідентифікатор проєкту"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 версії-кандидата"
+          },
+          "contract__expectations": {
+            "title": "Очікувані результати"
+          },
+          "contract__suite": {
+            "title": "Набір тестів"
+          },
+          "contract__browser_cases": {
+            "title": "Сценарії перевірки в браузері"
+          },
+          "project_id": {
+            "title": "Ідентифікатор проєкту"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Завдання"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Підтвердження отримання"
           }
         }
       }

@@ -4553,6 +4553,8 @@
       "title": "Lid worden van {organization}",
       "signUp": "Je bent uitgenodigd als {role}. Maak je account aan en je zit meteen in de workspace.",
       "signIn": "Je bent uitgenodigd als {role}. Meld je aan en je zit meteen in de workspace.",
+      "projectSignIn": "Je bent uitgenodigd als {role}. Meld je aan om het project te bekijken en te kiezen of je wilt deelnemen.",
+      "projectSignUp": "Je bent uitgenodigd als {role}. Maak een account om het project te bekijken en te kiezen of je wilt deelnemen.",
       "joining": "Lid worden van {organization}…"
     },
     "failure": {
@@ -22408,6 +22410,26 @@
       "integration_word_write_document": {
         "description": "Maak of vervang een Word-document met title en paragraphs. De bestandsnaam moet eindigen op .docx.",
         "name": "Word: document schrijven"
+      },
+      "workbench_project": {
+        "name": "Project maken of koppelen",
+        "description": "Zoek een project op ID of naam, of maak het aan als je daarvoor toestemming hebt."
+      },
+      "workbench_prototype": {
+        "name": "Prototype bouwen in Workbench",
+        "description": "Stuur de opdracht naar Workbench en ontvang de speelbare kandidaatversie."
+      },
+      "workbench_rework_source": {
+        "name": "Uitgangspunt voor herstel laden",
+        "description": "Laad de afgewezen kandidaatversie en de eisen voor de hertest van dit project."
+      },
+      "workbench_candidate_retest": {
+        "name": "Kandidaatversie opnieuw testen in Workbench",
+        "description": "Voer browsertests uit voor de vingerafdruk van de nieuwe kandidaatversie."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Bewijs van ontvangst controleren",
+        "description": "Controleer de oorspronkelijke ontvangstbestanden en haal de waarnemingen per onderdeel op."
       }
     },
     "port": {
@@ -30112,6 +30134,77 @@
           },
           "query": {
             "title": "Query"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Project"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Opdracht"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Ontvangstbewijs"
+          },
+          "decision": {
+            "title": "Besluit"
+          },
+          "reason": {
+            "title": "Reden"
+          },
+          "implementation": {
+            "title": "Implementatievereisten"
+          },
+          "signed": {
+            "title": "Ondertekende documenten"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Project-ID"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 van de kandidaatversie"
+          },
+          "contract__expectations": {
+            "title": "Verwachte resultaten"
+          },
+          "contract__suite": {
+            "title": "Testsuite"
+          },
+          "contract__browser_cases": {
+            "title": "Browsertestgevallen"
+          },
+          "project_id": {
+            "title": "Project-ID"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Taak"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Ontvangstbewijs"
           }
         }
       }

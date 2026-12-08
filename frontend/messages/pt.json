@@ -4553,6 +4553,8 @@
       "title": "Entrar em {organization}",
       "signUp": "Você foi convidado como {role}. Crie sua conta e você já entra no workspace.",
       "signIn": "Você foi convidado como {role}. Faça login e você já entra no workspace.",
+      "projectSignIn": "Foi convidado como {role}. Inicie sessão para rever o projeto e decidir se pretende aderir.",
+      "projectSignUp": "Foi convidado como {role}. Crie uma conta para rever o projeto e decidir se pretende aderir.",
       "joining": "Entrando em {organization}…"
     },
     "failure": {
@@ -22408,6 +22410,26 @@
       "integration_word_write_document": {
         "description": "Crie ou substitua um documento do Word usando title e paragraphs. O nome do arquivo deve terminar em .docx.",
         "name": "Word: gravar documento"
+      },
+      "workbench_project": {
+        "name": "Criar ou vincular um projeto",
+        "description": "Procure um projeto pelo ID ou nome, ou crie um se tiver permissão."
+      },
+      "workbench_prototype": {
+        "name": "Criar protótipo no Workbench",
+        "description": "Envie a descrição da tarefa ao Workbench e receba a versão candidata jogável."
+      },
+      "workbench_rework_source": {
+        "name": "Carregar a base para revisão",
+        "description": "Carregue a versão candidata rejeitada e os requisitos para repetir os testes deste projeto."
+      },
+      "workbench_candidate_retest": {
+        "name": "Testar novamente uma versão candidata no Workbench",
+        "description": "Execute testes no navegador com a impressão digital da nova versão candidata."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Verificar os comprovantes de recebimento",
+        "description": "Verifique os arquivos originais do recibo e extraia as observações por seção."
       }
     },
     "port": {
@@ -30112,6 +30134,77 @@
           },
           "query": {
             "title": "Consulta"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Projeto"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Descrição da tarefa"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Recibo"
+          },
+          "decision": {
+            "title": "Decisão"
+          },
+          "reason": {
+            "title": "Motivo"
+          },
+          "implementation": {
+            "title": "Requisitos de implementação"
+          },
+          "signed": {
+            "title": "Documentos assinados"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "ID do projeto"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 da versão candidata"
+          },
+          "contract__expectations": {
+            "title": "Resultados esperados"
+          },
+          "contract__suite": {
+            "title": "Suíte de testes"
+          },
+          "contract__browser_cases": {
+            "title": "Casos de teste no navegador"
+          },
+          "project_id": {
+            "title": "ID do projeto"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Tarefa"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Recibo"
           }
         }
       }

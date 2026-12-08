@@ -21913,6 +21913,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Odoo Projects: Aktualizacja (zadania)",
         "description": "project.task: Aktualizuje body (ids, values); najwyżej 100 rekordów. Wartości są skalarami lub identyfikatorami relacji link/set/clear. Powiązane rekordy aktualizuj osobnymi narzędziami."
+      },
+      "workbench_project": {
+        "name": "Utwórz lub powiąż projekt",
+        "description": "Znajdź projekt według identyfikatora lub nazwy albo utwórz go, jeśli masz uprawnienia."
+      },
+      "workbench_prototype": {
+        "name": "Zbuduj prototyp w Workbench",
+        "description": "Prześlij opis zadania do Workbench i odbierz grywalną wersję kandydującą."
+      },
+      "workbench_rework_source": {
+        "name": "Wczytaj podstawę poprawek",
+        "description": "Wczytaj odrzuconą wersję oraz wymagania ponownego testu dla tego projektu."
+      },
+      "workbench_candidate_retest": {
+        "name": "Przetestuj ponownie wersję w Workbench",
+        "description": "Uruchom testy przeglądarkowe dla odcisku nowej wersji kandydującej."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Zweryfikuj dowody odbioru",
+        "description": "Sprawdź oryginalne pliki potwierdzenia odbioru i wyodrębnij obserwacje z poszczególnych sekcji."
       }
     },
     "port": {
@@ -29617,6 +29637,77 @@
           },
           "body": {
             "title": "Treść żądania"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Projekt"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Opis zadania"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Potwierdzenie odbioru"
+          },
+          "decision": {
+            "title": "Decyzja"
+          },
+          "reason": {
+            "title": "Uzasadnienie"
+          },
+          "implementation": {
+            "title": "Wymagania wdrożenia"
+          },
+          "signed": {
+            "title": "Podpisane materiały"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Identyfikator projektu"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 wersji kandydującej"
+          },
+          "contract__expectations": {
+            "title": "Oczekiwane wyniki"
+          },
+          "contract__suite": {
+            "title": "Zestaw testów"
+          },
+          "contract__browser_cases": {
+            "title": "Przypadki testowe w przeglądarce"
+          },
+          "project_id": {
+            "title": "Identyfikator projektu"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Zadanie"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Potwierdzenie odbioru"
           }
         }
       }

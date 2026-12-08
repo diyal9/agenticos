@@ -33,8 +33,8 @@ export function StatusRing({
   className,
 }: {
   tone: RingTone;
-  /** The status in words, read out in place of the colour. */
-  label: string;
+  /** The status in words when the card does not already display it. */
+  label?: string;
   /** Follows the picture inside: a round avatar or a rounded icon tile. */
   shape?: "circle" | "tile";
   children: ReactNode;
@@ -53,7 +53,7 @@ export function StatusRing({
       {children}
       {/* One element for both: what a screen reader reads, and the word
           that shows under the pointer. Transparent is not hidden. */}
-      <span className="status-ring-word">{label}</span>
+      {label && <span className="status-ring-word">{label}</span>}
     </span>
   );
 }

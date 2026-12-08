@@ -1528,7 +1528,9 @@ function NodeFields({
               ["model_profile_id", "instructions"].includes(entry.name)) &&
             (definition.id !== "code.python.actions" ||
               (entry.name !== "use_workflow_tools" &&
-                (entry.name !== "actions" || Object.keys(record(node.config.actions)).length > 0))),
+                (!compact ||
+                  entry.name !== "actions" ||
+                  Object.keys(record(node.config.actions)).length > 0))),
         );
   // An MCP tool's arguments, once its schema is known, are one field per
   // argument - each bound on its own as `arguments/<name>` - not one object.

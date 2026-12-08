@@ -1007,6 +1007,7 @@ export function ChatInput({
   const showDictate = mainChat && (showCall || primary === "send");
   const toggleDictation = server ? startDictation : toggleMic;
   const micLabel = isListening ? t("stopRecording") : t("voiceInput");
+  const readyWorkflow = !isProcessing && !canStop ? workflowName : undefined;
   const sendLabel = workflowName
     ? tWorkbench("runOnce")
     : embedded
@@ -1260,7 +1261,7 @@ export function ChatInput({
           )}
           {/* Give Stop a separate DOM identity in both layouts. If a turn ends
               between pointer-down and pointer-up, that click must not submit. */}
-          {workflowName && !isProcessing && !canStop ? (
+          {readyWorkflow ? (
             <Button
               key="workflow"
               ref={sendButtonRef}
@@ -1268,7 +1269,7 @@ export function ChatInput({
               size="sm"
               className="chat-input-primary shrink-0"
               disabled={sendDisabled}
-              title={tWorkbench("workflowDestination", { name: workflowName })}
+              title={tWorkbench("workflowDestination", { name: readyWorkflow })}
             >
               {sendLabel}
             </Button>
@@ -1336,7 +1337,7 @@ export function ChatInput({
               )}
             </Button>
           )}
-          {!minimal && (
+          {!minimal && !readyWorkflow && (
             <>
               {canStop && onStop ? (
                 <Button

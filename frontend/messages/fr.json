@@ -20301,6 +20301,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Odoo Projets : mettre à jour des tâches",
         "description": "project.task : Met à jour jusqu’à 100 enregistrements avec ids et values dans body. Les valeurs sont des champs scalaires ou des identifiants de relation pour link/set/clear. Utilisez les outils propres aux enregistrements associés pour les modifier."
+      },
+      "workbench_project": {
+        "name": "Créer ou associer un projet",
+        "description": "Rechercher un projet par identifiant ou par nom, ou le créer si les droits le permettent."
+      },
+      "workbench_prototype": {
+        "name": "Créer un prototype dans Workbench",
+        "description": "Transmettre le cahier des charges à Workbench et récupérer la version candidate jouable."
+      },
+      "workbench_rework_source": {
+        "name": "Charger la base de reprise",
+        "description": "Charger la version candidate refusée et les exigences du nouveau test pour ce projet."
+      },
+      "workbench_candidate_retest": {
+        "name": "Retester une version candidate dans Workbench",
+        "description": "Exécuter les tests du navigateur avec l’empreinte de la nouvelle version candidate."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Vérifier les justificatifs de réception",
+        "description": "Vérifier les fichiers originaux du reçu et extraire les observations par section."
       }
     },
     "port": {
@@ -28005,6 +28025,77 @@
           },
           "body": {
             "title": "Corps de la requête"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Projet"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Cahier des charges"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Reçu"
+          },
+          "decision": {
+            "title": "Décision"
+          },
+          "reason": {
+            "title": "Motif"
+          },
+          "implementation": {
+            "title": "Exigences de réalisation"
+          },
+          "signed": {
+            "title": "Documents signés"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Identifiant du projet"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 de la version candidate"
+          },
+          "contract__expectations": {
+            "title": "Résultats attendus"
+          },
+          "contract__suite": {
+            "title": "Suite de tests"
+          },
+          "contract__browser_cases": {
+            "title": "Cas de test du navigateur"
+          },
+          "project_id": {
+            "title": "Identifiant du projet"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Tâche"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Reçu"
           }
         }
       }

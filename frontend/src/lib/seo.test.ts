@@ -55,6 +55,7 @@ describe("pageMetadata", () => {
       pt: `${siteOrigin()}/pt/legal/terms`,
       uk: `${siteOrigin()}/uk/legal/terms`,
       vi: `${siteOrigin()}/vi/legal/terms`,
+      zh: `${siteOrigin()}/zh/legal/terms`,
     });
   });
 
@@ -72,6 +73,7 @@ describe("pageMetadata", () => {
       pt: `${siteOrigin()}/pt`,
       uk: `${siteOrigin()}/uk`,
       vi: `${siteOrigin()}/vi`,
+      zh: `${siteOrigin()}/zh`,
     });
   });
 
@@ -143,6 +145,7 @@ describe("pageMetadata", () => {
       OG_LOCALE.pt,
       OG_LOCALE.uk,
       OG_LOCALE.vi,
+      OG_LOCALE.zh,
     ]);
   });
 

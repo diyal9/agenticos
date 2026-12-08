@@ -21525,6 +21525,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Odoo Projects: Aktualisieren (Aufgaben)",
         "description": "project.task: Aktualisiert body (ids, values); höchstens 100 Datensätze. Werte sind Skalare oder link/set/clear-Beziehungs-IDs. Verknüpfte Datensätze mit eigenen Werkzeugen aktualisieren."
+      },
+      "workbench_project": {
+        "name": "Projekt erstellen oder verknüpfen",
+        "description": "Sucht ein Projekt anhand seiner ID oder seines Namens und legt es bei entsprechender Berechtigung an."
+      },
+      "workbench_prototype": {
+        "name": "Prototyp in Workbench erstellen",
+        "description": "Sendet die Aufgabenbeschreibung an Workbench und gibt den spielbaren Kandidaten zurück."
+      },
+      "workbench_rework_source": {
+        "name": "Grundlage für die Nacharbeit laden",
+        "description": "Lädt den abgelehnten Kandidaten und die Anforderungen für den erneuten Test in diesem Projekt."
+      },
+      "workbench_candidate_retest": {
+        "name": "Kandidaten in Workbench erneut testen",
+        "description": "Führt Browsertests für den Fingerabdruck des neuen Kandidaten aus."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Belege der Empfangsbestätigung prüfen",
+        "description": "Prüft die Originaldateien der Empfangsbestätigung und extrahiert die Beobachtungen je Abschnitt."
       }
     },
     "port": {
@@ -29229,6 +29249,77 @@
           },
           "body": {
             "title": "Anfragetext"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Projekt"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Aufgabenbeschreibung"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Empfangsbestätigung"
+          },
+          "decision": {
+            "title": "Entscheidung"
+          },
+          "reason": {
+            "title": "Begründung"
+          },
+          "implementation": {
+            "title": "Umsetzungsanforderungen"
+          },
+          "signed": {
+            "title": "Freigegebene Unterlagen"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Projekt-ID"
+          },
+          "contract__candidate_sha256": {
+            "title": "SHA-256 des Kandidaten"
+          },
+          "contract__expectations": {
+            "title": "Erwartete Ergebnisse"
+          },
+          "contract__suite": {
+            "title": "Testsuite"
+          },
+          "contract__browser_cases": {
+            "title": "Browser-Testfälle"
+          },
+          "project_id": {
+            "title": "Projekt-ID"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "Aufgabe"
+          },
+          "url": {
+            "title": "URL"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Empfangsbestätigung"
           }
         }
       }

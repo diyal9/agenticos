@@ -37,12 +37,11 @@ export function InvitationBanner({
           {t("staged.title", { organization: invitation.organization_name })}
         </p>
         <p className="text-foreground/65 text-xs leading-5">
-          {t(
-            invitation.project_id
-              ? `staged.project${action === "signIn" ? "SignIn" : "SignUp"}`
-              : `staged.${action}`,
-            { role },
-          )}
+          {invitation.project_id
+            ? action === "signIn"
+              ? t("staged.projectSignIn", { role })
+              : t("staged.projectSignUp", { role })
+            : t(`staged.${action}`, { role })}
         </p>
         {invitation.project_id && (
           <p className="text-foreground/80 text-xs leading-5">

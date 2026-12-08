@@ -271,16 +271,6 @@ export function CommandPalette() {
             label={t("startNewChat")}
             onSelect={() => go(`${ROUTES.CHAT}?new=palette`)}
           />
-          <PaletteItem
-            icon={BookOpen}
-            label={t("apiDocs")}
-            onSelect={() => {
-              changeOpen(false, false);
-              // The docs are FastAPI's, served by the backend. The frontend has
-              // no /docs route, so the old link opened its 404 page.
-              window.open(`${apiUrl}/docs`, "_blank", "noopener,noreferrer");
-            }}
-          />
         </Group>
 
         {/* Where the reader was, before every page they could go: the chat

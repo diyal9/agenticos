@@ -207,16 +207,30 @@ async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResu
         return failure(f"Workbench 任务 {slug} 的交付读取失败 ({type(exc).__name__})。")
 
 
-for node_id, name, ins, outs, handler in (
-    ("workbench.project", "创建或关联项目", ProjectInput, ProjectOutput, project),
-    ("workbench.prototype", "Workbench 制作并交回原型", TaskInput, Playable, prototype),
+for node_id, name, description, ins, outs, handler in (
+    (
+        "workbench.project",
+        "Create or link a project",
+        "Find a project by ID or name, or create it when permitted.",
+        ProjectInput,
+        ProjectOutput,
+        project,
+    ),
+    (
+        "workbench.prototype",
+        "Build a prototype in Workbench",
+        "Send the brief to Workbench and return the playable candidate.",
+        TaskInput,
+        Playable,
+        prototype,
+    ),
 ):
     register(
         NodeDefinition(
             id=node_id,
             version=1,
             name=name,
-            description=name,
+            description=description,
             category="workbench",
             kind="action",
             config_schema=None,

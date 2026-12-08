@@ -4553,6 +4553,8 @@
       "title": "加入 {organization}",
       "signUp": "您被邀请以 {role} 身份加入。创建账户后，您将立即进入工作区。",
       "signIn": "您被邀请以 {role} 身份加入。登录后，您将立即进入工作区。",
+      "projectSignIn": "您受邀担任{role}。登录后请核对项目与权限，再决定是否加入。",
+      "projectSignUp": "您受邀担任{role}。注册后请核对项目与权限，再决定是否加入。",
       "joining": "正在加入 {organization}…"
     },
     "failure": {
@@ -22409,6 +22411,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Odoo 项目：更新任务",
         "description": "project.task：根据请求体（ids, values）更新记录；最多支持 100 条。values 可为标量字段，或用于关联/设置/清空关系的 ID。相关联的记录需使用其专属工具更新。"
+      },
+      "workbench_project": {
+        "name": "创建或关联项目",
+        "description": "按 ID 或名称查找项目，有创建权限时可新建项目。"
+      },
+      "workbench_prototype": {
+        "name": "Workbench 制作并交回原型",
+        "description": "将需求提交给 Workbench，取回可试玩的候选版本。"
+      },
+      "workbench_rework_source": {
+        "name": "读取本项目退回基线",
+        "description": "读取本项目被退回的候选版本及其复测要求。"
+      },
+      "workbench_candidate_retest": {
+        "name": "Workbench 按新指纹执行浏览器复测",
+        "description": "根据新候选版本的指纹执行浏览器复测。"
+      },
+      "workbench_receipt_evidence": {
+        "name": "核验回执原件并分段提取观测",
+        "description": "核对回执原件，逐段提取观测记录。"
       }
     },
     "port": {
@@ -30113,6 +30135,77 @@
           },
           "body": {
             "title": "请求正文"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "项目"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "需求说明"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "回执"
+          },
+          "decision": {
+            "title": "决定"
+          },
+          "reason": {
+            "title": "原因"
+          },
+          "implementation": {
+            "title": "实施要求"
+          },
+          "signed": {
+            "title": "签版材料"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "项目 ID"
+          },
+          "contract__candidate_sha256": {
+            "title": "候选版本 SHA-256"
+          },
+          "contract__expectations": {
+            "title": "预期结果"
+          },
+          "contract__suite": {
+            "title": "测试套件"
+          },
+          "contract__browser_cases": {
+            "title": "浏览器用例"
+          },
+          "project_id": {
+            "title": "项目 ID"
+          },
+          "sha256": {
+            "title": "SHA-256"
+          },
+          "task": {
+            "title": "任务"
+          },
+          "url": {
+            "title": "网址"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "回执"
           }
         }
       }

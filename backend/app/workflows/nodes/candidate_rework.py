@@ -375,19 +375,29 @@ async def evidence(config: BaseModel | None, inp: BaseModel | None) -> NodeResul
         return failed("逐帧原件校验失败：" + type(exc).__name__)
 
 
-for key, label, ins, outs, handler, effect in [
+for key, label, description, ins, outs, handler, effect in [
     (
         "workbench.receipt_evidence",
-        "核验回执原件并分段提取观测",
+        "Verify receipt evidence",
+        "Verify the original receipt files and extract observations by section.",
         EvidenceInput,
         EvidenceOutput,
         evidence,
         "read",
     ),
-    ("workbench.rework_source", "读取本项目退回基线", ReturnInput, Prepared, prepare, "read"),
+    (
+        "workbench.rework_source",
+        "Read the rework baseline",
+        "Load the rejected candidate and its retest requirements for this project.",
+        ReturnInput,
+        Prepared,
+        prepare,
+        "read",
+    ),
     (
         "workbench.candidate_retest",
-        "Workbench 按新指纹执行浏览器复测",
+        "Retest a candidate in Workbench",
+        "Run browser checks against the new candidate fingerprint.",
         RetestInput,
         Result,
         retest,
@@ -399,7 +409,7 @@ for key, label, ins, outs, handler, effect in [
             id=key,
             version=1,
             name=label,
-            description=label,
+            description=description,
             category="workbench",
             kind="action",
             config_schema=None,

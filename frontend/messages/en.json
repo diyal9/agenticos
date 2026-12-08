@@ -4565,6 +4565,8 @@
       "title": "Join {organization}",
       "signUp": "You were invited as {role}. Create your account and you will be in the workspace right away.",
       "signIn": "You were invited as {role}. Sign in and you will be in the workspace right away.",
+      "projectSignIn": "You were invited as {role}. Sign in to review the project and choose whether to join.",
+      "projectSignUp": "You were invited as {role}. Create an account to review the project and choose whether to join.",
       "joining": "Joining {organization}…"
     },
     "failure": {
@@ -22524,6 +22526,26 @@
       "integration_odoo_projects_update_tasks": {
         "name": "Odoo Projects: update tasks",
         "description": "project.task: Update body (ids, values); at most 100 records. Values are scalar fields or link/set/clear relation IDs. Update related records with their own tools."
+      },
+      "workbench_project": {
+        "name": "Create or link a project",
+        "description": "Find a project by ID or name, or create it when permitted."
+      },
+      "workbench_prototype": {
+        "name": "Build a prototype in Workbench",
+        "description": "Send the brief to Workbench and return the playable candidate."
+      },
+      "workbench_rework_source": {
+        "name": "Read the rework baseline",
+        "description": "Load the rejected candidate and its retest requirements for this project."
+      },
+      "workbench_candidate_retest": {
+        "name": "Retest a candidate in Workbench",
+        "description": "Run browser checks against the new candidate fingerprint."
+      },
+      "workbench_receipt_evidence": {
+        "name": "Verify receipt evidence",
+        "description": "Verify the original receipt files and extract observations by section."
       }
     },
     "port": {
@@ -30228,6 +30250,77 @@
           },
           "body": {
             "title": "Request body"
+          }
+        }
+      },
+      "workbench_project": {
+        "input": {
+          "project": {
+            "title": "Project"
+          }
+        }
+      },
+      "workbench_prototype": {
+        "input": {
+          "brief": {
+            "title": "Brief"
+          }
+        }
+      },
+      "workbench_rework_source": {
+        "input": {
+          "receipt": {
+            "title": "Receipt"
+          },
+          "decision": {
+            "title": "Decision"
+          },
+          "reason": {
+            "title": "Reason"
+          },
+          "implementation": {
+            "title": "Implementation"
+          },
+          "signed": {
+            "title": "Signed"
+          }
+        }
+      },
+      "workbench_candidate_retest": {
+        "input": {
+          "contract__project_id": {
+            "title": "Project Id"
+          },
+          "contract__candidate_sha256": {
+            "title": "Candidate Sha256"
+          },
+          "contract__expectations": {
+            "title": "Expectations"
+          },
+          "contract__suite": {
+            "title": "Suite"
+          },
+          "contract__browser_cases": {
+            "title": "Browser Cases"
+          },
+          "project_id": {
+            "title": "Project Id"
+          },
+          "sha256": {
+            "title": "Sha256"
+          },
+          "task": {
+            "title": "Task"
+          },
+          "url": {
+            "title": "Url"
+          }
+        }
+      },
+      "workbench_receipt_evidence": {
+        "input": {
+          "receipt": {
+            "title": "Receipt"
           }
         }
       }
