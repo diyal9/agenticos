@@ -29,13 +29,14 @@ server); for an agent tool, `agent-capability`; for a reusable workflow node,
 The main Codex chat leads development. For a multi-agent task, dispatch the roles
 defined in `.codex/agents/` according to the work that emerges:
 
-- Use `repo_architect` to trace an unfamiliar path, resolve an upstream conflict
-  or identify the contract between two components.
+- Use `product_manager` to scope versions, prioritize user outcomes, define
+  acceptance criteria and reconcile QA evidence against the original goal.
+- The lead owns architectural decisions. Ask the engineer closest to the code
+  to trace unfamiliar paths, compare upstream changes and propose API contracts.
 - Give `backend_engineer` ownership of server changes and focused backend tests.
   Give `console_engineer` ownership of Web, localization and frontend tests.
-- Ask `change_reviewer` for an independent check of the integrated diff or a
-  specific regression. Send actionable findings back to the owner and recheck.
-- Assign `qa_engineer` to user-visible changes for real acceptance testing with
+- Assign `qa_engineer` to independently review the integrated diff and send
+  actionable findings to its author. For user-visible changes also run acceptance testing with
   the `review-fix` skill. QA exercises the actual entry point, records observable
   results and routes reproducible defects to their developer via the lead. The
   developer supplies the fix and build; QA reruns the failed case and adjacent
@@ -60,8 +61,38 @@ questions to the lead. The lead owns integration, Git operations and the final
 verification. If a client cannot dispatch a named role, report that limitation
 and identify which checks the lead performed directly.
 
-Example request: “请用开发团队排查切换语言后刷新会丢失的问题，按需分工，
-修好后请 QA 在真实浏览器里复验，并汇报验证结果。”
+### 版本模式 · version delivery
+
+“版本模式” or “按版本推进” starts the following workflow in the main Codex chat.
+With a version goal, continue from planning through implementation and acceptance
+in the same assignment. “只规划” ends after the plan. If the goal is open-ended,
+have product propose bounded options with a recommendation; get the user's scope
+choice before building an unsolicited feature.
+
+1. **Plan.** Product identifies the target user, outcome, must-have items,
+   deferrals and observable acceptance criteria. The lead records the agreed
+   scope and base revision in one file under `docs/plans/`, reusing the existing
+   version plan on resume. A working version name is enough. Use one row per
+   deliverable: ID, owner, dependencies, criterion, status and evidence.
+2. **Dispatch.** The lead selects a ready item with satisfied dependencies and
+   assigns it to the relevant engineer, or owns it directly for tooling and
+   documentation changes. Agree cross-layer contracts first. Dispatch disjoint
+   work in parallel. Record affected paths and focused check results on handoff.
+3. **Verify and repair.** QA compares the integrated candidate with the baseline,
+   reviews the code and independently exercises the applicable acceptance criteria.
+   For a failed criterion, record steps and observed behavior, return the item to
+   its owner and repeat on the fixed candidate. Continue independent ready items
+   when one is blocked. Untested criteria stay open.
+4. **Close or resume.** Product checks required outcomes against QA's evidence.
+   The lead records the tested revision, per-item result, unresolved risks and
+   next action. Resume from the first unfinished dependency after checking for
+   changes since the last tested revision. Report the candidate as accepted only
+   when every required criterion passes. Use existing Feishu reporting arrangements
+   when requested. Production releases follow the separate Releases rules below.
+
+Routine developer handoffs and retests proceed autonomously. Escalate material
+scope changes, unresolved product decisions or actions needing separate authority.
+Example: “版本模式：让研发能按项目查看最近的工作流运行。规划后直接开发并验收。”
 
 ## What this is
 
