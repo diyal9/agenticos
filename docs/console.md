@@ -50,7 +50,9 @@ to reach projects and chats without reducing the conversation width.
 
 The **Chats** section retains the conversation rows: each shows its avatar,
 agent, latest activity time and run status. Project and date groups keep their
-headings and the active chat stays marked. The **Chat** navigation row opens the
+headings and the active chat stays marked.
+
+The **Chat** navigation row opens the
 chat page. On a desktop, hovering over the row or focusing it with the keyboard
 reveals search and filters. Both stay visible on touch screens. The chevron folds
 the history below and remembers that choice in this browser for your account and
