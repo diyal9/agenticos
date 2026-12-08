@@ -10,6 +10,7 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   const name = `Workflow journey ${Date.now().toString(36)}`;
   const answer = "The workflow is ready for review.";
   await page.goto("/workflows");
+  await page.getByRole("link", { name: "Catalog and design", exact: true }).click();
   await page.getByRole("button", { name: "New workflow", exact: true }).first().click();
   const create = page.getByRole("dialog");
   await create.getByRole("textbox", { name: /^Name/ }).fill(name);

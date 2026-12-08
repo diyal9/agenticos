@@ -488,11 +488,6 @@ export default function DashboardPage() {
         description={view === "me" ? null : t(`views.${view}.description`)}
         actions={view === "me" ? undefined : headerActions}
       />
-      {view === "me" && (
-        <div className="mb-4">
-          <EmployeeWorkbench />
-        </div>
-      )}
       <ViewSwitcher
         views={available}
         view={view}
@@ -521,6 +516,7 @@ export default function DashboardPage() {
           if (event.target === event.currentTarget) setAnimatedPanel(null);
         }}
       >
+        {view === "me" && <EmployeeWorkbench />}
         {visible.length === 0 ? (
           <EmptyState
             icon={LayoutGrid}

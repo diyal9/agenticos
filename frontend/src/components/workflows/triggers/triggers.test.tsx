@@ -21,13 +21,21 @@ const hook = {
   rotate: { mutate: vi.fn(), isPending: false },
   renewLink: { mutate: vi.fn(), isPending: false },
 };
-const liveVersion = vi.hoisted(() => ({ graph: undefined as WorkflowGraph | undefined }));
+const liveVersion = vi.hoisted(() => ({
+  graph: undefined as WorkflowGraph | undefined,
+  error: null as Error | null,
+  isLoading: false,
+  refetch: vi.fn(),
+}));
 const can = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks", () => ({
   usePermissions: () => ({ can }),
   useWorkflowExposure: vi.fn(() => hook),
   useWorkflowVersion: () => ({
     version: liveVersion.graph ? { graph: liveVersion.graph } : undefined,
+    error: liveVersion.error,
+    isLoading: liveVersion.isLoading,
+    refetch: liveVersion.refetch,
   }),
 }));
 const useEventSource = vi.hoisted(() => vi.fn());
@@ -112,10 +120,37 @@ beforeEach(() => {
   hook.exposure = null;
   hook.isLoading = false;
   liveVersion.graph = undefined;
+  liveVersion.error = null;
+  liveVersion.isLoading = false;
   can.mockReturnValue(false);
 });
 
 describe("TriggerPanel", () => {
+  it("waits for the published table settings and lets the reader retry a failed lookup", async () => {
+    liveVersion.isLoading = true;
+    const view = (
+      <TriggerPanel
+        workflow={workflow("trigger.table_record")}
+        draft={null}
+        catalog={CATALOG}
+        canEdit={false}
+      />
+    );
+    const { rerender } = render(view);
+    expect(screen.getByRole("status", { name: /loading/i })).toBeVisible();
+    liveVersion.isLoading = false;
+    liveVersion.error = new Error("Version unavailable");
+    rerender(
+      <TriggerPanel
+        workflow={workflow("trigger.table_record")}
+        draft={null}
+        catalog={CATALOG}
+        canEdit={false}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /retry/i }));
+    expect(liveVersion.refetch).toHaveBeenCalledOnce();
+  });
   it("opens the published run dialog only when the workflow can be started by the member", () => {
     const view = (trigger: string) => (
       <TriggerPanel workflow={workflow(trigger)} draft={null} catalog={CATALOG} canEdit={false} />

@@ -424,6 +424,26 @@ describe("withLiveScopes", () => {
 });
 
 describe("a step put into a connection", () => {
+  it.each([
+    ["an independent step on the same row", 2 * RIGHT, 0],
+    ["another row overlapping the proposed shift", 2 * RIGHT, 10],
+  ] as const)("keeps %s in place and inserts into free space", (_case, x, y) => {
+    const g = graph(
+      [node("a", INPUT), node("b", STEP, RIGHT, 0), node("other", STEP, x, y)],
+      [edge("a", "out", "b")],
+    );
+    const planned = plan(g, STEP, { between: g.edges[0] });
+    expect(planned.split?.shifted).toBeUndefined();
+    expect(planned.node.layout.y).toBeGreaterThan(0);
+  });
+
+  it("leaves a distant step in its column when the next step can move into the gap", () => {
+    const g = graph(
+      [node("a", INPUT), node("b", STEP, RIGHT, 0), node("far", STEP, 5 * RIGHT, 0)],
+      [edge("a", "out", "b")],
+    );
+    expect(plan(g, STEP, { between: g.edges[0] }).split?.shifted).toEqual({ b: 2 * RIGHT });
+  });
   const line = () =>
     // Room for a whole column between them, as a tidied flow leaves before an insert.
     graph([node("a", INPUT, 0, 0), node("b", STEP, 2 * RIGHT, 0)], [edge("a", "out", "b")]);

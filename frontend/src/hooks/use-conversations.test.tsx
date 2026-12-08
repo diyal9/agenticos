@@ -1,3 +1,4 @@
+import { ChatScope } from "@/stores/chat-scope";
 import { useWorkOnStore } from "@/stores/work-on-store";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -661,8 +662,9 @@ describe("the conversation named in the address bar", () => {
 
 describe("opening a conversation", () => {
   it("reads its messages and puts it in the address bar", async () => {
-    // So a refresh, or a link somebody copies, lands back on the same thread.
+    // Opening an existing thread also clears the one-shot workflow from the URL.
     const result = await hook();
+    window.history.replaceState({}, "", "/chat?workflow=w");
 
     await act(async () => {
       await result.current.selectConversation("c-1");
@@ -2158,4 +2160,27 @@ describe("conversation message search", () => {
     rerender({ term: "Warsaw" });
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
+});
+
+it("leaves the main chat URL intact while reading, deleting and starting threads in an embedded discussion", async () => {
+  window.history.replaceState({}, "", "/chat?id=main&workflow=routine");
+  function discussion({ children }: { children: ReactNode }) {
+    return wrapper({ children: <ChatScope agentId="project-agent">{children}</ChatScope> });
+  }
+  const { result } = renderHook(() => useConversations(), { wrapper: discussion });
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  await act(async () => {
+    await result.current.fetchConversations();
+    await result.current.selectConversation("project-thread");
+    await result.current.selectConversation("project-thread");
+    await result.current.deleteConversation("project-thread");
+    await result.current.startNewChat();
+  });
+  expect(apiClient.delete).toHaveBeenCalledWith("/conversations/project-thread");
+  expect(apiClient.get).not.toHaveBeenCalledWith(
+    expect.stringContaining("/conversations/main/messages"),
+    expect.anything(),
+  );
+  expect(window.location.search).toBe("?id=main&workflow=routine");
+  expect(useConversationStore.getState().currentConversationId).toBeNull();
 });

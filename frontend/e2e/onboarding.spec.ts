@@ -59,7 +59,7 @@ test.describe("Onboarding", () => {
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "More information" }).click();
     await page.getByRole("button", { name: HELP }).click();
-    await expect(page.locator(TITLE)).toHaveText("Choose your organization");
+    await expect(page.locator(TITLE)).toHaveText("Your organization");
     await page.locator(NEXT).click();
     await expect(page.locator(TITLE)).toHaveText("Pick the period");
     await page.locator(CLOSE).click();
@@ -88,7 +88,7 @@ test.describe("Onboarding", () => {
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "More information" }).click();
     await page.getByRole("button", { name: HELP }).click();
-    await expect(page.locator(TITLE)).toHaveText("Choose your organization");
+    await expect(page.locator(TITLE)).toHaveText("Your organization");
 
     await page.evaluate(() => {
       const host = document.createElement("extension-prompt");
@@ -123,11 +123,11 @@ test.describe("Onboarding", () => {
     const reachedPage = () =>
       page.evaluate(() => (window as Window & { reached?: string[] }).reached);
 
-    const agents = page.getByRole("navigation", { name: "Primary" }).getByRole("link", {
-      name: "Agents",
+    const projects = page.getByRole("navigation", { name: "Primary" }).getByRole("link", {
+      name: "Projects",
     });
-    const link = await agents.boundingBox();
-    expect(link, "the sidebar's Agents link is on screen").not.toBeNull();
+    const link = await projects.boundingBox();
+    expect(link, "the sidebar's Projects link is on screen").not.toBeNull();
     await page.mouse.click(link!.x + link!.width / 2, link!.y + link!.height / 2);
     expect(await reachedPage(), "a click on the sidebar reached the page").toEqual([]);
 

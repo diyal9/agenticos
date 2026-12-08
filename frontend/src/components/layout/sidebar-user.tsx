@@ -22,6 +22,7 @@ import { ROUTES } from "@/lib/constants";
 import { AppearanceMenu, LanguageMenu } from "@/components/layout/account-preferences";
 import { useAuthStore } from "@/stores";
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
+import { useSidebarStore } from "@/stores/sidebar-store";
 
 /**
  * Who is signed in, and the way out - at the foot of the column.
@@ -128,7 +129,7 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
           </div>
         )}
         <DropdownMenuItem asChild>
-          <Link href="/orgs">
+          <Link href="/orgs" onNavigate={() => useSidebarStore.getState().close()}>
             <Building2 className="size-4" aria-hidden />
             {teams("manageOrganizations")}
           </Link>
@@ -146,14 +147,17 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
             between two labels for one destination - which reads as two places
             until you click both. */}
         <DropdownMenuItem asChild>
-          <Link href={ROUTES.SETTINGS_PROFILE}>
+          <Link
+            href={ROUTES.SETTINGS_PROFILE}
+            onNavigate={() => useSidebarStore.getState().close()}
+          >
             <UserCircle className="h-4 w-4" />
             {t("profileAndSettings")}
           </Link>
         </DropdownMenuItem>
         {isAppAdmin(user) && (
           <DropdownMenuItem asChild>
-            <Link href={ROUTES.ADMIN}>
+            <Link href={ROUTES.ADMIN} onNavigate={() => useSidebarStore.getState().close()}>
               <ShieldCheck className="h-4 w-4" aria-hidden />
               {t("adminOverview")}
             </Link>

@@ -359,6 +359,7 @@ function renderForm(
     definition?: NodeDefinition;
     catalogEntries?: NodeDefinition[];
     disabled?: boolean;
+    compact?: boolean;
     /** Leave the optional settings folded, as a step first opens. */
     folded?: boolean;
   } = {},
@@ -379,6 +380,7 @@ function renderForm(
       bindings={bindings}
       errors={options.errors ?? new Map()}
       disabled={options.disabled}
+      compact={options.compact}
       updateNodeConfig={updateNodeConfig}
       upsertBinding={upsertBinding}
       removeBinding={removeBinding}
@@ -391,6 +393,22 @@ function renderForm(
 }
 
 describe("NodeForm sections", () => {
+  it("keeps prompt instructions visible and hides advanced fields in the compact editor", () => {
+    const prompt = makeDefinition({
+      id: "ai.prompt",
+      config_schema: {
+        type: "object",
+        properties: {
+          instructions: { type: "string", title: "Task instructions" },
+          temperature: { type: "number", title: "Temperature" },
+        },
+        required: ["instructions", "temperature"],
+      },
+    });
+    renderForm({ definition: prompt, compact: true });
+    expect(screen.getByText("Task instructions")).toBeVisible();
+    expect(screen.queryByText("Temperature")).toBeNull();
+  });
   it("binds a file as one object rather than asking for its metadata", () => {
     renderForm({
       definition: makeDefinition({
@@ -1271,6 +1289,16 @@ describe("config leaves", () => {
       expect(knowledgeRead.fetchKBs).toHaveBeenCalledOnce();
     } finally {
       knowledgeRead.listError = null;
+    }
+  });
+
+  it("announces that the knowledge list is loading before choices are available", () => {
+    knowledgeRead.isLoading = true;
+    try {
+      renderForm();
+      expect(screen.getByRole("status", { name: /loading/i })).toBeVisible();
+    } finally {
+      knowledgeRead.isLoading = false;
     }
   });
 

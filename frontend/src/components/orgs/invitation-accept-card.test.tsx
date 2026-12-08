@@ -8,6 +8,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useOrgStore } from "@/stores/org-store";
 import type { User } from "@/types";
 
+import { ProjectInvitationOffer } from "./project-invitation-offer";
 import { InvitationAcceptCard } from "./invitation-accept-card";
 
 const push = vi.fn();
@@ -293,4 +294,24 @@ describe("a refusal", () => {
       "Try again",
     ]);
   });
+});
+
+it("lets an inline invitee with an unspecified grant postpone joining the project", () => {
+  const accept = vi.fn();
+  render(
+    <InvitationAcceptCard
+      presentation="inline"
+      accept={accept}
+      flow={FLOW}
+      invitation={{ ...ACME, project_id: "p-1" }}
+    />,
+  );
+  expect(screen.getByText(/Access to be confirmed/)).toBeVisible();
+  screen.getByRole("button", { name: "Not now" }).click();
+  expect(push).toHaveBeenCalledWith("/projects");
+  expect(accept).not.toHaveBeenCalled();
+});
+it("omits a project offer when an invitation only grants organization membership", () => {
+  const { container } = render(<ProjectInvitationOffer projectId={null} />);
+  expect(container).toBeEmptyDOMElement();
 });

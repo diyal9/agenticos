@@ -476,4 +476,22 @@ describe("arranging and reading the canvas", () => {
     ]);
     expect(store.getState().splitEdgeId).toBeNull();
   });
+
+  it("offers no insertions on a wire whose saved target is missing from the catalog", async () => {
+    seed(node("a", "act.one", 0), node("old", "retired.target", 600));
+    const g = store.getState().graph!;
+    const wire = {
+      id: "legacy-wire",
+      source_node_id: "a",
+      source_port: "out",
+      target_node_id: "old",
+      target_port: "in",
+    };
+    store.setState({ graph: { ...g, edges: [wire] } });
+    render(<WorkflowCanvas workflow={WORKFLOW} catalog={CATALOG} />);
+    act(() => store.getState().beginSplit(wire.id));
+    expect(await screen.findByRole("combobox")).toBeVisible();
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(store.getState().graph?.edges).toEqual([wire]);
+  });
 });

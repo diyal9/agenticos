@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
+import type { NextRouter } from "next/router";
+import { useSidebarStore } from "@/stores/sidebar-store";
 import { MAC_MAIN } from "@/components/desktop/fixtures";
 import type { ShellInfo } from "@/lib/desktop/shell";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +54,47 @@ vi.mock("@/stores", () => ({
 }));
 
 describe("SidebarUser", () => {
+  it.each([
+    ["manageOrganizations", "/orgs"],
+    ["profileAndSettings", "/settings/profile"],
+    ["adminOverview", "/admin"],
+  ] as const)("closes the mobile drawer when navigating to %s", async (name, destination) => {
+    currentUser.mockReturnValue({ ...OWNER, is_app_admin: true });
+    const push = vi.fn<NextRouter["push"]>().mockResolvedValue(true);
+    const router: NextRouter = {
+      route: "/",
+      pathname: "/",
+      query: {},
+      asPath: "/",
+      basePath: "",
+      isLocaleDomain: false,
+      isReady: true,
+      isFallback: false,
+      isPreview: false,
+      push,
+      replace: vi.fn(),
+      reload: vi.fn(),
+      back: vi.fn(),
+      forward: vi.fn(),
+      prefetch: vi.fn(),
+      beforePopState: vi.fn(),
+      events: { on: vi.fn(), off: vi.fn(), emit: vi.fn() },
+    };
+    useSidebarStore.getState().open();
+    render(
+      <RouterContext.Provider value={router}>
+        <SidebarUser />
+      </RouterContext.Provider>,
+    );
+    await userEvent.click(screen.getByRole("button"));
+    const item = await screen.findByRole("menuitem", { name });
+    expect(item).toHaveAttribute("href", destination);
+    expect(useSidebarStore.getState().isOpen).toBe(true);
+    await userEvent.click(item);
+    expect(push.mock.calls[0]?.[0]).toBe(destination);
+    expect(useSidebarStore.getState().isOpen).toBe(false);
+  });
+
   it.each([true, false])("offers administration only for an app admin (%s)", async (admin) => {
     currentUser.mockReturnValue({ ...OWNER, is_app_admin: admin });
     render(<SidebarUser />);

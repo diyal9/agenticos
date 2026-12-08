@@ -24,7 +24,6 @@ test.use({ storageState: AUTH_STATE });
 const SECOND_ORG = "E2E Second Org";
 
 const ACCOUNT = new RegExp(OWNER_EMAIL);
-const ORGANIZATION = /^Switch organization, current:/;
 
 /** The persistent column. `<aside>` is the only complementary landmark here. */
 function column(page: Page) {
@@ -43,16 +42,16 @@ test.describe("Sidebar", () => {
     await expect(sidebar.getByRole("button", { name: "Search" })).toBeVisible();
     await expect(sidebar.getByRole("button", { name: /notifications/i })).toBeVisible();
     await expect(sidebar.getByRole("button", { name: ACCOUNT })).toBeVisible();
-    await expect(sidebar.getByRole("button", { name: ORGANIZATION })).toBeVisible();
+    await expect(sidebar.locator('[data-tour="organization-switcher"]')).toBeVisible();
     await expect(sidebar.getByRole("button", { name: "Language" })).toHaveCount(0);
 
-    // Organization context stays visible at the top, with account preferences below.
-    await sidebar.getByRole("button", { name: ORGANIZATION }).click();
+    // Organization identity stays visible; selection and preferences share the account menu.
+    await sidebar.getByRole("button", { name: ACCOUNT }).click();
     await expect(page.getByRole("menuitem", { name: "Manage organizations" })).toBeVisible();
     await page.keyboard.press("Escape");
 
     await sidebar.getByRole("button", { name: ACCOUNT }).click();
-    await expect(page.getByRole("menuitem", { name: "Manage organizations" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: "Manage organizations" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: /Appearance/ })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: /Language/ })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -77,7 +76,7 @@ test.describe("Sidebar", () => {
     await ensureSecondOrganization(page);
 
     await page.goto("/dashboard");
-    await column(page).getByRole("button", { name: ORGANIZATION }).click();
+    await column(page).getByRole("button", { name: ACCOUNT }).click();
     await page.getByRole("menuitem", { name: SECOND_ORG }).click();
 
     // Everything org-scoped reads the selection back on the next page load, so
@@ -85,9 +84,8 @@ test.describe("Sidebar", () => {
     // reload is what tells them apart, and `aria-current` is where the menu says
     // which one it is on.
     await page.reload();
-    const switcher = column(page).getByRole("button", {
-      name: `Switch organization, current: ${SECOND_ORG}`,
-    });
+    const switcher = column(page).getByRole("button", { name: ACCOUNT });
+    await expect(column(page).getByRole("status", { name: SECOND_ORG, exact: true })).toBeVisible();
     await expect(switcher).toBeVisible();
     await switcher.click();
     await expect(page.getByRole("menuitem", { name: SECOND_ORG })).toHaveAttribute(
@@ -116,12 +114,11 @@ test.describe("Sidebar", () => {
       // bar has always carried its own entrance to the same palette, so counting
       // them proves nothing about the drawer.
       await expect(visible(page, ACCOUNT)).toHaveCount(1);
-      await expect(visible(page, ORGANIZATION)).toHaveCount(1);
-      await visible(page, ORGANIZATION).click();
+      await visible(page, ACCOUNT).click();
       await expect(page.getByRole("menuitem", { name: "Manage organizations" })).toBeVisible();
       await page.getByRole("menuitem", { name: "Manage organizations" }).click();
       await expect(page).toHaveURL(/\/orgs$/);
-      await expect(visible(page, ORGANIZATION)).toHaveCount(0);
+      await expect(visible(page, ACCOUNT)).toHaveCount(0);
     });
   });
 });

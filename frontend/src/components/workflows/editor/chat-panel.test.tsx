@@ -12,13 +12,18 @@ const start = { mutate, isPending: false };
 const runs = new Map<string, Partial<WorkflowRunRead> | null>();
 vi.mock("@/hooks", () => ({
   useWorkflowRuns: () => ({ start }),
-  useWorkflowRun: (runId: string) => ({ run: runs.get(runId) ?? null }),
+  useWorkflowRun: (runId: string) => ({
+    run: runs.get(runId) ?? null,
+    error: errors.get(runId),
+  }),
 }));
 
+const errors = new Map<string, Error>();
 let next = 0;
 beforeEach(() => {
   mutate.mockReset();
   runs.clear();
+  errors.clear();
   next = 0;
   mutate.mockImplementation((_body, options) => options.onSuccess({ id: `run-${++next}` }));
 });
@@ -29,6 +34,12 @@ async function say(text: string) {
 }
 
 describe("ChatPanel", () => {
+  it("shows a run lookup failure in the turn that failed to load", async () => {
+    errors.set("run-1", new Error("Run unavailable"));
+    render(<ChatPanel workflowId="wf" blocked={null} onStarted={vi.fn()} />);
+    await say("Check this run");
+    expect(screen.getByRole("alert")).toHaveTextContent("Run unavailable");
+  });
   it("runs the draft as a test with each message, and opens the run", async () => {
     const onStarted = vi.fn();
     render(<ChatPanel workflowId="wf" blocked={null} onStarted={onStarted} />);

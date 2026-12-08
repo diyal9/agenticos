@@ -1,13 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { PublishedArtifactResult, parsePublishedArtifact, publishedApps } from "./artifact";
+import {
+  PublishedArtifactResult,
+  isPublicationOnly,
+  parsePublishedArtifact,
+  publishedApps,
+} from "./artifact";
 
 vi.mock("@/components/artifacts/artifact-thumbnail", () => ({
   ArtifactThumbnail: ({ artifactId, versionId }: { artifactId: string; versionId: string }) => (
     <span data-testid="thumbnail">{`${artifactId}@${versionId}`}</span>
   ),
 }));
+
+const artifactView = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/use-artifacts", () => ({ useArtifactView: artifactView }));
 
 const PUBLISHED = {
   kind: "artifact",
@@ -135,4 +143,37 @@ it("finds renamed published apps and ignores an external call using the built-in
       { ...common, name: "publish_artifact", tool_id: null, presentation_kind: "generic" },
     ]),
   ).toEqual([]);
+});
+
+it("keeps the publication linked while the owner confirms access to its data", () => {
+  const data = parsePublishedArtifact(JSON.stringify({ ...PUBLISHED, consent: "pending" }))!;
+  artifactView.mockReturnValue({ data: undefined });
+  const { rerender } = render(<PublishedArtifactResult data={data} />);
+  const notice = "The data appears once the page's owner confirms it.";
+  expect(screen.queryByText(notice)).not.toBeInTheDocument();
+  artifactView.mockReturnValue({ data: { version: { consent_state: "pending" } } });
+  rerender(<PublishedArtifactResult data={data} />);
+  expect(screen.getByText(notice)).toBeVisible();
+  expect(artifactView).toHaveBeenCalledWith("a1", "v 3", true);
+  artifactView.mockReturnValue({ data: { version: { consent_state: "consented" } } });
+  rerender(<PublishedArtifactResult data={data} />);
+  expect(screen.queryByText(notice)).not.toBeInTheDocument();
+  expect(screen.getByRole("link")).toBeVisible();
+});
+
+it("keeps publication activity visible until every tool has finished successfully", () => {
+  const publish = {
+    id: "publish",
+    name: "publish_artifact",
+    args: {},
+    status: "completed" as const,
+    result: JSON.stringify(PUBLISHED),
+  };
+  expect(isPublicationOnly([publish, { ...publish, id: "read", name: "read_project_file" }])).toBe(
+    true,
+  );
+  expect(isPublicationOnly([publish, { ...publish, status: "running" }])).toBe(false);
+  expect(isPublicationOnly([{ ...publish, result: undefined }])).toBe(false);
+  expect(isPublicationOnly([{ ...publish, result: "refused" }])).toBe(false);
+  expect(isPublicationOnly([{ ...publish, name: "web_search" }])).toBe(false);
 });

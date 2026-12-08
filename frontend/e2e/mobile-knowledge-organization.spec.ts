@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { AUTH_STATE, confirmItIsYou, nowMatching, submitDialog } from "./helpers";
+import { AUTH_STATE, OWNER_EMAIL, confirmItIsYou, nowMatching, submitDialog } from "./helpers";
 import { expectTouchTarget } from "./touch-hit";
 import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "@playwright/test";
@@ -14,7 +14,7 @@ test.use({
 
 async function switchOrg(page: Page, name: string): Promise<void> {
   await page.getByRole("button", { name: "Toggle menu", exact: true }).click();
-  await page.getByRole("button", { name: /^Switch organization/ }).click();
+  await page.getByRole("button").filter({ hasText: OWNER_EMAIL }).locator("visible=true").click();
   await page.getByRole("menuitem", { name: new RegExp(name) }).click();
   await page.keyboard.press("Escape");
 }

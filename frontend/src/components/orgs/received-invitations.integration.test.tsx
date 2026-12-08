@@ -409,3 +409,21 @@ describe("a session that has not proved its address", () => {
     expect(view.container).toBeEmptyDOMElement();
   });
 });
+
+it("enters the granted project after accepting a received invitation with a custom role", async () => {
+  env.items[0] = {
+    ...env.items[0]!,
+    project_id: "p-2",
+    project_name: "Prototype",
+    grant: "use",
+    role: "reviewer",
+  };
+  vi.mocked(apiClient.post).mockResolvedValueOnce({
+    organization_id: "company",
+    project_id: "p-2",
+  });
+  mount();
+  expect(await screen.findByText(/reviewer/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Join workspace" }));
+  await waitFor(() => expect(env.push).toHaveBeenCalledWith("/projects/p-2"));
+});

@@ -130,6 +130,14 @@ describe("closing a staged invitation after sign-in", () => {
     preview.mockResolvedValue(null);
     render(<AcceptStagedInvitation />);
     expect(await screen.findByText(/Invitation details could not be loaded/)).toBeVisible();
+    preview.mockResolvedValue({
+      organization_name: "Mars",
+      role: "member",
+      project_id: "mars",
+      grant: "read",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Accept invitation" })).toBeVisible();
     expect(acceptStaged).not.toHaveBeenCalled();
   });
 

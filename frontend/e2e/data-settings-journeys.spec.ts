@@ -1,5 +1,12 @@
 import { expect, test } from "./fixtures";
-import { AUTH_STATE, confirmItIsYou, nowListed, nowMatching, submitDialog } from "./helpers";
+import {
+  AUTH_STATE,
+  OWNER_EMAIL,
+  confirmItIsYou,
+  nowListed,
+  nowMatching,
+  submitDialog,
+} from "./helpers";
 
 test.use({ storageState: AUTH_STATE });
 
@@ -200,7 +207,11 @@ test("organization name, budget and voice settings survive guarded navigation", 
   expect(created.ok()).toBe(true);
   const org: { id: string } = await created.json();
   await page.reload();
-  await page.getByRole("button", { name: /^Switch organization/ }).click();
+  await page
+    .locator("[data-app-sidebar]")
+    .getByRole("button")
+    .filter({ hasText: OWNER_EMAIL })
+    .click();
   await page.getByRole("menuitem", { name: new RegExp(name) }).click();
   const path = `/orgs/${org.id}/members`;
   const sections = page.getByRole("navigation", { name: "Organizations", exact: true });
@@ -258,7 +269,11 @@ test("organization name, budget and voice settings survive guarded navigation", 
   await expect(length).toHaveValue("8");
   await sections.getByRole("link", { name: "Budget and approvals", exact: true }).click();
   await expect(budget).toHaveValue("75.5");
-  await page.getByRole("button", { name: /^Switch organization/ }).click();
+  await page
+    .locator("[data-app-sidebar]")
+    .getByRole("button")
+    .filter({ hasText: OWNER_EMAIL })
+    .click();
   await page.getByRole("menuitem", { name: /Personal/, exact: false }).click();
   await confirmItIsYou(page);
   expect((await page.request.delete(`/api/orgs/${org.id}`)).ok()).toBe(true);

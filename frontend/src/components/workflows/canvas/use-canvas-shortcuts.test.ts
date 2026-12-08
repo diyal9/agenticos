@@ -55,6 +55,14 @@ function handlerFor(readOnly: boolean, cancel = vi.fn()) {
 }
 
 describe("useCanvasShortcuts", () => {
+  it("leaves Backspace to the browser when nothing is selected", () => {
+    const g = seeded();
+    store.getState().seedGraph(g);
+    const event = keyEvent({ key: "Backspace" });
+    handlerFor(false).handle(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(store.getState().graph?.nodes).toEqual(g.nodes);
+  });
   beforeEach(() => {
     store.getState().teardown();
   });
@@ -116,7 +124,12 @@ describe("useCanvasShortcuts", () => {
     });
     store.getState().setSelection({ nodeIds: ["b"], edgeIds: [] });
     const { handle } = handlerFor(false);
-    handle(keyEvent({ key: "Delete" }));
+    const canvas = document.createElement("section");
+    canvas.tabIndex = -1;
+    document.body.append(canvas);
+    handle(keyEvent({ key: "Delete", currentTarget: canvas }));
+    expect(canvas).toHaveFocus();
+    canvas.remove();
     expect(store.getState().graph?.nodes).toHaveLength(1);
     expect(store.getState().graph?.edges).toHaveLength(0);
     handle(keyEvent({ key: "z", ctrlKey: true }));

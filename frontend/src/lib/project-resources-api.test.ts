@@ -4,6 +4,7 @@ import {
   addProjectResources,
   listProjectResources,
   projectResourceCandidates,
+  projectResourceReadiness,
   removeProjectResource,
   setProjectEntrypoint,
 } from "./project-resources-api";
@@ -31,4 +32,23 @@ it("keeps search and all link changes under the selected project", async () => {
   expect(apiClient.delete).toHaveBeenCalledWith("/projects/p/resources/agent/a");
   await setProjectEntrypoint("p", null);
   expect(apiClient.patch).toHaveBeenCalledWith("/projects/p/entrypoint", { workflow_id: null });
+});
+
+it("filters readiness by each requested member and can read the project-wide summary", async () => {
+  await projectResourceReadiness("p");
+  expect(apiClient.get).toHaveBeenLastCalledWith("/projects/p/resource-readiness");
+  await projectResourceReadiness("p", ["member+1", "member/2"]);
+  expect(apiClient.get).toHaveBeenLastCalledWith(
+    "/projects/p/resource-readiness?user_id=member%2B1&user_id=member%2F2",
+  );
+});
+it("uses the app title but keeps the agent's own name and tolerates an empty catalog", async () => {
+  const candidate = { id: "item", name: "Api name", title: "Page title" };
+  vi.mocked(apiClient.get)
+    .mockResolvedValueOnce({ items: [candidate], total: 1 })
+    .mockResolvedValueOnce({ items: [candidate], total: 1 })
+    .mockResolvedValueOnce({ items: [], total: 1 });
+  expect((await projectResourceCandidates("app"))[0]?.name).toBe("Page title");
+  expect((await projectResourceCandidates("agent"))[0]?.name).toBe("Api name");
+  expect(await projectResourceCandidates("table")).toEqual([]);
 });

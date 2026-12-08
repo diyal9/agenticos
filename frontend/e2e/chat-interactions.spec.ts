@@ -158,6 +158,7 @@ for (const theme of ["light", "dark"] as const) {
         await expect(scroller.getByText(/^History fixture 6\./)).toBeVisible();
         const draft = composer.getByRole("textbox");
         await draft.fill("Draft kept while answering");
+        await page.evaluate(() => document.fonts.ready);
         await scroller.hover();
         await page.mouse.wheel(0, -10000);
         const earlier = scroller.getByText(/^History fixture 1\./);

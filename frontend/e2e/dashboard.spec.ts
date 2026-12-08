@@ -60,8 +60,13 @@ test.describe("Dashboard", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 1000 });
+      const notice = page.waitForResponse((response) =>
+        response.url().endsWith("/branding/notice"),
+      );
       await page.goto("/dashboard?view=me");
-      await expect(page.getByText(/Your agents ran/)).toBeVisible();
+      expect((await notice).ok()).toBe(true);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(pageHeading(page, DASHBOARD_GREETING)).toBeVisible();
       const switcher = page.getByRole("group", { name: "Dashboard view" });
       const before = await switcher.boundingBox();
       expect(before).not.toBeNull();
@@ -89,10 +94,12 @@ test.describe("Dashboard", () => {
     }
   });
 
-  test("keeps the greeting summary below its title at wide and narrow widths", async ({ page }) => {
+  test("keeps the personal summary below the greeting at wide and narrow widths", async ({
+    page,
+  }) => {
     await page.goto("/dashboard?view=me");
     const title = pageHeading(page, DASHBOARD_GREETING);
-    const summary = page.getByText(/Your agents ran/);
+    const summary = page.getByRole("heading", { name: "Your period", exact: true });
     await expect(title).toBeVisible();
     await expect(summary).toBeVisible();
     for (const width of [2560, 1440, 390]) {
@@ -285,7 +292,12 @@ test.describe("Dashboard", () => {
         });
       });
       await page.setViewportSize({ width, height: 1000 });
+      const notice = page.waitForResponse((response) =>
+        response.url().endsWith("/branding/notice"),
+      );
       await page.goto("/dashboard?view=me");
+      expect((await notice).ok()).toBe(true);
+      await page.evaluate(() => document.fonts.ready);
       const startPanel = page.getByRole("region", {
         name: "Start with something useful",
         exact: true,
@@ -295,7 +307,7 @@ test.describe("Dashboard", () => {
       await expect(opening).toBeVisible();
       await expect(startPanel).toHaveCount(0);
       await expect(page.getByRole("heading", { name: "Briefing", exact: true })).toHaveCount(0);
-      await expect(page.getByText(/Your agents ran/)).toBeVisible();
+      await expect(pageHeading(page, DASHBOARD_GREETING)).toBeVisible();
       const briefing = page
         .locator(".dash-widget")
         .filter({ has: page.getByRole("heading", { name: "Briefing", exact: true }) });

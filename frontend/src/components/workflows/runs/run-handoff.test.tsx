@@ -1,8 +1,41 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { qk } from "@/lib/query-keys";
 import { RunHandoff } from "./run-handoff";
+import { getWorkflowRunGraph, listWorkflowRunNodes } from "@/lib/workflows/runs-api";
+vi.mock("@/lib/workflows/runs-api", () => ({
+  getWorkflowRunGraph: vi.fn(),
+  listWorkflowRunNodes: vi.fn(),
+}));
+
+it("loads a live run and shows who handles each kind of open step", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const ids = ["approval", "attention", "question", "auto", "idle", "orphan"];
+  vi.mocked(getWorkflowRunGraph).mockResolvedValue({
+    nodes: ids.slice(0, -1).map((id) => ({ id, definition_id: id })),
+  } as Awaited<ReturnType<typeof getWorkflowRunGraph>>);
+  vi.mocked(listWorkflowRunNodes).mockResolvedValue({
+    items: ids.map((id, i) => ({
+      id,
+      node_instance_id: id,
+      status: ["waiting", "needs_attention", "waiting", "running", "waiting", "running"][i],
+      ...(i === 0 ? { approval: { status: "pending" } } : {}),
+      ...(i === 2 ? { waiting_reason: "user_input" } : {}),
+    })),
+  } as Awaited<ReturnType<typeof listWorkflowRunNodes>>);
+  render(
+    <QueryClientProvider client={client}>
+      <RunHandoff runId="live" status="running" />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText("Next · Assigned approver")).toBeVisible();
+  for (const name of ["Workflow operator", "Requested participant", "Workflow engine"]) {
+    expect(screen.getByText("Next · " + name)).toBeVisible();
+  }
+  expect(screen.getByText("Current step · idle")).toBeVisible();
+  expect(screen.queryByText("Current step · orphan")).toBeNull();
+});
 
 it("shows the live step and its pending approvers, and clears them after completion", () => {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });

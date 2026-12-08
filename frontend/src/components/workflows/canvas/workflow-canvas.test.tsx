@@ -1,4 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ReactFlowProvider, useStoreApi } from "@xyflow/react";
+import { WorkflowGraphView } from "./workflow-graph-view";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -253,6 +256,129 @@ describe("WorkflowCanvas", () => {
     fireEvent.click(container.querySelector('.react-flow__node[data-id="b"]')!);
     expect(store.getState().editingNodeId).toBe("b");
     expect(container.querySelector("[data-quick-editor]")).toBeNull();
+  });
+
+  it("inserts on a wired port or branches from it according to the placement choice", async () => {
+    seedTwoConnected();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(
+      <WorkflowCanvas workflow={workflow()} catalog={[{ ...ACTION, category: "data" }]} />,
+      {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    const menu = () =>
+      container.querySelector<HTMLButtonElement>(
+        '[data-node-id="a"] button[aria-label^="Add a step or a branch"]',
+      )!;
+    await userEvent.click(menu());
+    await userEvent.click(await screen.findByRole("option", { name: /Act/ }));
+    const after = store.getState().graph!;
+    const inserted = after.nodes.find((n) => n.id !== "a" && n.id !== "b")!;
+    expect(after.edges.map((e) => [e.source_node_id, e.target_node_id])).toContainEqual([
+      inserted.id,
+      "b",
+    ]);
+    act(() => store.getState().undo());
+    await userEvent.click(menu());
+    await userEvent.click(screen.getByText("Add a parallel branch"));
+    await userEvent.click(await screen.findByRole("option", { name: /Act/ }));
+    expect(store.getState().graph!.edges.filter((e) => e.source_node_id === "a")).toHaveLength(2);
+  });
+
+  it("closes quick editing on a modified click, a pane click and fitting the view", async () => {
+    seedTwoActions();
+    store.setState({ workflowId: "wf-fit" });
+    const { container } = render(<WorkflowCanvas workflow={workflow()} catalog={CATALOG} />);
+    const card = container.querySelector<HTMLElement>('.react-flow__node[data-id="a"]')!;
+    const selected = () => container.querySelector("[data-quick-editor]");
+    fireEvent.click(card);
+    expect(selected()).toBeTruthy();
+    fireEvent.click(card, { shiftKey: true });
+    expect(selected()).toBeNull();
+    fireEvent.click(card);
+    fireEvent.click(screen.getByRole("button", { name: "Hand: drag to move the canvas" }));
+    fireEvent.click(container.querySelector(".react-flow__pane")!);
+    expect(selected()).toBeNull();
+    fireEvent.click(card);
+    const key = "workflow-viewport:" + JSON.stringify(["wf-fit", [], false, false]);
+    sessionStorage.setItem(key, JSON.stringify({ x: 90, y: 12, zoom: 1 }));
+    await userEvent.click(screen.getByRole("button", { name: "Fit to view" }));
+    expect(selected()).toBeNull();
+    expect(sessionStorage.getItem(key)).toBeNull();
+  });
+
+  it("moves an occluded card into view and expands its quick editor", async () => {
+    seedTwoActions();
+    const { container } = render(<WorkflowCanvas workflow={workflow()} catalog={CATALOG} />);
+    const card = container.querySelector<HTMLElement>('[data-node-id="a"]')!;
+    vi.spyOn(card, "getBoundingClientRect").mockReturnValue(new DOMRect(700, 0, 310, 80));
+    const viewport = container.querySelector<HTMLElement>(".react-flow__viewport")!;
+    const previous = viewport.style.transform;
+    fireEvent.click(container.querySelector('.react-flow__node[data-id="a"]')!);
+    await waitFor(() => expect(viewport.style.transform).not.toEqual(previous));
+    fireEvent.click(screen.getByRole("button", { name: "Open full editor" }));
+    expect(store.getState().editingNodeId).toBe("a");
+  });
+
+  it("keeps the viewport still when a selected card cannot yet be measured", () => {
+    seedTwoActions();
+    const { container } = render(<WorkflowCanvas workflow={workflow()} catalog={CATALOG} />);
+    const unmeasured = container.querySelector<HTMLElement>('[data-node-id="a"]')!;
+    unmeasured.removeAttribute("data-node-id");
+    const viewport = container.querySelector<HTMLElement>(".react-flow__viewport")!;
+    const before = viewport.style.transform;
+    fireEvent.click(container.querySelector('.react-flow__node[data-id="a"]')!);
+    expect(container.querySelector("[data-quick-editor]")).toBeInTheDocument();
+    expect(viewport.style.transform).toBe(before);
+  });
+
+  it("remembers user viewport changes but ignores an automatic reframe", () => {
+    seedTwoActions();
+    store.setState({ workflowId: "remembered-pan" });
+    const key = "workflow-viewport:" + JSON.stringify(["remembered-pan", [], false, false]);
+    sessionStorage.removeItem(key);
+    const { result } = renderHook(() => useStoreApi(), {
+      wrapper: ({ children }) => (
+        <ReactFlowProvider>
+          <WorkflowGraphView catalog={CATALOG} readOnly={false} />
+          {children}
+        </ReactFlowProvider>
+      ),
+    });
+    // React Flow passes a null event for a programmatic viewport change.
+    const finish = result.current.getState().onMoveEnd!;
+    const view = { x: 45, y: 15, zoom: 0.8 };
+    act(() => finish(null, view));
+    expect(sessionStorage.getItem(key)).toBeNull();
+    act(() => finish(new MouseEvent("mouseup"), view));
+    expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual(view);
+    sessionStorage.removeItem(key);
+  });
+  it("shows an unwired approval outcome on the corresponding step", () => {
+    const ask = def({
+      id: "human.approval",
+      name: "Decide",
+      exclusive_branches: true,
+      ports: [
+        { id: "in", label: "In", kind: "input", schema: null },
+        { id: "approved", label: "Approved", kind: "output", schema: null },
+        { id: "rejected", label: "Rejected", kind: "output", schema: null },
+      ],
+    });
+    store.getState().seedGraph({
+      entry_node_id: "q",
+      nodes: [node("q", ask.id)],
+      edges: [],
+      bindings: [],
+      scopes: [],
+    });
+    const { container } = render(<WorkflowCanvas workflow={workflow()} catalog={[ask]} />);
+    expect(
+      container.querySelector('[data-node-id="q"] button[aria-label="2 things worth a look"]'),
+    ).toBeTruthy();
   });
 
   it("marks a step publishing would refuse, and nothing on a read-only version", () => {
@@ -671,6 +797,8 @@ describe("the canvas's zoom bar", () => {
     for (const item of ["Zoom in", "Zoom out", "Zoom to 100%", "Fit to view"]) {
       expect(screen.getByRole("menuitem", { name: item })).toBeInTheDocument();
     }
+    await userEvent.click(screen.getByRole("menuitem", { name: "Zoom in" }));
+    expect(screen.queryByRole("menuitem", { name: "Zoom in" })).not.toBeInTheDocument();
   });
 
   it("switches a left drag between selecting steps and moving the canvas", () => {

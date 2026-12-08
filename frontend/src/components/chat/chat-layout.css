@@ -540,6 +540,24 @@
     inset-inline-end: auto;
   }
 }
+/* With a desktop sidebar open, a 300px chat column has space for three
+   controls per row. Keep the agent and workflow beside the attachment picker. */
+@media (min-width: 768px) {
+  @container chat (max-width: 360px) {
+    .chat-layout .chat-input-actions:has(:not([hidden]) > [data-tour="chat-agent-picker"]) {
+      flex-wrap: wrap;
+
+      & .chat-input-selection {
+        flex: 1 1 0;
+      }
+
+      & .chat-input-send {
+        flex-basis: 100%;
+        justify-content: flex-end;
+      }
+    }
+  }
+}
 /* On the chat page the ⋯ sits in the phone's bar instead; the folder button
    stays mounted, hidden, for the ⋯'s workspace row to open. */
 .chat-floating-controls[data-in-bar] {
