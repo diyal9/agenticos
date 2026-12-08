@@ -24,6 +24,8 @@ def received(monkeypatch):
         email="invitee@example.com",
         token="private-token",
         role="member",
+        project_id=None,
+        grant=None,
         expires_at=datetime.now(UTC) + timedelta(days=1),
     )
     monkeypatch.setattr(module.user_repo, "get_by_id", AsyncMock(return_value=person))
@@ -63,6 +65,32 @@ async def test_received_list_uses_current_account_email_and_never_exposes_token(
     assert rows[0].organization_name == "Acme"
     assert rows[0].id == invite.id
     assert "token" not in rows[0].model_dump_json()
+
+
+async def test_received_project_name_is_read_inside_invited_organization(received, monkeypatch):
+    person, invite, service = received
+    invite.project_id = uuid4()
+    invite.grant = "use"
+    lookup = AsyncMock(return_value=[SimpleNamespace(id=invite.project_id, name="Launch")])
+    monkeypatch.setattr(module.project_repo, "get_many", lookup)
+
+    row = (await service.received(person.id))[0]
+
+    assert row.project_name == "Launch"
+    lookup.assert_awaited_once_with(
+        service.db, [invite.project_id], organization_id=invite.organization_id
+    )
+
+
+async def test_received_deleted_project_has_empty_name(received, monkeypatch):
+    person, invite, service = received
+    invite.project_id = uuid4()
+    invite.grant = "use"
+    monkeypatch.setattr(module.project_repo, "get_many", AsyncMock(return_value=[]))
+
+    row = (await service.received(person.id))[0]
+
+    assert row.project_name == ""
 
 
 async def test_received_accept_keeps_existing_locked_acceptance_and_role_checks(received):
