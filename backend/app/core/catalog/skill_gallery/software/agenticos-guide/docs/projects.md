@@ -19,6 +19,13 @@ A project also has a **default agent**, the one a new chat in it starts with.
 Any agent can still answer in a project chat; the default only decides where a
 chat begins.
 
+An organization is the company's membership and security boundary; projects
+organize work within it. One account can join several projects without another
+sign-in. Open a recent project from the sidebar, or search the full **Projects**
+page. The upper sidebar names the active organization; switch it from the account
+menu when needed. A project page or project chat supplies its own context;
+opening another area does not silently filter it by the last project.
+
 ## Task table and automatic tracking
 
 **Task table** creates or opens the project's shared task table directly. The adjacent **Task table options** menu offers **Automatic project tracking**: review a source agent and its resources, then explicitly publish a private tracker and start its scheduled routine. The tracker uses the same project task table; opening the menu or the table does not publish an agent or start a routine.
@@ -349,6 +356,12 @@ A project is private to whoever created it until they share it, with the same
 **Share** dialog an agent or a skill uses: people, [departments](https://vstorm-co.github.io/agenticos/departments/)
 or the whole organization, each at a level.
 
+Add an existing organization member through **Share**. To bring in a new person,
+an organization inviter can send one invitation with an organization role and a
+project grant; acceptance joins the organization and grants that project together.
+A project editor without organization invitation permission asks an inviter to
+send it. A project grant alone does not grant access to linked agents or workflows.
+
 | Grant level | Permission      | What it allows                                                 |
 | ----------- | --------------- | -------------------------------------------------------------- |
 | `read`      | `projects:view` | See the project, its files and its instructions                |
@@ -417,6 +430,14 @@ Deleting a project also erases its memory claims and derived shared copies, and 
 The **Resources** tab groups existing agents, workflows, apps and tables without copying them. Choose **Add existing resources**, select one or several items, and optionally mark a linked workflow as the main workflow. A resource can belong to several projects. Search this list by name or description; the agent and workflow catalogs also offer a project filter. Project names are searchable from the command palette.
 
 Links do not grant access: each resource keeps its own permissions, versions and schedules. Removing a link or deleting a project leaves the original resource intact. Deleting a resource removes its links. Marking a main workflow does not run it.
+
+Check a named project member's access before relying on the default
+agent or main workflow. A missing project `use` grant and a missing resource
+grant are separate blockers. Someone authorized to share the resource must grant
+its access explicitly; the project link never does so. Access is checked again
+when a member starts a chat or workflow run. For a project open to the whole
+organization, check the intended participants as they join rather than treating
+one check as a permanent guarantee for future members.
 
 A project opens on **Chats** by default; an explicit tab link still opens that tab. Use the plus beside a recent project in the chat sidebar to start a new chat there. Read-only projects do not offer this action.
 

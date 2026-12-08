@@ -83,7 +83,7 @@ the same list.
 
 The app picker includes catalog MCP servers before they are connected; its generic Call an MCP tool entry is hidden, and those nobody has connected wait under **more apps to connect** at the end of their section. Connect a service in place, then choose one of its discovered tools. The connection's allowlist remains enforced.
 
-The canvas starts with colored steps and a minimap. On a phone it opens with the whole flow in view and the minimap hidden; **Canvas options** shows it again.
+On first opening a workflow with up to six steps, the canvas fits the whole flow and hides the minimap by default. Phones start with an overview for flows of any size. **Canvas options** toggles the minimap. The tab remembers manual pan and zoom for the draft. **Fit entire workflow** restores the overview.
 
 AI model steps expose instructions, temperature and reasoning effort; unset controls retain provider defaults. **Decisions** steps, answered by the Jev decision model, expose their model, question and confidence threshold. Send an email uses the platform sender, or connects Gmail or Outlook and switches to that mailbox's actual MCP tool after confirmation. Switching clears incompatible input mappings and is undoable.
 
@@ -226,11 +226,10 @@ editor always opens in edit mode. A save still under way finishes either way.
 markdown, written on a double-click or with its pencil, moved by dragging and resized
 from its corners; selected, its palette button rolls out swatches to tint it - grey,
 yellow, green, blue, purple or red - so a warning reads apart from a to-do. A note is kept in the graph, so versions, restores and copies of the
-workflow keep it, but nothing runs or checks it. Selecting a connection offers a **+**
-that puts the next step picked into its middle, wired on both sides where the ports fit.
-**Tidy up** on the bottom bar lines the steps in view up left to right as one undoable edit.
-**Canvas options**, beside **Add step**, shows a minimap, switches the steps between colour and Simple (see [How a step is drawn](#how-a-step-is-drawn)) and lists every
-shortcut, as **?** does; **Tab** opens the step picker. None of them fires while you type in a field.
+workflow keep it, but nothing runs or checks it. Hover over or focus a connection to reveal **+**. The picker names both ends and offers steps with compatible ports. One undo restores the original connection.
+The toolbar's **Tidy up** lines the steps in view up left to right as one undoable edit,
+the map button shows a minimap, the palette button switches the steps between colour and Simple (see [How a step is drawn](#how-a-step-is-drawn)), and the keyboard button - or **?** - lists every
+shortcut; **Tab** opens the step picker. None of them fires while you type in a field.
 
 ### How a step is drawn { #how-a-step-is-drawn }
 
@@ -313,7 +312,7 @@ the [node reference](https://vstorm-co.github.io/agenticos/reference/workflow-no
 its settings in the reader's language; the reference, the API and an exported workflow keep
 the English names.
 
-A click selects a step; a double click opens it over the canvas. In a published version or **View only**, one click opens it. The header names the step and folds unfinished setup into one expandable summary. Open it to see what is missing; choosing a field takes you to its input. After a test or publish attempt, the summary opens with validation details.
+Click a step to edit it in the right panel. Select another step to switch. Double-click a step or choose **Open full editor** to work with its complete settings, inputs and outputs. In a published version or **View only**, one click opens it. The header names the step and folds unfinished setup into one expandable summary. Open it to see what is missing; choosing a field takes you to its input. After a test or publish attempt, the summary opens with validation details.
 
 **Connect account** in a step or the app picker opens the existing account setup above the workflow. Connect an organization account, finish setup and select it in the step. A secret selector offers **Add API key** or **New secret**, selects the stored secret automatically and keeps only its id in the draft. A trigger missing OAuth app credentials offers **Add credentials** in place; the same vault form stores them for the organization.
 
@@ -993,7 +992,9 @@ public API.
 
 A workflow may have several independent **triggers**, for example Manual, Webhook and Schedule. Adding a trigger keeps existing starts and their connections. Each run chooses one start and follows only its reachable branch; it never waits for another trigger to fire. A shared step may read only data available from every start that reaches it. Normalize inputs separately before sharing steps when their payloads differ.
 
-Publishing activates every configured unattended entry as the publisher. There is at most one of each unattended kind per workflow. Republishing preserves addresses and credentials for retained nodes and removes deleted registrations. **Trigger** under **More** shows every published start and its controls. The header's **Active** switch pauses or resumes all registrations. **Test draft** lets you choose a start; API requests may pass `entry_node_id`, but real requests can select only Manual/API entries, never an unattended trigger.
+Publishing activates every configured unattended entry as the publisher. There is at most one of each unattended kind per workflow. Republishing preserves addresses and credentials for retained nodes and removes deleted registrations. **Start methods and links** in the editor header shows every published start and its controls. The header's **Active** switch pauses or resumes all registrations. **Test draft** lets you choose a start; API requests may pass `entry_node_id`, but real requests can select only Manual/API entries, never an unattended trigger.
+
+Members with run permission can choose **Run published version** there for a workflow that starts by hand. The table link follows the published version. A draft that points to another table takes effect after publication.
 
 A version that starts from **Manual** or **API request**, or from no trigger at all, is started by whoever may run it, as themselves: **Start a run** under Runs, the
 [HTTP API](api.md#running-a-workflow) or a WebSocket. Each run is checked, billed
@@ -1001,7 +1002,7 @@ and audited like one started here. Those doors start no other trigger, and each
 other trigger has a door of its own. A test run of the draft takes any trigger, and
 **Start a run** opens it on an input in that trigger's shape.
 
-**Manual** is the trigger a person starts with **Test draft**; **API request** is the one a system calls, and **Trigger** shows its endpoint and a sample request. Give either its **Input fields** and a run asks for what it needs: **Test draft** and **Start a run** show a form with one box per field instead of the JSON, typed as the
+**Manual** is the trigger a person starts with **Test draft**; **API request** is the one a system calls, and **Start methods and links** shows its endpoint and a sample request. Give either its **Input fields** and a run asks for what it needs: **Test draft** and **Start a run** show a form with one box per field instead of the JSON, typed as the
 field is, and an API call whose input does not fit is refused with the fields that
 are wrong. See [core.input](https://vstorm-co.github.io/agenticos/reference/workflow-nodes/#core-input).
 
@@ -1136,7 +1137,7 @@ The Form step shows test and published links beside its configuration. **Appeara
 
 A **Form** trigger gives the workflow a public page: a title, a description and one
 box per field it declares, typed as **Manual**'s fields are, with its own words on
-the button and after sending. Publishing creates the page, and **Trigger** shows its
+the button and after sending. Publishing creates the page, and **Start methods and links** shows its
 link to copy or open. Anyone with the link fills it in, without signing in, and
 each answer that fits the fields starts one run as the member who published the
 form. The steps after it read the answers as `payload`, and the runs page says a
