@@ -1,7 +1,6 @@
 "use client";
 import { AgentStatusBadge } from "./status-badge";
 
-
 import { IconTooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -20,7 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { AgentAvatar } from "@/components/agents/agent-avatar";
+import { AgentAvatar, agentAvatarShape } from "@/components/agents/agent-avatar";
 import { AGENT_LABEL, AGENT_RING } from "@/components/agents/status-badge";
 import { SystemAgentBadge } from "@/components/agents/system-agent-badge";
 import {
@@ -131,7 +130,11 @@ export function AgentCard({
         />
 
         <ResourceCardHeader className="pointer-events-none">
-          <StatusRing tone={AGENT_RING[agent.status]} label={t(AGENT_LABEL[agent.status])}>
+          <StatusRing
+            tone={AGENT_RING[agent.status]}
+            label={t(AGENT_LABEL[agent.status])}
+            shape={agentAvatarShape(agent.slug)}
+          >
             <AgentAvatar
               agentId={agent.id}
               slug={agent.slug}
@@ -173,7 +176,6 @@ export function AgentCard({
               </Link>
             </Button>
           )}
-          {attention && <AttentionBadge attention={attention} />}
           {isSystemAgent(agent.kind) &&
             (agent.system_key ? (
               <Badge

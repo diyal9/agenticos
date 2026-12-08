@@ -25,6 +25,11 @@ const GAME_ROLE_MARKS = new Map([
   ["game-operations", "OPS"],
 ]);
 
+/** Role marks use a rounded tile, including when replaced by an uploaded image. */
+export function agentAvatarShape(slug: string): "circle" | "tile" {
+  return GAME_ROLE_MARKS.has(slug) ? "tile" : "circle";
+}
+
 export interface AgentAvatarProps {
   /** Which agent's uploaded picture to fetch, when it has one. */
   agentId: string;

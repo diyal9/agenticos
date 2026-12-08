@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useTranslations } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
@@ -123,7 +123,7 @@ describe("AgentCard", () => {
       const ring = document.querySelector(`[data-status-ring="${tone}"]`);
       expect(ring).not.toBeNull();
       expect(ring?.querySelector("[data-agent-avatar]")).not.toBeNull();
-      expect(screen.getByText(status)).toHaveClass("status-ring-word");
+      expect(within(ring as HTMLElement).getByText(status)).toHaveClass("status-ring-word");
     },
   );
 
@@ -370,6 +370,12 @@ describe("AgentCard", () => {
     expect(screen.getByText("Organization")).toBeInTheDocument();
   });
 
+  it("matches the status ring to a game role tile", () => {
+    const { container } = render(<AgentCard agent={agent({ slug: "game-qa" })} canEdit />);
+
+    expect(container.querySelector("[data-status-ring]")).toHaveClass("rounded-xl");
+  });
+
   it("stops a second action while one is in flight", () => {
     // The card keeps its controls but nothing reaches them, so a double archive
     // cannot be sent while the first is still open.
@@ -430,7 +436,11 @@ it("marks archived agents without washing out their portrait", () => {
   expect(screen.getByRole("link", { name: "Open Support" }).parentElement).not.toHaveClass(
     "opacity-70",
   );
-  expect(screen.getByText("archived")).toBeVisible();
+  expect(
+    screen
+      .getAllByText("archived")
+      .find((element) => !element.classList.contains("status-ring-word")),
+  ).toBeVisible();
 });
 
 it("hides configuration actions for a chat-only agent even when other agents may be edited", () => {
