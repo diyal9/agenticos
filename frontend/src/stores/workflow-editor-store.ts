@@ -131,7 +131,7 @@ export interface NodeInsertion {
    * The connection the step is put into the middle of: removed, and replaced by
    * one from the new step to where it led, when their ports fit.
    */
-  split?: { edgeId: Uuid; tail: WorkflowEdge | null };
+  split?: { edgeId: Uuid; tail: WorkflowEdge | null; replacement?: Binding };
   /** The configs this changes on other steps - a merge the step now feeds - by step. */
   configs?: Record<Uuid, Record<string, unknown>>;
   /** Steps that come with this one - a new loop's Loop item and Loop result. */
@@ -706,6 +706,12 @@ export const useWorkflowEditorStore = create<WorkflowEditorState>()((set, get) =
           ? graph
           : {
               ...graph,
+              bindings: graph.bindings.map((binding) =>
+                split.replacement?.target_node_id === binding.target_node_id &&
+                split.replacement.target_field === binding.target_field
+                  ? split.replacement
+                  : binding,
+              ),
               edges: [
                 ...graph.edges.filter((item) => item.id !== split.edgeId),
                 ...(split.tail === null ? [] : [split.tail]),

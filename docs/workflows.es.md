@@ -1,6 +1,5 @@
 ---
-source_sha: "acc77b180024"
-source_sha: "d6bc842d043b"
+source_sha: "9207e31b5690"
 ---
 
 # Workflows { #workflows }
@@ -94,7 +93,7 @@ un enlace compartido muestran la misma lista.
 
 El selector muestra servidores del catálogo MCP antes de conectarlos; la entrada genérica Call an MCP tool está oculta, y los que nadie ha conectado esperan bajo **apps para conectar** al final de su sección. Conecta un servicio y elige una de sus herramientas descubiertas. Se mantiene la lista de herramientas permitidas.
 
-Los pasos de colores y el minimapa están activos por defecto. En el teléfono, el lienzo se abre con todo el flujo a la vista y el minimapa oculto; **Canvas options** lo vuelve a mostrar.
+Al abrir por primera vez un flujo de hasta seis pasos, el lienzo muestra todo el flujo y oculta el minimapa de forma predeterminada. En el teléfono se aplica a flujos de cualquier tamaño. Las opciones del lienzo permiten mostrar el minimapa. La pestaña recuerda el desplazamiento y el zoom del borrador. El botón de ajuste recupera la vista completa.
 
 Los pasos de modelos muestran instrucciones, temperatura y esfuerzo; los ajustes vacíos conservan los valores del proveedor. Los pasos de **Decisions**, que responde el modelo de decisión Jev, muestran modelo, pregunta y umbral de confianza. Send an email usa el remitente de la plataforma o conecta Gmail u Outlook y, tras confirmar, cambia a la herramienta MCP real del buzón. El cambio elimina asignaciones incompatibles y se puede deshacer.
 
@@ -245,11 +244,10 @@ markdown, escrita con doble clic o con su lápiz, movida arrastrando y redimensi
 desde sus esquinas; seleccionada, su botón de paleta despliega muestras de color para
 teñirla - gris, amarillo, verde, azul, morado o rojo - para que un aviso se distinga de una tarea. Una nota se guarda en el grafo, así que las versiones, las
 restauraciones y las copias del workflow la conservan, pero nada la ejecuta ni la
-comprueba. Seleccionar una conexión ofrece un **+** que pone el siguiente paso elegido
-en su mitad, conectado por ambos lados donde los puertos encajan. **Tidy up** en la
-barra inferior alinea los pasos visibles de izquierda a derecha como una sola
-edición que se puede deshacer. **Canvas options**, junto a **Add step**, muestra un minimapa, cambia los pasos entre color y Simple (véase [Cómo se dibuja un paso](#how-a-step-is-drawn)) y
-enumera todos los atajos, como **?**; **Tab** abre el selector de pasos.
+comprueba. Pasa el puntero sobre una conexión o dale el foco para ver **+**. El selector indica los dos extremos y ofrece pasos con puertos compatibles. Deshacer una vez restaura la conexión original. **Tidy up** en la
+barra de herramientas alinea los pasos visibles de izquierda a derecha como una sola
+edición que se puede deshacer, el botón del mapa muestra un minimapa, el botón de paleta cambia los pasos entre color y Simple (véase [Cómo se dibuja un paso](#how-a-step-is-drawn)), y el botón del
+teclado - o **?** - enumera todos los atajos; **Tab** abre el selector de pasos.
 Ninguno actúa mientras escribes en un campo.
 
 ### Cómo se dibuja un paso { #how-a-step-is-drawn }
@@ -336,7 +334,7 @@ Qué hace cada nodo, con qué se configura y qué significan sus fallos está en
 sus ajustes en el idioma de quien lee; la referencia, la API y un workflow exportado conservan
 los nombres en inglés.
 
-Un clic selecciona un paso y un doble clic lo abre sobre el lienzo. En una versión publicada o **View only** basta un clic. La cabecera muestra el nombre y un resumen desplegable de la configuración pendiente. Ábrelo para ver qué falta; elegir un campo lleva a su entrada. Después de intentar probar o publicar, los detalles de validación se abren automáticamente.
+Haz clic en un paso para editarlo en el panel derecho. Selecciona otro paso para cambiar de panel. Un doble clic o el botón de ampliar abre el editor completo con sus parámetros, entradas y salidas. En una versión publicada o **View only** basta un clic. La cabecera muestra el nombre y un resumen desplegable de la configuración pendiente. Ábrelo para ver qué falta; elegir un campo lleva a su entrada. Después de intentar probar o publicar, los detalles de validación se abren automáticamente.
 
 **Connect account** en un paso o en el selector de apps abre la configuración de cuentas existente sobre el workflow. Conecta una cuenta de organización, termina la configuración y selecciónala en el paso. El selector de secretos ofrece **Add API key** o **New secret**, selecciona automáticamente el secreto guardado y conserva solo su id en el draft. Un trigger sin credenciales de app OAuth ofrece **Add credentials** en el mismo lugar; el mismo formulario del almacén las guarda para la organización.
 

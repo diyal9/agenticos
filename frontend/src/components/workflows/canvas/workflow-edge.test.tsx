@@ -217,6 +217,16 @@ describe("WorkflowEdge", () => {
     });
   });
 
+  it("offers insertion on an editable wire before selection and hides it on a read-only wire", () => {
+    const reader = renderEdge({ variant: "data", label: null });
+    expect(reader.queryByRole("button")).toBeNull();
+    reader.unmount();
+    const editor = renderEdge({ variant: "data", label: null, editable: true });
+    fireEvent.click(editor.getByRole("button", { name: "Add a step in this connection" }));
+    expect(useWorkflowEditorStore.getState().splitEdgeId).toBe("e1");
+    useWorkflowEditorStore.getState().setOverlay(null);
+  });
+
   it("opens the step picker to put a step into a selected connection", () => {
     const edge = renderEdge({ variant: "data", label: null }, true);
     fireEvent.keyDown(edge.getByRole("button", { name: "Add a step in this connection" }), {

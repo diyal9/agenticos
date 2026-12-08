@@ -3146,7 +3146,9 @@
     "moreInformation": "更多信息",
     "details": "详情",
     "resourceActions": "{name} 的更多操作",
-    "copyFailed": "复制失败"
+    "copyFailed": "复制失败",
+    "workspaceExpand": "全屏",
+    "workspaceCollapse": "退出全屏"
   },
   "dashboard": {
     "actions": {
@@ -4336,6 +4338,10 @@
     "finishedFigure": {
       "ofRuns": "{total, plural, =1 {共 1 次运行} other {共 # 次运行}}",
       "ofRunsFailed": "{total, plural, =1 {共 1 次运行} other {共 # 次运行}} · <link>{failed} 次失败</link>"
+    },
+    "sectionsFilter": {
+      "all": "所有部分",
+      "label": "部分"
     }
   },
   "errors": {
@@ -7506,10 +7512,11 @@
       "viewExecution": "查看本次运行",
       "noLiveRuns": "还没有正式运行记录",
       "noRunnableFlows": "当前没有可发起的流程",
-      "catalogPurpose": "重复任务可运行已发布的工作流。打开工作流可查看编排步骤。",
+      "catalogPurpose": "打开流程可编辑步骤，也可以复制为独立草稿。测试通过并发布后，员工就能发起新版本。",
       "triggerTableReadFailed": "暂时无法读取已发布版本所用的表。",
       "createWorkflowHint": "先选工作流怎么启动。创建后可在画布添加步骤、测试草稿，确认后再发布。",
-      "runMore": "更多操作"
+      "runMore": "更多操作",
+      "copyDraft": "复制为草稿"
     },
     "retention": {
       "organizations": "组织",

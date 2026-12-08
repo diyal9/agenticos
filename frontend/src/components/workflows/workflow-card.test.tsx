@@ -101,7 +101,9 @@ describe("WorkflowCard", () => {
 
   it("duplicates on request", async () => {
     const props = card();
-    await userEvent.click(screen.getByRole("button", { name: /Duplicate/ }));
+    const copy = screen.getByRole("button", { name: /Duplicate/ });
+    expect(copy).toHaveTextContent("Copy to draft");
+    await userEvent.click(copy);
     expect(props.onDuplicate).toHaveBeenCalled();
   });
 

@@ -16,9 +16,6 @@ const SIZES = {
   xl: "h-20 w-20 text-lg",
 } as const;
 
-/** How long an uploaded picture has to load before the generated face stands in. */
-const FALLBACK_DELAY_MS = 600;
-
 const GAME_ROLE_MARKS = new Map([
   ["product-producer-partner", "PM"],
   ["product-prd-author", "GD"],
@@ -94,39 +91,46 @@ export function AgentAvatar({
   const organizationId = useOrgStore((state) => state.activeOrgId);
   const role = GAME_ROLE_MARKS.get(slug);
   const palette = role ? avatarPalette(slug, colorSlot) : undefined;
+  const src = hasAvatar ? agentAvatarUrl(agentId, organizationId, version) : null;
+  const [failed, setFailed] = useState<string | null>(null);
   return (
     <Avatar
       data-agent-avatar={agentId}
       className={cn(SIZES[size], "shrink-0", role && "rounded-md", className, unframed && "ring-0")}
     >
-      {hasAvatar && <AvatarImage src={agentAvatarUrl(agentId, organizationId, version)} alt="" />}
-      {/* No fill of its own: the face brings its own disc, and a colour behind
-          it would show as a ring wherever the two discs disagree. Held back
-          while an uploaded picture loads: shown at once, the generated face
-          flashed in every place the picture was about to appear - the
-          uploaded picture would flash as a blob on every new message. A
-          picture that fails to load still gets the face, a moment later. */}
-      <AvatarFallback
-        className={cn(
-          "bg-transparent",
-          role && "rounded-md font-mono text-[10px] leading-none font-semibold tracking-tight",
-          palette?.bg,
-          palette?.fg,
-        )}
-        delayMs={hasAvatar ? FALLBACK_DELAY_MS : undefined}
-      >
-        {role ? (
-          <span aria-hidden>{role}</span>
-        ) : (
-          <AvatarFace
-            seed={slug}
-            colorSlot={colorSlot}
-            thinking={thinking}
-            background={!unframed}
-            className={unframed ? "scale-110" : undefined}
-          />
-        )}
-      </AvatarFallback>
+      {src && (
+        <AvatarImage
+          src={src}
+          alt=""
+          onLoadingStatusChange={(status) => {
+            if (status === "error") setFailed(src);
+          }}
+        />
+      )}
+      {/* Keep the role mark or generated face hidden until an uploaded picture fails. */}
+      {(!src || failed === src) && (
+        <AvatarFallback
+          className={cn(
+            "bg-transparent",
+            role && "rounded-md font-mono text-[10px] leading-none font-semibold tracking-tight",
+            palette?.bg,
+            palette?.fg,
+          )}
+        >
+          {role ? (
+            <span aria-hidden>{role}</span>
+          ) : (
+            <AvatarFace
+              seed={slug}
+              colorSlot={colorSlot}
+              thinking={thinking}
+              alive={alive}
+              background={!unframed}
+              className={unframed ? "scale-110" : undefined}
+            />
+          )}
+        </AvatarFallback>
+      )}
     </Avatar>
   );
 }

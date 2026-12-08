@@ -255,6 +255,11 @@ def synchronize() -> None:
     label = "com.agenticos.zh-catalog-sha256"
     label_field = '{{ index .Config.Labels "' + label + '" }}'
     checksum = hashlib.sha256(candidate).hexdigest()
+    compose_files = inspect(
+        '{{ index .Config.Labels "com.docker.compose.project.config_files" }}'
+    ).split(",")
+    if not compose_files or any(not Path(path).is_file() for path in compose_files):
+        raise ValueError("无法读取当前 Web 的部署配置，请先检查本机预览环境")
     compose = [
         docker,
         "compose",
@@ -262,12 +267,7 @@ def synchronize() -> None:
         "agenticos-web",
         "--env-file",
         str(preview / "runtime.env"),
-        "-f",
-        str(ROOT / "docker-compose.yml"),
-        "-f",
-        str(preview / "loopback.yml"),
-        "-f",
-        str(preview / "chinese.yml"),
+        *(argument for path in compose_files for argument in ("-f", path)),
         "up",
         "-d",
         "--no-build",

@@ -3107,7 +3107,9 @@
     "moreInformation": "Thông tin thêm",
     "details": "Chi tiết",
     "resourceActions": "Thêm thao tác cho {name}",
-    "copyFailed": "Sao chép thất bại"
+    "copyFailed": "Sao chép thất bại",
+    "workspaceExpand": "Toàn màn hình",
+    "workspaceCollapse": "Thoát toàn màn hình"
   },
   "dashboard": {
     "actions": {
@@ -4297,6 +4299,10 @@
     "finishedFigure": {
       "ofRuns": "{total, plural, =1 {trên 1 run} other {trên # run}}",
       "ofRunsFailed": "{total, plural, =1 {trên 1 run} other {trên # run}} · <link>{failed} thất bại</link>"
+    },
+    "sectionsFilter": {
+      "all": "Tất cả các mục",
+      "label": "Các mục"
     }
   },
   "errors": {
@@ -7586,7 +7592,8 @@
       "catalogPurpose": "Tìm một quy trình làm việc đã được phê duyệt cho các công việc lặp lại. Mở một quy trình làm việc để xem các bước của nó.",
       "triggerTableReadFailed": "Không thể đọc bảng của quy trình làm việc đã xuất bản.",
       "createWorkflowHint": "Chọn cách quy trình làm việc này sẽ bắt đầu. Xây dựng và kiểm thử bản nháp trong trình soạn thảo, sau đó xuất bản khi sẵn sàng.",
-      "runMore": "Thêm tùy chọn"
+      "runMore": "Thêm tùy chọn",
+      "copyDraft": "Sao chép bản nháp"
     },
     "retention": {
       "organizations": "Tổ chức",

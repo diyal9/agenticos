@@ -1,6 +1,5 @@
 ---
-source_sha: "acc77b180024"
-source_sha: "d6bc842d043b"
+source_sha: "9207e31b5690"
 ---
 
 # Workflows { #workflows }
@@ -91,7 +90,7 @@ Neuladen oder ein geteilter Link dieselbe Liste zeigt.
 
 Die App-Auswahl zeigt MCP-Katalogserver bereits vor dem Verbinden; der allgemeine Eintrag Call an MCP tool ist ausgeblendet, und Dienste, die niemand verbunden hat, warten unter **Apps zum Verbinden** am Ende ihres Abschnitts. Verbinde einen Dienst direkt und wähle anschließend eines seiner erkannten Werkzeuge. Die Werkzeug-Freigabeliste bleibt wirksam.
 
-Farbige Schritte und Minimap sind standardmäßig aktiv. Auf einem Telefon öffnet sich der Canvas mit dem ganzen Ablauf im Blick und ausgeblendeter Minimap; **Canvas options** blendet sie wieder ein.
+Beim ersten Öffnen eines Ablaufs mit bis zu sechs Schritten zeigt die Zeichenfläche den gesamten Ablauf und blendet die Minimap standardmäßig aus. Auf dem Telefon gilt das für alle Abläufe. In den Canvas-Optionen können Sie die Minimap einblenden. Der Tab merkt sich Verschiebung und Zoom des Entwurfs. Über die Einpassen-Schaltfläche kehren Sie zur Gesamtansicht zurück.
 
 KI-Modellschritte zeigen Anweisungen, Temperatur und Reasoning-Aufwand; leere Einstellungen behalten die Anbieterstandards. **Decisions**-Schritte, die das Entscheidungsmodell Jev beantwortet, zeigen Modell, Frage und Konfidenzschwelle. Send an email verwendet den Plattformabsender oder verbindet Gmail beziehungsweise Outlook und wechselt nach Bestätigung zum tatsächlichen MCP-Werkzeug des Postfachs. Dabei werden inkompatible Eingabezuordnungen entfernt; der Wechsel lässt sich rückgängig machen.
 
@@ -251,12 +250,11 @@ an den Ecken in der Größe geändert; ausgewählt klappt ihre Palettenschaltfl�
 Farbfelder zum Einfärben aus - Grau, Gelb, Grün, Blau, Lila oder Rot -, damit sich eine Warnung von einer Aufgabe abhebt. Eine
 Notiz wird im Graphen gespeichert, sodass
 Versionen, Wiederherstellungen und Kopien des Workflows sie behalten, aber nichts führt
-sie aus oder prüft sie. Eine ausgewählte Verbindung bietet ein **+**, das den nächsten
-gewählten Schritt in ihre Mitte setzt, auf beiden Seiten verbunden, wo die Ports passen.
-**Aufräumen** (Tidy up) in der unteren Leiste ordnet die sichtbaren Schritte von links nach rechts
-als eine rückgängig machbare Bearbeitung. **Canvas-Optionen** (Canvas options) neben
-**Schritt hinzufügen** zeigen eine Minikarte, schalten die Schritte zwischen Farbe und Schlicht um (siehe [Wie ein Schritt gezeichnet wird](#how-a-step-is-drawn))
-und listen jedes Kürzel, wie **?**; **Tab** öffnet die
+sie aus oder prüft sie. Zeigen Sie auf eine Verbindung oder fokussieren Sie sie, um das **+** einzublenden. Die Auswahl benennt beide Enden und bietet Schritte mit passenden Anschlüssen an. Einmaliges Rückgängigmachen stellt die Verbindung wieder her.
+**Aufräumen** (Tidy up) in der Werkzeugleiste ordnet die sichtbaren Schritte von links nach rechts
+als eine rückgängig machbare Bearbeitung, die Kartenschaltfläche zeigt eine Minikarte,
+die Palettenschaltfläche schaltet die Schritte zwischen Farbe und Schlicht um (siehe [Wie ein Schritt gezeichnet wird](#how-a-step-is-drawn)),
+und die Tastaturschaltfläche - oder **?** - listet jedes Kürzel; **Tab** öffnet die
 Schrittauswahl. Keines davon greift, während Sie in einem Feld schreiben.
 
 ### Wie ein Schritt gezeichnet wird { #how-a-step-is-drawn }
@@ -347,7 +345,7 @@ in der [Knotenreferenz](reference/workflow-nodes.md). Die Konsole benennt jeden 
 Ports und Einstellungen in der Sprache der lesenden Person; die Referenz, die API und ein
 exportierter Workflow behalten die englischen Namen.
 
-Ein Klick wählt einen Schritt aus, ein Doppelklick öffnet ihn über der Zeichenfläche. In einer veröffentlichten Version oder **View only** genügt ein Klick. Der Kopf zeigt den Namen und eine aufklappbare Zusammenfassung der fehlenden Einrichtung. Klappen Sie sie auf, um die Angaben zu prüfen; ein Feldname führt direkt zur Eingabe. Nach einem Test- oder Veröffentlichungsversuch öffnen sich die Validierungsdetails automatisch.
+Klicken Sie auf einen Schritt, um ihn im rechten Bereich zu bearbeiten. Ein Klick auf einen anderen Schritt wechselt den Bereich. Ein Doppelklick oder die Schaltfläche zum Erweitern öffnet den vollständigen Editor mit Parametern, Eingaben und Ausgaben. In einer veröffentlichten Version oder **View only** genügt ein Klick. Der Kopf zeigt den Namen und eine aufklappbare Zusammenfassung der fehlenden Einrichtung. Klappen Sie sie auf, um die Angaben zu prüfen; ein Feldname führt direkt zur Eingabe. Nach einem Test- oder Veröffentlichungsversuch öffnen sich die Validierungsdetails automatisch.
 
 **Connect account** im Schritt oder in der App-Auswahl öffnet die vorhandene Kontoeinrichtung über dem Workflow. Verbinden Sie ein Organisationskonto, schließen Sie die Einrichtung ab und wählen Sie es im Schritt. Die Geheimnisauswahl bietet **Add API key** oder **New secret**, wählt das gespeicherte Geheimnis automatisch aus und speichert im Entwurf nur dessen id. Ein Trigger ohne OAuth-App-Zugangsdaten bietet direkt **Add credentials**; dasselbe Vault-Formular speichert sie für die Organisation.
 

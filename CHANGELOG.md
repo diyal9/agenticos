@@ -21,6 +21,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Inserting a Python step on the connection supplying final workflow text now routes that text through the script, including its original template formatting.
+
+- Workflow designers can copy a flow to a draft and edit step names and Python scripts directly in the canvas side panel.
+
+- Edit a workflow step in a side panel, insert a compatible step directly on a connection, and open short workflows with every step in view.
+
 - Game teams can import and publish the Playtest feedback workflow to group playtest observations, retain reproduction evidence, and return retest suggestions to the originating chat.
 
 - Game project discussions can launch the published development workflow. Its current step and assigned approvers follow the same run in chat and in the production milestone.

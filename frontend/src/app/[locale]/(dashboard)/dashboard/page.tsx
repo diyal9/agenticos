@@ -12,7 +12,6 @@ import { useStart } from "@/hooks/use-start";
 import { useSuggestions } from "@/hooks/use-suggestions";
 import { DashboardEditor } from "@/components/dashboard/dashboard-editor";
 import { DashboardPresetMenu } from "@/components/dashboard/dashboard-preset-menu";
-import { FilterRow } from "@/components/dashboard/filter-row";
 import { PeriodControl } from "@/components/dashboard/period-control";
 import { DashboardHeader, MeHeader } from "@/components/dashboard/me-header";
 import { MeOpening } from "@/components/dashboard/me-opening";

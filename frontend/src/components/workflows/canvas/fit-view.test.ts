@@ -1,7 +1,13 @@
 import { getViewportForBounds } from "@xyflow/react";
 import { describe, expect, it } from "vitest";
 
-import { entryFitOptions, fitViewOptions, minZoomFor } from "./fit-view";
+import {
+  fitViewOptions,
+  isShortFlow,
+  minZoomFor,
+  rememberViewport,
+  savedViewport,
+} from "./fit-view";
 
 describe("fitViewOptions", () => {
   it.each([false, true])("fits a twenty-step flow on a phone (readOnly=%s)", (readOnly) => {
@@ -35,36 +41,14 @@ describe("fitViewOptions", () => {
   });
 });
 
-describe("entryFitOptions", () => {
-  // Four 300 px cards, 80 px apart: 1,440 px of flow.
-  const flow = [0, 380, 760, 1140].map((x, index) => ({
-    id: `step-${index}`,
-    position: { x },
-    measured: { width: 300 },
-  }));
-  const whole = fitViewOptions(false, false);
-
-  it("frames the whole flow at a readable size when it fits", () => {
-    const options = entryFitOptions(flow, 1600, whole, false);
-    expect(options.nodes).toBeUndefined();
-    expect(options.minZoom).toBe(0.8);
-  });
-
-  it("opens a flow too long to read whole on its start, never shrunk below the entry zoom", () => {
-    // 820 px of canvas holds about 610 px of flow at 80% with the padding.
-    const options = entryFitOptions(flow, 820, whole, false);
-    expect(options.nodes).toEqual([{ id: "step-0" }, { id: "step-1" }]);
-    expect(options.minZoom).toBe(0.8);
-  });
-
-  it("frames at least the first step, however narrow the view", () => {
-    expect(entryFitOptions(flow, 200, whole, false).nodes).toEqual([{ id: "step-0" }]);
-  });
-
-  it("leaves a phone, and a view not yet measured, to the whole-flow framing", () => {
-    const phone = fitViewOptions(false, true);
-    expect(entryFitOptions(flow, 320, phone, true)).toBe(phone);
-    expect(entryFitOptions(flow, 0, whole, false)).toBe(whole);
-    expect(entryFitOptions([], 1600, whole, false)).toBe(whole);
-  });
+it("frames six or fewer steps and restores only a valid manual viewport", () => {
+  expect([0, 1, 4, 6, 7].map(isShortFlow)).toEqual([false, true, true, true, false]);
+  const view = { x: -40, y: 20, zoom: 0.8 };
+  rememberViewport("scope-a", view);
+  expect(savedViewport("scope-a")).toEqual(view);
+  expect(savedViewport("scope-b")).toBeNull();
+  sessionStorage.setItem("scope-a", "invalid");
+  expect(savedViewport("scope-a")).toBeNull();
+  rememberViewport("scope-a", null);
+  expect(sessionStorage.getItem("scope-a")).toBeNull();
 });

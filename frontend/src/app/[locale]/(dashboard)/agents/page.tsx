@@ -51,11 +51,6 @@ import { MAX_AGENT_CATEGORIES, MAX_AGENT_TAGS } from "@/lib/agent-labels";
 type Filter = "active" | "all" | AgentStatus;
 
 const FILTERS: Filter[] = ["active", "published", "draft", "archived", "all"];
-const STATUS_LABEL: Record<AgentStatus, string> = {
-  published: "statusPublished",
-  draft: "statusDraft",
-  archived: "statusArchived",
-};
 
 /** The shared list-card, with this page's count line - honest about a filter
  * narrowing the view. */
@@ -204,8 +199,8 @@ export default function AgentsPage() {
           <SelectContent>
             {FILTERS.map((entry) => (
               <SelectItem key={entry} value={entry}>
-                {(entry === "active" || entry === "all") ? (
-                  tAdmin("all")
+                {entry === "active" || entry === "all" ? (
+                  tAdmin(entry)
                 ) : (
                   // The colours the cards' avatar rings use: the filter is their legend.
                   <span className="inline-flex items-center gap-2">
@@ -232,23 +227,16 @@ export default function AgentsPage() {
         className="min-w-0 max-md:flex-1 max-md:[&_input]:h-11"
       />
 
-      <Select value={filter} onValueChange={(value) => setFilter(value as Filter)}>
-        <SelectTrigger size="sm" className="w-32 sm:w-36" aria-label={t("filterByStatus")}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {FILTERS.map((entry) => (
-            <SelectItem key={entry} value={entry}>
-              {entry === "active" || entry === "all" ? tAdmin(entry) : tStatus(STATUS_LABEL[entry])}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {(categoryOptions.length > 0 ||
-        tagOptions.length > 0 ||
-        categories.length > 0 ||
-        tags.length > 0) && (
-        <ListFilters compact active={categories.length + tags.length}>
+      <ListFilters
+        compact
+        mobilePopover
+        active={categories.length + tags.length}
+        desktopInline={{
+          controls: inlineFilters,
+          active: Number(projectId !== null) + Number(filter !== "active"),
+        }}
+      >
+        {hasLabels && (
           <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center max-sm:[&>button]:w-full max-sm:[&>button]:justify-between">
             <LabelFilter
               options={categoryOptions}
@@ -271,8 +259,8 @@ export default function AgentsPage() {
               max={MAX_AGENT_TAGS}
             />
           </div>
+        )}
       </ListFilters>
-      )}
     </div>
   );
 

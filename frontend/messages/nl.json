@@ -3146,7 +3146,9 @@
     "moreInformation": "Meer informatie",
     "details": "Details",
     "resourceActions": "Meer acties voor {name}",
-    "copyFailed": "Kopiëren mislukt"
+    "copyFailed": "Kopiëren mislukt",
+    "workspaceExpand": "Volledig scherm",
+    "workspaceCollapse": "Volledig scherm sluiten"
   },
   "dashboard": {
     "actions": {
@@ -4336,6 +4338,10 @@
     "finishedFigure": {
       "ofRuns": "{total, plural, =1 {van 1 run} other {van # runs}}",
       "ofRunsFailed": "{total, plural, =1 {van 1 run} other {van # runs}} · <link>{failed} mislukt</link>"
+    },
+    "sectionsFilter": {
+      "all": "Alle secties",
+      "label": "Secties"
     }
   },
   "errors": {
@@ -7509,7 +7515,8 @@
       "catalogPurpose": "Zoek een goedgekeurde workflow voor herhaalbare werkzaamheden. Open een workflow om de stappen te bekijken.",
       "triggerTableReadFailed": "Kan de tabel van de gepubliceerde workflow niet lezen.",
       "createWorkflowHint": "Kies hoe deze workflow wordt gestart. Bouw en test de conceptversie in de editor, en publiceer deze zodra deze klaar is.",
-      "runMore": "Meer opties"
+      "runMore": "Meer opties",
+      "copyDraft": "Concept kopiëren"
     },
     "retention": {
       "organizations": "Organisaties",

@@ -1523,7 +1523,9 @@ function NodeFields({
       : objectFields(configSchema, defsOf(configSchema)).filter(
           (entry) =>
             entry.schema["x-internal"] !== true &&
-            (!compact || definition.id !== "ai.prompt" || ["model_profile_id", "instructions"].includes(entry.name)) &&
+            (!compact ||
+              definition.id !== "ai.prompt" ||
+              ["model_profile_id", "instructions"].includes(entry.name)) &&
             (definition.id !== "code.python.actions" ||
               (entry.name !== "use_workflow_tools" &&
                 (entry.name !== "actions" || Object.keys(record(node.config.actions)).length > 0))),

@@ -63,7 +63,9 @@
     "moreInformation": "Więcej informacji",
     "details": "Szczegóły",
     "resourceActions": "Więcej działań dla {name}",
-    "copyFailed": "Nie udało się skopiować"
+    "copyFailed": "Nie udało się skopiować",
+    "workspaceExpand": "Pełny ekran",
+    "workspaceCollapse": "Opuść pełny ekran"
   },
   "navigation": {
     "dashboard": "Panel",
@@ -4552,6 +4554,7 @@
         "draft": "Wersja robocza",
         "published": "Opublikowany"
       },
+      "copyDraft": "Kopiuj do szkicu",
       "duplicateWorkflow": "Zduplikuj {name}",
       "copyOfName": "{name} (kopia)",
       "createDialogTitle": "Nowy workflow",
@@ -6692,6 +6695,10 @@
     "finishedFigure": {
       "ofRuns": "{total, plural, =1 {z 1 runu} other {z # runów}}",
       "ofRunsFailed": "{total, plural, =1 {z 1 runu} other {z # runów}} · <link>nieudane: {failed}</link>"
+    },
+    "sectionsFilter": {
+      "label": "Sekcje",
+      "all": "Wszystkie sekcje"
     }
   },
   "ui": {
@@ -13775,6 +13782,12 @@
     "toolbarTablesChanged": "{count, plural, one {# krok czyta tabelę, której kolumny się zmieniły.} few {# kroki czytają tabele, których kolumny się zmieniły.} many {# kroków czyta tabele, których kolumny się zmieniły.} other {# kroku czyta tabele, których kolumny się zmieniły.}} Aktualizacja zachowa wszystkie wybrane kolumny, które nadal istnieją.",
     "toolbarRebindTables": "Zaktualizuj do bieżącego schematu",
     "nodeEditorDelete": "Usuń krok",
+    "quickPredecessors": "Poprzednie kroki",
+    "fitWholeWorkflow": "Pokaż cały przepływ",
+    "quickStepEditor": "Szybka edycja",
+    "expandStepEditor": "Otwórz pełny edytor",
+    "stepTestAndOutput": "Test i wynik",
+    "insertBetweenSteps": "Wstaw między {source} a {target}",
     "nodeEditorDone": "Gotowe",
     "menuOpenSettings": "Otwórz ustawienia",
     "menuDuplicate": "Duplikuj",
@@ -14295,13 +14308,7 @@
     "stepEditorView": "Widok kroku",
     "stepEditorSettings": "Ustawienia kroku",
     "problemTableSchemaChanged": "Schemat tabeli uległ zmianie. Przed zaktualizowaniem odwołania do tabeli sprawdź nazwy kolumn, typy i wartości używane w tym kroku.",
-    "problemTableDependenciesChanged": "Usuń lub zastąp zmienione filtry, sortowanie i powiązania wartości w tym kroku przed aktualizacją schematu tabeli.",
-    "quickPredecessors": "Poprzednie kroki",
-    "fitWholeWorkflow": "Pokaż cały przepływ",
-    "quickStepEditor": "Szybka edycja",
-    "expandStepEditor": "Otwórz pełny edytor",
-    "stepTestAndOutput": "Test i wynik",
-    "insertBetweenSteps": "Wstaw między {source} a {target}"
+    "problemTableDependenciesChanged": "Usuń lub zastąp zmienione filtry, sortowanie i powiązania wartości w tym kroku przed aktualizacją schematu tabeli."
   },
   "artifacts": {
     "title": "Aplikacje",

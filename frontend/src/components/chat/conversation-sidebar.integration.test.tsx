@@ -1210,7 +1210,7 @@ describe("the list's default fold", () => {
   it("opens on the rail until the reader opens the list, and remembers each choice", async () => {
     useChatListPreferencesStore.setState({ expandedByUser: {} });
     const view = mount();
-    const expand = await screen.findByRole("button", { name: "Expand conversations sidebar" });
+    const expand = await screen.findByRole("button", { name: "Chats" });
     expect(screen.queryByRole("button", { name: "Collapse conversations sidebar" })).toBeNull();
 
     await userEvent.click(expand);
