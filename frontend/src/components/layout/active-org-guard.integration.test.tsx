@@ -11,6 +11,7 @@ import { useOrgStore } from "@/stores";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   // An alert link names its organization in `?org=`, which the recovery adopts
   // the way it adopts the id in `/orgs/{id}` (#1204). Nothing here carries one.
   useSearchParams: () => new URLSearchParams(),

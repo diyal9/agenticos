@@ -25,6 +25,23 @@ export const AUTH_STATE = ".playwright/.auth/user.json";
 /** The personal workbench a plain password sign-in opens. */
 export const SIGN_IN_HOME = "/dashboard?view=me";
 
+/** The icon rail exposes history directly. The full sidebar puts it in the Chat filter. */
+export function chatHistoryControls(page: Page) {
+  const folder = page.getByRole("button", { name: "Chat", exact: true });
+  const history = page.getByRole("link", { name: "All chat history", exact: true });
+  return {
+    entry: folder.or(history),
+    async open() {
+      await expect(folder.or(history)).toBeVisible();
+      if (await folder.isVisible()) {
+        await folder.hover();
+        await page.getByRole("button", { name: "Filter and sort", exact: true }).click();
+      }
+      await history.click();
+    },
+  };
+}
+
 /**
  * The owner `agenticos cmd bootstrap` creates.
  *

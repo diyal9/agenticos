@@ -8,6 +8,7 @@ import {
   SEEDED_AGENT_HANDLE,
   SEEDED_AGENT_NAME,
   agentCard,
+  chatHistoryControls,
   nowListed,
 } from "./helpers";
 
@@ -114,7 +115,7 @@ test.describe("Chat", () => {
     // Inside `main`: the layout's navigation is a `complementary` landmark too,
     // and it is the one that comes first in the DOM.
     await page.reload();
-    await page.getByRole("link", { name: "All chat history", exact: true }).click();
+    await chatHistoryControls(page).open();
     const conversations = page.getByRole("dialog", { name: "Chats", exact: true });
     await expect(conversations.getByText(message)).toBeVisible();
     await conversations.getByRole("button", { name: message, exact: true }).click();
