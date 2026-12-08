@@ -49,3 +49,28 @@ The conversation expansion button also needs an explicit accessible action name.
 Its visible title alone gave it the generic conversation-list name, causing the
 persisted-message E2E to miss the expansion control. The source now provides the
 translated expansion label through `aria-label`.
+
+## Final integration regressions
+
+Mobile workflow cards now wrap their footer actions and preserve 44-pixel touch
+targets. Both populated and empty canvases retain the add-step onboarding anchor.
+The 320-pixel browser case passed against the production frontend image. Daily
+port 3000 was updated to that image and the original workflow's quick editor,
+edge insertion, initial framing and hand/zoom controls passed again. Undo and
+reload restored the same four-node, three-edge draft digest and version 6.
+
+The publish journey used a broad detail-page URL matcher that accepted
+`/workflows/manage`. A CI trace showed the actual publish returning 200 while
+the test waited on a URL containing `manage`. The test now derives the workflow
+ID from its creation response and waits for that editor before publishing. Its
+complete publish, phone run, output replay and cleanup passed in an isolated
+organization.
+
+The complete backend run passed every test but exposed earlier fork coverage
+gaps in project milestones and Workbench nodes. Focused regression tests now
+exercise tenant authority, frozen deliverables, idempotent execution, external
+receipt verification and approval/run filtering. HTTP effects use MockTransport
+and database effects use isolated fixtures. Coverage thresholds and production
+behavior remain unchanged. Combining the four original CI coverage databases
+with these focused regressions covers all 143,273 statements and 39,556 branches
+across 1,501 platform modules. Final remote CI still determines acceptance.

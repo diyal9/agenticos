@@ -16,7 +16,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.api import deps
 from app.core.config import settings
-from app.core.exceptions import AuthorizationError
+from app.core.exceptions import AuthorizationError, NotFoundError
 from app.core.permissions import AuthContext, OrgRoleName
 from app.db.models.workflow_approval import WorkflowApprovalStatus
 from app.main import app
@@ -282,3 +282,24 @@ async def test_a_choice_longer_than_an_id_can_be_is_refused(service: MagicMock):
     assert response.status_code == 422
     assert response.json()["error"]["details"]["fields"][0]["field"] == "choice"
     service.decide.assert_not_awaited()
+
+
+@pytest.mark.parametrize("visible", [True, False])
+async def test_run_filter_checks_run_visibility_before_reading_approvals(service, visible):
+    run_id = uuid.uuid4()
+    execution = AsyncMock()
+    if not visible:
+        execution.get.side_effect = NotFoundError(message="Workflow run not found", details={})
+    for open_client in _client_for(OrgRoleName.OPERATOR, service):
+        app.dependency_overrides[deps.get_workflow_execution_service] = lambda: execution
+        async with open_client() as http:
+            response = await http.get(_url(), params={"workflow_run_id": str(run_id)})
+    auth, selected_run = execution.get.await_args.args
+    assert selected_run == run_id
+    if visible:
+        assert response.status_code == 200
+        assert service.queue.await_args.args == (auth,)
+        assert service.queue.await_args.kwargs["workflow_run_id"] == run_id
+    else:
+        assert response.status_code == 404
+        service.queue.assert_not_awaited()

@@ -137,3 +137,10 @@ async def test_entrypoint_requires_a_visible_linked_workflow(setup, monkeypatch)
 
 def test_model_representation():
     assert "ProjectResource" in repr(ProjectResource(id=uuid4(), project_id=uuid4()))
+
+
+async def test_readiness_rejects_over_fifty_members_before_checking_their_resources(setup):
+    service, ctx, project_id, _ = setup
+    with pytest.raises(BadRequestError, match="Choose between 1 and 50 members"):
+        await service.readiness(ctx, project_id, user_ids=[uuid4() for _ in range(51)])
+    service.projects.get.assert_awaited_once_with(ctx, project_id)

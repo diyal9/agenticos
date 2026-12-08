@@ -388,3 +388,19 @@ async def test_explicit_project_backend_is_preserved_at_the_api_boundary(
         response = await http.post("/api/v1/projects", json={"name": "Launch", "backend": backend})
     assert response.status_code == 201
     assert service.create.await_args.args[1].backend == backend
+
+
+async def test_readiness_passes_requested_members_in_order(client: OpenClient):
+    members = [uuid.uuid4(), uuid.uuid4()]
+    resources = MagicMock(readiness=AsyncMock(return_value={"items": []}))
+    app.dependency_overrides[deps.get_project_resource_service] = lambda: resources
+    async with client() as http:
+        response = await http.get(
+            f"{settings.API_V1_STR}/projects/{PROJECT_ID}/resource-readiness",
+            params=[("user_id", str(member)) for member in members],
+        )
+    assert response.status_code == 200
+    assert response.json() == {"items": []}
+    ctx, project = resources.readiness.await_args.args
+    assert (ctx.organization_id, project) == (ORG, PROJECT_ID)
+    assert resources.readiness.await_args.kwargs == {"user_ids": members}

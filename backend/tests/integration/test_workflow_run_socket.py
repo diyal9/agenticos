@@ -25,7 +25,7 @@ from app.db.models.organization import Organization, OrganizationMember
 from app.db.models.resource_grant import Visibility
 from app.db.models.user import User
 from app.db.models.workflow import Workflow, WorkflowStatus, WorkflowVersion
-from app.db.models.workflow_run import WorkflowRun
+from app.db.models.workflow_run import WorkflowRun, WorkflowRunTrigger
 from app.repositories import conversation as conversation_repo
 from app.schemas.api_key import ApiKeyCreate, ApiKeyCreated
 from app.services import rate_limit, workflow_run_socket
@@ -754,3 +754,47 @@ async def test_a_key_cannot_write_into_its_issuers_personal_chat(factory):
             assert (await db.scalars(select(Message))).all() == []
     finally:
         await session.stop()
+
+
+@pytest.mark.security
+@pytest.mark.parametrize(
+    "frame_data",
+    [
+        {},
+        {"message": "need a conversation"},
+        {"conversation_id": str(uuid.uuid4())},
+        {"conversation_id": str(uuid.uuid4()), "message": "unknown discussion"},
+    ],
+)
+async def test_milestone_start_requires_an_existing_project_discussion(factory, frame_data):
+    owner, org, workflow = await _tenant(factory)
+    socket = _Socket()
+    session = _session(socket, org)
+    with _signed_in(owner):
+        await session.handle_frame(
+            {
+                "type": "start",
+                "workflow_id": str(workflow.id),
+                "milestone": "production",
+                **frame_data,
+            }
+        )
+    (error,) = socket.of("error")
+    assert error["code"] == "NOT_FOUND"
+    async with factory() as db:
+        assert (await db.execute(select(WorkflowRun))).first() is None
+
+
+async def test_milestone_turn_can_run_a_published_manual_workflow(factory):
+    owner, org, workflow = await _tenant(factory)
+    ctx = AuthContext(user_id=owner.id, organization_id=org.id, role="owner")
+    async with factory() as db:
+        run = await WorkflowExecutionService(db).start(
+            ctx,
+            workflow.id,
+            triggered_by=WorkflowRunTrigger.CHAT,
+            from_project_milestone=True,
+            run_input={"brief": "Review this build"},
+        )
+        assert str(run.triggered_by) == "chat"
+        assert run.workflow_id == workflow.id

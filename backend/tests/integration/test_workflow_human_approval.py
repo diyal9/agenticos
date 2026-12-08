@@ -1256,7 +1256,12 @@ class TestTheQueueCarriesTheProposal:
         )
         await drive(seeded)
         async with seeded.factory() as db:
-            (item,) = (await WorkflowApprovalService(db).queue(seeded.ctx, statuses=[])).items
+            approvals = WorkflowApprovalService(db)
+            (item,) = (
+                await approvals.queue(seeded.ctx, statuses=[], workflow_run_id=seeded.run.id)
+            ).items
+            other = await approvals.queue(seeded.ctx, statuses=[], workflow_run_id=uuid.uuid4())
+            assert (other.items, other.total) == ([], 0)
         assert (item.editable, item.proposal, item.proposal_format, item.proposal_label) == (
             True,
             "Dear customer",

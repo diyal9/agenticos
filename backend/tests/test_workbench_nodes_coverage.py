@@ -10,6 +10,7 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import httpx
 import pytest
+from httpx import AsyncClient
 from pydantic import JsonValue
 
 from app.core.exceptions import NotFoundError
@@ -64,8 +65,12 @@ def workbench(monkeypatch: pytest.MonkeyPatch) -> Iterator[Workbench]:
         patch.object(nodes, "get_worker_db_context", database),
         patch.object(nodes, "ProjectService", return_value=projects),
         patch.object(nodes, "OrganizationSecretService", return_value=secrets),
+        patch.object(
+            nodes.httpx, "AsyncClient", side_effect=AssertionError("Unexpected HTTP effect")
+        ) as outbound,
     ):
         yield Workbench(dispatch, projects, secrets, db, project_id)
+        outbound.assert_not_called()
 
 
 @pytest.mark.security
@@ -207,6 +212,7 @@ async def test_prototype_only_persists_verified_completed_candidates(
 
     def respond(request: httpx.Request) -> httpx.Response:
         calls.append(request)
+        assert request.url.host == "workbench.invalid"
         assert request.headers["Authorization"] == "Bearer test-workbench-key"
         if scenario == "network-error":
             raise httpx.ConnectError("offline", request=request)
@@ -253,12 +259,19 @@ async def test_prototype_only_persists_verified_completed_candidates(
             detail.pop("task")
         return httpx.Response(200, json=detail)
 
-    client = httpx.AsyncClient(
-        transport=httpx.MockTransport(respond),
-        base_url="https://workbench.invalid/",
-        headers={"Authorization": "Bearer test-workbench-key"},
-    )
-    with patch.object(nodes.httpx, "AsyncClient", return_value=client):
+    def outbound(
+        *, base_url: str, headers: dict[str, str], trust_env: bool, timeout: int
+    ) -> AsyncClient:
+        assert trust_env is False
+        return AsyncClient(
+            base_url=base_url,
+            headers=headers,
+            trust_env=trust_env,
+            timeout=timeout,
+            transport=httpx.MockTransport(respond),
+        )
+
+    with patch.object(nodes.httpx, "AsyncClient", side_effect=outbound):
         result = await nodes.prototype(
             None,
             nodes.TaskInput(brief=f"项目 ID\N{FULLWIDTH COLON}{workbench.project_id}\n{brief}"),
@@ -273,6 +286,12 @@ async def test_prototype_only_persists_verified_completed_candidates(
         assert saved[0].kwargs["data"] == candidate
         assert candidate_digest.encode() in saved[1].kwargs["data"]
         assert result.output.url.encode() in saved[2].kwargs["data"]
+        if scenario in {"create", "conflict"}:
+            assert [(request.method, request.url.path) for request in calls[:3]] == [
+                ("GET", f"/api/tasks/{slug}"),
+                ("POST", "/api/tasks"),
+                ("GET", f"/api/tasks/{slug}"),
+            ]
     elif scenario in {"idle", "no-status", "running"}:
         assert isinstance(result, Waiting)
         assert result.resume_token == str(workbench.dispatch.node_run_id)
