@@ -38,6 +38,7 @@ describe("pickedLocale", () => {
     expect(pickedLocale("tr")).toBe("tr");
     expect(pickedLocale("uk")).toBe("uk");
     expect(pickedLocale("vi")).toBe("vi");
+    expect(pickedLocale("zh")).toBe("zh");
   });
 
   it("answers null for the default, which needs no prefix", () => {

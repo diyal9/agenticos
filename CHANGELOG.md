@@ -19,6 +19,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- The web console supports Simplified Chinese in the language picker and account preferences. The local preview can publish translation edits from the existing bilingual workbook.
+
 ## [1.113.0] - 2026-12-08
 
 ### Changed

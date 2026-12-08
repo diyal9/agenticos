@@ -146,6 +146,7 @@ def _pick_an_agent(ctx: AuthContext) -> str:
 # has to (the card then offers to contact one). Neither promises a key the
 # person cannot add.
 _SETUP_REPLY_CONNECT = {
+    "zh": "你好，我是{name}。我可以帮你规划任务、处理文档。请先用下方任一方式连接 AI 模型，再来和我对话。",
     "en": "Hi, I'm {name}. I'm ready to help you plan, work with documents and get things done. Before I can answer, I need an AI model. Connect one in one of the ways below, then ask me again.",
     "pl": "Cześć, jestem {name}. Pomogę Ci planować, pracować z dokumentami i realizować zadania. Zanim odpowiem, potrzebuję modelu AI. Podłącz go w jeden ze sposobów poniżej, a potem zapytaj mnie ponownie.",
     "de": "Hallo, ich bin {name}. Ich helfe beim Planen, bei Dokumenten und Aufgaben. Bevor ich antworten kann, brauche ich ein KI-Modell. Verbinde eines auf einem der Wege unten und frag mich dann noch einmal.",  # codespell:ignore wege
@@ -161,6 +162,7 @@ _SETUP_REPLY_CONNECT = {
     "vi": "Chào bạn, tôi là {name}. Tôi sẵn sàng giúp bạn lên kế hoạch, làm việc với tài liệu và hoàn thành công việc. Trước khi trả lời được, tôi cần một mô hình AI. Hãy kết nối một mô hình theo một trong các cách bên dưới, rồi hỏi lại tôi.",
 }
 _SETUP_REPLY_ASK_ADMIN = {
+    "zh": "你好，我是{name}。我可以帮你规划任务、处理文档。请联系工作区管理员为团队连接 AI 模型，完成后就可以对话了。你无需提供个人 API 密钥。",
     "en": "Hi, I'm {name}. I'm ready to help you plan, work with documents and get things done, but I'm not connected to an AI model yet. Your workspace administrator can connect one for the team, and you don't need a key of your own. Ask me again once that's done.",
     "pl": "Cześć, jestem {name}. Pomogę Ci planować, pracować z dokumentami i realizować zadania, ale nie mam jeszcze podłączonego modelu AI. Administrator workspace może podłączyć go dla całego zespołu i nie potrzebujesz własnego klucza. Zapytaj mnie ponownie, gdy to zrobi.",
     "de": "Hallo, ich bin {name}. Ich helfe beim Planen, bei Dokumenten und Aufgaben, bin aber noch mit keinem KI-Modell verbunden. Die Administration deines Workspace kann eines für das ganze Team verbinden, einen eigenen Schlüssel brauchst du nicht. Frag mich noch einmal, sobald das erledigt ist.",  # codespell:ignore deines,ist

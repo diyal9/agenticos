@@ -33,7 +33,9 @@ export function WorkersAndSchedules({
             <p className="truncate font-mono text-xs font-medium">{worker.id}</p>
             <p className="text-muted-foreground text-xs">
               {t("workerLine", {
-                pools: worker.pools.map((pool) => t(`pools.${pool}`)).join(", "),
+                pools: worker.pools
+                  .map((pool) => t(`pools.${pool}`))
+                  .join(locale === "zh" ? "、" : ", "),
                 beat: timeAgo(worker.heartbeat_at, tTime, locale),
               })}
             </p>

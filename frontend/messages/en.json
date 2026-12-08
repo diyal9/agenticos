@@ -7885,7 +7885,21 @@
       "passwordSignInForced": "The operator recovery override currently enables local sign-in.",
       "emailConfirmationRequired": "Require confirmed email addresses",
       "emailConfirmationRequiredHint": "When on, an account whose address is not confirmed cannot sign in or use the API until it opens the sign-in link mailed to it. Application administrators are exempt. Mark the people you know as confirmed in the users list first. When you enable this setting, the deployment sends you a test email.",
-      "help": "The whole deployment, across every organization on it: its accounts, its organizations, system health, background jobs and the settings that apply everywhere. Only deployment administrators see this."
+      "help": "The whole deployment, across every organization on it: its accounts, its organizations, system health, background jobs and the settings that apply everywhere. Only deployment administrators see this.",
+      "healthDetails": {
+        "queryOk": "The database responded to SELECT 1.",
+        "pingOk": "Redis responded to PING.",
+        "pingMissing": "Redis did not respond to PING.",
+        "vectorInstalled": "pgvector {version} is installed. Collection tables with vector columns: {tables}.",
+        "vectorCanCreate": "pgvector {version} is available. The first document ingestion will enable it.",
+        "vectorNoPermission": "pgvector {version} is available. A superuser must enable it before documents can be ingested.",
+        "modelsConfigured": "{profiles} model profiles across {organizations} organizations have active keys. No provider was contacted.",
+        "modelsMissing": "No organization has a model profile with an active key. Agent runs cannot resolve a model.",
+        "schedulerOk": "{workers} workers online. All minute schedules ran within the last {intervals} scheduling intervals.",
+        "tilesMissing": "VISUAL_MAP_TILES is unset. Maps display outlines only.",
+        "tilesOk": "{server} served the first tile. Browsers load subsequent tiles directly.",
+        "skippedDatabase": "Skipped because the database check failed."
+      }
     },
     "agentDetail": {
       "perMonth": "${amount} per month"

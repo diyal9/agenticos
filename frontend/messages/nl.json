@@ -7769,7 +7769,21 @@
       "passwordSignInForced": "De herstelinstelling van de beheerder schakelt lokale aanmelding momenteel in.",
       "emailConfirmationRequired": "Bevestigde e-mailadressen vereisen",
       "emailConfirmationRequiredHint": "Als dit aan staat, kan een account met een onbevestigd adres niet aanmelden of de API gebruiken totdat het de toegestuurde aanmeldlink opent. App-beheerders zijn uitgezonderd. Markeer eerst de mensen die je kent als bevestigd in de gebruikerslijst. Als je deze instelling inschakelt, stuurt de implementatie je een testmail.",
-      "help": "De hele deployment, over alle organisaties erop: accounts, organisaties, systeemstatus, achtergrondtaken en de instellingen die overal gelden. Alleen deployment-beheerders zien dit."
+      "help": "De hele deployment, over alle organisaties erop: accounts, organisaties, systeemstatus, achtergrondtaken en de instellingen die overal gelden. Alleen deployment-beheerders zien dit.",
+      "healthDetails": {
+        "queryOk": "De database reageerde op SELECT 1.",
+        "pingOk": "Redis reageerde op PING.",
+        "pingMissing": "Redis reageerde niet op PING.",
+        "vectorInstalled": "pgvector {version} is geïnstalleerd. Aantal collectietabellen met vectorkolommen: {tables}.",
+        "vectorCanCreate": "pgvector {version} is beschikbaar en wordt bij de eerste documentimport ingeschakeld.",
+        "vectorNoPermission": "pgvector {version} is beschikbaar. Een superuser moet de extensie inschakelen voordat documenten kunnen worden geïmporteerd.",
+        "modelsConfigured": "In {organizations} organisaties hebben {profiles} modelprofielen een actieve sleutel. Er is geen provider aangeroepen.",
+        "modelsMissing": "Geen enkele organisatie heeft een modelprofiel met een actieve sleutel. De agent kan geen model kiezen.",
+        "schedulerOk": "Aantal actieve workers: {workers}. Alle minutentaken zijn in de afgelopen {intervals} planningsintervallen gestart.",
+        "tilesMissing": "VISUAL_MAP_TILES is niet ingesteld. Kaarten tonen alleen contouren.",
+        "tilesOk": "{server} heeft de eerste kaarttegel geleverd. De browser laadt de overige tegels rechtstreeks.",
+        "skippedDatabase": "Overgeslagen omdat de databasecontrole is mislukt."
+      }
     },
     "agentDetail": {
       "perMonth": "${amount} per maand"

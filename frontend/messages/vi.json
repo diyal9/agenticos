@@ -7846,7 +7846,21 @@
       "passwordSignInForced": "Cơ chế khôi phục của người vận hành hiện đang bật đăng nhập cục bộ.",
       "emailConfirmationRequired": "Yêu cầu địa chỉ email đã xác nhận",
       "emailConfirmationRequiredHint": "Khi bật, tài khoản có địa chỉ chưa được xác nhận không thể đăng nhập hay dùng API cho đến khi mở liên kết đăng nhập được gửi tới địa chỉ đó. Quản trị viên ứng dụng được miễn. Hãy đánh dấu những người bạn biết là đã xác nhận trong danh sách người dùng trước. Khi bật cài đặt này, hệ thống sẽ gửi cho bạn một email thử nghiệm.",
-      "help": "Toàn bộ bản triển khai, trên mọi tổ chức: tài khoản, tổ chức, tình trạng hệ thống, tác vụ nền và các cài đặt áp dụng ở mọi nơi. Chỉ quản trị viên bản triển khai thấy phần này."
+      "help": "Toàn bộ bản triển khai, trên mọi tổ chức: tài khoản, tổ chức, tình trạng hệ thống, tác vụ nền và các cài đặt áp dụng ở mọi nơi. Chỉ quản trị viên bản triển khai thấy phần này.",
+      "healthDetails": {
+        "queryOk": "Cơ sở dữ liệu đã phản hồi truy vấn SELECT 1.",
+        "pingOk": "Redis đã phản hồi PING.",
+        "pingMissing": "Redis không phản hồi PING.",
+        "vectorInstalled": "Đã cài đặt pgvector {version}. Có {tables} bảng bộ sưu tập chứa cột vectơ.",
+        "vectorCanCreate": "pgvector {version} đã có sẵn và sẽ được kích hoạt khi nhập tài liệu lần đầu.",
+        "vectorNoPermission": "pgvector {version} đã có sẵn. Cần dùng tài khoản siêu người dùng để kích hoạt tiện ích trước khi nhập tài liệu.",
+        "modelsConfigured": "Có {profiles} cấu hình mô hình dùng khóa đang hoạt động trong {organizations} tổ chức. Phép kiểm tra này không gọi nhà cung cấp.",
+        "modelsMissing": "Chưa có tổ chức nào có cấu hình mô hình với khóa đang hoạt động. Tác nhân sẽ không chọn được mô hình khi chạy.",
+        "schedulerOk": "Số worker đang hoạt động: {workers}. Tất cả tác vụ có lịch chạy mỗi phút đều đã được kích hoạt trong {intervals} chu kỳ gần nhất.",
+        "tilesMissing": "Chưa đặt VISUAL_MAP_TILES nên bản đồ chỉ hiển thị đường viền.",
+        "tilesOk": "Máy chủ {server} đã trả về ô bản đồ đầu tiên. Trình duyệt sẽ trực tiếp tải các ô còn lại.",
+        "skippedDatabase": "Đã bỏ qua vì bước kiểm tra cơ sở dữ liệu thất bại."
+      }
     },
     "agentDetail": {
       "perMonth": "${amount} mỗi tháng"

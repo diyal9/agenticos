@@ -1,5 +1,5 @@
 ---
-source_sha: "de0c4c99b48b"
+source_sha: "b156bfc433c8"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -1279,7 +1279,7 @@ Los accesos guardados del navegador usan un panel compacto de ancho completo, si
 
 ## Idiomas { #languages }
 
-La consola habla inglés, polaco, alemán, turco, francés, neerlandés, portugués de Brasil ucraniano y vietnamita. La primera
+La consola habla inglés, polaco, alemán, turco, francés, neerlandés, portugués de Brasil, ucraniano, vietnamita y chino simplificado. La primera
 tarjeta del recorrido ofrece todos los idiomas, y
 el menú de la cuenta cambia el idioma en cualquier momento; la elección se guarda
 en tu cuenta, así que la consola se abre en él en cada dispositivo en el que

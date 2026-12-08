@@ -13,6 +13,29 @@ import nl from "./nl.json";
 import pt from "./pt.json";
 import uk from "./uk.json";
 import vi from "./vi.json";
+import zh from "./zh.json";
+
+it("keeps the cost and access state explicit in the reviewed Chinese messages", () => {
+  const t = createTranslator({ locale: "zh", messages: zh });
+  expect(t("evals.runFor", { amount: "$1.25" })).toBe("开始运行（预计 $1.25）");
+  expect(t("admin.noMemberships")).toBe("尚未加入任何组织。");
+});
+
+it("distinguishes queue states from timestamps and preserves the order of attempt counts in Chinese", () => {
+  const t = createTranslator({ locale: "zh", messages: zh.pages.backgroundJobs });
+  expect(t("status.queued")).toBe("排队中");
+  expect(t("queued")).toBe("入队时间");
+  expect(t("attemptsOf", { attempts: 2, max: 5 })).toBe("2 / 5");
+  expect(t("workersAlive", { count: 0 })).toBe("无在线 Worker");
+  expect(t("columns.wait")).toContain("p95");
+});
+
+it("uses the same Chinese service names on the dashboard and in deployment administration", () => {
+  const widget = zh.dashboard.widgets.health.services;
+  expect(widget.vector_store).toBe(zh.pages.admin.serviceVectorStore);
+  expect(widget.scheduler).toBe(zh.pages.admin.serviceScheduler);
+  expect(widget.model_access).toBe(zh.pages.admin.serviceModelAccess);
+});
 
 /**
  * That the catalog holds copy, and only copy.
@@ -168,6 +191,7 @@ describe.each([
   ["pt.json", pt],
   ["uk.json", uk],
   ["vi.json", vi],
+  ["zh.json", zh],
 ])("%s", (_name, catalog) => {
   const all = entries(catalog);
 
@@ -384,6 +408,7 @@ it.each([
   ["Dutch", nl],
   ["Portuguese", pt],
   ["Ukrainian", uk],
+  ["Simplified Chinese", zh],
 ])(
   "%s preserves the arguments, rich-text links and selector values supplied by callers",
   (_language, catalog) => {
@@ -402,6 +427,7 @@ it.each([
 describe.each([
   ["Dutch", nl],
   ["Portuguese", pt],
+  ["Simplified Chinese", zh],
 ])("%s catalog completeness", (_language, catalog) => {
   it("covers every current console message without obsolete keys", () => {
     const expected = entries(en)
