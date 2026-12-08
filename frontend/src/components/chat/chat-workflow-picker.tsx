@@ -10,7 +10,7 @@ import type { WorkflowProjectBinding } from "@/lib/project-flow-api";
 import { ROUTES } from "@/lib/constants";
 import { useAgentSelectionStore } from "@/stores";
 import { Perm } from "@/types/permissions";
-import { isChattable } from "./agent-picker";
+import { isChattable } from "@/lib/workflows/triggers";
 
 export function milestoneChoiceId(binding: WorkflowProjectBinding) {
   return `milestone:${binding.project_id}:${binding.workflow_id}`;

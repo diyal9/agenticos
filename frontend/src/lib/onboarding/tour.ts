@@ -1066,14 +1066,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
   // (view-gated). The create control opens the blank/template dialog.
   {
     id: "workflows-new",
-    page: ROUTES.WORKFLOWS,
+    page: ROUTES.WORKFLOW_MANAGE,
     target: "workflows-new",
     permission: Perm.workflowsCreate,
     inTour: true,
   },
   {
     id: "workflows-list",
-    page: ROUTES.WORKFLOWS,
+    page: ROUTES.WORKFLOW_MANAGE,
     target: "workflows-list",
     permission: Perm.workflowsView,
   },

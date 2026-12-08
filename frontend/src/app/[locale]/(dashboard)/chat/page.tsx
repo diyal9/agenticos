@@ -40,7 +40,12 @@ export default function ChatPage() {
   // it sets currentConversationId AND loads messages atomically. Pre-setting the
   // id here would short-circuit that loader and leave the chat empty on refresh.
   return (
-    <div className={cn("flex min-h-0 flex-1 md:has-[>[data-conversation-expand]]:flex-col", SAFE_AREA_CLEARANCE)}>
+    <div
+      className={cn(
+        "flex min-h-0 flex-1 md:has-[>[data-conversation-expand]]:flex-col",
+        SAFE_AREA_CLEARANCE,
+      )}
+    >
       <ConversationSidebar />
       {/* Room at the top of the transcript for
           the buttons floating over it on a phone. */}
@@ -49,6 +54,7 @@ export default function ChatPage() {
         <ChatLayout>
           <ChatContainer
             composerDraft={composerDraft}
+            requestedWorkflowId={params.get("workflow")}
             requestedConversationId={requestedConversationId}
             requestedQuestionRunId={
               questionConversationId === requestedConversationId ? questionRunId : null

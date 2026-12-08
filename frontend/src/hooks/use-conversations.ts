@@ -477,7 +477,11 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       setCurrentConversationId(id);
       clearMessages();
       setCurrentMessages([]);
-      if (!scoped) setUrlParam("id", id);
+      if (!scoped) {
+        if (new URLSearchParams(window.location.search).has("workflow"))
+          setUrlParam("workflow", null);
+        setUrlParam("id", id);
+      }
       setLoading(true);
       setError(null);
       try {

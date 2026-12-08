@@ -54,6 +54,7 @@ export const ROUTES = {
   AGENTS: "/agents",
   AGENT_DETAIL: (id: string) => `/agents/${id}`,
   WORKFLOWS: "/workflows",
+  WORKFLOW_MANAGE: "/workflows/manage",
   WORKFLOW_DETAIL: (id: string) => `/workflows/${id}`,
   WORKFLOW_ALL_RUNS: "/workflows/runs",
   WORKFLOW_RUNS: (id: string) => `/workflows/${id}/runs`,

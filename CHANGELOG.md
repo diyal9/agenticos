@@ -66,6 +66,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- The workflows home opens published chat and manual workflows and shows the latest visible live run. Authoring remains in the design catalog.
 - The employee menu groups its five daily destinations together. Workflows is a top-level link, management starts folded, and recent project shortcuts appear in the project area.
 - Collapsing chat history gives its column back to the transcript. Similar titles show milestone or version context when available, and the workspace menu owns New chat.
 

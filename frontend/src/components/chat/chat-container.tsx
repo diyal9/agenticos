@@ -21,7 +21,8 @@ import {
   useWorkflows,
 } from "@/hooks";
 import type { ChatTesting, SteerDraft } from "@/hooks/use-chat";
-import { AgentPicker, isChattable } from "./agent-picker";
+import { isChattable } from "@/lib/workflows/triggers";
+import { AgentPicker } from "./agent-picker";
 import { ChatWorkflowPicker, milestoneChoiceId } from "./chat-workflow-picker";
 import { ChatApprovalSelector } from "./chat-approval-selector";
 import { useSavedChatControls } from "@/hooks/use-saved-chat-controls";
@@ -102,7 +103,7 @@ import {
 import { useLiveCallStore } from "@/stores/live-call-store";
 import { useInChatScope } from "@/stores/chat-scope-context";
 import { useComposerIntentStore } from "@/stores/composer-intent-store";
-import { cn } from "@/lib/utils";
+import { cn, setUrlParam } from "@/lib/utils";
 import { useConversations } from "@/hooks";
 import { useMounted } from "@/hooks/use-mounted";
 import { useOnline } from "@/hooks/use-online";
@@ -173,6 +174,7 @@ interface ChatContainerProps {
   composerDraft?: ComposerDraft;
   /** Keep the welcome screen out of a saved conversation's initial load. */
   requestedConversationId?: string | null;
+  requestedWorkflowId?: string | null;
   /** A saved question opened from Inbox. */
   requestedQuestionRunId?: string | null;
   /** Sent as soon as the socket is up, once per `id` (#2063). */
@@ -207,6 +209,7 @@ export interface PinnedPrompts {
 export function ChatContainer({
   composerDraft,
   requestedConversationId = null,
+  requestedWorkflowId = null,
   requestedQuestionRunId = null,
   prompt = null,
   emptyState,
@@ -575,8 +578,14 @@ export function ChatContainer({
     can(Perm.workflowsRun)
       ? bindings.data?.find((binding) => binding.project_id === originProject)
       : undefined;
-  const selectedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
+  const pickedWorkflowId = useAgentSelectionStore((state) => state.selectedWorkflowId);
+  const selectedWorkflowId =
+    (!currentConversationId && !requestedConversationId && requestedWorkflowId) || pickedWorkflowId;
   const selectWorkflow = useAgentSelectionStore((state) => state.selectWorkflow);
+  const clearWorkflow = useCallback(() => {
+    if (requestedWorkflowId) setUrlParam("workflow", null);
+    selectWorkflow(null);
+  }, [requestedWorkflowId, selectWorkflow]);
   const selectedWorkflow =
     milestoneBinding && selectedWorkflowId === milestoneChoiceId(milestoneBinding)
       ? {
@@ -802,12 +811,12 @@ export function ChatContainer({
       // sit under the new turn.
       dismissCall();
       if (selectedWorkflow) {
-        selectWorkflow(null);
+        clearWorkflow();
         void workflowChat.send(selectedWorkflow, content);
       } else if (holdSending) held.current = [content, fileIds, files, mentions];
       else sendMessage(content, fileIds, files, mentions);
     },
-    [sendMessage, holdSending, dismissCall, selectedWorkflow, selectWorkflow, workflowChat],
+    [sendMessage, holdSending, dismissCall, selectedWorkflow, clearWorkflow, workflowChat],
   );
   useEffect(() => {
     if (held.current === null || holdSending) return;
@@ -971,7 +980,7 @@ export function ChatContainer({
             ? (selectedWorkflow.description ?? undefined)
             : undefined
         }
-        onClearWorkflow={() => selectWorkflow(null)}
+        onClearWorkflow={clearWorkflow}
         accessState={
           access.failed
             ? "error"

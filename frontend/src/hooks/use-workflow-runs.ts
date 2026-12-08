@@ -84,6 +84,7 @@ export function useWorkflowRuns(
 export function useRunHistory(query: RunHistoryQuery) {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: qk.workflows.runHistory(query),
+    refetchOnMount: "always",
     queryFn: () => listRunHistory(query),
     placeholderData: (previous) => previous,
     refetchInterval: (current) =>

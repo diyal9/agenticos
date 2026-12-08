@@ -257,3 +257,14 @@ export function declaredInputSchema(graph: WorkflowGraph | null | undefined): Js
     ? inputSchemaOf(entry.config)
     : null;
 }
+
+/**
+ * A workflow the chat can hand a message to: one whose live version starts from
+ * a chat message - the only trigger the chat's door runs.
+ */
+export const isChattable = (workflow: WorkflowRead): boolean =>
+  workflow.current_version_id !== null &&
+  workflow.status !== "archived" &&
+  (workflow.live_triggers?.length ? workflow.live_triggers : [workflow.live_trigger]).includes(
+    CHAT_TRIGGER,
+  );

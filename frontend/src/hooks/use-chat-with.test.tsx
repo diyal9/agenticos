@@ -32,6 +32,13 @@ beforeEach(() => {
 });
 
 describe("useChatWith", () => {
+  it("keeps the addressed workflow in a fresh draft while the chat initializes", () => {
+    window.history.replaceState({}, "", "/chat?new=workflow&workflow=feedback");
+    params.value = new URLSearchParams(window.location.search);
+    renderHook(() => useChatWith(), { wrapper });
+    expect(useConversationStore.getState().currentConversationId).toBeNull();
+    expect(window.location.search).toBe("?workflow=feedback");
+  });
   it("starts a new chat with the agent the address names, and takes the name off it", () => {
     window.history.replaceState({}, "", "/chat?with=a-1&view=archived");
     params.value = new URLSearchParams("with=a-1&view=archived");
