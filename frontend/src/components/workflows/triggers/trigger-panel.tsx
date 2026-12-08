@@ -67,10 +67,10 @@ export function TriggerPanel({ workflow, draft, catalog, canEdit }: TriggerPanel
   const byId = new Map(catalog.map((definition) => [definition.id, definition]));
   const live = workflow.current_version_id === null ? undefined : workflow.live_trigger;
   const liveTriggers = workflow.live_triggers?.length ? workflow.live_triggers : [live];
-  const hasTable = liveTriggers.includes(TABLE_RECORD_TRIGGER);
+  const tableTriggerPresent = liveTriggers.includes(TABLE_RECORD_TRIGGER);
   const { version, isLoading, error, refetch } = useWorkflowVersion(
     workflow.id,
-    hasTable ? workflow.current_version_id : null,
+    tableTriggerPresent ? workflow.current_version_id : null,
   );
   const liveTables = version?.graph.nodes.filter(
     ({ definition_id }) => definition_id === TABLE_RECORD_TRIGGER,
