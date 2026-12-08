@@ -66,6 +66,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Collapsing chat history gives its column back to the transcript. Similar titles show milestone or version context when available, and the workspace menu owns New chat.
+
 - Chat shows the selected workflow and keeps its completed steps with the result. Game project handoffs now distinguish the signed build's device owner from a pending workflow approval.
 
 - Selecting a workflow in chat now focuses the task input and shows a labeled Run once button in the send position.

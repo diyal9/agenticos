@@ -108,6 +108,16 @@ export interface ExecutionView extends ExecutionStart {
 }
 
 export const projectFlowApi = {
+  async historyRunIds(conversationId: string) {
+    const page = await apiClient.get<{
+      items: { parts?: { type: string; run_id?: string | null }[] | null }[];
+    }>(`/conversations/${encodeURIComponent(conversationId)}/messages?latest=true&limit=2`);
+    return page.items.flatMap((message) =>
+      (message.parts ?? []).flatMap((part) =>
+        part.type === "workflow_run" && part.run_id ? [part.run_id] : [],
+      ),
+    );
+  },
   workflowBindings: () =>
     apiClient.get<WorkflowProjectBinding[]>("/projects/flow/workflow-bindings"),
   milestoneWorkflow: (projectId: string, node: string) =>

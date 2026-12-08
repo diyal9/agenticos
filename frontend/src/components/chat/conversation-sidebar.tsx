@@ -13,10 +13,12 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
   type RefObject,
 } from "react";
 import { useSearchParams } from "next/navigation";
+import { useQuery, skipToken } from "@tanstack/react-query";
+import { projectFlowApi } from "@/lib/project-flow-api";
+import { qk } from "@/lib/query-keys";
 import { useLocale, useTranslations } from "next-intl";
 import { useAgents, useConversations } from "@/hooks";
 import { ConversationSearchDialog } from "@/components/chat/conversation-search-dialog";
@@ -59,13 +61,12 @@ import {
   useSharedConversations,
 } from "@/hooks/use-conversation-shares";
 import {
-  RefreshCw,
   Archive,
   ArchiveRestore,
   Star,
   ChevronLeft,
   ChevronDown,
-  ChevronRight,
+  PanelLeftOpen,
   GitBranch,
   List,
   Folders,
@@ -77,7 +78,6 @@ import {
   Search,
   SearchX,
   Share2,
-  SquarePen,
   Trash2,
 } from "lucide-react";
 import { InboxIcon as Inbox, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
@@ -103,6 +103,7 @@ function sidebarLayout(value: string | null): SidebarLayout {
 }
 
 interface ConversationItemProps {
+  ambiguous?: boolean;
   layout?: SidebarLayout;
   conversation: Conversation;
   isActive: boolean;
@@ -179,6 +180,7 @@ function RenameConversationForm({
 }
 
 function ConversationItem({
+  ambiguous,
   layout = "workspace",
   conversation,
   isActive,
@@ -207,6 +209,39 @@ function ConversationItem({
   };
 
   const displayTitle = conversation.title || t("newConversation");
+  const stages = useTranslations("projects.production.stages");
+  const projectId = ambiguous ? conversation.project_id : null;
+  const { data: flow } = useQuery({
+    queryKey: qk.projects.flow(projectId ?? ""),
+    queryFn: projectId ? () => projectFlowApi.get(projectId) : skipToken,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const node = flow?.nodes.find((item) => item.conversation_id === conversation.id);
+  const readRun = projectId && flow && !node;
+  const { data: runIds } = useQuery({
+    queryKey: qk.conversations.historyRunIds(conversation.id),
+    queryFn: readRun ? () => projectFlowApi.historyRunIds(conversation.id) : skipToken,
+    staleTime: 60_000,
+  });
+  const { data: binding } = useQuery({
+    queryKey: qk.projects.milestoneWorkflow(projectId ?? "", "production"),
+    queryFn:
+      projectId && runIds?.length
+        ? () => projectFlowApi.milestoneWorkflow(projectId, "production")
+        : skipToken,
+    staleTime: 60_000,
+  });
+  const linkedRun = runIds?.find((id) => binding?.run_ids.includes(id));
+  const stage = node?.key ?? (linkedRun ? "production" : undefined);
+  const version = displayTitle.match(
+    /\b(?:RC[- ]?\d+|Web-[a-f\d]+(?:-[a-f\d]+)?|v\d+(?:\.\d+)+)\b/i,
+  )?.[0];
+  const context = ambiguous
+    ? [stage && (stages.has(stage) ? stages(stage) : stage), version ?? linkedRun?.slice(0, 8)]
+        .filter(Boolean)
+        .join(" · ") || new Date(conversation.created_at).toLocaleString(locale)
+    : undefined;
   const unread = conversation.unread === true && !isActive;
   // Who the thread is with. The listing names the agents its runs went to; the
   // open thread whose first run has not been listed yet is with the agent the
@@ -316,7 +351,8 @@ function ConversationItem({
     >
       <button
         type="button"
-        aria-label={displayTitle}
+        aria-label={context ? displayTitle + " · " + context : displayTitle}
+        title={displayTitle}
         aria-current={isActive ? "page" : undefined}
         className="focus-visible:outline-ring absolute inset-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
       />
@@ -393,7 +429,7 @@ function ConversationItem({
         <p
           className={cn(
             "text-muted-foreground mt-0.5 truncate text-xs leading-4",
-            layout === "compact" && !waiting && !runningSince && "hidden",
+            layout === "compact" && !context && !waiting && !runningSince && "hidden",
           )}
         >
           {/* At work, the line says so and for how long, in place of who and
@@ -403,6 +439,8 @@ function ConversationItem({
             tTools("toolState", { status: waiting })
           ) : runningSince ? (
             <RunningFor key={runningSince} since={runningSince} />
+          ) : context ? (
+            context
           ) : (
             <>
               {agentLabel && <>{agentLabel} · </>}
@@ -864,6 +902,21 @@ function ConversationList({
     layout === "workspace",
     flat,
   );
+  const ambiguousTitles = useMemo(() => {
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    const conversationIds = new Set<string>();
+    for (const { rows } of bands) {
+      for (const row of rows) {
+        if (conversationIds.has(row.id)) continue;
+        conversationIds.add(row.id);
+        const prefix = (row.title ?? "").trim().slice(0, 14);
+        if (seen.has(prefix)) duplicates.add(prefix);
+        seen.add(prefix);
+      }
+    }
+    return duplicates;
+  }, [bands]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { isFolded, flip } = useBandFolds(bands, conversations.length, scrollerRef);
   useLayoutEffect(() => {
@@ -1040,6 +1093,9 @@ function ConversationList({
                 {!(heading !== null && isFolded(key)) &&
                   rows.map((conversation) => (
                     <ConversationItem
+                      ambiguous={ambiguousTitles.has(
+                        (conversation.title ?? "").trim().slice(0, 14),
+                      )}
                       layout={layout}
                       key={conversation.id}
                       conversation={conversation}
@@ -1240,13 +1296,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
     onLeaveShared: (id: string) => void leave(id),
   };
 
-  // The list's own controls, in its header beside the title the way a chat
-  // app heads its list: search in a window of its own, the filters, and a new
-  // chat. A row of them under the header, and a search box and a New chat
-  // button before that, sat between the title and the first conversation.
-  // The rail stands the same three in a column, in the same order, so collapsing
-  // the list changes its width and nothing a hand has learned.
-  const filters = (beside = false) => (
+  const filters = () => (
     <ConversationFilters
       agentId={agentId}
       onAgentChange={changeAgent}
@@ -1258,7 +1308,6 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
       view={view}
       onViewChange={changeView}
       compact
-      beside={beside}
     />
   );
   const sharedNotice = sharedState.failed ? (
@@ -1274,8 +1323,8 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
       {ts("sharedLoading")}
     </p>
   ) : null;
-  const toolbar = (afterNewChat?: () => void, column = false) => (
-    <div className={cn("flex shrink-0 items-center gap-0.5", column && "flex-col")}>
+  const toolbar = () => (
+    <div className="flex shrink-0 items-center gap-0.5">
       <IconButton
         size="icon"
         aria-label={ts("searchLabel")}
@@ -1285,7 +1334,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
       >
         <Search />
       </IconButton>
-      {filters(column)}
+      {filters()}
       <IconButton
         size="icon"
         aria-label={grouped ? ts("flatView") : ts("groupedView")}
@@ -1298,30 +1347,6 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
         className={HEADER_ICON}
       >
         {grouped ? <List /> : <Folders />}
-      </IconButton>
-      {column && sharedState.failed && (
-        <IconButton
-          size="icon"
-          aria-label={ts("retryShared")}
-          title={ts("sharedFailed")}
-          onClick={sharedState.retry}
-          className={HEADER_ICON}
-        >
-          <RefreshCw />
-        </IconButton>
-      )}
-      <IconButton
-        size="icon"
-        data-tour="chat-start"
-        aria-label={ts("newChat")}
-        title={ts("newChat")}
-        onClick={() => {
-          startNewChat();
-          afterNewChat?.();
-        }}
-        className={HEADER_ICON}
-      >
-        <SquarePen />
       </IconButton>
     </div>
   );
@@ -1339,12 +1364,18 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
   return (
     <>
       {(isCollapsed || automatic) && (
-        <CollapsedSidebar
-          {...listProps}
-          toolbar={toolbar(undefined, true)}
-          onExpand={() => (automatic ? useChatSidebarStore.getState().open() : setCollapsed(false))}
-          className={className}
-        />
+        <Button
+          data-conversation-expand
+          variant="ghost"
+          size="sm"
+          className="mx-3 my-1 hidden w-fit shrink-0 gap-2 md:inline-flex"
+          title={ts("expand")}
+          aria-expanded={false}
+          onClick={() => (automatic ? useChatSidebarStore.getState().open() : setCollapsed(false))}
+        >
+          <PanelLeftOpen aria-hidden />
+          {ts("title")}
+        </Button>
       )}
       {!isCollapsed && (
         <aside
@@ -1402,7 +1433,7 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
         >
           <SheetHeader className="h-12 px-4">
             <SheetTitle className="min-w-0 flex-1 truncate">{ts("title")}</SheetTitle>
-            {toolbar(close)}
+            {toolbar()}
             <SheetClose onClick={close} />
           </SheetHeader>
           <div className="flex h-[calc(100%-48px)] flex-col">
@@ -1414,179 +1445,5 @@ export function ConversationSidebar({ className }: ConversationSidebarProps) {
         </SheetContent>
       </Sheet>
     </>
-  );
-}
-
-/**
- * The sidebar as a 48px rail: the same list, with the titles taken away.
- *
- * It used to be a different thing - expand, new chat, search and an Archive
- * button over the first eight threads in server order - so collapsing the list
- * moved its controls, dropped the unread and favourite bands, and lost the dot
- * that says an answer is waiting. Now it reads the bands the list does, heads
- * each with the same mark (a divider where the list has a date), folds a band
- * the list has folded, draws each thread's face with its unread dot, and keeps
- * the list's own three controls in the list's order. The filter's popover opens
- * beside the rail rather than under a 48px column.
- */
-function CollapsedSidebar({
-  conversations,
-  view,
-  currentConversationId,
-  isLoading,
-  onSelect,
-  onLoadMore,
-  datedOrder,
-  shared,
-  toolbar,
-  onExpand,
-  className,
-}: Pick<
-  ConversationListProps,
-  | "conversations"
-  | "view"
-  | "currentConversationId"
-  | "isLoading"
-  | "onSelect"
-  | "onLoadMore"
-  | "datedOrder"
-  | "shared"
-> & {
-  toolbar: ReactNode;
-  onExpand: () => void;
-  className?: string;
-}) {
-  const t = useTranslations("chat");
-  const ts = useTranslations("chat.sidebar");
-  const isArchivedView = view === "archived";
-  const bands = useBands(conversations, currentConversationId, isArchivedView, datedOrder, shared);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const { isFolded, flip } = useBandFolds(bands, conversations.length, scrollerRef);
-
-  return (
-    <div
-      data-conversation-sidebar="collapsed"
-      className={cn("bg-sidebar-secondary hidden w-12 shrink-0 flex-col md:flex", className)}
-    >
-      {/* The same 48px header the list has, with its chevron where the list's is. */}
-      <div className="flex h-12 shrink-0 items-center justify-center" data-tauri-drag-region="deep">
-        <IconButton
-          size="icon"
-          onClick={onExpand}
-          data-conversation-expand
-          aria-label={ts("expand")}
-          title={ts("expand")}
-          className={HEADER_ICON}
-        >
-          <ChevronRight />
-        </IconButton>
-      </div>
-      <div className="flex shrink-0 justify-center py-2">{toolbar}</div>
-      <span aria-hidden className="bg-border mx-auto h-px w-6 shrink-0" />
-
-      <div
-        ref={scrollerRef}
-        className="flex flex-1 scrollbar-none flex-col items-center overflow-y-auto py-1"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          if (!isLoading && el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
-            onLoadMore?.();
-          }
-        }}
-      >
-        {isArchivedView && (
-          <span
-            title={ts("archived")}
-            aria-label={ts("archived")}
-            role="img"
-            className="text-muted-foreground flex h-8 w-10 items-center justify-center"
-          >
-            <Archive className="h-3.5 w-3.5" aria-hidden />
-          </span>
-        )}
-        {bands.map(({ key, heading, icon, rows }, index) => {
-          const folded = heading !== null && isFolded(key);
-          return (
-            <div key={key} className="flex flex-col items-center gap-0.5">
-              {heading !== null && (
-                // The band's heading, shrunk to its mark: the list's icon where it
-                // has one, a short rule where it has a date. It folds the band in
-                // both places, because it is the same setting.
-                <button
-                  type="button"
-                  aria-expanded={!folded}
-                  aria-label={heading}
-                  title={heading}
-                  onClick={() => flip(key)}
-                  className="text-muted-foreground hover:text-foreground flex h-7 w-10 items-center justify-center rounded-md transition-colors"
-                >
-                  {icon === "star" ? (
-                    <Star className="h-3.5 w-3.5" aria-hidden />
-                  ) : icon === "unread" ? (
-                    <Inbox className="h-3.5 w-3.5" aria-hidden />
-                  ) : icon === "shared" ? (
-                    <Users className="h-3.5 w-3.5" aria-hidden />
-                  ) : icon === "project" ? (
-                    <ProjectAvatar name={heading} />
-                  ) : (
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "h-px w-4 bg-current opacity-40",
-                        index === 0 && !isArchivedView && "opacity-0",
-                      )}
-                    />
-                  )}
-                </button>
-              )}
-              {!folded &&
-                rows.map((conversation) => {
-                  const title = conversation.title || t("newConversation");
-                  const isActive = conversation.id === currentConversationId;
-                  const unread = conversation.unread === true && !isActive;
-                  return (
-                    <button
-                      key={conversation.id}
-                      type="button"
-                      onClick={() => onSelect(conversation.id)}
-                      title={title}
-                      aria-label={title}
-                      aria-current={isActive ? "true" : undefined}
-                      className={cn(
-                        "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors",
-                        isActive ? "bg-accent" : "hover:bg-foreground/5",
-                      )}
-                    >
-                      <span className="relative">
-                        {conversation.agents?.length || conversation.coding_agents?.length ? (
-                          <ConversationAgents
-                            agents={conversation.agents}
-                            codingAgents={conversation.coding_agents}
-                            showName={false}
-                            size="md"
-                            compact
-                            unframed
-                          />
-                        ) : (
-                          <span className="flex size-6 items-center justify-center">
-                            <MessageSquare className="text-muted-foreground h-4 w-4" aria-hidden />
-                          </span>
-                        )}
-                        {unread && (
-                          <span
-                            role="status"
-                            aria-label={ts("unread")}
-                            className="unread-dot ring-sidebar absolute -top-px -right-px h-2 w-2 rounded-full ring-2"
-                          />
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-            </div>
-          );
-        })}
-      </div>
-    </div>
   );
 }

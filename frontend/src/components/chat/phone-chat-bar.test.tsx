@@ -6,8 +6,7 @@ import messages from "../../../messages/en.json";
 import { useChatSidebarStore, useSidebarStore } from "@/stores";
 import { PhoneChatBar } from "./phone-chat-bar";
 
-const env = vi.hoisted(() => ({ unread: 0, startNewChat: vi.fn() }));
-vi.mock("@/hooks", () => ({ useConversations: () => ({ startNewChat: env.startNewChat }) }));
+const env = vi.hoisted(() => ({ unread: 0 }));
 vi.mock("@/hooks/use-notifications", () => ({
   useUnreadNotificationCount: () => ({ count: env.unread }),
 }));
@@ -22,23 +21,21 @@ function mount() {
 
 beforeEach(() => {
   env.unread = 0;
-  env.startNewChat.mockClear();
   useChatSidebarStore.getState().close();
   useSidebarStore.setState({ isOpen: false });
 });
 
 describe("PhoneChatBar", () => {
-  it("opens the menu, the conversations, and a new chat", () => {
+  it("opens the menu, the conversations, without duplicating new chat", () => {
     mount();
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle menu" }));
     expect(useSidebarStore.getState().isOpen).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open conversations" }));
+    fireEvent.click(screen.getByRole("button", { name: "Chats" }));
     expect(useChatSidebarStore.getState().isOpen).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "New chat" }));
-    expect(env.startNewChat).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "New chat" })).toBeNull();
   });
 
   it("marks the menu while something in the inbox is unread", () => {

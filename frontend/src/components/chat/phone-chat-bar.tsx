@@ -1,9 +1,8 @@
 "use client";
 
-import { Menu, MessagesSquare, SquarePen } from "lucide-react";
+import { Menu, MessagesSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { useConversations } from "@/hooks";
 import { useUnreadNotificationCount } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
 import { useChatSidebarStore, useSidebarStore } from "@/stores";
@@ -14,7 +13,7 @@ const ROUND =
 /**
  * The chat's top on a phone: no bar, a few buttons floating over the
  * transcript as a messenger draws them - the menu on the left, and on the
- * right the conversations and a new chat (#2066, #2097).
+ * right the conversation history.
  *
  * The page's own header steps aside on the chat (`MobileHeader`), so the
  * transcript has the whole height; what scrolls under the buttons fades into
@@ -26,7 +25,6 @@ export function PhoneChatBar() {
   const ts = useTranslations("chat.sidebar");
   const toggleMenu = useSidebarStore((state) => state.toggle);
   const openConversations = useChatSidebarStore((state) => state.open);
-  const { startNewChat } = useConversations();
   const unread = useUnreadNotificationCount();
 
   return (
@@ -47,19 +45,15 @@ export function PhoneChatBar() {
             />
           )}
         </button>
-        <div
-          className={cn(
-            ROUND,
-            "h-auto w-auto gap-1 p-1 [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full",
-          )}
+        <button
+          type="button"
+          onClick={openConversations}
+          title={t("openConversations")}
+          className={cn(ROUND, "w-auto gap-2 px-3 text-sm")}
         >
-          <button type="button" onClick={openConversations} aria-label={t("openConversations")}>
-            <MessagesSquare aria-hidden />
-          </button>
-          <button type="button" onClick={() => void startNewChat()} aria-label={ts("newChat")}>
-            <SquarePen aria-hidden />
-          </button>
-        </div>
+          <MessagesSquare aria-hidden />
+          {ts("title")}
+        </button>
       </div>
     </div>
   );
