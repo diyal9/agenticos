@@ -294,7 +294,7 @@ function RecentHistory({
           type="button"
           disabled={moreLoading}
           onClick={() => void more()}
-          className={cn(FOOTER_ACTION, "ms-[38px] disabled:opacity-50")}
+          className={cn(FOOTER_ACTION, "ms-4 disabled:opacity-50")}
         >
           {t("moreHistory")}
         </button>
