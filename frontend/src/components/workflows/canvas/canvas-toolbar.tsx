@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ListChecks,
   Keyboard,
-  LayoutGrid,
   Map as MapIcon,
   Palette,
   Plus,
@@ -52,8 +51,6 @@ interface CanvasToolbarProps {
   empty: boolean;
   short?: boolean;
   onAdd: (definition: NodeDefinition, config?: Record<string, unknown>) => void;
-  /** Arrange the steps in view left to right. */
-  onTidy: () => void;
 }
 
 /**
@@ -73,7 +70,6 @@ export function CanvasToolbar({
   empty,
   short = false,
   onAdd,
-  onTidy,
 }: CanvasToolbarProps) {
   const t = useTranslations("workflows");
   const problemsRevealed = useWorkflowEditorStore((state) => state.problemsRevealed);
@@ -180,11 +176,6 @@ export function CanvasToolbar({
               </PopoverTrigger>
               {picker}
             </Popover>
-          )}
-          {!readOnly && !empty && (
-            <ToolbarIcon label={t("toolbarTidy")} onClick={onTidy}>
-              <LayoutGrid className="h-4 w-4" />
-            </ToolbarIcon>
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -320,7 +311,7 @@ export function CanvasToolbar({
         </div>
       )}
       {!readOnly && selected.length > 1 && (
-        <div className="panel absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2">
+        <div className="panel absolute bottom-16 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2">
           <span className="text-sm">{t("panelMultiSelected", { count: selected.length })}</span>
           <Button
             size="sm"
@@ -334,35 +325,6 @@ export function CanvasToolbar({
         </div>
       )}
     </>
-  );
-}
-
-function ToolbarIcon({
-  label,
-  pressed,
-  onClick,
-  children,
-}: {
-  label: string;
-  pressed?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Button
-      size="icon"
-      variant="outline"
-      aria-label={label}
-      aria-pressed={pressed}
-      title={label}
-      onClick={onClick}
-      className={cn(
-        "size-8 rounded-lg border-transparent bg-transparent shadow-none",
-        pressed && "bg-accent",
-      )}
-    >
-      {children}
-    </Button>
   );
 }
 

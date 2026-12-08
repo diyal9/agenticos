@@ -3,7 +3,6 @@
 import {
   Background,
   type Connection,
-  Controls,
   ReactFlow,
   SelectionMode,
   useReactFlow,
@@ -65,6 +64,7 @@ import { edgeTypes } from "./workflow-edge";
 import { nodeTypes } from "./workflow-node";
 import { ShortcutSheet } from "./canvas-toolbar";
 import { tidyLayout } from "./tidy";
+import { type CanvasTool, ZoomBar } from "./zoom-bar";
 import { type CanvasNoteNode, NOTE_HEIGHT, NOTE_WIDTH } from "./canvas-note";
 import type { WorkflowFlowNode } from "./graph-adapter";
 
@@ -82,7 +82,8 @@ interface WorkflowGraphViewProps {
 
 /** Left drag selects; middle and right drag remain available for panning. */
 const PAN_BUTTONS = [1, 2];
-const READ_ONLY_PAN_BUTTONS = [0, 1, 2];
+/** With the hand tool, or read-only, every button pans. */
+const ALL_PAN_BUTTONS = [0, 1, 2];
 /** How far a right press may travel and still be a click that opens a menu. */
 const PAN_SLOP_PX = 4;
 
@@ -141,6 +142,8 @@ export function WorkflowGraphView({
   const flowStore = useStoreApi();
 
   const [connectSource, setConnectSource] = useState<ConnectEndpoint | null>(null);
+  const [tool, setTool] = useState<CanvasTool>("select");
+  const panning = readOnly || tool === "pan";
   const regionRef = useRef<HTMLElement>(null);
 
   const catalogMap = useMemo(() => buildCatalogMap(catalog), [catalog]);
@@ -563,7 +566,6 @@ export function WorkflowGraphView({
               const between = graph?.edges.find((edge) => edge.id === splitEdgeId);
               insert(definition, between === undefined ? { config } : { between, config });
             }}
-            onTidy={() => moveNodes(tidyLayout(activeGraph, definitions))}
           />
           <ShortcutSheet />
           <PanePicker
@@ -607,9 +609,9 @@ export function WorkflowGraphView({
               // A trackpad or a wheel moves the canvas; a pinch, or Ctrl/Cmd with the
               // wheel, zooms it - the way a map or a design tool behaves.
               panOnScroll
-              panOnDrag={readOnly ? READ_ONLY_PAN_BUTTONS : PAN_BUTTONS}
+              panOnDrag={panning ? ALL_PAN_BUTTONS : PAN_BUTTONS}
               panActivationKeyCode="Shift"
-              selectionOnDrag={!readOnly}
+              selectionOnDrag={!panning}
               selectionKeyCode={null}
               selectionMode={SelectionMode.Partial}
               zoomOnScroll={false}
@@ -623,31 +625,30 @@ export function WorkflowGraphView({
               fitViewOptions={fitOptions}
               minZoom={minZoomFor(overview)}
               proOptions={{ hideAttribution: true }}
-              ariaLabelConfig={{ "controls.fitView.ariaLabel": t("fitWholeWorkflow") }}
               aria-label={t("canvasGraphLabel")}
             >
               <Background gap={28} size={1} />
-              {/* Bottom-left, in a row with the minimap above it: the bottom-right
-                  corner is the assistant's launcher on every dashboard page. */}
-              <Controls
-                onZoomIn={() => {
-                  zoomControl.current = true;
-                }}
-                onZoomOut={() => {
-                  zoomControl.current = true;
-                }}
-                onFitView={() => {
-                  setQuickId(null);
-                  if (!readOnly && workflowId) rememberViewport(viewKey, null);
-                }}
-                fitViewOptions={fitOptions}
-                showInteractive={false}
-                position="bottom-left"
-                orientation="horizontal"
-              />
               {minimapShown && <WorkflowMinimap />}
             </ReactFlow>
           </CanvasInteractionProvider>
+          <ZoomBar
+            fitOptions={fitOptions}
+            tool={readOnly ? undefined : tool}
+            onToolChange={readOnly ? undefined : setTool}
+            onZoom={() => {
+              zoomControl.current = true;
+            }}
+            onFit={() => {
+              zoomControl.current = false;
+              setQuickId(null);
+              if (!readOnly && workflowId) rememberViewport(viewKey, null);
+            }}
+            onTidy={
+              readOnly || activeGraph.nodes.length === 0
+                ? undefined
+                : () => moveNodes(tidyLayout(activeGraph, definitions))
+            }
+          />
         </section>
       </ContextMenuTrigger>
       {!readOnly && menuNodeId !== null && (

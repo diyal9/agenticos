@@ -38,7 +38,8 @@ describe("ZoomBar", () => {
   });
 
   it("zooms in, out and to actual size from the menu, animated", async () => {
-    render(<ZoomBar fitOptions={FIT} />);
+    const onZoom = vi.fn();
+    render(<ZoomBar fitOptions={FIT} onZoom={onZoom} />);
 
     await zoomStep("Zoom in");
     expect(flow.zoomIn).toHaveBeenCalledWith({ duration: 200 });
@@ -46,15 +47,18 @@ describe("ZoomBar", () => {
     expect(flow.zoomOut).toHaveBeenCalledWith({ duration: 200 });
     await zoomStep("Zoom to 100%");
     expect(flow.zoomTo).toHaveBeenCalledWith(1, { duration: 200 });
+    expect(onZoom).toHaveBeenCalledTimes(3);
   });
 
   it("fits the graph with the canvas's own framing, from the menu and the bar", async () => {
-    render(<ZoomBar fitOptions={FIT} />);
+    const onFit = vi.fn();
+    render(<ZoomBar fitOptions={FIT} onFit={onFit} />);
 
     await zoomStep("Fit to view");
     expect(flow.fitView).toHaveBeenLastCalledWith({ padding: 0.2, duration: 200 });
     await userEvent.click(screen.getByRole("button", { name: "Fit to view" }));
     expect(flow.fitView).toHaveBeenCalledTimes(2);
+    expect(onFit).toHaveBeenCalledTimes(2);
   });
 
   it("switches between the hand and the select tool, marking the one in use", async () => {

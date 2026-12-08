@@ -34,6 +34,8 @@ interface ZoomBarProps {
   onToolChange?: (tool: CanvasTool) => void;
   /** Arrange the steps in view left to right; absent where nothing may move. */
   onTidy?: () => void;
+  onZoom?: () => void;
+  onFit?: () => void;
 }
 
 const DURATION = 200;
@@ -43,11 +45,14 @@ const DURATION = 200;
  * behind it, the select and hand tools, fitting the graph to the view, and tidying
  * the steps. It stands in for xyflow's own controls, which only zoom.
  */
-export function ZoomBar({ fitOptions, tool, onToolChange, onTidy }: ZoomBarProps) {
+export function ZoomBar({ fitOptions, tool, onToolChange, onTidy, onZoom, onFit }: ZoomBarProps) {
   const t = useTranslations("workflows");
   const { zoomIn, zoomOut, zoomTo, fitView } = useReactFlow();
   const percent = useStore((state) => Math.round(state.transform[2] * 100));
-  const fit = () => void fitView({ ...fitOptions, duration: DURATION });
+  const fit = () => {
+    onFit?.();
+    void fitView({ ...fitOptions, duration: DURATION });
+  };
 
   return (
     <div
@@ -69,15 +74,30 @@ export function ZoomBar({ fitOptions, tool, onToolChange, onTidy }: ZoomBarProps
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
-          <DropdownMenuItem onSelect={() => void zoomIn({ duration: DURATION })}>
+          <DropdownMenuItem
+            onSelect={() => {
+              onZoom?.();
+              void zoomIn({ duration: DURATION });
+            }}
+          >
             <ZoomIn className="size-4" />
             {t("zoomIn")}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void zoomOut({ duration: DURATION })}>
+          <DropdownMenuItem
+            onSelect={() => {
+              onZoom?.();
+              void zoomOut({ duration: DURATION });
+            }}
+          >
             <ZoomOut className="size-4" />
             {t("zoomOut")}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void zoomTo(1, { duration: DURATION })}>
+          <DropdownMenuItem
+            onSelect={() => {
+              onZoom?.();
+              void zoomTo(1, { duration: DURATION });
+            }}
+          >
             <Search className="size-4" />
             {t("zoomActual")}
           </DropdownMenuItem>
@@ -107,7 +127,7 @@ export function ZoomBar({ fitOptions, tool, onToolChange, onTidy }: ZoomBarProps
         </>
       )}
       <Divider />
-      <BarButton label={t("zoomFit")} onClick={fit}>
+      <BarButton label={t("zoomFit")} title={t("fitWholeWorkflow")} onClick={fit}>
         <Maximize className="size-4" />
       </BarButton>
       {onTidy !== undefined && (
@@ -125,11 +145,13 @@ function Divider() {
 
 function BarButton({
   label,
+  title = label,
   pressed,
   onClick,
   children,
 }: {
   label: string;
+  title?: string;
   pressed?: boolean;
   onClick: () => void;
   children: ReactNode;
@@ -140,7 +162,7 @@ function BarButton({
       variant="ghost"
       aria-label={label}
       aria-pressed={pressed}
-      title={label}
+      title={title}
       onClick={onClick}
       className={cn(
         "size-8 rounded-lg",
