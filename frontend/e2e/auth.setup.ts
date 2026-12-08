@@ -1,6 +1,6 @@
 import { test as setup, expect } from "@playwright/test";
 
-import { AUTH_STATE, OWNER_EMAIL, OWNER_PASSWORD } from "./helpers";
+import { AUTH_STATE, OWNER_EMAIL, OWNER_PASSWORD, SIGN_IN_HOME } from "./helpers";
 
 /**
  * Sign in once, and prove it worked.
@@ -24,19 +24,9 @@ setup("authenticate as the bootstrapped owner", async ({ page }) => {
   await page.getByLabel("Password").fill(OWNER_PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
-  // Login lands on /dashboard for every role — one landing page, shared by
-  // every sign-in path. Arriving there is proof the credentials were accepted;
-  // staying on /login is proof they were not.
-  //
-  // The timeout is raised from the 5s default because this is the run's first
-  // navigation into the dashboard, and against `bun run dev` that route is
-  // compiled on demand — the whole setup takes ~5.5s on an idle machine, so the
-  // default sat just under the line and failed whenever anything else was
-  // running. It failed *here*, at the first assertion after the click, which
-  // reads exactly like rejected credentials; the login request had in fact
-  // returned 200 and the redirect was still compiling. Raising it does not
-  // weaken the check: staying on /login for 30s is still a failure.
-  await expect(page).toHaveURL(/\/chat(\?.*)?$/, { timeout: 30_000 });
+  // A plain sign-in opens the personal workbench. Allow for the first
+  // dashboard compilation when this setup runs against the dev server.
+  await expect(page).toHaveURL(SIGN_IN_HOME, { timeout: 30_000 });
 
   // A URL change alone would also be satisfied by a client-side redirect that
   // bounces straight back. The dashboard shell renders behind `AuthGuard`, so

@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 import type { Page } from "@playwright/test";
 
-import { AUTH_STATE, OWNER_EMAIL, OWNER_PASSWORD } from "./helpers";
+import { AUTH_STATE, OWNER_EMAIL, OWNER_PASSWORD, SIGN_IN_HOME } from "./helpers";
 
 /**
  * The way out, at the foot of the sidebar.
@@ -192,7 +192,7 @@ test.describe("Signing out", () => {
     await page.getByLabel("Email").fill(OWNER_EMAIL);
     await page.getByLabel("Password").fill(OWNER_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/\/chat(\?.*)?$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(SIGN_IN_HOME, { timeout: 30_000 });
 
     await accountMenu(page).click();
     await page.getByRole("menuitem", { name: /log out|sign out/i }).click();
@@ -218,6 +218,6 @@ test("the bootstrapped owner can sign in", async ({ page }) => {
   await page.getByLabel("Password").fill(OWNER_PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/chat(\?.*)?$/);
+  await expect(page).toHaveURL(SIGN_IN_HOME);
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
 });

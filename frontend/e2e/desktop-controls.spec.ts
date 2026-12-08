@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { OWNER_EMAIL, OWNER_PASSWORD } from "./helpers";
+import { OWNER_EMAIL, OWNER_PASSWORD, SIGN_IN_HOME } from "./helpers";
 
 /** Validate only the listing fields this pointer regression actually uses. */
 function listingItems(value: unknown): Record<string, unknown>[] {
@@ -97,7 +97,7 @@ test.describe("desktop pointer controls", () => {
     await page.getByLabel("Email", { exact: true }).fill(OWNER_EMAIL);
     await page.getByLabel("Password", { exact: true }).fill(OWNER_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(/\/chat(?:\?.*)?$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(SIGN_IN_HOME, { timeout: 30_000 });
   });
 
   test("opens New agent and templates from their centers, then closes both dialogs", async ({
