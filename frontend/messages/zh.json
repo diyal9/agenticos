@@ -6752,6 +6752,7 @@
         "published": "已发布",
         "archived": "已归档"
       },
+      "copyDraft": "复制为草稿",
       "duplicateWorkflow": "复制 {name}",
       "copyOfName": "{name}（副本）",
       "createDialogTitle": "新建工作流",
@@ -6833,7 +6834,7 @@
       "viewExecution": "查看本次运行",
       "noLiveRuns": "还没有正式运行记录",
       "noRunnableFlows": "当前没有可发起的流程",
-      "catalogPurpose": "重复任务可运行已发布的工作流。打开工作流可查看编排步骤。",
+      "catalogPurpose": "打开流程可编辑步骤，也可以复制为独立草稿。测试通过并发布后，员工就能发起新版本。",
       "startRunDescription": "输入是工作流的输入步骤作为负载传递的内容。",
       "startRunMode": "运行",
       "modeTest": "测试草稿",

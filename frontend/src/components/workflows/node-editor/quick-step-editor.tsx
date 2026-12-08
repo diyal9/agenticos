@@ -11,6 +11,8 @@ import { fieldErrors, nodeNames } from "../property-panel/problems";
 import type { ValidationProblem } from "../validation";
 import type { NodeDefinition, NodeInstance, WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
+import { StepName } from "./step-details";
+import { CodeEditor } from "../property-panel/code-editor";
 import { OutputPane } from "./step-panes";
 
 interface QuickStepEditorProps {
@@ -69,7 +71,16 @@ export function QuickStepEditor({
             />
             <div className="min-w-0 flex-1">
               <p className="text-muted-foreground text-xs">{t("quickStepEditor")}</p>
-              <h2 className="text-sm font-semibold wrap-anywhere">{name}</h2>
+              <h2 className="text-sm font-semibold wrap-anywhere">
+                <StepName
+                  key={node.id}
+                  node={node}
+                  name={name}
+                  catalogName={definition?.name ?? name}
+                  disabled={!definition}
+                  onChange={useWorkflowEditorStore.getState().updateNodeDetails}
+                />
+              </h2>
             </div>
             <Button
               variant="ghost"
@@ -99,12 +110,15 @@ export function QuickStepEditor({
             )}
             {code !== null ? (
               <div className="space-y-2">
-                <pre className="bg-muted overflow-x-auto rounded-lg p-3 text-xs">
-                  {code.split("\n").slice(0, 5).join("\n")}
-                </pre>
-                <Button size="sm" variant="outline" onClick={onExpand}>
-                  {t("expandStepEditor")}
-                </Button>
+                <CodeEditor
+                  id={`quick-code-${node.id}`}
+                  language="python"
+                  label={definition?.name ?? name}
+                  value={code}
+                  compact
+                  argKeys={[]}
+                  onChange={(value) => updateNodeConfig(node.id, { ...node.config, code: value })}
+                />
               </div>
             ) : definition ? (
               <NodeForm

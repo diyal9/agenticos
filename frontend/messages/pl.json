@@ -4348,6 +4348,7 @@
         "draft": "Wersja robocza",
         "published": "Opublikowany"
       },
+      "copyDraft": "Kopiuj do szkicu",
       "duplicateWorkflow": "Zduplikuj {name}",
       "copyOfName": "{name} (kopia)",
       "createDialogTitle": "Nowy workflow",

@@ -6868,6 +6868,7 @@
         "published": "Published",
         "archived": "Archived"
       },
+      "copyDraft": "Copy to draft",
       "duplicateWorkflow": "Duplicate {name}",
       "copyOfName": "{name} (copy)",
       "createDialogTitle": "New workflow",
@@ -6949,7 +6950,7 @@
       "viewExecution": "View this run",
       "noLiveRuns": "No live runs yet",
       "noRunnableFlows": "No workflows available to start",
-      "catalogPurpose": "Find an approved workflow for repeatable work. Open a workflow to see its steps.",
+      "catalogPurpose": "Open a workflow to edit its steps, or copy it to a separate draft. Test and publish the draft to make the new version available to employees.",
       "startRunDescription": "The input is what the workflow's Input step hands on as payload.",
       "startRunMode": "Run",
       "modeTest": "Test the draft",
