@@ -51,7 +51,9 @@ to reach projects and chats without reducing the conversation width.
 The **Chats** section shows each conversation title on one line with a dot for
 unread state. Hover over a row or focus it with the keyboard to see its full
 title, avatar, agent, latest activity and available status. Project and date groups keep their
-headings and the active chat stays marked. The **Chat** navigation row expands
+headings and the active chat stays marked.
+
+The **Chat** navigation row expands
 or collapses the history. Select a conversation to reopen it, or use **New chat**
 to start a conversation. On a desktop, hovering over the row or focusing it with the keyboard
 reveals search and filters. Both stay visible on touch screens. The chevron folds

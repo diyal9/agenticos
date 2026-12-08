@@ -1,5 +1,5 @@
 ---
-source_sha: "14005fec0645"
+source_sha: "1d9bc4604b3e"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -55,7 +55,9 @@ do projektów i czatów bez zwężania rozmowy.
 Sekcja **Czaty** pokazuje tytuł rozmowy w jednej linii i kropkę oznaczającą stan
 nieprzeczytania. Po najechaniu lub przejściu klawiaturą widać pełny tytuł,
 awatar, agenta, czas ostatniej aktywności i dostępny stan. Grupy projektów i dat mają nagłówki, a aktywny czat jest
-wyróżniony. Wiersz **Czat** rozwija lub zwija historię. Wybierz rozmowę, aby wrócić
+wyróżniony.
+
+Wiersz **Czat** rozwija lub zwija historię. Wybierz rozmowę, aby wrócić
 do niej, albo wybierz **Nowy czat**, aby rozpocząć rozmowę. Wyszukiwanie i filtry pojawiają
 się po najechaniu wskaźnikiem lub wybraniu wiersza klawiaturą. Na ekranach
 dotykowych oba są stale widoczne. Strzałka zwija historię poniżej. Przeglądarka

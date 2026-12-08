@@ -1,5 +1,5 @@
 ---
-source_sha: "14005fec0645"
+source_sha: "1d9bc4604b3e"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -58,7 +58,9 @@ eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
 Im Bereich **Chats** steht jeder Gesprächstitel in einer Zeile mit einem Punkt
 für den Ungelesen-Status. Beim Zeigen oder Tastaturfokus erscheinen der volle Titel,
 Avatar, Agent, Aktivitätszeit und verfügbarer Status. Projekt- und Datumsgruppen behalten
-ihre Überschriften; der aktive Chat bleibt markiert. Der Navigationseintrag **Chat**
+ihre Überschriften; der aktive Chat bleibt markiert.
+
+Der Navigationseintrag **Chat**
 klappt den Verlauf auf oder zu. Wähle ein Gespräch aus, um es wieder zu öffnen,
 oder starte mit **Neuer Chat** ein Gespräch. Suche und Filter erscheinen beim Zeigen auf die Zeile oder
 beim Tastaturfokus. Auf Touchscreens sind beide immer sichtbar. Der Pfeil klappt
