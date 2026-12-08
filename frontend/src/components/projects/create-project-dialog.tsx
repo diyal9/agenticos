@@ -26,6 +26,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { useProjects } from "@/hooks/use-projects";
+import { useOrganizations } from "@/hooks/use-organizations";
 import { submitFailure } from "@/lib/api-error";
 import { DIALOG_COLUMN, DIALOG_FORM } from "@/lib/dialog-sizes";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,8 @@ export function CreateProjectDialog({
 }) {
   const t = useTranslations("projects");
   const tErrors = useTranslations("errors");
+  const teams = useTranslations("teams");
+  const { activeOrg } = useOrganizations();
   const { create } = useProjects();
   const shell = useShell();
   const folder = useProjectFolder(null);
@@ -194,7 +197,11 @@ export function CreateProjectDialog({
             />
             <div className="space-y-1.5">
               <Label>{t("whoWorksInIt")}</Label>
+              <p className="text-muted-foreground text-xs">
+                {t("invite.hierarchy", { name: activeOrg?.name ?? teams("organizationLabel") })}
+              </p>
               <AudiencePicker value={audience} onChange={setAudience} />
+              <p className="text-muted-foreground text-xs">{t("invite.resourceNote")}</p>
             </div>
             <MoreOptions label={t("initialSetup")} open={moreOpen} onOpenChange={setMoreOpen}>
               <FormField

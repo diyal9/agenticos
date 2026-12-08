@@ -72,10 +72,10 @@ export async function previewStagedInvitation(
  * cookie to redeem, and the card reports it the same way it reports a lapsed one.
  * Every refusal is thrown as it came, for `invitationFailure` to read.
  */
-export async function acceptStagedInvitation(flow: string | null): Promise<string> {
+export async function acceptStagedInvitation(flow: string | null): Promise<InvitationAccepted> {
   const path = flow
     ? `/invitations/pending/accept?${INVITATION_FLOW_PARAM}=${encodeURIComponent(flow)}`
     : "/invitations/pending/accept";
   const accepted = await apiClient.post<InvitationAccepted>(path);
-  return accepted.organization_id;
+  return accepted;
 }

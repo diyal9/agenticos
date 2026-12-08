@@ -4519,6 +4519,14 @@
     "description": "You've been invited to join an organization.",
     "redirecting": "Redirecting to your organizations...",
     "title": "Team invitation",
+    "project": {
+      "named": "Project: {name} · {level}",
+      "unavailable": "Project unavailable · {level}. Project access will be checked again when you accept.",
+      "read": "Can view",
+      "use": "Can use",
+      "edit": "Can edit",
+      "unknownGrant": "Access to be confirmed"
+    },
     "received": {
       "title": "Your team is waiting",
       "description": "You have been invited to these workspaces using your account’s email. Choose where you want to join.",
@@ -6827,8 +6835,8 @@
         "body": "The description, instructions and files the line shown serves now, to read without opening the editor."
       },
       "organization-switcher": {
-        "title": "Choose your organization",
-        "body": "The name here is the organization you're working in. Open the menu to switch organizations, manage them or create another. Agents, knowledge and activity follow your selection."
+        "title": "Your organization",
+        "body": "This is the company or organization you're working in. Switch organizations from the account menu. Open projects from the sidebar; the project page or chat shows the current project."
       },
       "workflow-run-id": {
         "title": "Identify this run",
@@ -10806,7 +10814,6 @@
   },
   "teams": {
     "organizationLabel": "Organization",
-    "organizationSwitcher": "Switch organization, current: {name}",
     "selectOrganization": "Select organization",
     "acmeCom": "acme.com",
     "approvalWaiver": "Waiving approvals in chat",
@@ -16812,6 +16819,43 @@
   },
   "projects": {
     "title": "Projects",
+    "invite": {
+      "action": "Invite new member",
+      "title": "Invite to {name}",
+      "grant": "Project access",
+      "read": "Can view",
+      "use": "Can use",
+      "edit": "Can edit",
+      "resourceNote": "Project access does not grant access to linked agents or workflows.",
+      "hierarchy": "This project belongs to {name}. Choose existing people or groups here; a group is an audience, not another organization or project.",
+      "ready": "Invitation ready for {name} with {level} access.",
+      "needsAdminTitle": "Ask an organization administrator",
+      "needsAdmin": "You can add existing members to {name} with Share. An organization administrator must invite a new person."
+    },
+    "readiness": {
+      "title": "Member access check",
+      "description": "Check whether a member can use this project and its selected agent and workflow. Linked resources need their own access grants.",
+      "checkFor": "Check member",
+      "member": "Member",
+      "you": "My access",
+      "membersFailed": "Members could not be loaded.",
+      "loading": "Checking access…",
+      "failed": "Access could not be checked.",
+      "retry": "Try again",
+      "checkAgain": "Check again",
+      "missingProjectUse": "{name} cannot use this project. Add project access in Share.",
+      "defaultAgent": "Default agent",
+      "mainWorkflow": "Main workflow",
+      "notConfigured": "{name} is not selected.",
+      "ready": "Ready",
+      "missing_project_use": "Project use access needed",
+      "missing_resource_view": "Resource view access needed",
+      "missing_resource_use": "Resource use access needed",
+      "unavailable": "Resource unavailable or hidden",
+      "openResource": "Open resource",
+      "askResourceOwner": "Ask the resource owner to grant access. If you manage it, use Share on its page.",
+      "checkAvailability": "Check whether this resource is published and enabled. If you cannot manage it, ask its owner to check."
+    },
     "pageDescription": "Instructions and files shared by every chat started in a project, whichever agent answers.",
     "newProject": "New project",
     "newProjectHint": "A place for ongoing work: every chat in it reads its instructions and works in its files.",

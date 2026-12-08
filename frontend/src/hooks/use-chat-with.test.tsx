@@ -38,7 +38,11 @@ beforeEach(() => {
     can_use: true,
     default_agent_id: "a-project",
   }));
-  useAgentSelectionStore.setState({ selectedAgentId: "a-old", defaultAgentId: null, selectedWorkflowId: null });
+  useAgentSelectionStore.setState({
+    selectedAgentId: "a-old",
+    defaultAgentId: null,
+    selectedWorkflowId: null,
+  });
   useChatStore.setState({
     messages: [{ id: "m-old", role: "user", content: "old question", timestamp: new Date() }],
   });
@@ -50,7 +54,7 @@ describe("useChatWith", () => {
   it("keeps the addressed workflow in a fresh draft while the chat initializes", () => {
     window.history.replaceState({}, "", "/chat?new=workflow&workflow=feedback");
     params.value = new URLSearchParams(window.location.search);
-    renderHook(() => useChatWith(), { wrapper });
+    renderHook(() => useChatWith(), { wrapper: Wrapper });
     expect(useConversationStore.getState().currentConversationId).toBeNull();
     expect(window.location.search).toBe("?workflow=feedback");
   });
@@ -91,7 +95,7 @@ describe("useChatWith", () => {
   it("does not bring a one-time workflow into a new chat without a default agent", () => {
     params.value = new URLSearchParams("new=plain");
     useAgentSelectionStore.getState().selectWorkflow("workflow-from-previous-chat");
-    renderHook(() => useChatWith(), { wrapper });
+    renderHook(() => useChatWith(), { wrapper: Wrapper });
     expect(useAgentSelectionStore.getState().selectedWorkflowId).toBeNull();
   });
 

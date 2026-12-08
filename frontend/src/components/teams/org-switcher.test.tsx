@@ -109,6 +109,16 @@ describe("OrganizationMenuItems", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it.each(["/projects/p1", "/chat"])(
+    "leaves the previous tenant's resource URL when switching from %s",
+    async (route) => {
+      pathname = route;
+      mount();
+      await choose("Globex");
+      expect(push).toHaveBeenCalledWith("/projects");
+    },
+  );
+
   it("switches the organization overview without adding a sub-page", async () => {
     pathname = `/orgs/${ACME}`;
     mount();

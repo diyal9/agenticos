@@ -4574,6 +4574,14 @@
       "unavailableTitle": "Não foi possível conectar ao servidor",
       "unavailableBody": "Seu convite continua válido. Tente novamente em instantes.",
       "failedBody": "Tente novamente. Se continuar falhando, peça um novo link a quem convidou você."
+    },
+    "project": {
+      "named": "Projeto: {name} · {level}",
+      "unavailable": "Projeto indisponível · {level}. O acesso ao projeto será verificado novamente ao aceitar.",
+      "read": "Pode visualizar",
+      "use": "Pode utilizar",
+      "edit": "Pode editar",
+      "unknownGrant": "Acesso por confirmar"
     }
   },
   "kb": {
@@ -6691,8 +6699,8 @@
         "body": "A descrição, as instruções e os arquivos que a linha exibida usa agora, para ler sem abrir o editor."
       },
       "organization-switcher": {
-        "title": "Escolha sua organização",
-        "body": "O nome aqui é a organização em que você está trabalhando. Abra o menu para trocar de organização, gerenciá-las ou criar outra. Agentes, base de conhecimento e atividade seguem a sua seleção."
+        "title": "A sua organização",
+        "body": "Aqui aparece a empresa ou organização em que está a trabalhar. Mude de organização no menu da conta. Abra os projetos na barra lateral; a página do projeto ou o chat mostra o projeto atual."
       },
       "workflow-run-id": {
         "title": "Identificar esta execução",
@@ -10690,7 +10698,6 @@
   },
   "teams": {
     "organizationLabel": "Organização",
-    "organizationSwitcher": "Trocar de organização, atual: {name}",
     "selectOrganization": "Selecionar organização",
     "acmeCom": "acme.com",
     "approvalWaiver": "Dispensar aprovações no chat",
@@ -13451,7 +13458,10 @@
     "quickStepEditor": "Edição rápida",
     "expandStepEditor": "Abrir editor completo",
     "stepTestAndOutput": "Testar e visualizar saída",
-    "insertBetweenSteps": "Inserir entre {source} e {target}"
+    "insertBetweenSteps": "Inserir entre {source} e {target}",
+    "publishStepDelta": "Alterações nos passos · {added} adicionados · {changed} alterados · {removed} removidos",
+    "quickInputSources": "Lê de",
+    "quickOutputConsumers": "Resultado utilizado por"
   },
   "artifacts": {
     "title": "Aplicativos",
@@ -17168,13 +17178,52 @@
         "review": "Jogar, registrar os comentários e escolher a versão a ser levada adiante.",
         "production": "Entregar as entradas aprovadas aos times de cliente, servidor, arte e QA.",
         "device": "Verificar a compilação e a jogabilidade em um dispositivo real."
-      }
+      },
+      "cardBuild": "Compilação aprovada",
+      "cardMilestoneOwner": "Responsável pelo marco atual"
     },
     "catalogPurpose": "Abrir um projeto para retomar o trabalho da equipe, identificar decisões de marco ou revisar uma entrega.",
     "openWorkspace": "Abrir projeto",
     "standaloneDiscussion": "Bate-papo geral",
     "projectDiscussion": "Discussão do projeto",
-    "milestoneDiscussion": "Discussão do nó · {stage}"
+    "milestoneDiscussion": "Discussão do nó · {stage}",
+    "invite": {
+      "action": "Convidar novo membro",
+      "title": "Convidar para {name}",
+      "grant": "Acesso ao projeto",
+      "read": "Pode visualizar",
+      "use": "Pode utilizar",
+      "edit": "Pode editar",
+      "resourceNote": "O acesso ao projeto não concede acesso aos agentes ou fluxos de trabalho associados.",
+      "hierarchy": "Este projeto pertence a {name}. Escolha aqui pessoas ou grupos existentes; um grupo é um público-alvo, não outra organização nem outro projeto.",
+      "ready": "Convite para {name} com nível de acesso {level} pronto.",
+      "needsAdminTitle": "Peça ajuda a um administrador da organização",
+      "needsAdmin": "Pode adicionar membros existentes a {name} em Partilhar. Um administrador da organização deve convidar uma pessoa nova."
+    },
+    "readiness": {
+      "title": "Verificação de acesso dos membros",
+      "description": "Verifique se um membro pode utilizar este projeto e o agente e fluxo de trabalho selecionados. Os recursos associados exigem permissões de acesso próprias.",
+      "checkFor": "Verificar membro",
+      "member": "Membro",
+      "you": "O meu acesso",
+      "membersFailed": "Não foi possível carregar os membros.",
+      "loading": "A verificar o acesso…",
+      "failed": "Não foi possível verificar o acesso.",
+      "retry": "Tentar novamente",
+      "checkAgain": "Verificar novamente",
+      "missingProjectUse": "{name} não pode utilizar este projeto. Adicione acesso ao projeto em Partilhar.",
+      "defaultAgent": "Agente predefinido",
+      "mainWorkflow": "Fluxo de trabalho principal",
+      "notConfigured": "{name} não está selecionado.",
+      "ready": "Pronto",
+      "missing_project_use": "É necessário acesso de utilização ao projeto",
+      "missing_resource_view": "É necessário acesso de visualização ao recurso",
+      "missing_resource_use": "É necessário acesso de utilização ao recurso",
+      "unavailable": "Recurso indisponível ou oculto",
+      "openResource": "Abrir recurso",
+      "askResourceOwner": "Peça acesso ao responsável pelo recurso. Se o gerir, utilize Partilhar na página do recurso.",
+      "checkAvailability": "Verifique se este recurso está publicado e ativado. Se não o puder gerir, peça ao responsável que verifique."
+    }
   },
   "voiceGlow": {
     "title": "Brilho de voz",

@@ -25,6 +25,7 @@ import type { Project } from "@/types/projects";
 import { ContextHelp } from "@/components/ui/context-help";
 import { ProjectSandboxSummary } from "./project-sandbox-choice";
 import { DefaultAgentSelect } from "./default-agent-select";
+import { ProjectResourceReadiness } from "./project-resource-readiness";
 
 /**
  * What every agent in the project is told, and what the project is.
@@ -108,6 +109,7 @@ export function ProjectSettings({ project }: { project: Project }) {
       </Card>
 
       <ProjectSandboxSummary project={project} />
+      <ProjectResourceReadiness project={project} />
       <Card>
         <CardHeader>
           <CardTitle>{t("details")}</CardTitle>

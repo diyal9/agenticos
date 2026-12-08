@@ -1,6 +1,6 @@
 "use client";
 
-/** Shared desktop and phone navigation chrome. Organization selection and search
+/** Shared desktop and phone navigation chrome. Organization identity and search
  * stay above the scrollable destinations; notifications and account stay below. */
 
 import Link from "next/link";
@@ -14,7 +14,7 @@ import { ConsoleVersion } from "@/components/layout/console-version";
 
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { SidebarUser } from "@/components/layout/sidebar-user";
-import { OrganizationSwitcher } from "@/components/layout/organization-switcher";
+import { OrganizationIdentity } from "@/components/layout/organization-identity";
 import { buttonVariants } from "@/components/ui/button";
 import { SCROLL_FADE_Y, useScrollFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function SidebarShell({
   return (
     <>
       <div className={cn("shrink-0 pt-1", collapsed ? "flex justify-center px-1 pb-2" : "px-3")}>
-        <OrganizationSwitcher collapsed={collapsed} onNavigate={onNavigate} />
+        <OrganizationIdentity collapsed={collapsed} />
       </div>
       <div className={cn("flex shrink-0 py-3", collapsed ? "justify-center px-1" : "px-3")}>
         <Link

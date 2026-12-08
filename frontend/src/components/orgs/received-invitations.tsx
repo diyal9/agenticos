@@ -23,6 +23,8 @@ import { useMailboxProofLink, useReceivedInvitations } from "@/hooks/use-receive
 import { useBranding } from "@/components/branding/branding-provider";
 import { useAuthStore } from "@/stores/auth-store";
 import { useOrgStore } from "@/stores/org-store";
+import { ROUTES } from "@/lib/constants";
+import { ProjectInvitationOffer } from "./project-invitation-offer";
 
 /** Account-scoped offers, including people who have no organization yet. */
 export function ReceivedInvitations({
@@ -72,7 +74,12 @@ export function ReceivedInvitations({
       setDismissedFor(userId);
       setOrg(result.organization_id);
       if (onAccepted) onAccepted(result.organization_id);
-      else router.push("/onboarding?welcome=1&entry=joined");
+      else
+        router.push(
+          result.project_id
+            ? ROUTES.PROJECT_DETAIL(result.project_id)
+            : "/onboarding?welcome=1&entry=joined",
+        );
     } catch {
       if (useAuthStore.getState().user?.id !== userId) return;
       setFailed(true);
@@ -108,6 +115,15 @@ export function ReceivedInvitations({
                   role: t.has(`roles.${invite.role}`) ? t(`roles.${invite.role}`) : invite.role,
                 })}
               </p>
+              {invite.project_id && (
+                <p className="text-muted-foreground text-sm">
+                  <ProjectInvitationOffer
+                    projectId={invite.project_id}
+                    projectName={invite.project_name}
+                    grant={invite.grant}
+                  />
+                </p>
+              )}
             </div>
             <Button disabled={inbox.accept.isPending} onClick={() => void join(invite.id)}>
               {t(

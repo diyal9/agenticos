@@ -5,6 +5,7 @@ import {
   addProjectResources,
   listProjectResources,
   projectResourceCandidates,
+  projectResourceReadiness,
   removeProjectResource,
   setProjectEntrypoint,
   type ProjectResourceKind,
@@ -44,5 +45,13 @@ export function useProjectResourceCandidates(kind: ProjectResourceKind, enabled:
     queryKey: qk.projects.candidates(kind),
     queryFn: () => projectResourceCandidates(kind),
     enabled,
+  });
+}
+
+export function useProjectResourceReadiness(id: string, userId: string | null) {
+  return useQuery({
+    queryKey: qk.projects.resourceReadiness(id, userId),
+    queryFn: () => projectResourceReadiness(id, userId ? [userId] : []),
+    retry: false,
   });
 }

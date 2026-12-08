@@ -32,16 +32,24 @@ interface InviteMemberDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   orgId: string;
+  project?: { id: string; name: string };
 }
 
-export function InviteMemberDialog({ open, onOpenChange, orgId }: InviteMemberDialogProps) {
+export function InviteMemberDialog({
+  open,
+  onOpenChange,
+  orgId,
+  project,
+}: InviteMemberDialogProps) {
   const t = useTranslations("teams");
+  const projects = useTranslations("projects");
   const start = useTranslations("start");
   // A closed deployment refuses every registration, invitees included, so only
   // somebody who already has an account can accept what this dialog sends.
   const signupClosed = useBranding().signupMode === "closed";
   const [email, setEmail] = useState("");
   const [chosen, setChosen] = useState<OrgRole | "">("");
+  const [grant, setGrant] = useState<"read" | "use" | "edit">("use");
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Held here and nowhere else. The link is a bearer credential, so it is not
   // cached, not refetchable and not in the listing - this is the only copy
@@ -67,7 +75,11 @@ export function InviteMemberDialog({ open, onOpenChange, orgId }: InviteMemberDi
     e.preventDefault();
     if (!email.trim() || role === "") return;
     setIsSubmitting(true);
-    const result = await invite({ email: email.trim(), role });
+    const result = await invite({
+      email: email.trim(),
+      role,
+      ...(project && { project_id: project.id, grant }),
+    });
     setIsSubmitting(false);
     if (result) setSent(result);
   };
@@ -78,6 +90,7 @@ export function InviteMemberDialog({ open, onOpenChange, orgId }: InviteMemberDi
     // swaps the link for the empty form in front of whoever is reading it.
     setEmail("");
     setChosen("");
+    setGrant("use");
     setSent(null);
   };
 
@@ -97,7 +110,13 @@ export function InviteMemberDialog({ open, onOpenChange, orgId }: InviteMemberDi
     >
       <DialogContent className={DIALOG_CONFIRM}>
         <DialogHeader>
-          <DialogTitle>{sent ? t("inviteReady") : t("inviteMember")}</DialogTitle>
+          <DialogTitle>
+            {sent
+              ? t("inviteReady")
+              : project
+                ? projects("invite.title", { name: project.name })
+                : t("inviteMember")}
+          </DialogTitle>
         </DialogHeader>
         {typeof window !== "undefined" && isLoopbackAddress(window.location.origin) && (
           <p role="note" className="text-muted-foreground text-sm">
@@ -132,6 +151,14 @@ export function InviteMemberDialog({ open, onOpenChange, orgId }: InviteMemberDi
               </div>
               <p className="text-muted-foreground text-xs">{t("inviteLinkOnce")}</p>
             </div>
+            {project && (
+              <p className="text-muted-foreground text-sm">
+                {projects("invite.ready", {
+                  name: project.name,
+                  level: projects(`invite.${grant}`),
+                })}
+              </p>
+            )}
             <DialogFooter>
               <Button type="button" onClick={close}>
                 {t("done")}
@@ -169,6 +196,24 @@ export function InviteMemberDialog({ open, onOpenChange, orgId }: InviteMemberDi
                 </Select>
               )}
             </div>
+            {project && (
+              <div className="space-y-1.5">
+                <Label htmlFor="invite-project-grant">{projects("invite.grant")}</Label>
+                <Select value={grant} onValueChange={(value) => setGrant(value as typeof grant)}>
+                  <SelectTrigger id="invite-project-grant">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(["read", "use", "edit"] as const).map((level) => (
+                      <SelectItem key={level} value={level}>
+                        {projects(`invite.${level}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-muted-foreground text-xs">{projects("invite.resourceNote")}</p>
+              </div>
+            )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={close} disabled={isSubmitting}>
                 {t("cancel3")}

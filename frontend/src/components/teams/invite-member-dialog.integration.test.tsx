@@ -153,6 +153,30 @@ describe("InviteMemberDialog", () => {
       }),
     );
   });
+
+  it("sends project and grant together for a project invitation", async () => {
+    render(
+      <InviteMemberDialog
+        open
+        onOpenChange={vi.fn()}
+        orgId="org-1"
+        project={{ id: "project-1", name: "Launch" }}
+      />,
+      { wrapper },
+    );
+    await userEvent.type(screen.getByLabelText("Email address"), "colleague@acme.test");
+    await userEvent.click(screen.getByLabelText("Project access"));
+    await userEvent.click(screen.getByRole("option", { name: "Can edit" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send invite" }));
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/orgs/org-1/invitations", {
+        email: "colleague@acme.test",
+        role: "member",
+        project_id: "project-1",
+        grant: "edit",
+      }),
+    );
+  });
   it("hands over the link, because nothing else will", async () => {
     // The whole point. The token is returned once, is not cached and is in no
     // listing, so a dialog that closed on success threw away the only copy - and

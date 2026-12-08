@@ -56,7 +56,7 @@ describe("accepting a staged invitation", () => {
 
     const joined = await acceptStagedInvitation("0123456789abcdef0123456789abcdef");
 
-    expect(joined).toBe("org-acme");
+    expect(joined).toEqual({ organization_id: "org-acme" });
     expect(apiClient.post).toHaveBeenCalledWith(
       "/invitations/pending/accept?flow=0123456789abcdef0123456789abcdef",
     );

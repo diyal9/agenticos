@@ -20,6 +20,9 @@ vi.mock("@/components/layout/account-preferences", () => ({
 vi.mock("@/components/teams", () => ({
   OrganizationMenuItems: () => <div role="menuitem">organization selection</div>,
 }));
+vi.mock("@/components/teams/org-switcher", () => ({
+  OrganizationMenuItems: () => <div role="menuitem">organization selection</div>,
+}));
 beforeEach(() => {
   desktop.shell = null;
   desktop.change.mockClear();
@@ -37,7 +40,11 @@ const OWNER: User = {
 vi.mock("next-intl", async () => ({
   useTranslations: (await import("@/test-utils/intl")).keyTranslations(),
 }));
-vi.mock("@/hooks", () => ({ useAuth: () => ({ user: currentUser(), logout: vi.fn() }) }));
+const orgState = { orgs: [{ id: "acme", name: "Acme" }], activeOrg: { id: "acme", name: "Acme" } };
+vi.mock("@/hooks", () => ({
+  useAuth: () => ({ user: currentUser(), logout: vi.fn() }),
+  useOrganizations: () => orgState,
+}));
 vi.mock("@/stores", () => ({
   useAuthStore: <T,>(selector: (state: { avatarVersion: number }) => T): T =>
     selector({ avatarVersion: 0 }),
@@ -94,16 +101,29 @@ describe("SidebarUser", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("keeps organization selection out of the account menu", async () => {
+  it("shows company identity without a switch for one organization", async () => {
     currentUser.mockReturnValue(OWNER);
     render(<SidebarUser />);
 
     await userEvent.click(screen.getByRole("button"));
 
     expect(await screen.findByRole("menu")).toBeInTheDocument();
+    expect(screen.getByText("Acme")).toBeInTheDocument();
     expect(
       screen.queryByRole("menuitem", { name: "organization selection" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("offers organization switching for a multi-organization member", async () => {
+    currentUser.mockReturnValue(OWNER);
+    orgState.orgs = [
+      { id: "acme", name: "Acme" },
+      { id: "other", name: "Other" },
+    ];
+    render(<SidebarUser />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("menuitem", { name: "organization selection" })).toBeInTheDocument();
+    orgState.orgs = [{ id: "acme", name: "Acme" }];
   });
 });
 

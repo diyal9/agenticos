@@ -4574,6 +4574,14 @@
       "unavailableTitle": "We konden de server niet bereiken",
       "unavailableBody": "Je uitnodiging staat nog open. Probeer het zo opnieuw.",
       "failedBody": "Probeer het opnieuw. Blijft het mislukken, vraag dan degene die je heeft uitgenodigd om een nieuwe link."
+    },
+    "project": {
+      "named": "Project: {name} · {level}",
+      "unavailable": "Project niet beschikbaar · {level}. De toegang wordt opnieuw gecontroleerd wanneer je accepteert.",
+      "read": "Kan bekijken",
+      "use": "Kan gebruiken",
+      "edit": "Kan bewerken",
+      "unknownGrant": "Toegang wordt nog bevestigd"
     }
   },
   "kb": {
@@ -6691,8 +6699,8 @@
         "body": "De beschrijving, instructies en bestanden die de getoonde lijn nu aanbiedt, om te lezen zonder de editor te openen."
       },
       "organization-switcher": {
-        "title": "Kies je organisatie",
-        "body": "De naam hier is de organisatie waarin je werkt. Open het menu om van organisatie te wisselen, ze te beheren of er nog een aan te maken. Agents, kennis en activiteit volgen je keuze."
+        "title": "Je organisatie",
+        "body": "Hier staat de organisatie of het bedrijf waarin je werkt. Wissel van organisatie via het accountmenu. Open projecten vanuit de zijbalk; de projectpagina of chat toont het huidige project."
       },
       "workflow-run-id": {
         "title": "Deze run identificeren",
@@ -10690,7 +10698,6 @@
   },
   "teams": {
     "organizationLabel": "Organisatie",
-    "organizationSwitcher": "Van organisatie wisselen, huidige: {name}",
     "selectOrganization": "Organisatie kiezen",
     "acmeCom": "acme.com",
     "approvalWaiver": "Goedkeuringen overslaan in de chat",
@@ -13451,7 +13458,10 @@
     "quickStepEditor": "Snel bewerken",
     "expandStepEditor": "Open volledige editor",
     "stepTestAndOutput": "Testen en uitvoer",
-    "insertBetweenSteps": "Invoegen tussen {source} en {target}"
+    "insertBetweenSteps": "Invoegen tussen {source} en {target}",
+    "publishStepDelta": "Stapwijzigingen · {added} toegevoegd · {changed} gewijzigd · {removed} verwijderd",
+    "quickInputSources": "Leest uit",
+    "quickOutputConsumers": "Resultaat gebruikt door"
   },
   "artifacts": {
     "title": "Apps",
@@ -17168,13 +17178,52 @@
         "review": "Speel het spel, neem feedback op en kies de versie die voort moet worden gezet.",
         "production": "Geef goedgekeurde invoer door aan client, server, art en QA.",
         "device": "Controleer de build en gameplay op een echt apparaat."
-      }
+      },
+      "cardBuild": "Goedgekeurde build",
+      "cardMilestoneOwner": "Eigenaar van huidige mijlpaal"
     },
     "catalogPurpose": "Open een project om teamwerk op te pakken, mijlpalenbeslissingen te vinden of een levering te beoordelen.",
     "openWorkspace": "Project openen",
     "standaloneDiscussion": "Algemeen gesprek",
     "projectDiscussion": "Projectgesprek",
-    "milestoneDiscussion": "Knooppuntgesprek · {stage}"
+    "milestoneDiscussion": "Knooppuntgesprek · {stage}",
+    "invite": {
+      "action": "Nieuw lid uitnodigen",
+      "title": "Uitnodigen voor {name}",
+      "grant": "Projecttoegang",
+      "read": "Kan bekijken",
+      "use": "Kan gebruiken",
+      "edit": "Kan bewerken",
+      "resourceNote": "Projecttoegang geeft geen toegang tot gekoppelde agents of workflows.",
+      "hierarchy": "Dit project hoort bij {name}. Kies hier bestaande personen of groepen; een groep is een doelgroep, geen andere organisatie of project.",
+      "ready": "Uitnodiging voor {name} met toegangsniveau {level} is gereed.",
+      "needsAdminTitle": "Vraag een organisatiebeheerder",
+      "needsAdmin": "Je kunt bestaande leden via Delen aan {name} toevoegen. Een organisatiebeheerder moet nieuwe personen uitnodigen."
+    },
+    "readiness": {
+      "title": "Toegang van leden controleren",
+      "description": "Controleer of een lid dit project en de gekozen agent en workflow kan gebruiken. Gekoppelde bronnen vereisen eigen toegangsrechten.",
+      "checkFor": "Lid controleren",
+      "member": "Lid",
+      "you": "Mijn toegang",
+      "membersFailed": "Leden konden niet worden geladen.",
+      "loading": "Toegang wordt gecontroleerd…",
+      "failed": "Toegang kon niet worden gecontroleerd.",
+      "retry": "Opnieuw proberen",
+      "checkAgain": "Opnieuw controleren",
+      "missingProjectUse": "{name} kan dit project niet gebruiken. Voeg projecttoegang toe via Delen.",
+      "defaultAgent": "Standaardagent",
+      "mainWorkflow": "Hoofdworkflow",
+      "notConfigured": "{name} is niet geselecteerd.",
+      "ready": "Gereed",
+      "missing_project_use": "Gebruiksrecht voor project vereist",
+      "missing_resource_view": "Bekijkrecht voor bron vereist",
+      "missing_resource_use": "Gebruiksrecht voor bron vereist",
+      "unavailable": "Bron niet beschikbaar of verborgen",
+      "openResource": "Bron openen",
+      "askResourceOwner": "Vraag de eigenaar van de bron om toegang. Beheer je de bron, gebruik dan Delen op de pagina ervan.",
+      "checkAvailability": "Controleer of deze bron is gepubliceerd en ingeschakeld. Kun je deze niet beheren, vraag de eigenaar dit te controleren."
+    }
   },
   "voiceGlow": {
     "title": "Spraakgloed",

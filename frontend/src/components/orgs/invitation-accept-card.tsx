@@ -21,7 +21,8 @@ import { qk } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { useOrgStore } from "@/stores/org-store";
-import type { StagedInvitationPreview } from "@/types";
+import { ProjectInvitationOffer } from "./project-invitation-offer";
+import type { InvitationAccepted, StagedInvitationPreview } from "@/types";
 
 type Presentation = "page" | "inline";
 
@@ -46,13 +47,18 @@ export function InvitationAcceptCard({
   onAccepted,
   automatic = false,
 }: {
-  accept: () => Promise<string>;
+  accept: () => Promise<InvitationAccepted | string>;
   /** The staged flow being accepted; signing out to switch accounts returns to it. */
   flow: string | null;
   /** What the invitation offers, once read: the card names the organization and role. */
   invitation?: Pick<
     StagedInvitationPreview,
-    "organization_name" | "organization_avatar_color" | "role"
+    | "organization_name"
+    | "organization_avatar_color"
+    | "role"
+    | "project_id"
+    | "project_name"
+    | "grant"
   >;
   presentation?: Presentation;
   /** Replaces navigation after the accepted organization becomes active. */
@@ -79,7 +85,9 @@ export function InvitationAcceptCard({
   const handleAccept = async () => {
     setStatus({ phase: "loading" });
     try {
-      const organizationId = await accept();
+      const accepted = await accept();
+      const organizationId = typeof accepted === "string" ? accepted : accepted.organization_id;
+      const projectId = typeof accepted === "string" ? null : accepted.project_id;
       // The person accepted an invitation to work there, so that is where the
       // console now is - not still in whichever organization it had selected
       // (#2156). The list is refetched first, so the switcher can name it.
@@ -87,7 +95,10 @@ export function InvitationAcceptCard({
       setActiveOrgId(organizationId);
       setStatus({ phase: "joined" });
       if (onAccepted) onAccepted(organizationId);
-      else router.push("/onboarding?welcome=1&entry=joined");
+      else
+        router.push(
+          projectId ? ROUTES.PROJECT_DETAIL(projectId) : "/onboarding?welcome=1&entry=joined",
+        );
     } catch (error) {
       setStatus({ phase: "failed", failure: invitationFailure(error) });
     }
@@ -145,7 +156,20 @@ export function InvitationAcceptCard({
               key: "role",
               header: orgs("role2"),
               className: "@max-md/table:flex-1 @max-md/table:pl-5",
-              cell: (row) => <Badge>{row.role}</Badge>,
+              cell: (row) => (
+                <div className="space-y-1">
+                  <Badge>{row.role}</Badge>
+                  {invitation?.project_id && (
+                    <p className="text-muted-foreground text-xs">
+                      <ProjectInvitationOffer
+                        projectId={invitation.project_id}
+                        projectName={invitation.project_name}
+                        grant={invitation.grant}
+                      />
+                    </p>
+                  )}
+                </div>
+              ),
             },
             {
               key: "actions",
@@ -174,6 +198,15 @@ export function InvitationAcceptCard({
       title={organization ? invitations("staged.title", { organization }) : t("teamInvitation")}
       description={role ? invitations("received.role", { role }) : t("youAposVeBeen")}
     >
+      {invitation?.project_id && (
+        <p className="text-muted-foreground text-sm">
+          <ProjectInvitationOffer
+            projectId={invitation.project_id}
+            projectName={invitation.project_name}
+            grant={invitation.grant}
+          />
+        </p>
+      )}
       {status.phase === "joined" && (
         <>
           <CheckCircle2

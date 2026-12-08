@@ -6484,8 +6484,8 @@
         "body": "La description, les instructions et les fichiers que la lignée affichée sert actuellement, à lire sans ouvrir l’éditeur."
       },
       "organization-switcher": {
-        "title": "Choisir votre organisation",
-        "body": "Le nom affiché ici est l’organisation dans laquelle vous travaillez. Ouvrez le menu pour changer d’organisation, les gérer ou en créer une autre. Les agents, les connaissances et l’activité suivent votre sélection."
+        "title": "Votre organisation",
+        "body": "Ce nom indique l’entreprise ou l’organisation dans laquelle vous travaillez. Changez d’organisation depuis le menu du compte. Ouvrez les projets dans la barre latérale ; la page du projet ou le chat affiche le projet actuel."
       },
       "workflow-run-id": {
         "title": "Identifier ce run",
@@ -10183,7 +10183,6 @@
   },
   "teams": {
     "organizationLabel": "Organisation",
-    "organizationSwitcher": "Changer d’organisation, actuelle : {name}",
     "selectOrganization": "Sélectionner une organisation",
     "acmeCom": "acme.com",
     "approvalWaiver": "Dispense d’approbation dans le chat",

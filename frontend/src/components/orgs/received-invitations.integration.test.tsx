@@ -142,10 +142,36 @@ it("shows addressed invitations after sign-in without any token or selected orga
   expect(await screen.findByRole("dialog", { name: "Your team is waiting" })).toBeVisible();
   expect(screen.getByText("Northwind")).toBeVisible();
   expect(screen.getByText("Your role: Member")).toBeVisible();
+  expect(screen.queryByText(/Project:/)).not.toBeInTheDocument();
   expect(apiClient.get).toHaveBeenCalledWith("/invitations/received", {
     params: { skip: "0", limit: "50" },
   });
   expect(apiClient.post).not.toHaveBeenCalled();
+});
+it("shows the target project and grant on a received invitation", async () => {
+  env.items[0] = {
+    ...env.items[0]!,
+    project_id: "project-1",
+    project_name: "Launch",
+    grant: "use",
+  };
+  mount();
+  expect(await screen.findByText("Project: Launch · Can use")).toBeVisible();
+});
+it("warns when the received invitation's project name is unavailable", async () => {
+  env.items[0] = {
+    ...env.items[0]!,
+    project_id: "project-1",
+    project_name: null,
+    grant: "edit",
+  };
+  mount();
+  expect(
+    await screen.findByText(
+      "Project unavailable · Can edit. Project access will be checked again when you accept.",
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText("project-1")).not.toBeInTheDocument();
 });
 it("accepts the chosen invitation and enters its organization's onboarding", async () => {
   mount();

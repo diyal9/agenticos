@@ -4535,6 +4535,14 @@
       "unavailableTitle": "Chúng tôi không kết nối được với máy chủ",
       "unavailableBody": "Lời mời của bạn vẫn còn hiệu lực. Hãy thử lại sau giây lát.",
       "failedBody": "Hãy thử lại. Nếu vẫn thất bại, hãy nhờ người đã mời bạn gửi liên kết mới."
+    },
+    "project": {
+      "named": "Dự án: {name} · {level}",
+      "unavailable": "Dự án không khả dụng · {level}. Quyền truy cập dự án sẽ được kiểm tra lại khi bạn chấp nhận.",
+      "read": "Có thể xem",
+      "use": "Có thể sử dụng",
+      "edit": "Có thể chỉnh sửa",
+      "unknownGrant": "Quyền truy cập đang chờ xác nhận"
     }
   },
   "kb": {
@@ -6752,8 +6760,8 @@
         "body": "Mô tả, hướng dẫn và các tệp mà dòng đang hiển thị cung cấp hiện nay, để đọc mà không cần mở trình chỉnh sửa."
       },
       "organization-switcher": {
-        "title": "Chọn tổ chức của bạn",
-        "body": "Tên ở đây là tổ chức bạn đang làm việc. Mở menu để chuyển tổ chức, quản lý chúng hoặc tạo thêm. Agent, tri thức và hoạt động theo lựa chọn của bạn."
+        "title": "Tổ chức của bạn",
+        "body": "Đây là công ty hoặc tổ chức bạn đang làm việc. Chuyển tổ chức trong menu tài khoản. Mở dự án từ thanh bên; trang dự án hoặc cuộc trò chuyện cho biết dự án hiện tại."
       },
       "workflow-run-id": {
         "title": "Nhận diện run này",
@@ -10767,7 +10775,6 @@
   },
   "teams": {
     "organizationLabel": "Tổ chức",
-    "organizationSwitcher": "Chuyển tổ chức, hiện tại: {name}",
     "selectOrganization": "Chọn tổ chức",
     "acmeCom": "acme.com",
     "approvalWaiver": "Miễn phê duyệt trong hội thoại",
@@ -13528,7 +13535,10 @@
     "quickStepEditor": "Chỉnh sửa nhanh",
     "expandStepEditor": "Mở trình soạn thảo đầy đủ",
     "stepTestAndOutput": "Kiểm thử và đầu ra",
-    "insertBetweenSteps": "Chèn giữa {source} và {target}"
+    "insertBetweenSteps": "Chèn giữa {source} và {target}",
+    "publishStepDelta": "Thay đổi bước · thêm {added} · sửa {changed} · xóa {removed}",
+    "quickInputSources": "Đọc từ",
+    "quickOutputConsumers": "Kết quả được dùng bởi"
   },
   "artifacts": {
     "title": "Ứng dụng",
@@ -17245,13 +17255,52 @@
         "review": "Chơi thử, ghi lại phản hồi và chọn phiên bản để tiếp tục phát triển.",
         "production": "Chuyển các đầu vào đã được phê duyệt tới bộ phận client, server, nghệ thuật (art) và kiểm thử chất lượng (QA).",
         "device": "Xác minh bản build và lối chơi (gameplay) trên thiết bị thực tế."
-      }
+      },
+      "cardBuild": "Bản dựng đã phê duyệt",
+      "cardMilestoneOwner": "Người phụ trách cột mốc hiện tại"
     },
     "catalogPurpose": "Mở một dự án để tiếp tục công việc nhóm, tìm kiếm các quyết định mốc (milestone), hoặc xem lại một bản giao hàng.",
     "openWorkspace": "Mở dự án",
     "standaloneDiscussion": "Trò chuyện chung",
     "projectDiscussion": "Thảo luận dự án",
-    "milestoneDiscussion": "Thảo luận nút · {stage}"
+    "milestoneDiscussion": "Thảo luận nút · {stage}",
+    "invite": {
+      "action": "Mời thành viên mới",
+      "title": "Mời vào {name}",
+      "grant": "Quyền truy cập dự án",
+      "read": "Có thể xem",
+      "use": "Có thể sử dụng",
+      "edit": "Có thể chỉnh sửa",
+      "resourceNote": "Quyền truy cập dự án không cấp quyền đối với các agent hoặc workflow được liên kết.",
+      "hierarchy": "Dự án này thuộc {name}. Chọn người hoặc nhóm hiện có tại đây; nhóm là tập hợp người dùng, không phải tổ chức hay dự án khác.",
+      "ready": "Lời mời vào {name} với quyền {level} đã sẵn sàng.",
+      "needsAdminTitle": "Liên hệ quản trị viên tổ chức",
+      "needsAdmin": "Bạn có thể thêm thành viên hiện có vào {name} qua mục Chia sẻ. Quản trị viên tổ chức phải mời người mới."
+    },
+    "readiness": {
+      "title": "Kiểm tra quyền truy cập của thành viên",
+      "description": "Kiểm tra xem thành viên có thể sử dụng dự án này cùng agent và workflow đã chọn hay không. Tài nguyên liên kết cần được cấp quyền riêng.",
+      "checkFor": "Kiểm tra thành viên",
+      "member": "Thành viên",
+      "you": "Quyền của tôi",
+      "membersFailed": "Không thể tải danh sách thành viên.",
+      "loading": "Đang kiểm tra quyền truy cập…",
+      "failed": "Không thể kiểm tra quyền truy cập.",
+      "retry": "Thử lại",
+      "checkAgain": "Kiểm tra lại",
+      "missingProjectUse": "{name} không thể sử dụng dự án này. Hãy cấp quyền dự án trong mục Chia sẻ.",
+      "defaultAgent": "Agent mặc định",
+      "mainWorkflow": "Workflow chính",
+      "notConfigured": "Chưa chọn {name}.",
+      "ready": "Sẵn sàng",
+      "missing_project_use": "Cần quyền sử dụng dự án",
+      "missing_resource_view": "Cần quyền xem tài nguyên",
+      "missing_resource_use": "Cần quyền sử dụng tài nguyên",
+      "unavailable": "Tài nguyên không khả dụng hoặc bị ẩn",
+      "openResource": "Mở tài nguyên",
+      "askResourceOwner": "Hãy yêu cầu chủ sở hữu tài nguyên cấp quyền. Nếu bạn quản lý tài nguyên, hãy dùng mục Chia sẻ trên trang của tài nguyên.",
+      "checkAvailability": "Kiểm tra xem tài nguyên này đã được xuất bản và bật hay chưa. Nếu không quản lý được, hãy nhờ chủ sở hữu kiểm tra."
+    }
   },
   "voiceGlow": {
     "title": "Hiệu ứng sáng giọng nói",

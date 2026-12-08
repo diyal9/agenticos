@@ -16,7 +16,13 @@ import { useTranslations } from "next-intl";
  * like the right ones. So the active one is marked rather than merely listed
  * first.
  */
-export function OrganizationMenuItems({ onNavigate }: { onNavigate?: () => void }) {
+export function OrganizationMenuItems({
+  onNavigate,
+  showManagement = true,
+}: {
+  onNavigate?: () => void;
+  showManagement?: boolean;
+}) {
   const t = useTranslations("teams");
   const { orgs, activeOrg, fetchOrgs, switchOrg } = useOrganizations();
   const router = useRouter();
@@ -33,7 +39,8 @@ export function OrganizationMenuItems({ onNavigate }: { onNavigate?: () => void 
    * URL, and the URL is what decides the tenant (#1032) - so setting the id and
    * staying put would leave the page acting on the organization just left. The
    * same page for the organization picked is what "switch" means here; every
-   * other route is tenant-agnostic and stays where it is.
+   * a project or chat URL names a resource in the previous tenant and must be
+   * left before rendering the newly selected tenant.
    *
    * Both hooks come from `@/lib/locale-navigation` rather than
    * `next/navigation`: its `usePathname` hands back the path without the locale
@@ -42,11 +49,14 @@ export function OrganizationMenuItems({ onNavigate }: { onNavigate?: () => void 
    * losing, sending a Polish reader to the English `/orgs`.
    */
   const pick = (id: string) => {
-    if (id !== activeOrg?.id) switchOrg(id);
+    const changing = id !== activeOrg?.id;
+    if (changing) switchOrg(id);
     const scoped = pathname.match(/\/orgs\/[^/]+(\/.*)?$/);
     if (scoped) {
       const destination = `/orgs/${id}${scoped[1] ?? ""}`;
       if (pathname !== destination) router.push(destination);
+    } else if (changing && (/^\/projects\/[^/]+/.test(pathname) || pathname === "/chat")) {
+      router.push("/projects");
     }
     onNavigate?.();
   };
@@ -82,18 +92,22 @@ export function OrganizationMenuItems({ onNavigate }: { onNavigate?: () => void 
           </DropdownMenuItem>
         ))}
       </div>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={() => navigate("/orgs")} className="min-h-10 gap-2.5 px-2.5">
-        <Building2 className="h-4 w-4" aria-hidden />
-        {t("manageOrganizations")}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={() => navigate("/orgs?create=1")}
-        className="min-h-10 gap-2.5 px-2.5"
-      >
-        <Plus className="h-4 w-4" aria-hidden />
-        {t("newOrganization")}
-      </DropdownMenuItem>
+      {showManagement && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => navigate("/orgs")} className="min-h-10 gap-2.5 px-2.5">
+            <Building2 className="h-4 w-4" aria-hidden />
+            {t("manageOrganizations")}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => navigate("/orgs?create=1")}
+            className="min-h-10 gap-2.5 px-2.5"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            {t("newOrganization")}
+          </DropdownMenuItem>
+        </>
+      )}
     </>
   );
 }

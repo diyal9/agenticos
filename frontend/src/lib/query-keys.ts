@@ -1022,6 +1022,8 @@ export const qk = {
       conversationId: string | null,
     ) => ["projects", projectId, "execution-readiness", agentId, conversationId] as const,
     resources: (id: string, search: string) => ["projects", id, "resources", search] as const,
+    resourceReadiness: (id: string, userId: string | null) =>
+      ["projects", id, "resource-readiness", userId] as const,
     candidates: (kind: string) => ["projects", "candidates", kind] as const,
     tracking: (id: string) => ["projects", id, "tracking"] as const,
     trackingReviews: (id: string) => ["projects", id, "tracking-review"] as const,

@@ -6818,7 +6818,6 @@
   },
   "teams": {
     "organizationLabel": "Organizacja",
-    "organizationSwitcher": "Zmień organizację, obecna: {name}",
     "selectOrganization": "Wybierz organizację",
     "acmeCom": "acme.com",
     "approvalWaiver": "Pomijanie zatwierdzeń w czacie",
@@ -8658,8 +8657,8 @@
         "body": "Opis, instrukcje i pliki, które pokazana linia serwuje teraz, do przeczytania bez otwierania edytora."
       },
       "organization-switcher": {
-        "title": "Wybierz swoją organizację",
-        "body": "Ta nazwa wskazuje organizację, w której pracujesz. Otwórz menu, aby zmienić organizację, zarządzać organizacjami lub utworzyć nową. Agenty, wiedza i aktywność zmieniają się wraz z wyborem."
+        "title": "Twoja organizacja",
+        "body": "Tutaj widać firmę lub organizację, w której pracujesz. Zmień organizację w menu konta. Otwieraj projekty z panelu bocznego; bieżący projekt widać na stronie projektu lub w czacie."
       },
       "workflow-run-id": {
         "title": "Identyfikacja runu",

@@ -4574,6 +4574,14 @@
       "unavailableTitle": "无法连接服务器",
       "unavailableBody": "您的邀请仍处于有效状态。请稍后重试。",
       "failedBody": "请重试。若持续失败，请邀请您的人提供一个新的链接。"
+    },
+    "project": {
+      "named": "项目：{name} · {level}",
+      "unavailable": "项目不可用 · {level}。接受邀请时将再次校验项目权限。",
+      "read": "可查看",
+      "use": "可使用",
+      "edit": "可编辑",
+      "unknownGrant": "权限待确认"
     }
   },
   "kb": {
@@ -6711,8 +6719,8 @@
         "body": "当前该行提供的描述、说明和文件内容，无需打开编辑器即可阅读。"
       },
       "organization-switcher": {
-        "title": "选择您的组织",
-        "body": "此处的名称是您正在工作的组织。打开菜单可切换组织、管理组织或创建另一个组织。智能体、知识和活动遵循您的选择。"
+        "title": "当前组织",
+        "body": "这里显示您当前工作的公司或组织。需要切换组织时，请打开账号菜单；项目从侧栏进入，当前项目会显示在项目页面或聊天中。"
       },
       "workflow-run-id": {
         "title": "标识本次运行",
@@ -10690,7 +10698,6 @@
   },
   "teams": {
     "organizationLabel": "组织",
-    "organizationSwitcher": "切换组织，当前为 {name}",
     "selectOrganization": "选择组织",
     "acmeCom": "acme.com",
     "approvalWaiver": "放弃聊天中的批准",
@@ -17180,7 +17187,44 @@
     "openWorkspace": "进入项目",
     "standaloneDiscussion": "普通对话",
     "projectDiscussion": "项目讨论",
-    "milestoneDiscussion": "节点讨论 · {stage}"
+    "milestoneDiscussion": "节点讨论 · {stage}",
+    "invite": {
+      "action": "邀请新成员",
+      "title": "邀请加入{name}",
+      "grant": "项目权限",
+      "read": "可查看",
+      "use": "可使用",
+      "edit": "可编辑",
+      "resourceNote": "项目权限不会自动授予关联智能体或工作流的使用权限。",
+      "hierarchy": "此项目属于{name}。在此选择已有成员或人员群组；群组是成员范围，不是另一个组织或项目。",
+      "ready": "已生成加入{name}的邀请，项目权限为“{level}”。",
+      "needsAdminTitle": "请联系组织管理员",
+      "needsAdmin": "您可以通过“分享”将已有成员加入{name}。邀请新成员须由组织管理员操作。"
+    },
+    "readiness": {
+      "title": "成员权限检查",
+      "description": "检查成员是否能使用此项目及指定的智能体、工作流。关联资源仍需单独授权。",
+      "checkFor": "检查成员",
+      "member": "成员",
+      "you": "我的权限",
+      "membersFailed": "无法加载成员列表。",
+      "loading": "正在检查权限…",
+      "failed": "无法检查权限。",
+      "retry": "重试",
+      "checkAgain": "重新检查",
+      "missingProjectUse": "{name}无法使用此项目。请在“分享”中授予项目权限。",
+      "defaultAgent": "默认智能体",
+      "mainWorkflow": "主工作流",
+      "notConfigured": "尚未指定{name}。",
+      "ready": "可使用",
+      "missing_project_use": "缺少项目使用权限",
+      "missing_resource_view": "缺少资源查看权限",
+      "missing_resource_use": "缺少资源使用权限",
+      "unavailable": "资源不可用或无权查看",
+      "openResource": "打开资源",
+      "askResourceOwner": "请资源所有者授权。若您有管理权限，可在资源页面使用“分享”。",
+      "checkAvailability": "请检查此资源是否已发布并启用。若您无管理权限，请联系资源所有者核查。"
+    }
   },
   "voiceGlow": {
     "title": "声音发光",

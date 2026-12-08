@@ -26,6 +26,27 @@ export interface ResourceCandidate {
   has_avatar?: boolean;
   avatar_color?: number | null;
 }
+export type ResourceReadinessStatus =
+  | "ready"
+  | "missing_project_use"
+  | "missing_resource_view"
+  | "missing_resource_use"
+  | "unavailable";
+export interface ProjectResourceReadiness {
+  resource_id: string | null;
+  can_view: boolean;
+  can_use: boolean;
+  status: ResourceReadinessStatus;
+}
+export interface ProjectMemberReadiness {
+  user_id: string;
+  project: { can_view: boolean; can_use: boolean };
+  default_agent: ProjectResourceReadiness | null;
+  entrypoint_workflow: ProjectResourceReadiness | null;
+}
+export interface ProjectResourceReadinessList {
+  items: ProjectMemberReadiness[];
+}
 const paths: Record<ProjectResourceKind, string> = {
   agent: "/agents",
   workflow: "/workflows",
@@ -35,6 +56,17 @@ const paths: Record<ProjectResourceKind, string> = {
 
 export function listProjectResources(id: string, search = ""): Promise<ProjectResources> {
   return apiClient.get<ProjectResources>(`/projects/${id}/resources`, { params: { q: search } });
+}
+export function projectResourceReadiness(
+  id: string,
+  userIds: readonly string[] = [],
+): Promise<ProjectResourceReadinessList> {
+  const params = new URLSearchParams();
+  for (const userId of userIds) params.append("user_id", userId);
+  const query = params.toString();
+  return apiClient.get<ProjectResourceReadinessList>(
+    `/projects/${id}/resource-readiness${query ? `?${query}` : ""}`,
+  );
 }
 export function addProjectResources(
   id: string,

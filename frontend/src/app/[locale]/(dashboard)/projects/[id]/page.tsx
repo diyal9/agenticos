@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ProjectTrackingControl } from "@/components/projects/project-tracking-control";
 import { ProjectResources } from "@/components/projects/project-resources";
+import { ProjectInviteButton } from "@/components/projects/project-invite-button";
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
 import { ProductionWorkbench } from "@/components/projects/production-workbench";
@@ -32,7 +33,16 @@ import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 
-const TABS = ["chats", "production", "tasks", "resources", "files", "apps", "runs", "settings"] as const;
+const TABS = [
+  "chats",
+  "production",
+  "tasks",
+  "resources",
+  "files",
+  "apps",
+  "runs",
+  "settings",
+] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -108,6 +118,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                 name={project.name}
                 canManage={project.can_edit}
               />
+              <ProjectInviteButton project={project} />
             </>
           )
         }

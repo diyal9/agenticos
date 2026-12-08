@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronsUpDown, LogOut, ShieldCheck, UserCircle } from "lucide-react";
+import { Building2, ChevronsUpDown, LogOut, ShieldCheck, UserCircle } from "lucide-react";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   EntityAvatar,
 } from "@/components/ui";
 import { DesktopSetupMenuItem } from "@/components/desktop/desktop-setup-menu-item";
 import { ServerSwitch } from "@/components/desktop/server-switch";
-import { useAuth } from "@/hooks";
+import { OrganizationMenuItems } from "@/components/teams/org-switcher";
+import { useAuth, useOrganizations } from "@/hooks";
 import { cn, isAppAdmin } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import { AppearanceMenu, LanguageMenu } from "@/components/layout/account-preferences";
@@ -41,6 +43,8 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
   const { user, logout } = useAuth();
   const avatarVersion = useAuthStore((s) => s.avatarVersion);
   const t = useTranslations("nav");
+  const teams = useTranslations("teams");
+  const { orgs, activeOrg } = useOrganizations();
 
   // Everything below this component sits inside `AuthGuard`, which holds the
   // page back until /auth/me answers - so a missing user is the moment before
@@ -111,6 +115,24 @@ export function SidebarUser({ compact = false }: { compact?: boolean }) {
             </p>
           </div>
         </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-muted-foreground px-2.5 text-xs">
+          {teams("organizationLabel")}
+        </DropdownMenuLabel>
+        {orgs.length > 1 ? (
+          <OrganizationMenuItems showManagement={false} />
+        ) : (
+          <div className="flex min-h-9 items-center gap-2.5 px-2.5 text-sm">
+            <Building2 className="text-muted-foreground size-4" aria-hidden />
+            <span className="truncate">{activeOrg?.name ?? teams("selectOrganization")}</span>
+          </div>
+        )}
+        <DropdownMenuItem asChild>
+          <Link href="/orgs">
+            <Building2 className="size-4" aria-hidden />
+            {teams("manageOrganizations")}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {/* How this looks and what language it is in. Both were unlabelled
             glyphs in a strip at the foot of the column; here they are named,

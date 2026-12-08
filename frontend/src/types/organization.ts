@@ -237,6 +237,8 @@ export interface Invitation {
   /** Null makes this a shareable link rather than an invitation to one address. */
   email: string | null;
   role: OrgRole;
+  project_id?: string | null;
+  grant?: "read" | "use" | "edit" | null;
   status: "pending" | "accepted" | "expired" | "revoked";
   /** Links only: how many people it admits, null being unlimited. */
   max_uses?: number | null;
@@ -269,6 +271,9 @@ export interface StagedInvitationPreview {
   organization_name: string;
   organization_avatar_color?: number | null;
   role: string;
+  project_id?: string | null;
+  project_name?: string | null;
+  grant?: "read" | "use" | "edit" | null;
   /** The address it was sent to; null for a shareable link. */
   email: string | null;
   /** Whether that address has an account; null for a link, which names none. */
@@ -276,6 +281,7 @@ export interface StagedInvitationPreview {
 
 export interface InvitationAccepted {
   organization_id: string;
+  project_id?: string | null;
 }
 
 /** The reply to sending an invitation - the only one carrying the token. */
@@ -309,4 +315,6 @@ export interface CreateOrganizationInput {
 export interface InviteMemberInput {
   email: string;
   role: OrgRole;
+  project_id?: string;
+  grant?: "read" | "use" | "edit";
 }

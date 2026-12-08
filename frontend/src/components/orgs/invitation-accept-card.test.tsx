@@ -57,6 +57,34 @@ describe("what the card says before anything happens", () => {
     const row = within(table.getByRole("row", { name: /Acme/ }));
     expect(row.getByRole("cell", { name: /Builder/ })).toBeInTheDocument();
     expect(row.getByRole("button", { name: "Accept invitation" })).toBeEnabled();
+    expect(table.queryByText(/Project:/)).not.toBeInTheDocument();
+  });
+
+  it("shows the project name and grant before accepting a project invitation", () => {
+    render(
+      <InvitationAcceptCard
+        accept={vi.fn()}
+        flow={FLOW}
+        invitation={{ ...ACME, project_id: "p-1", project_name: "Launch", grant: "use" }}
+      />,
+    );
+    expect(screen.getByRole("row", { name: /Acme/ })).toHaveTextContent(
+      "Project: Launch · Can use",
+    );
+  });
+
+  it("warns when a project invitation no longer has a visible project name", () => {
+    render(
+      <InvitationAcceptCard
+        accept={vi.fn()}
+        flow={FLOW}
+        invitation={{ ...ACME, project_id: "p-1", project_name: null, grant: "read" }}
+      />,
+    );
+    expect(screen.getByRole("row", { name: /Acme/ })).toHaveTextContent(
+      "Project unavailable · Can view. Project access will be checked again when you accept.",
+    );
+    expect(screen.queryByText("p-1")).not.toBeInTheDocument();
   });
 
   it("names the organization and role in the inline card", () => {
@@ -68,6 +96,20 @@ describe("what the card says before anything happens", () => {
     const card = screen.getByRole("region", { name: "Team invitation" });
     expect(card).toHaveTextContent("Join Acme");
     expect(card).toHaveTextContent("Your role: Builder");
+  });
+
+  it("shows the project and grant in the inline card", () => {
+    render(
+      <InvitationAcceptCard
+        accept={vi.fn()}
+        flow={FLOW}
+        presentation="inline"
+        invitation={{ ...ACME, project_id: "p-1", project_name: "Launch", grant: "edit" }}
+      />,
+    );
+    expect(screen.getByRole("region", { name: "Team invitation" })).toHaveTextContent(
+      "Project: Launch · Can edit",
+    );
   });
 
   it("shows a role it has no name for as the role itself", () => {
@@ -112,6 +154,19 @@ describe("what the card says before anything happens", () => {
 });
 
 describe("a successful acceptance", () => {
+  it("opens the granted project after selecting its organization", async () => {
+    render(
+      <InvitationAcceptCard
+        accept={async () => ({ organization_id: "org-acme", project_id: "project-1" })}
+        flow={FLOW}
+        invitation={ACME}
+      />,
+    );
+    screen.getByRole("button", { name: "Accept invitation" }).click();
+    await screen.findByText("You joined the organization!");
+    expect(useOrgStore.getState().activeOrgId).toBe("org-acme");
+    expect(push).toHaveBeenCalledWith("/projects/project-1");
+  });
   it("switches to the organization and opens onboarding, without promising another page", async () => {
     useOrgStore.setState({ activeOrgId: "org-personal" });
     render(<InvitationAcceptCard accept={async () => "org-acme"} flow={FLOW} invitation={ACME} />);

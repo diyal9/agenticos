@@ -42,17 +42,14 @@ vi.mock("@/components/layout/sidebar-user", () => ({
     <button>{compact ? "the account avatar" : "the account menu"}</button>
   ),
 }));
-vi.mock("@/components/layout/organization-switcher", () => ({
-  OrganizationSwitcher: ({
-    collapsed,
-    onNavigate,
-  }: {
-    collapsed?: boolean;
-    onNavigate?: () => void;
-  }) => (
-    <button onClick={onNavigate}>
-      {collapsed ? "the organization avatar" : "the organization switcher"}
-    </button>
+vi.mock("@/components/layout/organization-identity", () => ({
+  OrganizationIdentity: ({ collapsed }: { collapsed?: boolean }) => (
+    <div
+      role="status"
+      aria-label={collapsed ? "the organization avatar" : "the organization identity"}
+    >
+      {collapsed ? "the organization avatar" : "the organization identity"}
+    </div>
   ),
 }));
 vi.mock("@/components/language-switcher", () => ({
@@ -75,14 +72,14 @@ function follows(earlier: HTMLElement, later: HTMLElement): boolean {
 }
 
 describe("SidebarShell", () => {
-  it("shows organization context before chat, search and destinations", () => {
+  it("shows organization identity before chat, search and destinations", () => {
     renderShell();
-    const switcher = screen.getByRole("button", { name: "the organization switcher" });
+    const identity = screen.getByRole("status", { name: "the organization identity" });
     for (const following of [
       screen.getByRole("link", { name: "New chat" }),
       screen.getByRole("navigation"),
     ]) {
-      expect(follows(switcher, following)).toBe(true);
+      expect(follows(identity, following)).toBe(true);
     }
   });
 
@@ -116,7 +113,7 @@ describe("SidebarShell", () => {
     expect(scroller).toHaveClass("overflow-y-auto");
     expect(scroller).not.toContainElement(screen.getByRole("button", { name: "the account menu" }));
     expect(scroller).not.toContainElement(
-      screen.getByRole("button", { name: "the organization switcher" }),
+      screen.getByRole("status", { name: "the organization identity" }),
     );
   });
 
@@ -155,22 +152,22 @@ describe("SidebarShell", () => {
     renderShell({ collapsed: true });
 
     expect(screen.getByRole("button", { name: "the account avatar" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "the organization avatar" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "the organization avatar" })).toBeInTheDocument();
     expect(
       follows(
-        screen.getByRole("button", { name: "the organization avatar" }),
+        screen.getByRole("status", { name: "the organization avatar" }),
         screen.getByRole("navigation"),
       ),
     ).toBe(true);
   });
 
-  it("lets organization selection dismiss the mobile navigation", () => {
+  it("keeps organization identity read-only in mobile navigation", () => {
     const onNavigate = vi.fn();
     renderShell({ onNavigate });
 
-    fireEvent.click(screen.getByRole("button", { name: "the organization switcher" }));
+    fireEvent.click(screen.getByRole("status", { name: "the organization identity" }));
 
-    expect(onNavigate).toHaveBeenCalledOnce();
+    expect(onNavigate).not.toHaveBeenCalled();
   });
 
   it("draws no collapse control, which belongs on the column's own title bar", () => {

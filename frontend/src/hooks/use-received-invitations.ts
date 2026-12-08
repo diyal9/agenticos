@@ -10,6 +10,7 @@ import { apiClient } from "@/lib/api-client";
 import { qk } from "@/lib/query-keys";
 import { requestSignInLink } from "@/lib/sign-in-link";
 import { useAuthStore } from "@/stores/auth-store";
+import type { InvitationAccepted } from "@/types";
 
 export interface ReceivedInvitation {
   id: string;
@@ -18,6 +19,9 @@ export interface ReceivedInvitation {
   organization_has_avatar: boolean;
   organization_avatar_color: number | null;
   role: string;
+  project_id?: string | null;
+  project_name?: string | null;
+  grant?: "read" | "use" | "edit" | null;
   expires_at: string;
 }
 
@@ -42,9 +46,7 @@ export function useReceivedInvitations(enabled: boolean) {
   });
   const accept = useMutation({
     mutationFn: (id: string) =>
-      apiClient.post<{ organization_id: string }>(
-        `/invitations/received/${encodeURIComponent(id)}/accept`,
-      ),
+      apiClient.post<InvitationAccepted>(`/invitations/received/${encodeURIComponent(id)}/accept`),
     onSuccess: async (_result, id) => {
       client.setQueryData<InfiniteData<ReceivedInvitation[]>>(key, (old) =>
         old
