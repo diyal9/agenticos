@@ -14,11 +14,20 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   await page.getByRole("button", { name: "New workflow", exact: true }).first().click();
   const create = page.getByRole("dialog");
   await create.getByRole("textbox", { name: /^Name/ }).fill(name);
+  const creation = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/workflows" &&
+      response.request().method() === "POST" &&
+      response.status() === 201,
+  );
   await submitDialog(page, {
     dialog: create,
     submit: create.getByRole("button", { name: "Create", exact: true }),
     path: "/api/workflows",
   });
+  const organizationId = (await creation).request().headers()["x-organization-id"];
+  expect(organizationId).toBeTruthy();
+  await page.context().setExtraHTTPHeaders({ "X-Organization-Id": organizationId! });
   await nowListed(page.request, "/api/workflows", "name", name);
   await expect(page).toHaveURL(/\/workflows\/[^/?]+$/);
   const workflowPath = new URL(page.url()).pathname;
