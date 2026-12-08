@@ -818,7 +818,9 @@ describe("conversation history controls", () => {
       within(list()).getByRole("button", { name: "Collapse conversations sidebar" }),
     );
     expect(screen.queryByText("Quarterly numbers")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Chats" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+    );
     expect(within(list()).getByText("Quarterly numbers")).toBeVisible();
   });
 
@@ -1243,7 +1245,10 @@ describe("the list's default fold", () => {
   it("opens on the rail until the reader opens the list, and remembers each choice", async () => {
     useChatListPreferencesStore.setState({ expandedByUser: {} });
     const view = mount();
-    const expand = await screen.findByRole("button", { name: "Chats" });
+    const expand = await screen.findByRole("button", {
+      name: "Expand conversations sidebar",
+      exact: true,
+    });
     expect(screen.queryByRole("button", { name: "Collapse conversations sidebar" })).toBeNull();
 
     await userEvent.click(expand);
@@ -1276,11 +1281,17 @@ describe("preserving the conversation list while switching workspace panels", ()
       await userEvent.click(screen.getByRole("button", { name: "Collapse conversations sidebar" }));
       for (const panel of ["Browser", "Desktop", "Files"]) {
         await userEvent.click(screen.getByRole("button", { name: `Open test ${panel}` }));
-        expect(screen.getByRole("button", { name: "Chats" })).toBeVisible();
+        expect(
+          screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+        ).toBeVisible();
       }
       await userEvent.click(screen.getByRole("button", { name: "Close test workspace" }));
-      expect(screen.getByRole("button", { name: "Chats" })).toBeVisible();
-      await userEvent.click(screen.getByRole("button", { name: "Chats" }));
+      expect(
+        screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+      ).toBeVisible();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+      );
       act(() => useSourcesPanelStore.getState().open([]));
       expect(screen.getByRole("button", { name: "Collapse conversations sidebar" })).toBeVisible();
       act(() => useSourcesPanelStore.getState().close());
@@ -1474,9 +1485,13 @@ it("opens an automatically collapsed list in a drawer and restores the list when
     await userEvent.click(screen.getByRole("button", { name: "Open test Browser" }));
     for (const panel of ["Desktop", "Files", "Browser"]) {
       await userEvent.click(screen.getByRole("button", { name: `Open test ${panel}` }));
-      expect(screen.getByRole("button", { name: "Chats" })).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+      ).toBeVisible();
     }
-    await userEvent.click(screen.getByRole("button", { name: "Chats" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+    );
     const drawer = await screen.findByRole("dialog", { name: "Chats" });
     expect(within(drawer).getByText("Quarterly numbers")).toBeVisible();
     await userEvent.click(within(drawer).getByRole("button", { name: "Close" }));
@@ -1525,7 +1540,11 @@ it("keeps an unfinished rename when a resize automatically folds the list", asyn
         title: "Keep this draft",
       }),
     );
-    await waitFor(() => expect(screen.getByRole("button", { name: "Chats" })).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Expand conversations sidebar", exact: true }),
+      ).toHaveFocus(),
+    );
   } finally {
     bounds.mockRestore();
     vi.unstubAllGlobals();

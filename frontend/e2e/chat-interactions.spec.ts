@@ -52,11 +52,37 @@ async function expectComposerControlsFit(composer: Locator) {
   await expect.poll(layout).toMatchObject({ outside: [], overlaps: [] });
 }
 
+async function createQuestionConversation(page: Page, title: string) {
+  const listed = page.waitForResponse(
+    (response) =>
+      response.ok() &&
+      response.request().method() === "GET" &&
+      new URL(response.url()).pathname === "/api/conversations",
+  );
+  await page.goto("/chat?answerer=agenticos");
+  await expect(
+    page.getByRole("button", { name: `Agent: ${SEEDED_AGENT_NAME}`, exact: true }),
+  ).toBeVisible();
+  // Fixture writes belong to the same organization whose threads the page lists.
+  const organizationId = (await listed).request().headers()["x-organization-id"];
+  const headers: Record<string, string> = organizationId
+    ? { "X-Organization-Id": organizationId }
+    : {};
+  const created = await page.request.post("/api/conversations", { headers, data: { title } });
+  expect(created.ok()).toBe(true);
+  return { conversationId: idFrom(await created.json()), headers };
+}
+
 // Persist real messages through the authenticated backend. Only the model's socket
 // frames are controlled, so geometry and replay tests need no paid model calls.
-async function openQuestionConversation(page: Page, conversationId: string) {
+async function openQuestionConversation(
+  page: Page,
+  conversationId: string,
+  headers: Record<string, string>,
+) {
   for (let index = 1; index <= 6; index++) {
     const response = await page.request.post(`/api/conversations/${conversationId}/messages`, {
+      headers,
       data: {
         role: "user",
         content: `History fixture ${index}. ${"A paragraph to keep an earlier message on screen while later content grows. ".repeat(12)}`,
@@ -102,17 +128,16 @@ for (const theme of ["light", "dark"] as const) {
       test.setTimeout(60_000);
       await page.setViewportSize({ width, height: 900 });
       await readAppearanceAs(page, theme);
-      await page.goto("/chat?answerer=agenticos");
-      await expect(
-        page.getByRole("button", { name: `Agent: ${SEEDED_AGENT_NAME}`, exact: true }),
-      ).toBeVisible();
-      const created = await page.request.post("/api/conversations", {
-        data: { title: `Question geometry ${theme} ${width}` },
-      });
-      expect(created.ok()).toBe(true);
-      const conversationId = idFrom(await created.json());
+      const { conversationId, headers } = await createQuestionConversation(
+        page,
+        `Question geometry ${theme} ${width}`,
+      );
       try {
-        const { send, getAnswerRequest } = await openQuestionConversation(page, conversationId);
+        const { send, getAnswerRequest } = await openQuestionConversation(
+          page,
+          conversationId,
+          headers,
+        );
         const scroller = page.locator("[data-chat-scroller]");
         const composer = page.locator(".composer-box");
         if (width === 390) {
@@ -159,6 +184,9 @@ for (const theme of ["light", "dark"] as const) {
         const draft = composer.getByRole("textbox");
         await draft.fill("Draft kept while answering");
         await page.evaluate(() => document.fonts.ready);
+        // The project lookup adds the scope row after the transcript is readable.
+        // Measure the established composer before delivering the model events.
+        await expect(composer.getByText("General chat", { exact: true })).toBeVisible();
         await scroller.hover();
         await page.mouse.wheel(0, -10000);
         const earlier = scroller.getByText(/^History fixture 1\./);
@@ -225,6 +253,7 @@ for (const theme of ["light", "dark"] as const) {
           { answer: "", selected: ["Short"], skipped: false },
         ]);
         const saved = await page.request.post(`/api/conversations/${conversationId}/messages`, {
+          headers,
           data: {
             role: "assistant",
             content: "A short list is selected.",
@@ -267,7 +296,9 @@ for (const theme of ["light", "dark"] as const) {
         );
         await expect(page.locator("html")).toHaveClass(theme === "dark" ? /\bdark\b/ : /\blight\b/);
       } finally {
-        const removed = await page.request.delete(`/api/conversations/${conversationId}`);
+        const removed = await page.request.delete(`/api/conversations/${conversationId}`, {
+          headers,
+        });
         expect(removed.ok()).toBe(true);
       }
     });
@@ -278,17 +309,16 @@ test("tall question review scrolls clear of the composer", async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 696, height: 640 });
   await readAppearanceAs(page, "light");
-  await page.goto("/chat?answerer=agenticos");
-  await expect(
-    page.getByRole("button", { name: `Agent: ${SEEDED_AGENT_NAME}`, exact: true }),
-  ).toBeVisible();
-  const created = await page.request.post("/api/conversations", {
-    data: { title: "Tall question review" },
-  });
-  expect(created.ok()).toBe(true);
-  const conversationId = idFrom(await created.json());
+  const { conversationId, headers } = await createQuestionConversation(
+    page,
+    "Tall question review",
+  );
   try {
-    const { send, getAnswerRequest } = await openQuestionConversation(page, conversationId);
+    const { send, getAnswerRequest } = await openQuestionConversation(
+      page,
+      conversationId,
+      headers,
+    );
     const scroller = page.locator("[data-chat-scroller]");
     await expect(scroller.getByText(/^History fixture 6\./)).toBeVisible();
     const labels = Array.from(
@@ -394,7 +424,7 @@ test("tall question review scrolls clear of the composer", async ({ page }) => {
       .poll(() => getAnswerRequest()?.answers)
       .toEqual(labels.map((label) => ({ answer: "", selected: [label], skipped: false })));
   } finally {
-    const removed = await page.request.delete(`/api/conversations/${conversationId}`);
+    const removed = await page.request.delete(`/api/conversations/${conversationId}`, { headers });
     expect(removed.ok()).toBe(true);
   }
 });

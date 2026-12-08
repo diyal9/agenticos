@@ -6,9 +6,9 @@ The baseline is `5a78065d8`. Full remote CI and CodeQL run through PR #2 in
 
 ## Browser acceptance
 
-Candidate `9253ef3a2` was exercised through the workflow directory on isolated
-ports 13086 and 13087 using its actual production frontend and backend images.
-The shared daily port was concurrently updated by the sidebar development task.
+Candidate `e451650f8` combines upstream and the unified sidebar. It was exercised
+through the workflow directory on isolated ports 13086 and 13087, then on daily
+port 3000 using the same frontend and backend images.
 
 | Case | Observed result |
 | --- | --- |
@@ -24,8 +24,9 @@ The shared daily port was concurrently updated by the sidebar development task.
 | Inspect command palette and workflow card | One API documentation action and one readable publication state |
 
 No model or game execution was started. Invitations were checked through focused
-component and backend tests. A final shared-port acceptance remains pending
-deployment coordination. These changes do not require a structural refactor.
+component and backend tests. The shared-port acceptance passed after deployment
+coordination. Two temporary discussion threads were removed. These changes do
+not require a structural refactor.
 
 ## Long chat geometry regression
 
@@ -38,8 +39,11 @@ The chat page wrapper lacked a flex column and a minimum-height constraint.
 Adding these constraints to the live DOM moved the composer to `y=718` and
 bounded the transcript to 801 pixels, within the same viewport. The source fix
 applies these classes to that wrapper. Existing inline-question and responsive
-workspace E2E cases remain the regression checks. Final source-build E2E must
-confirm this fix before the CI criterion is accepted.
+workspace E2E cases remain the regression checks. Long voice captions, responsive
+workspace docking and viewport containment passed on the source build. The question fixture must wait for its general chat
+scope label before capturing baseline geometry. This label arrives with the
+conversation ownership query and occupies 29 pixels. The full CI criterion
+remains open until the final revision completes its remote checks.
 
 The conversation expansion button also needs an explicit accessible action name.
 Its visible title alone gave it the generic conversation-list name, causing the

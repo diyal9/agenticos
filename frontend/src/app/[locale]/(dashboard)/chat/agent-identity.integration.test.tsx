@@ -11,12 +11,13 @@
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ChatPage from "./page";
 import { useAuthStore, useChatStore, useConversationStore, useOrgStore } from "@/stores";
-import { useChatListPreferencesStore } from "@/stores/chat-sidebar-store";
+import { useChatSidebarStore } from "@/stores/chat-sidebar-store";
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("@/lib/api-client", () => ({
@@ -105,8 +106,7 @@ beforeEach(() => {
     sessionOwnerId: SIGNED_IN.id,
   });
   useOrgStore.setState({ activeOrgId: "org-1" });
-  // The list starts folded to its rail; these tests read its rows.
-  useChatListPreferencesStore.setState({ expandedByUser: { [SIGNED_IN.id]: true } });
+  useChatSidebarStore.getState().close();
   useConversationStore.getState().reset();
   useChatStore.getState().clearMessages();
 });
@@ -114,18 +114,20 @@ beforeEach(() => {
 describe("the agent a new conversation is with", () => {
   it("appears as soon as the first answer is stored, with no reload", async () => {
     mount();
+    await userEvent.click(screen.getByRole("button", { name: "Open conversations" }));
+    const history = within(await screen.findByRole("dialog", { name: "Chats" }));
     // The first turn names the conversation mid-stream. The listing this pulls
     // cannot carry an agent: the answer is still being written.
     receive("conversation_created", { conversation_id: "c-new" });
-    await waitFor(() => expect(screen.getAllByText("hej").length).toBeGreaterThan(0));
-    expect(screen.queryByTitle("Jarvis")).not.toBeInTheDocument();
+    expect(await history.findByText("hej")).toBeVisible();
+    expect(history.queryByTitle("Jarvis")).not.toBeInTheDocument();
 
     // The turn reaches the database - the row now has an agent on it - and the
     // socket says so.
     answered = true;
     receive("message_saved", { message_id: "m-1", conversation_id: "c-new" });
 
-    expect((await screen.findAllByTitle("Jarvis")).length).toBeGreaterThan(0);
+    expect(await history.findByTitle("Jarvis")).toBeVisible();
   });
 
   it("asks the server rather than deciding for itself who answered", async () => {
