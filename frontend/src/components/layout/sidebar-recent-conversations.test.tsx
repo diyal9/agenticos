@@ -179,7 +179,7 @@ it("keeps full history accessible when the main sidebar folds", () => {
   expect(state.listQueries).toHaveBeenCalledWith("exclude", false);
 });
 
-it("folds just the rows from the chat navigation header", () => {
+it("hides the rows and tools when the chat navigation is folded", () => {
   state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
   render(<ChatSection collapsed={false} />);
   const disclosure = screen.getByRole("button", { name: "Chat" });
@@ -192,13 +192,15 @@ it("folds just the rows from the chat navigation header", () => {
   fireEvent.click(disclosure);
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("button", { name: "Quick question" })).not.toBeInTheDocument();
-  expect(header.getByRole("link", { name: "Search chats" })).toBeInTheDocument();
+  expect(header.queryByRole("link", { name: "Search chats" })).not.toBeInTheDocument();
+  expect(header.queryByRole("button", { name: "Filters" })).not.toBeInTheDocument();
   expect(state.push).not.toHaveBeenCalled();
-  fireEvent.click(header.getByRole("button", { name: "Filters" }));
-  expect(disclosure).toHaveAttribute("aria-expanded", "false");
 
   fireEvent.click(disclosure);
   expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
+  expect(header.getByRole("link", { name: "Search chats" })).toBeInTheDocument();
+  fireEvent.click(header.getByRole("button", { name: "Filters" }));
+  expect(disclosure).toHaveAttribute("aria-expanded", "true");
 });
 
 it("remembers the fold across page changes and keeps separate accounts and tenants", () => {

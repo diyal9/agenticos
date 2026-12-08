@@ -34,6 +34,7 @@ export function chatHistoryControls(page: Page) {
     async open() {
       await expect(folder.or(history)).toBeVisible();
       if (await folder.isVisible()) {
+        if ((await folder.getAttribute("aria-expanded")) === "false") await folder.click();
         await folder.hover();
         await page.getByRole("button", { name: "Filter and sort", exact: true }).click();
       }
