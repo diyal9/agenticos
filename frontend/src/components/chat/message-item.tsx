@@ -9,6 +9,7 @@ import { ModelSetupReply } from "./model-setup-reply";
 import { MentionChip } from "./mention-chip";
 import { stillMentioned } from "@/lib/mentions";
 import { AgentAvatar } from "@/components/agents/agent-avatar";
+import { NativeDisclosure } from "@/components/ui/native-disclosure";
 import { ThinkingOrb } from "@/components/ui/thinking-orb";
 import { cn } from "@/lib/utils";
 import type { ChatMessage, ChatMessageFile, TurnUsage } from "@/types";
@@ -35,6 +36,7 @@ import { useSourcesPanelStore } from "@/stores/sources-panel-store";
 import {
   Bot,
   CircleAlert,
+  ChevronRight,
   CornerUpLeft,
   GitBranch,
   Loader2,
@@ -58,7 +60,7 @@ import { extractSources, toolCallsOf } from "@/lib/chat-sources";
 import { draftsOf, withDraftText } from "@/lib/drafts";
 import type { DelegateRef } from "@/lib/delegations";
 import type { AskedBefore } from "@/components/datasets/follows-on";
-import { publishedApps, PublishedArtifactResult } from "./tool-results/artifact";
+import { isPublicationOnly, publishedApps, PublishedArtifactResult } from "./tool-results/artifact";
 import { writtenRoutines, RoutineResult } from "./tool-results/routine";
 import { writtenWatches, WatchResult } from "./tool-results/watch";
 
@@ -202,7 +204,26 @@ export const MessageItem = memo(function MessageItem({
   const sources = !isUser ? extractSources(message, t) : [];
   const canShowActions = !message.isStreaming && hasBody && endsTurn;
   const hasSources = sources.length > 0 && !message.isStreaming;
-  const apps = !isUser ? publishedApps(toolCallsOf(message)) : [];
+  const toolCalls = toolCallsOf(message);
+  const apps = !isUser ? publishedApps(toolCalls) : [];
+  const foldPublication =
+    apps.length > 0 &&
+    !message.isStreaming &&
+    !message.runFailed &&
+    !message.wasStopped &&
+    !message.runWaitingFor &&
+    isPublicationOnly(toolCalls);
+  const appCards = apps.length > 0 && (
+    <div className="mt-1 max-w-xl space-y-2">
+      {apps.map((app) => (
+        <PublishedArtifactResult
+          key={app.artifactId}
+          data={app}
+          returnTo={message.conversationId ? `/chat?id=${message.conversationId}` : undefined}
+        />
+      ))}
+    </div>
+  );
   const routines = !isUser && authUser ? writtenRoutines(toolCallsOf(message)) : [];
   const watches = !isUser && authUser ? writtenWatches(toolCallsOf(message)) : [];
   // What the Copy action takes: the answer and the drafts the turn wrote, as plain text.
@@ -404,6 +425,7 @@ export const MessageItem = memo(function MessageItem({
         {message.replyTo && !isUser && (
           <ReplyQuote reply={message.replyTo} agents={agents} align={isUser ? "end" : "start"} />
         )}
+        {foldPublication && appCards}
         <MessageBody
           message={message}
           isUser={isUser}
@@ -411,6 +433,7 @@ export const MessageItem = memo(function MessageItem({
           agents={agents}
           endsTurn={endsTurn}
           onCiteClick={onCiteClick}
+          foldPublication={foldPublication}
         />
 
         {!isUser && message.runFailed && endsTurn && (
@@ -447,20 +470,7 @@ export const MessageItem = memo(function MessageItem({
           </div>
         )}
 
-        {!isUser && apps.length > 0 && (
-          // What the turn made, under what it said: the app is the answer to
-          // "build me a dashboard", and it used to be one line inside the folded
-          // work above the reply.
-          <div className="mt-1 max-w-xl space-y-2">
-            {apps.map((app) => (
-              <PublishedArtifactResult
-                key={app.artifactId}
-                data={app}
-                returnTo={message.conversationId ? `/chat?id=${message.conversationId}` : undefined}
-              />
-            ))}
-          </div>
-        )}
+        {!foldPublication && appCards}
 
         {!isUser && !message.isStreaming && (
           <TurnDelegations
@@ -665,6 +675,9 @@ export const MessageItem = memo(function MessageItem({
  * already long component - the same body the hosted page renders through
  * `TurnParts`, which is the reason it is a component rather than a branch.
  */
+const RECORDED_TOOLS_FOOTER =
+  /(?:^|\n\s*\n)\[Recorded tool calls: ([^\n]+)\. Arguments and results are not included in this history\.\]\s*$/;
+
 function MessageBody({
   message,
   isUser,
@@ -672,6 +685,7 @@ function MessageBody({
   agents,
   endsTurn,
   onCiteClick,
+  foldPublication,
 }: {
   message: ChatMessage;
   isUser: boolean;
@@ -680,6 +694,7 @@ function MessageBody({
   /** The run's span is said once, under the turn's last segment. */
   endsTurn: boolean;
   onCiteClick?: (index: number) => void;
+  foldPublication: boolean;
 }) {
   const workingSince = useWorkingStore((state) =>
     message.isStreaming && message.conversationId ? state.since[message.conversationId] : undefined,
@@ -687,11 +702,28 @@ function MessageBody({
   const startedAt =
     (workingSince ? new Date(workingSince) : message.runStartedAt) ?? message.timestamp;
   const t = useTranslations("chat");
-  const parts = message.parts?.length
+  const originalParts = message.parts?.length
     ? message.parts
     : !isUser
       ? buildAssistantParts(message.toolCalls ?? [], message.content, message.id, message.thinking)
       : [];
+  // Imported histories may only have a replay note, with no real call rows.
+  // Keep that note inspectable without treating it as a tool receipt.
+  const lastPart = originalParts.at(-1);
+  const recorded =
+    !isUser && !message.isStreaming && lastPart?.type === "text"
+      ? lastPart.content?.match(RECORDED_TOOLS_FOOTER)
+      : undefined;
+  const parts =
+    recorded && lastPart
+      ? [
+          ...originalParts.slice(0, -1),
+          {
+            ...lastPart,
+            content: lastPart.content?.slice(0, recorded.index).trimEnd(),
+          },
+        ]
+      : originalParts;
   const useParts = !isUser && parts.length > 0;
   const setupPart = parts.find((part) => part.type === "model_setup");
 
@@ -736,6 +768,7 @@ function MessageBody({
           stopped={message.wasStopped === true}
           failed={message.runFailed === true}
           waitingFor={message.runWaitingFor}
+          foldAnswer={foldPublication}
         />
       ) : (
         /* Legacy fallback: user / pre-parts messages. */
@@ -752,6 +785,15 @@ function MessageBody({
             />
           )}
         </>
+      )}
+      {recorded && (
+        <NativeDisclosure className="group/recorded text-muted-foreground text-[13px]">
+          <summary className="hover:text-foreground flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2 focus-visible:outline-2">
+            <ChevronRight aria-hidden className="size-3.5 group-open/recorded:rotate-90" />
+            {t("steps.recordedToolHistory")}
+          </summary>
+          <p className="px-2 pb-2 break-words">{recorded[1]}</p>
+        </NativeDisclosure>
       )}
     </>
   );

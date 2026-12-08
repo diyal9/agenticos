@@ -80,11 +80,14 @@ export function TurnParts({
   messageId,
   messageSaved = false,
   fileSource,
+  foldAnswer = false,
 }: {
   messageId?: string;
   /** The call rows exist; final_result alone does not establish persistence. */
   messageSaved?: boolean;
   fileSource?: TurnFileSource;
+  /** The publication receipt is already the visible answer. */
+  foldAnswer?: boolean;
   /** Private configuration actions are opt-in; shared transcripts remain read-only. */
   allowSetupActions?: boolean;
   parts: MessagePart[];
@@ -222,7 +225,7 @@ export function TurnParts({
 
   const active = !failed && (isStreaming || waiting !== undefined);
   const browserCalls = browseCalls(runs);
-  const groups = groupWorkParts(runs, { foldProgress: browserCalls.length > 0 });
+  const groups = groupWorkParts(runs, { foldProgress: browserCalls.length > 0, foldAnswer });
   const workCount = groups.filter((group) => group.kind === "work").length;
   const lastWork = groups.findLast((group) => group.kind === "work");
   const firstBrowserWork = groups.find(

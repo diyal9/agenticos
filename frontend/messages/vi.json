@@ -1955,6 +1955,7 @@
       "elapsedMinutes": "{minutes} phút{seconds, plural, =0 {} other { # giây}}",
       "stopped": "Đã dừng{count, plural, =0 {} =1 { · 1 bước} other { · # bước}}",
       "stoppedAfter": "Đã dừng sau {duration}{count, plural, =0 {} =1 { · 1 bước} other { · # bước}}",
+      "recordedToolHistory": "Lịch sử công cụ đã ghi",
       "activityCount": "{count, plural, other {# hành động}}",
       "failedAfter": "Thất bại sau {duration}{count, plural, =0 {} =1 { · 1 bước} other { · # bước}}",
       "failedWork": "Thất bại{count, plural, =0 {} =1 { · 1 bước} other { · # bước}}"

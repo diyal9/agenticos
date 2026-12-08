@@ -1984,6 +1984,7 @@
       "elapsedMinutes": "{minutes}m{seconds, plural, =0 {} other { #s}}",
       "stopped": "Stopped{count, plural, =0 {} =1 { · 1 step} other { · # steps}}",
       "stoppedAfter": "Stopped after {duration}{count, plural, =0 {} =1 { · 1 step} other { · # steps}}",
+      "recordedToolHistory": "Recorded tool history",
       "activityCount": "{count, plural, one {# action} other {# actions}}",
       "failedAfter": "Failed after {duration}{count, plural, =0 {} =1 { · 1 step} other { · # steps}}",
       "failedWork": "Failed{count, plural, =0 {} =1 { · 1 step} other { · # steps}}"

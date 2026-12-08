@@ -2,6 +2,7 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui";
 import { AvatarFace } from "@/components/ui/avatar-face";
+import { avatarPalette } from "@/lib/avatar-color";
 import { agentAvatarUrl } from "@/lib/agent-avatar-url";
 import { useOrgStore } from "@/stores/org-store";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,15 @@ const SIZES = {
 
 /** How long an uploaded picture has to load before the generated face stands in. */
 const FALLBACK_DELAY_MS = 600;
+
+const GAME_ROLE_MARKS = new Map([
+  ["product-producer-partner", "PM"],
+  ["product-prd-author", "GD"],
+  ["game-developer", "DEV"],
+  ["game-artist", "ART"],
+  ["game-qa", "QA"],
+  ["game-operations", "OPS"],
+]);
 
 export interface AgentAvatarProps {
   /** Which agent's uploaded picture to fetch, when it has one. */
@@ -77,10 +87,12 @@ export function AgentAvatar({
   unframed = true,
 }: AgentAvatarProps) {
   const organizationId = useOrgStore((state) => state.activeOrgId);
+  const role = GAME_ROLE_MARKS.get(slug);
+  const palette = role ? avatarPalette(slug, colorSlot) : undefined;
   return (
     <Avatar
       data-agent-avatar={agentId}
-      className={cn(SIZES[size], "shrink-0", className, unframed && "ring-0")}
+      className={cn(SIZES[size], "shrink-0", role && "rounded-md", className, unframed && "ring-0")}
     >
       {hasAvatar && <AvatarImage src={agentAvatarUrl(agentId, organizationId, version)} alt="" />}
       {/* No fill of its own: the face brings its own disc, and a colour behind
@@ -90,16 +102,25 @@ export function AgentAvatar({
           uploaded picture would flash as a blob on every new message. A
           picture that fails to load still gets the face, a moment later. */}
       <AvatarFallback
-        className="bg-transparent"
+        className={cn(
+          "bg-transparent",
+          role && "rounded-md font-mono text-[10px] leading-none font-semibold tracking-tight",
+          palette?.bg,
+          palette?.fg,
+        )}
         delayMs={hasAvatar ? FALLBACK_DELAY_MS : undefined}
       >
-        <AvatarFace
-          seed={slug}
-          colorSlot={colorSlot}
-          thinking={thinking}
-          background={!unframed}
-          className={unframed ? "scale-110" : undefined}
-        />
+        {role ? (
+          <span aria-hidden>{role}</span>
+        ) : (
+          <AvatarFace
+            seed={slug}
+            colorSlot={colorSlot}
+            thinking={thinking}
+            background={!unframed}
+            className={unframed ? "scale-110" : undefined}
+          />
+        )}
       </AvatarFallback>
     </Avatar>
   );

@@ -8,6 +8,7 @@ import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ArtifactThumbnail } from "@/components/artifacts/artifact-thumbnail";
+import { useArtifactView } from "@/hooks/use-artifacts";
 import { appLinkFromChat } from "@/lib/app-return";
 import { ROUTES } from "@/lib/constants";
 import type { ToolCall } from "@/types";
@@ -19,6 +20,7 @@ export interface PublishedArtifactPayload {
   title: string;
   /** True when the page matched the current version and nothing new was stored. */
   unchanged: boolean;
+  wasAwaitingConsent?: true;
 }
 
 /**
@@ -33,14 +35,17 @@ export function parsePublishedArtifact(result: string): PublishedArtifactPayload
       typeof p === "object" &&
       p.kind === "artifact" &&
       typeof p.artifact_id === "string" &&
-      typeof p.version_id === "string"
+      typeof p.version_id === "string" &&
+      Number.isSafeInteger(p.version) &&
+      p.version > 0
     ) {
       return {
         artifactId: p.artifact_id,
         versionId: p.version_id,
-        version: Number(p.version),
+        version: p.version,
         title: String(p.title ?? ""),
         unchanged: p.unchanged === true,
+        ...(p.consent === "pending" ? { wasAwaitingConsent: true } : {}),
       };
     }
   } catch {
@@ -58,7 +63,12 @@ export function parsePublishedArtifact(result: string): PublishedArtifactPayload
 export function publishedApps(toolCalls: ToolCall[]): PublishedArtifactPayload[] {
   const apps = new Map<string, PublishedArtifactPayload>();
   for (const call of toolCalls) {
-    if (toolLookupName(call) !== "publish_artifact" || typeof call.result !== "string") continue;
+    if (
+      call.status !== "completed" ||
+      toolLookupName(call) !== "publish_artifact" ||
+      typeof call.result !== "string"
+    )
+      continue;
     const app = parsePublishedArtifact(call.result);
     if (app) {
       apps.delete(app.artifactId);
@@ -66,6 +76,33 @@ export function publishedApps(toolCalls: ToolCall[]): PublishedArtifactPayload[]
     }
   }
   return [...apps.values()];
+}
+
+const PUBLICATION_TOOLS = new Set([
+  "publish_artifact",
+  "list_project_files",
+  "read_project_file",
+  "read_artifact",
+]);
+
+/** Other actions, errors and approvals can carry results that the app cannot replace. */
+export function isPublicationOnly(calls: ToolCall[]): boolean {
+  return calls.every((call) => {
+    if (call.status !== "completed") return false;
+    const name = toolLookupName(call);
+    return (
+      PUBLICATION_TOOLS.has(name) &&
+      (name !== "publish_artifact" ||
+        (typeof call.result === "string" && parsePublishedArtifact(call.result) !== null))
+    );
+  });
+}
+
+function PublicationConsent({ data }: { data: PublishedArtifactPayload }) {
+  const t = useTranslations("artifacts.consent");
+  const view = useArtifactView(data.artifactId, data.versionId, true);
+  if (view.data?.version.consent_state !== "pending") return null;
+  return <span className="text-muted-foreground mt-1 block text-xs">{t("awaitingForYou")}</span>;
 }
 
 /**
@@ -100,7 +137,7 @@ export function PublishedArtifactResult({
       {/* The page itself, the way the Artifacts listing draws it: an icon and a
           title said a page existed, and nothing about whether it was the one
           that was asked for. */}
-      <span className="border-foreground/10 bg-muted/40 relative h-24 w-36 shrink-0 overflow-hidden rounded-lg border sm:h-28 sm:w-44">
+      <span className="border-foreground/10 bg-muted/40 relative h-12 w-20 shrink-0 overflow-hidden rounded-md border">
         <ArtifactThumbnail
           artifactId={data.artifactId}
           versionId={data.versionId}
@@ -114,6 +151,7 @@ export function PublishedArtifactResult({
             ? t("artifactUnchanged", { version: data.version })
             : t("artifactVersion", { version: data.version })}
         </span>
+        {data.wasAwaitingConsent && <PublicationConsent data={data} />}
       </span>
       <ExternalLink className="text-muted-foreground h-4 w-4 shrink-0" />
     </Link>

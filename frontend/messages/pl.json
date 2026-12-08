@@ -950,6 +950,7 @@
       "elapsedMinutes": "{minutes} min{seconds, plural, =0 {} other { # s}}",
       "stopped": "Zatrzymano{count, plural, =0 {} one { · 1 krok} few { · # kroki} many { · # kroków} other { · # kroku}}",
       "stoppedAfter": "Zatrzymano po {duration}{count, plural, =0 {} one { · 1 krok} few { · # kroki} many { · # kroków} other { · # kroku}}",
+      "recordedToolHistory": "Zapisana historia narzędzi",
       "activityCount": "{count, plural, one {# działanie} few {# działania} many {# działań} other {# działania}}",
       "failedAfter": "Błąd po {duration}{count, plural, =0 {} =1 { · 1 krok} few { · # kroki} other { · # kroków}}",
       "failedWork": "Błąd{count, plural, =0 {} =1 { · 1 krok} few { · # kroki} other { · # kroków}}"

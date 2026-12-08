@@ -1,5 +1,5 @@
 ---
-source_sha: "efadd9573dca"
+source_sha: "ee69389e1203"
 ---
 
 # Aplikacje { #artifacts }
@@ -55,6 +55,10 @@ Strona pochodzi z jednego z trzech miejsc:
 Czat pokazuje kartę opublikowanej strony. Karta prowadzi do wersji, którą
 opublikował *ten* run, więc późniejsze czytanie rozmowy nadal pokazuje to, co w
 niej opublikowano, a nie to, co strona pokazuje dziś.
+
+Gdy odpowiedź ogranicza się do publikacji stron, karty są na początku.
+Oryginalną odpowiedź i kroki narzędzi można zobaczyć po rozwinięciu
+szczegółów wykonania.
 
 ### Zmiana części strony { #changing-part-of-a-page }
 

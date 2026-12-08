@@ -1,5 +1,5 @@
 ---
-source_sha: "efadd9573dca"
+source_sha: "ee69389e1203"
 ---
 
 # Apps { #artifacts }
@@ -63,6 +63,10 @@ Der Chat zeigt eine Karte für die veröffentlichte Seite. Die Karte verlinkt au
 die Version, die *dieser* Run veröffentlicht hat, sodass ein späteres Lesen der
 Unterhaltung weiterhin zeigt, was darin veröffentlicht wurde, und nicht, was die
 Seite heute zeigt.
+
+Wenn eine Antwort nur Seiten veröffentlicht, stehen die Karten zuerst. Die
+ursprüngliche Antwort und die Werkzeugschritte stehen in den eingeklappten
+Ausführungsdetails.
 
 ### Einen Teil einer Seite ändern { #changing-part-of-a-page }
 

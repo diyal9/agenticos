@@ -1982,6 +1982,7 @@
       "elapsedMinutes": "{minutes}m{seconds, plural, =0 {} other { #s}}",
       "stopped": "Interrompido{count, plural, =0 {} =1 { · 1 etapa} other { · # etapas}}",
       "stoppedAfter": "Interrompido após {duration}{count, plural, =0 {} =1 { · 1 etapa} other { · # etapas}}",
+      "recordedToolHistory": "Histórico de ferramentas",
       "activityCount": "{count, plural, one {# ação} other {# ações}}",
       "failedAfter": "Falhou após {duration}{count, plural, =0 {} =1 { · 1 etapa} other { · # etapas}}",
       "failedWork": "Falhou{count, plural, =0 {} =1 { · 1 etapa} other { · # etapas}}"
