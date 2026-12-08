@@ -48,10 +48,14 @@ history. It does not open a second history column beside the conversation.
 The sidebar can collapse to its icon rail; on narrow screens, open its drawer
 to reach projects and chats without reducing the conversation width.
 
-The **Chats** section retains the conversation rows: each shows its avatar,
-agent, latest activity time and run status. Project and date groups keep their
-headings and the active chat stays marked. The **Chat** navigation row opens the
-chat page. On a desktop, hovering over the row or focusing it with the keyboard
+The **Chats** section shows each conversation title on one line with a dot for
+unread state. Hover over a row or focus it with the keyboard to see its full
+title, avatar, agent, latest activity and available status. Project and date groups keep their
+headings and the active chat stays marked.
+
+The **Chat** navigation row expands
+or collapses the history. Select a conversation to reopen it, or use **New chat**
+to start a conversation. On a desktop, hovering over the row or focusing it with the keyboard
 reveals search and filters. Both stay visible on touch screens. The chevron folds
 the history below and remembers that choice in this browser for your account and
 organization. The entire sidebar can also collapse to its icon rail. By default,
@@ -189,8 +193,8 @@ Secondary buttons and toolbar filters share a more visible filled surface, full-
 
 Personal settings uses horizontal tabs on desktop and a section menu on phones. Explanatory copy opens from information buttons; requirements, validation errors and destructive-action warnings stay visible. Account holds password changes and active sessions.
 
-Conversation titles lead the sidebar history rows, with avatar, agent, activity
-time and run status visible. Search and filters sit in the **Chat** navigation
+Conversation titles lead the sidebar history rows. The row tooltip shows the
+avatar, agent, activity time and available status. Search and filters sit in the **Chat** navigation
 row. **New chat** stays above the navigation. The main chat welcome shows
 the active agent and greeting.
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { ChevronRight, History, Search } from "lucide-react";
+import { ChevronRight, History, MessageSquare, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ConversationList } from "@/components/chat/conversation-sidebar";
@@ -13,7 +13,11 @@ import {
   splitSort,
   type ConversationSort,
 } from "@/components/chat/conversation-filters";
-import { CONTROL_FOCUS, SIDEBAR_ICON_ACTION } from "@/components/ui/control-styles";
+import {
+  CONTROL_FOCUS,
+  SIDEBAR_ICON_ACTION,
+  SIDEBAR_NAV_LINK,
+} from "@/components/ui/control-styles";
 import {
   useLeaveSharedConversation,
   useSharedConversations,
@@ -59,6 +63,7 @@ function RecentHistory({
   tenant,
 }: SidebarRecentConversationsProps & { userId: string | undefined; tenant: string | null }) {
   const t = useTranslations("chat.sidebar");
+  const nav = useTranslations("nav");
   const common = useTranslations("common");
   const isChat = stripLocale(usePathname()) === ROUTES.CHAT;
   const addressedId = useSearchParams().get("id");
@@ -177,14 +182,31 @@ function RecentHistory({
 
   return (
     <div data-conversation-sidebar="workspace" className="min-w-0 pb-0.5">
-      <div
-        className={cn(
-          "group/chat-nav touch:gap-0 flex min-w-0 items-center gap-0.5 rounded-lg",
-          isChat && "bg-accent",
-        )}
-      >
-        {children}
-        <div className="touch:gap-0 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none flex shrink-0 items-center gap-0.5">
+      <div className="group/chat-nav relative min-w-0">
+        <button
+          type="button"
+          title={foldLabel}
+          aria-expanded={open}
+          disabled={!identityReady}
+          onClick={() => {
+            if (userId && tenant) setHistoryCollapsed(userId, tenant, open);
+          }}
+          className={cn(
+            SIDEBAR_NAV_LINK,
+            "group-hover/chat-nav:bg-foreground/5 w-full gap-2.5 px-2.5 text-start",
+          )}
+        >
+          <MessageSquare className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="touch:me-18 me-14 min-w-0 truncate">{nav("chat")}</span>
+          <ChevronRight
+            className={cn(
+              "text-muted-foreground ms-auto size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
+              open && "rotate-90",
+            )}
+            aria-hidden
+          />
+        </button>
+        <div className="touch:end-9 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none pointer-events-none absolute inset-y-0 end-7 flex items-center">
           <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
             <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
             <ConversationFilters
@@ -205,25 +227,6 @@ function RecentHistory({
               historyLink={{ href: historyHref("1", historyConversationId), onNavigate }}
             />
           </div>
-          <button
-            type="button"
-            aria-label={foldLabel}
-            title={foldLabel}
-            aria-expanded={open}
-            disabled={!identityReady}
-            onClick={() => {
-              if (userId && tenant) setHistoryCollapsed(userId, tenant, open);
-            }}
-            className={SIDEBAR_ICON_ACTION}
-          >
-            <ChevronRight
-              className={cn(
-                "transition-transform motion-reduce:transition-none",
-                open && "rotate-90",
-              )}
-              aria-hidden
-            />
-          </button>
         </div>
       </div>
       {open && (list.listError || (grouped && view === "active" && projectList.listError)) && (
@@ -291,7 +294,7 @@ function RecentHistory({
           type="button"
           disabled={moreLoading}
           onClick={() => void more()}
-          className={cn(FOOTER_ACTION, "ms-[38px] disabled:opacity-50")}
+          className={cn(FOOTER_ACTION, "ms-4 disabled:opacity-50")}
         >
           {t("moreHistory")}
         </button>

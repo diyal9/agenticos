@@ -1,5 +1,5 @@
 ---
-source_sha: "f180bc5f82b0"
+source_sha: "1d9bc4604b3e"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -52,9 +52,13 @@ projektowych i zwykłych. Nie otwiera drugiej kolumny historii obok rozmowy.
 Panel można zwinąć do paska ikon; na wąskim ekranie jego szuflada daje dostęp
 do projektów i czatów bez zwężania rozmowy.
 
-Sekcja **Czaty** zachowuje pełne wiersze rozmów: awatar, agenta, czas ostatniej
-aktywności i stan runu. Grupy projektów i dat mają nagłówki, a aktywny czat jest
-wyróżniony. Wiersz **Czat** otwiera stronę czatu. Wyszukiwanie i filtry pojawiają
+Sekcja **Czaty** pokazuje tytuł rozmowy w jednej linii i kropkę oznaczającą stan
+nieprzeczytania. Po najechaniu lub przejściu klawiaturą widać pełny tytuł,
+awatar, agenta, czas ostatniej aktywności i dostępny stan. Grupy projektów i dat mają nagłówki, a aktywny czat jest
+wyróżniony.
+
+Wiersz **Czat** rozwija lub zwija historię. Wybierz rozmowę, aby wrócić
+do niej, albo wybierz **Nowy czat**, aby rozpocząć rozmowę. Wyszukiwanie i filtry pojawiają
 się po najechaniu wskaźnikiem lub wybraniu wiersza klawiaturą. Na ekranach
 dotykowych oba są stale widoczne. Strzałka zwija historię poniżej. Przeglądarka
 zapamiętuje stan dla konta i organizacji. Cały panel można też zwinąć do paska
@@ -193,8 +197,8 @@ Przyciski drugorzędne i filtry mają wspólne, wyraźniejsze wypełnienie, kont
 
 Ustawienia osobiste mają poziome zakładki na komputerze i menu sekcji na telefonie. Objaśnienia otwierają się pod przyciskami informacji; wymagania pól, błędy walidacji i ostrzeżenia przy usuwaniu pozostają widoczne. Konto zawiera zmianę hasła i aktywne sesje.
 
-Wiersze historii w panelu zaczynają się od tytułu rozmowy i pokazują awatar,
-agenta, czas aktywności oraz stan runu. Wyszukiwanie i filtry są w wierszu
+Wiersze historii w panelu pokazują tytuł rozmowy. Podpowiedź pokazuje awatar,
+agenta, czas aktywności oraz dostępny stan. Wyszukiwanie i filtry są w wierszu
 **Czat**. **Nowy czat** pozostaje nad nawigacją. Powitanie w głównym
 czacie pokazuje aktywnego agenta.
 
