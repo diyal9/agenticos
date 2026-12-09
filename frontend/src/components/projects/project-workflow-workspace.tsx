@@ -29,6 +29,7 @@ function activeRun(runs: ProjectWorkflowRun[], selectedId: string | null) {
 /** The project's native flow: one root and its real child runs, approvals and files. */
 export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
   const t = useTranslations("projects.workflow");
+  const tRuns = useTranslations("pages.runs");
   const errors = useTranslations("errors");
   const binding = useProjectWorkflow(project.id);
   const resources = useProjectResources(project.id);
@@ -67,7 +68,7 @@ export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
     priorRoots.push(prior);
     priorId = prior.retry_of_run_id;
   }
-  const reusedStage = (workflowId: string) =>
+  const earlierCompletedStage = (workflowId: string) =>
     priorRoots
       .flatMap((prior) => workflow.runs.filter((run) => run.root_run_id === prior.id))
       .find((run) => run.workflow_id === workflowId && run.status === "succeeded");
@@ -100,7 +101,7 @@ export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
         <ol className="space-y-1">
           {linked.map((item) => {
             const latest = chain.find((run) => run.workflow_id === item.resource_id);
-            const reused = latest ? null : reusedStage(item.resource_id);
+            const previous = latest ? null : earlierCompletedStage(item.resource_id);
             return (
               <li key={item.resource_id}>
                 {latest ? (
@@ -113,13 +114,16 @@ export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
                     <span className="block font-medium">{item.name}</span>
                     <WorkflowRunStatusBadge status={latest.status} />
                   </button>
-                ) : reused ? (
+                ) : previous ? (
                   <Link
                     className="hover:bg-muted block w-full rounded p-2 text-left text-sm"
-                    href={ROUTES.WORKFLOW_RUN_DETAIL(reused.workflow_id, reused.id)}
+                    href={ROUTES.WORKFLOW_RUN_DETAIL(previous.workflow_id, previous.id)}
                   >
                     <span className="block font-medium">{item.name}</span>
-                    <Badge variant="outline">{t("reused")}</Badge>
+                    <div className="flex flex-wrap gap-1">
+                      <Badge variant="outline">{tRuns("previousRun")}</Badge>
+                      <WorkflowRunStatusBadge status={previous.status} />
+                    </div>
                   </Link>
                 ) : (
                   <span className="text-muted-foreground block w-full p-2 text-sm">

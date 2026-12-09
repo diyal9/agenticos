@@ -339,6 +339,43 @@ async def test_hidden_or_missing_entrypoint_cannot_be_run_from_project(setup, mo
     native.start.assert_not_awaited()
 
 
+@pytest.mark.parametrize(
+    ("version_exists", "error", "message"),
+    [
+        (False, NotFoundError, "Project workflow version not found"),
+        (True, BadRequestError, "Project workflow has no manual entry"),
+    ],
+)
+async def test_project_launch_refuses_stale_manual_entry_before_admission(
+    setup, monkeypatch, version_exists, error, message
+):
+    service, ctx, project_id, repo = setup
+    workflow = Workflow(
+        id=uuid4(),
+        name="Previously published manual workflow",
+        status=WorkflowStatus.PUBLISHED.value,
+        current_version_id=uuid4(),
+        live_triggers=["trigger.manual"],
+    )
+    repo.list_resources.return_value = [(ProjectResource(is_entrypoint=True), workflow)]
+    api_entry = NodeInstance(
+        id=uuid4(),
+        definition_id="core.input",
+        definition_version=1,
+        config={},
+        layout=NodePosition(x=0, y=0),
+    )
+    api_graph = WorkflowGraph(entry_node_id=api_entry.id, nodes=(api_entry,))
+    version = SimpleNamespace(graph=api_graph.model_dump(mode="json")) if version_exists else None
+    monkeypatch.setattr(module.workflow_repo, "get_version", AsyncMock(return_value=version))
+    native = SimpleNamespace(start=AsyncMock())
+    monkeypatch.setattr(module, "WorkflowExecutionService", lambda _db: native)
+
+    with pytest.raises(error, match=message):
+        await service.start_project_workflow(ctx, project_id, ProjectWorkflowStart(brief="Idea"))
+    native.start.assert_not_awaited()
+
+
 def test_project_start_adapts_declared_manual_fields_without_injecting_extras():
     from app.workflows.nodes.core_input._handler import TriggerInputConfig
 

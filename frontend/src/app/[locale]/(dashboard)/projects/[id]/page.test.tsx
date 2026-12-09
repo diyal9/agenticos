@@ -14,6 +14,7 @@ import { qk } from "@/lib/query-keys";
 import type { InfiniteData } from "@tanstack/react-query";
 import type { ProjectChatList } from "@/lib/projects-api";
 import type { Project } from "@/types/projects";
+import { trackingProject } from "@/test-utils/project-tracking";
 import { ApiError } from "@/lib/api-error";
 import ProjectPage from "./page";
 
@@ -132,14 +133,7 @@ describe("project loading layout", () => {
 
 it("lets only members with project use open the dedicated workflow tab", async () => {
   tab = "workflow";
-  project = {
-    id: "p-1",
-    name: "Launch",
-    visibility: "private",
-    shared_groups: [],
-    can_use: false,
-    can_edit: false,
-  } as Project;
+  project = { ...trackingProject, id: "p-1", can_use: false, can_edit: false };
   const params = Promise.resolve({ id: "p-1" });
   const view = await mount(<ProjectPage params={params} />);
   expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Resources");

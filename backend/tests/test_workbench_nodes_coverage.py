@@ -144,6 +144,48 @@ async def test_project_id_is_resolved_with_use_permission(workbench: Workbench) 
     )
 
 
+@pytest.mark.security
+@pytest.mark.parametrize("by_id", [True, False], ids=["same-id", "same-name"])
+async def test_bound_project_uses_its_authorized_identity(
+    workbench: Workbench, monkeypatch: pytest.MonkeyPatch, by_id: bool
+) -> None:
+    dispatch = replace(workbench.dispatch, project_id=workbench.project_id)
+    monkeypatch.setattr(nodes.context, "current", lambda: dispatch)
+    target = workbench.project_id.hex.upper() if by_id else "  aRCADE  "
+
+    result = await nodes.project(None, nodes.ProjectInput(project=target))
+
+    assert isinstance(result, Completed)
+    assert result.output.project_id == workbench.project_id
+    assert result.output.name == "Arcade"
+    workbench.projects.get.assert_awaited_once_with(
+        dispatch.auth, workbench.project_id, perm=Perm.PROJECTS_USE
+    )
+    workbench.projects.list_projects.assert_not_awaited()
+    workbench.projects.create.assert_not_awaited()
+    workbench.db.execute.assert_not_awaited()
+
+
+@pytest.mark.security
+@pytest.mark.parametrize("by_id", [True, False], ids=["other-id", "new-name"])
+async def test_bound_project_cannot_be_retargeted_or_create_another_project(
+    workbench: Workbench, monkeypatch: pytest.MonkeyPatch, by_id: bool
+) -> None:
+    dispatch = replace(workbench.dispatch, project_id=workbench.project_id)
+    monkeypatch.setattr(nodes.context, "current", lambda: dispatch)
+    target = str(uuid4()) if by_id else "New arcade"
+
+    result = await nodes.project(None, nodes.ProjectInput(project=target))
+
+    assert isinstance(result, Failed)
+    workbench.projects.get.assert_awaited_once_with(
+        dispatch.auth, workbench.project_id, perm=Perm.PROJECTS_USE
+    )
+    workbench.projects.list_projects.assert_not_awaited()
+    workbench.projects.create.assert_not_awaited()
+    workbench.db.execute.assert_not_awaited()
+
+
 @pytest.mark.parametrize("matches", [0, 1, 2])
 async def test_project_names_require_an_unambiguous_match(
     workbench: Workbench, matches: int

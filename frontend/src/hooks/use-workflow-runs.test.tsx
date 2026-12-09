@@ -228,6 +228,47 @@ describe("useWorkflowRuns", () => {
     }
   });
 
+  it.each([null, "p"])(
+    "invalidates fresh project workspace caches on cancellation and retry with project %s",
+    async (projectId) => {
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+      });
+      const wrap = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      );
+      const started = { ...run("queued"), workflow_id: "wf" };
+      vi.mocked(api.getWorkflowRun).mockResolvedValue(started);
+      vi.mocked(api.listWorkflowRunNodes).mockResolvedValue({ items: [], total: 0 });
+      vi.mocked(api.listWorkflowRunFiles).mockResolvedValue({ items: [] });
+      vi.mocked(api.getWorkflowRunGraph).mockResolvedValue({
+        entry_node_id: "start",
+        nodes: [],
+        edges: [],
+        bindings: [],
+        scopes: [],
+      });
+      vi.mocked(api.cancelWorkflowRun).mockResolvedValue({ ...started, status: "cancelled" });
+      vi.mocked(api.retryWorkflowRun).mockResolvedValue(started);
+      const { result } = renderHook(() => useWorkflowRun("r", projectId), { wrapper: wrap });
+      const own = qk.projects.workflow("p");
+      const other = qk.projects.workflow("other");
+      const resources = qk.projects.resources("p", "");
+      const nestedWorkflow = qk.projects.milestoneWorkflow("p", "production");
+      for (const mutate of [
+        () => result.current.cancel.mutateAsync(),
+        () => result.current.retry.mutateAsync(),
+      ]) {
+        for (const key of [own, other, resources, nestedWorkflow]) client.setQueryData(key, null);
+        await act(mutate);
+        expect(client.getQueryState(own)?.isInvalidated).toBe(true);
+        expect(client.getQueryState(other)?.isInvalidated).toBe(projectId === null);
+        expect(client.getQueryState(resources)?.isInvalidated).toBe(false);
+        expect(client.getQueryState(nestedWorkflow)?.isInvalidated).toBe(false);
+      }
+    },
+  );
+
   it.each(["project workspace", "typed run form"])(
     "refreshes both project and workflow views after starting from the %s",
     async (entry) => {

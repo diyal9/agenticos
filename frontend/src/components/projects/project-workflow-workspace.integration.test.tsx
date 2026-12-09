@@ -201,7 +201,7 @@ it("shows the project resource route when no workflow is bound", () => {
   );
 });
 
-it("links reused completed stages from a retry without selecting old approvals as current", () => {
+it("links an earlier completed stage as history without claiming reuse or showing its approvals as current", () => {
   vi.mocked(useProjectWorkflow).mockReturnValue({
     data: {
       id: "main",
@@ -261,13 +261,14 @@ it("links reused completed stages from a retry without selecting old approvals a
   } as unknown as ReturnType<typeof useProjectWorkflow>);
   render(<ProjectWorkflowWorkspace project={project} />);
   const stages = within(screen.getByRole("complementary", { name: "Linked stages" }));
-  expect(stages.getByRole("link", { name: /01 Scope Reused/ })).toHaveAttribute(
+  expect(stages.getByRole("link", { name: /01 Scope Previous run/ })).toHaveAttribute(
     "href",
     "/workflows/stage-01/runs/old-01",
   );
   expect(stages.queryByRole("button", { name: /01 Scope/ })).not.toBeInTheDocument();
   expect(stages.getByRole("button", { name: /^02 Prototype/ })).toBeVisible();
-  expect(stages.queryAllByText("Reused")).toHaveLength(1);
+  expect(stages.queryByText("Reused")).not.toBeInTheDocument();
+  expect(stages.getAllByText("Previous run")).toHaveLength(1);
   expect(screen.getByText("Execution current-02")).toBeVisible();
   expect(screen.getByText("Results current-02 note true")).toBeVisible();
   expect(screen.queryByText("Results old-01 note true")).not.toBeInTheDocument();

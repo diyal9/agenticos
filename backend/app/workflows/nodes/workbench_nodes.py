@@ -76,10 +76,20 @@ async def project(config: BaseModel | None, inp: BaseModel | None) -> NodeResult
     if not admitted() or not isinstance(inp, ProjectInput) or not inp.project.strip():
         return failure("需要有项目权限的已登录成员和项目名称或 ID。")
     name = inp.project.strip()
-    auth = context.current().auth
+    current = context.current()
+    auth = current.auth
     try:
         async with get_worker_db_context() as db:
             svc = ProjectService(db)
+            if current.project_id is not None:
+                row = await svc.get(auth, current.project_id, perm=Perm.PROJECTS_USE)
+                try:
+                    matches_bound = UUID(name) == row.id
+                except ValueError:
+                    matches_bound = name.casefold() == row.name.casefold()
+                if not matches_bound:
+                    return failure("输入的项目与当前工作流运行关联的项目不一致。")
+                return Completed(output=ProjectOutput(project_id=row.id, name=row.name))
             try:
                 project_id = UUID(name)
             except ValueError:

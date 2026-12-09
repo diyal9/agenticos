@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
@@ -170,8 +171,14 @@ async def test_retry_handoff_requires_exact_reused_predecessor_receipt(
     previous = await seed_run(engine, graph, member=member)
     retry = await seed_run(engine, graph, member=member)
     child = await seed_run(engine, graph, member=member)
+    intermediate = await seed_run(engine, graph, member=member)
     await attach(original, previous)
     await attach(retry, child)
+    lookup = {
+        "organization_id": original.org.id,
+        "parent_id": retry.run.id,
+        "workflow_id": previous.run.workflow_id,
+    }
     packet = {"stage": "02", "approved": True}
     async with original.factory.begin() as db:
         other_project = await project_repo.create(
@@ -200,9 +207,18 @@ async def test_retry_handoff_requires_exact_reused_predecessor_receipt(
             run=retry.run,
             update_data={
                 "workflow_id": original.run.workflow_id,
+                "retry_of_run_id": intermediate.run.id,
+            },
+        )
+        await run_repo.update_run(
+            db,
+            run=intermediate.run,
+            update_data={
+                "workflow_id": original.run.workflow_id,
                 "retry_of_run_id": original.run.id,
             },
         )
+        assert await run_repo.handoff_reused_predecessor(db, **lookup) is None
         reused = await run_repo.create_node_run(
             db,
             organization_id=original.org.id,
@@ -236,6 +252,16 @@ async def test_retry_handoff_requires_exact_reused_predecessor_receipt(
             cost_is_partial=False,
             ended_at=datetime.now(UTC),
         )
+    async with original.factory.begin() as db:
+        # A producer queried outside its recorded organization cannot lend evidence.
+        unavailable = {**lookup, "organization_id": uuid4()}
+        assert await run_repo.handoff_predecessor(db, **unavailable) == (None, False)
+        assert await run_repo.handoff_reused_predecessor(db, **unavailable) is None
+        # A step deleted while the read is in progress cannot prove reuse.
+        with monkeypatch.context() as race:
+            race.setattr(run_repo, "get_node_run_by_id", AsyncMock(return_value=None))
+            assert await run_repo.handoff_reused_predecessor(db, **lookup) is None
+
     monkeypatch.setattr(handoff, "get_worker_db_context", original.factory)
     config = HandoffConfig(
         caller_workflow_id=original.run.workflow_id,
@@ -270,13 +296,12 @@ async def test_retry_handoff_requires_exact_reused_predecessor_receipt(
             }
             await db.flush()
             await run_repo.update_run(
-                db, run=retry.run, update_data={"project_id": other_project.id}
+                db, run=intermediate.run, update_data={"project_id": other_project.id}
             )
         refused(await handoff.handle(config, HandoffInput(packet=packet)))
         async with original.factory.begin() as db:
-            await run_repo.update_run(
-                db, run=retry.run, update_data={"project_id": None, "mode": "real"}
-            )
+            await run_repo.update_run(db, run=intermediate.run, update_data={"project_id": None})
+            await run_repo.update_run(db, run=retry.run, update_data={"mode": "real"})
             receipt = await run_repo.get_latest_attempt(db, node_run_id=reused.id)
             assert receipt is not None
             receipt.receipt_only = False
@@ -300,3 +325,7 @@ async def test_retry_handoff_requires_exact_reused_predecessor_receipt(
                     },
                 )
         refused(await handoff.handle(config, HandoffInput(packet=packet)))
+        await attach(original, direct2)
+        async with original.factory.begin() as db:
+            # The latest retry does not disambiguate two successful prior sources.
+            assert await run_repo.handoff_reused_predecessor(db, **lookup) is None

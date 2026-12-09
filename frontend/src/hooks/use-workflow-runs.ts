@@ -37,16 +37,30 @@ import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 /** How often a live run is read again - its steps move on their own. */
 const LIVE_POLL_MS = 2000;
 
-/** Refresh the shared run surfaces and, when known, the owning project's workspace. */
-export function refreshRunLists(client: QueryClient, workflowId: string, projectId?: string) {
+/** Refresh the shared run surfaces and the project workspace when relevant. */
+export function refreshRunLists(
+  client: QueryClient,
+  workflowId: string,
+  projectId?: string | null,
+) {
   const refreshes = [
     client.invalidateQueries({ queryKey: qk.workflows.runs(workflowId) }),
     client.invalidateQueries({ queryKey: qk.workflows.allRuns() }),
     client.invalidateQueries({ queryKey: qk.workflows.launchCatalog() }),
     client.invalidateQueries({ queryKey: qk.workflows.list() }),
   ];
-  if (projectId)
+  if (projectId) {
     refreshes.push(client.invalidateQueries({ queryKey: qk.projects.workflow(projectId) }));
+  } else if (projectId === null) {
+    // Cancel/retry responses do not name the owning project. Refresh workspace
+    // queries without refetching unrelated project files or metadata.
+    refreshes.push(
+      client.invalidateQueries({
+        queryKey: qk.projects.all(),
+        predicate: ({ queryKey }) => queryKey.length === 3 && queryKey[2] === "workflow",
+      }),
+    );
+  }
   return Promise.all(refreshes);
 }
 
@@ -128,7 +142,7 @@ export function useCausingRun(runId: string | null) {
 }
 
 /** One run - its state, its steps and its graph, read again while it is live. */
-export function useWorkflowRun(runId: string) {
+export function useWorkflowRun(runId: string, projectId: string | null = null) {
   const t = useTranslations("pages.workflows");
   const tErrors = useTranslations("errors");
   const queryClient = useQueryClient();
@@ -185,7 +199,7 @@ export function useWorkflowRun(runId: string) {
     mutationFn: () => cancelWorkflowRun(runId),
     onSuccess: (cancelled) => {
       queryClient.setQueryData(qk.workflows.run(runId), cancelled);
-      void refreshRunLists(queryClient, cancelled.workflow_id);
+      void refreshRunLists(queryClient, cancelled.workflow_id, projectId);
       void queryClient.invalidateQueries({ queryKey: qk.workflows.runNodes(runId) });
       toastDone(t("runCancelled"));
     },
@@ -194,7 +208,7 @@ export function useWorkflowRun(runId: string) {
   const retry = useMutation({
     mutationFn: () => retryWorkflowRun(runId),
     onSuccess: (started) => {
-      void refreshRunLists(queryClient, started.workflow_id);
+      void refreshRunLists(queryClient, started.workflow_id, projectId);
       toastDone(t("runRetried"));
     },
     onError: (error) => toast.error(getErrorMessage(error, tErrors)),

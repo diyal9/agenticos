@@ -17241,20 +17241,19 @@
     "workflow": {
       "title": "Project workflow",
       "stages": "Linked stages",
-      "execution": "Discuss and run",
+      "execution": "Обговорення та запуск",
       "discussion": "Project discussion",
-      "deliverables": "This run's output and approvals",
+      "deliverables": "Результати й погодження цього запуску",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Run {id}",
+      "runShort": "Запуск {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",
       "reference": "References and source notes",
       "start": "Start workflow",
-      "round": "Project run",
-      "noRun": "Start a round to see its steps, outputs and approvals.",
-      "reused": "Reused"
+      "round": "Запуск у проєкті",
+      "noRun": "Start a round to see its steps, outputs and approvals."
     }
   },
   "voiceGlow": {
@@ -30974,11 +30973,11 @@
     "project": "Back to project",
     "feedback": "Record playtest feedback",
     "feedbackHint": "After playing, open the workflow card to enter your original feedback and decide this version.",
-    "invalidLink": "This playtest link is missing its project, candidate, or workflow run.",
+    "invalidLink": "У посиланні на ігровий тест бракує проєкту, кандидата або запуску робочого процесу.",
     "wrongOrganization": "Switch to the project's organization to open this candidate.",
     "loading": "Loading the verified candidate…",
-    "checkingRun": "Checking the candidate against this workflow run…",
-    "runMismatch": "This candidate does not belong to the linked workflow run or project.",
+    "checkingRun": "Зіставляємо кандидата з цим запуском робочого процесу…",
+    "runMismatch": "Цей кандидат не належить до вказаного запуску робочого процесу або проєкту.",
     "loadFailed": "The candidate could not be loaded or its fingerprint has changed.",
     "retry": "Try again",
     "frameTitle": "Isolated game prototype"
