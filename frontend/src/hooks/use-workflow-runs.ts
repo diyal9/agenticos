@@ -97,7 +97,13 @@ export function useWorkflowRuns(
         useWorkflowEditorStore.getState().refreshTables();
       }
       const toastFields = inputErrorsInForm
-        ? all.filter(({ field }) => field !== "input" && !field.startsWith("input."))
+        ? all.filter(
+            ({ field }) =>
+              field !== "input" &&
+              !field.startsWith("input.") &&
+              field !== "step.input" &&
+              !field.startsWith("step.input."),
+          )
         : all;
       if (toastFields.length > 0)
         toast.error(

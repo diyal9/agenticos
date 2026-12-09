@@ -1,7 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAuthStore } from "@/stores/auth-store";
+import { useOrgStore } from "@/stores/org-store";
+import {
+  forgetNodeDebugSessions,
+  nodeDebugSessionKey,
+  writeNodeDebugSession,
+} from "@/lib/workflows/debug-session";
 import { ApiError } from "@/lib/api-error";
-import type { Binding, BindingSource, NodeOutputRef } from "@/lib/workflows/types";
+import type { Binding, BindingSource, NodeOutputRef, WorkflowRunRead } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { graph, makeDefinition, node, nodeOutputBinding, port } from "../validation/fixtures";
 import { NodeDataContract } from "./node-data-contract";
@@ -12,13 +19,40 @@ const requests = vi.hoisted(() => ({
   read: vi.fn(),
   retry: vi.fn(),
   cancel: vi.fn(),
+  sampleRefused: false,
+  sampleRuns: [] as WorkflowRunRead[],
 }));
 vi.mock("@/hooks/use-workflow-runs", () => ({
   useWorkflowRuns: () => ({ start: { mutateAsync: requests.start } }),
   useWorkflowRun: (id: string) => requests.read(id),
 }));
+vi.mock("@/hooks/use-node-debug-run", () => ({
+  useNodeDebugRun: (id: string) => requests.read(id),
+}));
 vi.mock("@/components/providers/currency-provider", () => ({
   useMoney: () => ({ runCost: (cost: number) => String(cost) }),
+}));
+vi.mock("@/hooks/use-node-debug-session", async (original) => {
+  const actual = await original<typeof import("@/hooks/use-node-debug-session")>();
+  return {
+    ...actual,
+    useNodeDebugSamples: () => ({
+      runs: requests.sampleRuns,
+      run: null,
+      selectedRunId: null,
+      data: useWorkflowEditorStore((state) => state.stepData),
+      isLoading: false,
+      error: requests.sampleRefused ? new ApiError(403, "denied", null) : null,
+      refused: requests.sampleRefused,
+      refetch: requests.retry,
+      hasMore: false,
+      loadingMore: false,
+      loadMore: requests.retry,
+    }),
+  };
+});
+vi.mock("@/components/chat/markdown-content", () => ({
+  MarkdownContent: ({ content }: { content: string }) => <div>{content}</div>,
 }));
 const script = node("python", "code.python.simple");
 const definition = makeDefinition({
@@ -38,6 +72,8 @@ function result(status: string) {
   return {
     run: {
       id: "debug-run",
+      workflow_id: "wf",
+      tested_step: { node_id: "python" },
       status,
       started_at: "2026-12-01T10:00:00Z",
       ended_at: "2026-12-01T10:00:01Z",
@@ -45,18 +81,296 @@ function result(status: string) {
       cost_is_partial: false,
       error: null,
     },
+    graph: graph({
+      entry: "python",
+      nodes: [script],
+      bindings: [
+        {
+          target_node_id: "python",
+          target_field: "args",
+          source: { kind: "literal", value: { value: false } },
+        },
+      ],
+    }),
     nodes: [{ node_instance_id: script.id, scope_path: [], output: { result: 0 }, error: null }],
     cancel: { isPending: false, mutate: requests.cancel },
     refetch: requests.retry,
     error: null,
   };
 }
+beforeEach(() => {
+  forgetNodeDebugSessions();
+  useAuthStore.setState({
+    sessionOwnerId: "debug-tester",
+    user: null,
+    isAuthenticated: true,
+    sessionGeneration: 0,
+  });
+  useOrgStore.setState({ activeOrgId: "debug-org" });
+  useWorkflowEditorStore.getState().load({ workflowId: "wf", expectedRevision: 9 });
+  for (const nodeId of ["python", "other"])
+    writeNodeDebugSession(
+      nodeDebugSessionKey({ userId: "debug-tester", orgId: "debug-org", workflowId: "wf", nodeId }),
+      { inputMode: "json" },
+    );
+  requests.read.mockReturnValue(result("succeeded"));
+  requests.sampleRefused = false;
+  requests.sampleRuns = [];
+});
 afterEach(() => {
   vi.clearAllMocks();
   useWorkflowEditorStore.getState().teardown();
 });
 
 describe("isolated node debugger", () => {
+  it("keeps a cancellation failure visible beside the authorized input and output", () => {
+    writeNodeDebugSession(
+      nodeDebugSessionKey({
+        userId: "debug-tester",
+        orgId: "debug-org",
+        workflowId: "wf",
+        nodeId: "python",
+      }),
+      { result: { runId: "debug-run", input: { args: {} }, revision: 9, configSignature: "" } },
+    );
+    requests.read.mockReturnValue({
+      ...result("running"),
+      cancel: {
+        isPending: false,
+        mutate: requests.cancel,
+        error: new Error("Stop request refused"),
+      },
+    });
+    render(<NodeDebugPanel {...base} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Stop request refused");
+    expect(screen.getByText("Input sent for this run")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Stop" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Raw JSON" })).toBeEnabled();
+  });
+  it("keeps a wrongly typed args object and focuses a known rejected child field for repair", async () => {
+    const key = nodeDebugSessionKey({
+      userId: "debug-tester",
+      orgId: "debug-org",
+      workflowId: "wf",
+      nodeId: "python",
+    });
+    writeNodeDebugSession(key, { inputText: '{"args":1}', inputMode: "fields" });
+    const view = render(<NodeDebugPanel {...base} />);
+    expect(screen.getByRole("textbox")).toHaveValue('{"args":1}');
+    fireEvent.click(button());
+    expect(screen.getByRole("alert")).toHaveTextContent("args");
+    expect(screen.getByRole("textbox")).toHaveValue('{"args":1}');
+    expect(requests.start).not.toHaveBeenCalled();
+    const mapped = {
+      ...draft,
+      bindings: [nodeOutputBinding("python", "args/notes", "source", "out", ["notes"])],
+    };
+    useWorkflowEditorStore.setState({
+      stepData: { source: { runId: "sample", output: { notes: "notes" }, error: null } },
+    });
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: '{"args":{"notes":"manual"}}' },
+    });
+    requests.start.mockRejectedValue(
+      new ApiError(422, "Invalid input", {
+        error: {
+          code: "WORKFLOW_RUN_INPUT_INVALID",
+          message: "Invalid input",
+          details: {
+            fields: [{ field: "step.input.args.notes", message: "Input should be a valid string" }],
+          },
+        },
+      }),
+    );
+    view.rerender(<NodeDebugPanel {...base} graph={mapped} />);
+    fireEvent.click(button());
+    const repair = await screen.findByRole("button", { name: /args.notes/ });
+    fireEvent.click(repair);
+    expect(screen.getByRole("textbox", { name: "args.notes" })).toHaveValue("manual");
+    expect(screen.getByRole("textbox", { name: "args.notes" })).toHaveFocus();
+  });
+  it("drops an old scope POST completion and hides the old in-memory result on an organization switch", async () => {
+    let settle!: (run: { id: string }) => void;
+    requests.start.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          settle = resolve;
+        }),
+    );
+    render(<NodeDebugPanel {...base} />);
+    fireEvent.click(button());
+    expect(button()).toBeDisabled();
+    act(() => useOrgStore.setState({ activeOrgId: "other-org" }));
+    expect(screen.queryByText("Input sent for this run")).toBeNull();
+    await act(async () => settle({ id: "old-scope-run" }));
+    expect(useWorkflowEditorStore.getState().directTests.python).toBeUndefined();
+    expect(useWorkflowEditorStore.getState().watchedRunId).toBeNull();
+    expect(requests.read).not.toHaveBeenCalled();
+  });
+  it("clears a forbidden sample pointer and its restored input rather than silently prefilling another source", () => {
+    writeNodeDebugSession(
+      nodeDebugSessionKey({
+        userId: "debug-tester",
+        orgId: "debug-org",
+        workflowId: "wf",
+        nodeId: "python",
+      }),
+      {
+        sourceRunId: "forbidden",
+        inputText: '{"args":{"private":"hidden-draft"}}',
+        fieldDrafts: { "args.plan": "private-draft" },
+      },
+    );
+    requests.sampleRefused = true;
+    const view = render(<NodeDebugPanel {...base} />);
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.queryByText(/hidden-draft|private-draft/)).toBeNull();
+    requests.sampleRefused = false;
+    useWorkflowEditorStore.setState({
+      stepData: { source: { runId: "other", output: { value: "another-source" }, error: null } },
+    });
+    view.rerender(<NodeDebugPanel {...base} />);
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Use mapped samples" })).toBeDisabled();
+  });
+  it("edits notes without an args wrapper, preserves invalid plan JSON across remount, and keeps actions outside the scrolling body", () => {
+    const draftKey = nodeDebugSessionKey({
+      userId: "debug-tester",
+      orgId: "debug-org",
+      workflowId: "wf",
+      nodeId: "python",
+    });
+    writeNodeDebugSession(draftKey, {
+      inputMode: "fields",
+      inputText: JSON.stringify({ args: { notes: "first", plan: { enabled: false, count: 0 } } }),
+    });
+    const mapped = {
+      ...draft,
+      bindings: [
+        nodeOutputBinding("python", "args/notes", "source", "out", ["notes"]),
+        nodeOutputBinding("python", "args/plan", "source", "out", ["plan"]),
+      ],
+    };
+    useWorkflowEditorStore.setState({
+      stepData: { source: { runId: "sample", output: { notes: "sample", plan: {} }, error: null } },
+    });
+    const view = render(<NodeDebugPanel {...base} graph={mapped} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "args.notes" }), {
+      target: { value: "changed\nnotes" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "args.plan" }), {
+      target: { value: "{" },
+    });
+    expect(button()).toBeDisabled();
+    expect(button().closest("[data-debug-scroll]")).toBeNull();
+    expect(button().closest("[data-debug-actions]")).not.toBeNull();
+    view.unmount();
+    render(<NodeDebugPanel {...base} graph={mapped} />);
+    expect(screen.getByRole("textbox", { name: "args.notes" })).toHaveValue("changed\nnotes");
+    expect(screen.getByRole("textbox", { name: "args.plan" })).toHaveValue("{");
+    fireEvent.change(screen.getByRole("textbox", { name: "args.plan" }), {
+      target: { value: '{"enabled":false,"count":0,"empty":"","null":null}' },
+    });
+    expect(button()).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Advanced JSON" }));
+    expect(screen.getByRole("textbox")).toHaveValue(
+      JSON.stringify(
+        {
+          args: {
+            notes: "changed\nnotes",
+            plan: { enabled: false, count: 0, empty: "", null: null },
+          },
+        },
+        null,
+        2,
+      ),
+    );
+  });
+  it("restores a result without POST, labels only changed node configuration as historical, and offers readable plus raw output", () => {
+    writeNodeDebugSession(
+      nodeDebugSessionKey({
+        userId: "debug-tester",
+        orgId: "debug-org",
+        workflowId: "wf",
+        nodeId: "python",
+      }),
+      { result: { runId: "debug-run", input: { args: {} }, revision: 9, configSignature: "" } },
+    );
+    requests.read.mockReturnValue({
+      ...result("succeeded"),
+      nodes: [
+        {
+          node_instance_id: "python",
+          scope_path: [],
+          output: { result: "## Feedback\n- First point" },
+          error: null,
+        },
+      ],
+    });
+    const view = render(<NodeDebugPanel {...base} />);
+    expect(requests.start).not.toHaveBeenCalled();
+    expect(screen.getByText(/## Feedback/)).toBeVisible();
+    act(() => useWorkflowEditorStore.setState({ isDirty: true }));
+    view.rerender(<NodeDebugPanel {...base} node={{ ...script, label: "moved" }} />);
+    expect(screen.queryByText("Historical configuration")).toBeNull();
+    view.rerender(<NodeDebugPanel {...base} node={{ ...script, config: { code: "changed" } }} />);
+    expect(screen.getByText("Historical configuration")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Raw JSON" }));
+    expect(screen.getByText(/"result":/)).toBeVisible();
+  });
+  it("does not show cached input until the run read is authorized and clears inaccessible history", () => {
+    writeNodeDebugSession(
+      nodeDebugSessionKey({
+        userId: "debug-tester",
+        orgId: "debug-org",
+        workflowId: "wf",
+        nodeId: "python",
+      }),
+      {
+        result: {
+          runId: "debug-run",
+          input: { args: { private: "cached-marker" } },
+          revision: 9,
+          configSignature: "",
+        },
+      },
+    );
+    requests.read.mockReturnValue({
+      ...result("succeeded"),
+      run: null,
+      graph: null,
+      nodes: [],
+      error: new Error("offline"),
+    });
+    const view = render(<NodeDebugPanel {...base} />);
+    expect(screen.queryByText(/cached-marker/)).toBeNull();
+    requests.read.mockReturnValue({
+      ...result("succeeded"),
+      run: null,
+      graph: null,
+      nodes: [],
+      error: new ApiError(403, "denied", null),
+    });
+    view.rerender(<NodeDebugPanel {...base} />);
+    expect(
+      screen.getByText("The previous result is unavailable or does not belong to this step."),
+    ).toBeVisible();
+    expect(requests.start).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox")).not.toHaveValue(expect.stringContaining("cached-marker"));
+  });
+  it("preserves unknown admission after a lost response without silently retrying", async () => {
+    requests.start.mockRejectedValue(new Error("connection lost"));
+    const view = render(<NodeDebugPanel {...base} />);
+    fireEvent.click(button());
+    await waitFor(() => expect(button()).toBeDisabled());
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Check run history" })).toBeVisible(),
+    );
+    view.unmount();
+    render(<NodeDebugPanel {...base} />);
+    expect(button()).toBeDisabled();
+    expect(requests.start).toHaveBeenCalledOnce();
+  });
   it("preserves a pending submission and its actual result across a switch, without running either neighbour", async () => {
     useWorkflowEditorStore.getState().load({ workflowId: "wf", expectedRevision: 9 });
     useWorkflowEditorStore.setState({
@@ -91,6 +405,7 @@ describe("isolated node debugger", () => {
     expect(requests.read).not.toHaveBeenCalled();
     view.rerender(<NodeDebugPanel key="python" {...base} />);
     expect(screen.queryByRole("textbox")).toBeNull();
+    fireEvent.click(screen.getByText("Input sent for this run"));
     expect(screen.getByText(/"value": false/)).toBeVisible();
     expect(requests.start).toHaveBeenCalledExactlyOnceWith({
       workflow_id: "wf",
@@ -102,9 +417,11 @@ describe("isolated node debugger", () => {
     requests.read.mockReturnValue(result("succeeded"));
     view.rerender(<NodeDebugPanel key="python" {...base} />);
     act(() => useWorkflowEditorStore.setState({ expectedRevision: 10 }));
-    expect(screen.getByText(/draft has changed/i)).toBeVisible();
+    expect(screen.getByText(/recorded input/i)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Raw JSON" }));
     expect(screen.getByText(/"result": 0/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Edit input/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Advanced JSON" }));
     expect(screen.getByRole("textbox")).toHaveValue(
       JSON.stringify({ args: { value: false } }, null, 2),
     );
@@ -274,14 +591,20 @@ describe("isolated node debugger", () => {
       JSON.stringify({ args: { value: "" } }, null, 2),
     );
     fireEvent.click(button());
-    await waitFor(() => expect(screen.getByText(/step.input.args.*Enter an object/)).toBeVisible());
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("args"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter an object");
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "{}" } });
     expect(screen.queryByRole("alert")).toBeNull();
   });
   it("keeps sent input readable while fetching run details, retries the read and shows target failure and duration", () => {
     useWorkflowEditorStore.setState({
       directTests: {
-        python: { input: { args: {} }, revision: null, status: { kind: "run", id: "debug" } },
+        python: {
+          input: { args: {} },
+          revision: null,
+          debugScope: JSON.stringify(["debug-tester", 0, "debug-org", "wf", "python"]),
+          status: { kind: "run", id: "debug" },
+        },
       },
     });
     requests.read.mockReturnValue({
@@ -310,7 +633,8 @@ describe("isolated node debugger", () => {
       ],
     });
     view.rerender(<NodeDebugPanel {...base} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("TEST_FAILED · No match");
+    expect(screen.getByRole("alert")).toHaveTextContent("The step could not complete");
+    expect(screen.getByText("TEST_FAILED · No match")).toBeInTheDocument();
     expect(screen.getByText("150 ms")).toBeVisible();
   });
   it("distinguishes an unbound required input from a step without inputs or output fields", () => {
@@ -393,6 +717,6 @@ describe("isolated node debugger", () => {
     const declared = screen.getAllByRole("listitem");
     expect(declared.find((row) => within(row).queryByText("result"))).toHaveTextContent("any");
     expect(declared.find((row) => within(row).queryByText("details"))).toHaveTextContent("object");
-    expect(screen.getByText("1. Short feedback")).toBeVisible();
+    expect(screen.getByText("Last observed output")).toBeVisible();
   });
 });

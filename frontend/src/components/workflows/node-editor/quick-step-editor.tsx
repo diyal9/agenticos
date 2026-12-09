@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, X } from "lucide-react";
+import { Maximize2, Minimize2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -9,13 +9,18 @@ import { NodeTile } from "../node-tile";
 import { NodeForm } from "../property-panel/node-form";
 import { fieldErrors, nodeNames } from "../property-panel/problems";
 import type { ValidationProblem } from "../validation";
-import { outputRefs } from "@/lib/workflows/types";
+import { outputRefs, parseBindingFieldPath } from "@/lib/workflows/types";
 import type { NodeDefinition, NodeInstance, WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { StepName } from "./step-details";
 import { CodeEditor } from "../property-panel/code-editor";
 import { NodeDataContract } from "./node-data-contract";
 import { NodeDebugPanel } from "./node-debug-panel";
+import { NodeWorkspaceSettings, WorkspaceConnection } from "./node-workspace-settings";
+import { useWorkspaceWidth } from "./use-workspace-width";
+import { LangfusePrompt } from "./langfuse-prompt";
+import { EmailAccountSetup } from "./email-account-setup";
+import { InputPane } from "./step-panes";
 
 interface QuickStepEditorProps {
   canDebug?: boolean;
@@ -41,7 +46,8 @@ export function QuickStepEditor({
   const [tab, setTab] = useState("config");
   const [debugOpened, setDebugOpened] = useState(false);
   const workflowId = useWorkflowEditorStore((state) => state.workflowId);
-  const expanded = useWorkflowEditorStore((state) => state.editingNodeId !== null);
+  const expanded = useWorkflowEditorStore((state) => state.editingNodeId === node.id);
+  const sizing = useWorkspaceWidth();
   const { updateNodeConfig, upsertBinding, removeBinding } = useWorkflowEditorStore.getState();
   const index = { items: catalog, total: catalog.length };
   const names = nodeNames(graph, index);
@@ -61,87 +67,140 @@ export function QuickStepEditor({
     node.definition_id === "code.python.simple" && typeof node.config.code === "string"
       ? node.config.code
       : null;
+  const argKeys = graph.bindings.flatMap((binding) => {
+    const [field, key] = parseBindingFieldPath(binding.target_field);
+    return binding.target_node_id === node.id && field === "args" && key ? [key] : [];
+  });
 
   return (
     <aside
       data-quick-editor
+      data-expanded={expanded}
       aria-label={t("quickStepEditor")}
-      className="bg-card absolute inset-y-0 right-0 z-20 flex w-full flex-col border-l sm:w-[min(23rem,43%)]"
+      style={{ width: expanded ? "min(68rem, 72%)" : `min(${sizing.width}px, 100%)` }}
+      className="bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-lg max-md:!w-full"
     >
       {!expanded && (
-        <>
-          <header className="flex items-center gap-2 border-b p-3">
-            <NodeTile
-              definitionId={node.definition_id}
-              category={definition?.category ?? ""}
-              className="size-9 shrink-0 rounded-lg"
-              iconClassName="size-4"
+        // WAI-ARIA movable window separators are focusable and respond to arrow keys.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+        <div
+          role="separator"
+          // Movable separators are keyboard-focusable per the window splitter pattern.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          aria-label={t("nodeDebug.workspaceWidth")}
+          aria-orientation="vertical"
+          aria-valuemin={340}
+          aria-valuemax={900}
+          aria-valuenow={sizing.width}
+          className="focus-visible:bg-primary/30 absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize touch-none outline-none"
+          onPointerDown={sizing.onPointerDown}
+          onPointerMove={sizing.onPointerMove}
+          onPointerUp={sizing.onPointerUp}
+          onPointerCancel={sizing.onPointerUp}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            sizing.resizeBy(event.key === "ArrowLeft" ? 40 : -40);
+          }}
+        />
+      )}
+      <header className="flex items-center gap-2 border-b p-3">
+        <NodeTile
+          definitionId={node.definition_id}
+          category={definition?.category ?? ""}
+          className="size-9 shrink-0 rounded-lg"
+          iconClassName="size-4"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-muted-foreground text-xs">{t("nodeDebug.workspace")}</p>
+          <h2 className="text-sm font-semibold wrap-anywhere">
+            <StepName
+              key={node.id}
+              node={node}
+              name={name}
+              catalogName={definition?.name ?? name}
+              disabled={!definition}
+              onChange={useWorkflowEditorStore.getState().updateNodeDetails}
             />
-            <div className="min-w-0 flex-1">
-              <p className="text-muted-foreground text-xs">{t("quickStepEditor")}</p>
-              <h2 className="text-sm font-semibold wrap-anywhere">
-                <StepName
-                  key={node.id}
-                  node={node}
-                  name={name}
-                  catalogName={definition?.name ?? name}
-                  disabled={!definition}
-                  onChange={useWorkflowEditorStore.getState().updateNodeDetails}
-                />
-              </h2>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("expandStepEditor")}
-              title={t("expandStepEditor")}
-              onClick={onExpand}
-            >
-              <Maximize2 />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label={common("close")} onClick={onClose}>
-              <X />
-            </Button>
-          </header>
-          <Tabs
-            value={tab}
-            onValueChange={(value) => {
-              setTab(value);
-              if (value === "debug") setDebugOpened(true);
-            }}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2"
+          </h2>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={t(expanded ? "nodeDebug.collapseEditor" : "expandStepEditor")}
+          title={t(expanded ? "nodeDebug.collapseEditor" : "expandStepEditor")}
+          aria-expanded={expanded}
+          onClick={onExpand}
+        >
+          {expanded ? <Minimize2 /> : <Maximize2 />}
+          <span className="hidden sm:inline">
+            {t(expanded ? "nodeDebug.collapseEditor" : "expandStepEditor")}
+          </span>
+        </Button>
+        <Button variant="ghost" size="icon" aria-label={common("close")} onClick={onClose}>
+          <X />
+        </Button>
+      </header>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setTab(value);
+          if (value === "debug") setDebugOpened(true);
+        }}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2"
+      >
+        {definition && (
+          <TabsList
+            data-tour="workflow-node-inspect"
+            className="flex w-full shrink-0 gap-0 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5"
           >
-            {definition && (
-              <TabsList
-                data-tour="workflow-node-inspect"
-                className="flex w-full shrink-0 gap-0 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5"
-              >
-                <TabsTrigger value="config">{t("nodeDebug.config")}</TabsTrigger>
-                <TabsTrigger value="io">{t("nodeDebug.contract")}</TabsTrigger>
-                <TabsTrigger value="debug" disabled={!workflowId}>
-                  {t("nodeDebug.debug")}
-                </TabsTrigger>
-              </TabsList>
-            )}
-            <div className="min-h-0 flex-1 overflow-y-auto py-2" data-workflow-fields>
-              <TabsContent value="config" className="space-y-4">
-                {(sources.size > 0 || consumers.size > 0) && (
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                    {sources.size > 0 && (
-                      <>
-                        <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
-                        <dd>{Array.from(sources, (id) => names.get(id)).join(", ")}</dd>
-                      </>
-                    )}
-                    {consumers.size > 0 && (
-                      <>
-                        <dt className="text-muted-foreground">{t("quickOutputConsumers")}</dt>
-                        <dd>{Array.from(consumers, (id) => names.get(id)).join(", ")}</dd>
-                      </>
-                    )}
-                  </dl>
+            <TabsTrigger value="config">{t("nodeDebug.config")}</TabsTrigger>
+            <TabsTrigger value="io">{t("nodeDebug.contract")}</TabsTrigger>
+            <TabsTrigger value="debug" disabled={!workflowId}>
+              {t("nodeDebug.debug")}
+            </TabsTrigger>
+            <TabsTrigger value="settings">{t("stepTabSettings")}</TabsTrigger>
+          </TabsList>
+        )}
+        <div className="min-h-0 flex-1 overflow-hidden py-2" data-workflow-fields>
+          <TabsContent value="config" className="h-full space-y-4 overflow-y-auto">
+            {(sources.size > 0 || consumers.size > 0) && (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                {sources.size > 0 && (
+                  <>
+                    <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
+                    <dd>{Array.from(sources, (id) => names.get(id)).join(", ")}</dd>
+                  </>
                 )}
-                {code !== null ? (
+                {consumers.size > 0 && (
+                  <>
+                    <dt className="text-muted-foreground">{t("quickOutputConsumers")}</dt>
+                    <dd>{Array.from(consumers, (id) => names.get(id)).join(", ")}</dd>
+                  </>
+                )}
+              </dl>
+            )}
+            <div
+              className={
+                expanded ? "grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)]" : ""
+              }
+            >
+              {expanded && definition && (
+                <div className="min-w-0 rounded-lg border p-3">
+                  <InputPane graph={graph} catalog={catalog} node={node} names={names} />
+                </div>
+              )}
+              <div className="min-w-0 space-y-4">
+                {node.definition_id === "mcp.call" && <WorkspaceConnection config={node.config} />}
+                {node.definition_id === "email.send" && (
+                  <EmailAccountSetup
+                    nodeId={node.id}
+                    catalog={catalog}
+                    error={fieldErrors(problems, node.id).get("smtp_secret_id")}
+                  />
+                )}
+                {code !== null && !expanded ? (
                   <div className="space-y-2">
                     <CodeEditor
                       id={`quick-code-${node.id}`}
@@ -149,7 +208,7 @@ export function QuickStepEditor({
                       label={definition?.name ?? name}
                       value={code}
                       compact
-                      argKeys={[]}
+                      argKeys={argKeys}
                       onChange={(value) =>
                         updateNodeConfig(node.id, { ...node.config, code: value })
                       }
@@ -157,46 +216,68 @@ export function QuickStepEditor({
                   </div>
                 ) : definition ? (
                   <NodeForm
-                    compact
+                    compact={!expanded}
                     definition={definition}
                     node={node}
                     graph={graph}
                     catalog={index}
                     bindings={graph.bindings}
                     errors={fieldErrors(problems, node.id)}
-                    updateNodeConfig={updateNodeConfig}
+                    updateNodeConfig={(id, config) =>
+                      updateNodeConfig(
+                        id,
+                        Object.hasOwn(config, "instructions") &&
+                          config.instructions !== node.config.instructions
+                          ? { ...config, langfuse_prompt: undefined }
+                          : config,
+                      )
+                    }
                     upsertBinding={upsertBinding}
                     removeBinding={removeBinding}
                   />
                 ) : (
                   <p className="text-muted-foreground text-sm">{t("panelUnknownDefinition")}</p>
                 )}
-              </TabsContent>
-              {definition && (
-                <TabsContent value="io">
-                  <NodeDataContract
-                    node={node}
-                    definition={definition}
-                    graph={graph}
-                    names={names}
-                  />
-                </TabsContent>
-              )}
-              {debugOpened && workflowId && definition && (
-                <TabsContent forceMount value="debug" className="data-[state=inactive]:hidden">
-                  <NodeDebugPanel
-                    canDebug={canDebug}
-                    workflowId={workflowId}
-                    node={node}
-                    graph={graph}
-                    definition={definition}
-                  />
-                </TabsContent>
-              )}
+                {workflowId && node.definition_id === "ai.prompt" && (
+                  <LangfusePrompt workflowId={workflowId} node={node} />
+                )}
+              </div>
             </div>
-          </Tabs>
-        </>
-      )}
+          </TabsContent>
+          {definition && (
+            <TabsContent value="io" className="h-full overflow-y-auto">
+              <NodeDataContract node={node} definition={definition} graph={graph} names={names} />
+            </TabsContent>
+          )}
+          {debugOpened && workflowId && definition && (
+            <TabsContent
+              forceMount
+              value="debug"
+              className="flex h-full min-h-0 flex-col overflow-hidden data-[state=inactive]:hidden"
+            >
+              <NodeDebugPanel
+                canDebug={canDebug}
+                workflowId={workflowId}
+                node={node}
+                graph={graph}
+                definition={definition}
+              />
+            </TabsContent>
+          )}
+          {definition && (
+            <TabsContent value="settings" className="h-full overflow-y-auto">
+              <NodeWorkspaceSettings
+                node={node}
+                graph={graph}
+                definition={definition}
+                catalog={catalog}
+                workflowId={workflowId}
+                canDebug={canDebug}
+              />
+            </TabsContent>
+          )}
+        </div>
+      </Tabs>
     </aside>
   );
 }

@@ -38,7 +38,7 @@ interface SummaryPanelState {
 export const useSummaryPanelStore = create<SummaryPanelState>()(
   persist(
     (set) => ({
-      collapsed: false,
+      collapsed: true,
       setCollapsed: (collapsed) => set({ collapsed }),
     }),
     { name: "workflow-summary-panel" },

@@ -1,5 +1,5 @@
 ---
-source_sha: "57408407cb2c"
+source_sha: "e2942b64898d"
 ---
 
 # Workflows { #workflows }
@@ -431,11 +431,11 @@ Un paso apagado puede conservar su política de errores y sus enlaces a archivos
 
 ### Los datos de un paso, datos de prueba y probar un paso { #a-steps-data-pinning-and-testing-one-step }
 
-Al editar, el diálogo pone los parámetros de un paso entre dos paneles. **Input** muestra
-lo que entregó un paso anterior, el más cercano primero; cuando hay más, su encabezado
-permite elegir cualquier paso del que este pueda leer. **Output** muestra lo que entregó
-el propio paso, ambos de la última ejecución de prueba
-iniciada en el editor, o de la más reciente al abrirlo. **Table** dispone los datos en
+La edición abre un espacio de trabajo del nodo. Las vistas compacta y ampliada
+comparten configuración, borrador de entrada y prueba en curso; ampliar no cambia
+el modo de ejecución. En la configuración ampliada, **Input** muestra la salida de
+un paso anterior y su encabezado permite elegir otra fuente disponible. **Output**
+muestra la salida del paso en un run registrado. **Table** dispone los datos en
 filas, una lista de registros con una fila por registro. **JSON** los muestra tal cual,
 y **Fields** lista cada campo por su ruta con una palabra sencilla para lo que contiene -
 text, number, list, ID: las rutas que lee un paso posterior.
@@ -464,16 +464,12 @@ camino nunca guarda datos de prueba, y publicar los quita todos: una versión pu
 siempre ejecuta sus pasos. Un icono de chincheta marca la tarjeta, y **Remove test data**
 los quita.
 
-**Test step** ejecuta el paso solo, y es el botón principal del panel mientras aún no hay
-datos. La ejecución conserva solo el paso y los pasos que llevan a él, y cada uno con
-salida conocida, de datos de prueba o de la última ejecución de prueba, la entrega en
-lugar de ejecutarse. El resto se ejecuta, y nada después del paso. Un paso que escribe
-pregunta primero, porque la prueba escribe de verdad. Un paso dentro de un bucle no se
-puede probar solo, porque se ejecuta una vez por elemento, así que prueba el bucle.
-
-Mientras la prueba se ejecuta, el cuadrado junto a **Test step** la detiene. Cuando termina sin
-ejecutar el paso - detenida, enviada por otra rama o terminada antes de llegar a él -,
-una señal de advertencia ahí indica el motivo. Por la API, `step` en `POST /api/v1/workflow-runs` hace lo mismo.
+La antigua **prueba con pasos anteriores** sigue siendo una operación API separada:
+`step.outputs` en `POST /api/v1/workflow-runs`. Conserva el destino y sus antecesores,
+reutiliza las salidas suministradas y ejecuta los demás antecesores, incluidas llamadas
+reales a modelos o escrituras. Nada posterior al destino se ejecuta. El cuerpo de un
+bucle no se prueba aislado; prueba el bucle completo. La depuración de un solo nodo
+del espacio de trabajo no utiliza este modo.
 
 El editor rápido separa **Configuración**, **Entrada y salida** y **Depuración de
 un solo paso**. Los campos de entrada muestran el tipo declarado, si son
@@ -496,6 +492,26 @@ En la API, usa `step.input` en un run de prueba para este modo estricto: es la
 entrada del paso, distinta de la entrada `input` del workflow en el nivel superior.
 No la mezcles con `step.outputs` anteriores. La vía antigua **Test step** descrita
 arriba conserva su comportamiento de ejecución de pasos anteriores.
+
+El selector de ejemplos lee los runs completos terminados del workflow por separado
+de las pruebas recientes de un solo nodo. Repetir la depuración no desplaza así los
+ejemplos anteriores. Un run completo fallido también puede aportar datos producidos
+antes del fallo. El run de origen, su fecha y modo distinguen el ejemplo de la entrada
+editada manualmente. Elegir otra fuente no sustituye las ediciones; hay que rellenar
+explícitamente desde ella. Los campos ausentes no se inventan a partir de otros runs.
+
+El borrador de entrada, la fuente elegida y el último run de depuración se restauran
+en la sesión del navegador, separados por usuario conectado, organización y workflow.
+Restaurar solo lee el registro autorizado, nunca lo vuelve a iniciar. Los campos
+conocidos se editan individualmente; los objetos abiertos y la entrada avanzada
+disponen de JSON. Una entrada inválida conserva las otras ediciones y señala el
+campo afectado cuando es posible.
+
+Los controles de ejecutar y detener permanecen visibles al desplazar entradas largas.
+Los resultados ofrecen vista previa y JSON original junto con la identidad del run y
+su contexto de ejecución. El resultado de una configuración anterior es histórico y
+no demuestra que la actual haya pasado. Mover una tarjeta no lo invalida por sí solo.
+La comprobación estructural del lienzo se distingue del estado real de ejecución.
 
 ### Selectores de recursos { #resource-pickers }
 

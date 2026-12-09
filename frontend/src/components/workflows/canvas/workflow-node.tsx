@@ -690,7 +690,8 @@ function WorkflowCard({
             <div className="flex items-baseline justify-between gap-2">
               <span
                 className={cn(
-                  "text-sm leading-5 font-semibold",
+                  "leading-5 font-semibold",
+                  readOnly ? "text-sm" : "text-[18px]",
                   // An app's action reads in full: the tool is what tells two cards apart.
                   mcpAction !== null && !instance.label ? "break-words" : NAME_LINES[lines.name],
                 )}

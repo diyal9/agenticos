@@ -18,8 +18,14 @@ export function isShortFlow(count: number): boolean {
   return count > 0 && count <= 6;
 }
 
-export function fitViewOptions(readOnly: boolean, overview: boolean): FitViewOptions {
+export function fitViewOptions(
+  readOnly: boolean,
+  overview: boolean,
+  readableShortFlow = false,
+): FitViewOptions {
   const base = readOnly ? FIT_VIEW_READ_ONLY : FIT_VIEW;
+  // Short desktop flows use the available width instead of spending it on empty margins.
+  if (!readOnly && readableShortFlow) return { ...base, padding: 0.04, minZoom: OVERVIEW_MIN_ZOOM };
   return overview ? { ...base, minZoom: OVERVIEW_MIN_ZOOM } : base;
 }
 

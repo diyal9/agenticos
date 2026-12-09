@@ -245,6 +245,7 @@ describe("WorkflowCanvas", () => {
 
     fireEvent.dblClick(card);
     expect(store.getState().editingNodeId).toBe("a");
+    expect(panel()).toHaveAttribute("data-expanded", "true");
   });
 
   it("opens a step on one click where nothing can be selected", () => {
@@ -321,6 +322,12 @@ describe("WorkflowCanvas", () => {
     await waitFor(() => expect(viewport.style.transform).not.toEqual(previous));
     fireEvent.click(screen.getByRole("button", { name: "Open full editor" }));
     expect(store.getState().editingNodeId).toBe("a");
+    const editor = container.querySelector("[data-quick-editor]");
+    expect(editor).toHaveAttribute("data-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse editor" }));
+    expect(container.querySelector("[data-quick-editor]")).toBe(editor);
+    expect(editor).toHaveAttribute("data-expanded", "false");
+    expect(store.getState().editingNodeId).toBeNull();
   });
 
   it("keeps the viewport still when a selected card cannot yet be measured", () => {

@@ -228,3 +228,5 @@ export { usePersonalModelKeys } from "./use-personal-model-keys";
 
 export { useMuseAccount } from "./use-muse-account";
 export { useSubscriptionAccounts } from "./use-subscription-accounts";
+export { useNodeDebugSession, useNodeDebugSamples } from "./use-node-debug-session";
+export { useNodeDebugRun } from "./use-node-debug-run";

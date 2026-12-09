@@ -177,6 +177,8 @@ export interface LoadEditorInput {
 }
 
 export interface DirectStepTest {
+  /** Debug request ownership; never reuse an in-memory run across account or tenant changes. */
+  debugScope?: string;
   input: Record<string, unknown>;
   revision: number | null;
   status: { kind: "pending" } | { kind: "run"; id: string } | { kind: "error"; cause: Error };

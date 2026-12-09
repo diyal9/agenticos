@@ -60,9 +60,14 @@ beforeEach(() => {
 });
 
 describe("useWorkflowRuns", () => {
-  it.each([false, true])(
-    "routes named admission errors to the visible input form: %s",
-    async (inForm) => {
+  it.each([
+    [false, "input.items.0.sku"],
+    [true, "input.items.0.sku"],
+    [false, "step.input.args"],
+    [true, "step.input.args"],
+  ] as const)(
+    "routes named admission errors to the visible input form: %s %s",
+    async (inForm, field) => {
       vi.mocked(api.listWorkflowRuns).mockResolvedValue({ items: [], total: 0 });
       vi.mocked(api.startWorkflowRun).mockRejectedValue(
         new ApiError(422, "Input rejected", {
@@ -70,7 +75,7 @@ describe("useWorkflowRuns", () => {
             code: "WORKFLOW_RUN_INPUT_INVALID",
             message: "Input rejected",
             details: {
-              fields: [{ field: "input.items.0.sku", message: "Field required" }],
+              fields: [{ field, message: "Field required" }],
             },
           },
         }),
@@ -80,7 +85,7 @@ describe("useWorkflowRuns", () => {
         await result.current.start.mutateAsync({ workflow_id: "wf" }).catch(() => undefined);
       });
       if (inForm) expect(toast.error).not.toHaveBeenCalled();
-      else expect(toast.error).toHaveBeenCalledWith("input.items.0.sku: Field required");
+      else expect(toast.error).toHaveBeenCalledWith(`${field}: Field required`);
       await waitFor(() => expect(result.current.start.error).toBeInstanceOf(ApiError));
     },
   );

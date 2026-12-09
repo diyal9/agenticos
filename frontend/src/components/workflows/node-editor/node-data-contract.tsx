@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import type {
   BindingSource,
   NodeDefinition,
@@ -9,10 +10,13 @@ import type {
 } from "@/lib/workflows/types";
 import { effectiveDefinition } from "@/lib/workflows/ports";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
+import { useNodeDebugSamples, useNodeDebugSession } from "@/hooks/use-node-debug-session";
 import { defsOf, objectFields } from "../property-panel/schema-model";
 import { schemaTypeToken } from "../validation/schema";
-import { DataView, DeclaredOutput } from "./data-view";
+import { DeclaredOutput } from "./data-view";
 import { nodeInputFields } from "./node-input-samples";
+import { NodeDebugSources } from "./node-debug-sources";
+import { NodeObservedOutput } from "./node-observed-output";
 
 export interface NodeContractProps {
   node: NodeInstance;
@@ -47,14 +51,29 @@ export function NodeDataContract({
   names,
 }: NodeContractProps & { names: Map<string, string> }) {
   const t = useTranslations("workflows");
+  const workflowId = useWorkflowEditorStore((state) => state.workflowId) ?? "";
   const data = useWorkflowEditorStore((state) => state.stepData);
-  const fields = nodeInputFields(definition, node, graph, data, true);
-  const observed = data[node.id]?.output;
+  const debug = useNodeDebugSession(workflowId, node.id);
+  const samples = useNodeDebugSamples(workflowId, debug.session.sourceRunId);
+  const refusedSource = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (
+      samples.refused &&
+      debug.session.sourceRunId &&
+      refusedSource.current !== debug.session.sourceRunId
+    ) {
+      refusedSource.current = debug.session.sourceRunId;
+      debug.clear();
+    }
+  }, [debug, samples.refused]);
+  const fields = nodeInputFields(definition, node, graph, samples.data, true);
+  const observedRunId = debug.session.result?.runId ?? data[node.id]?.runId;
   const outputFields = definition.output_schema
     ? objectFields(definition.output_schema, defsOf(definition.output_schema))
     : [];
   return (
     <div className="space-y-5">
+      <NodeDebugSources samples={samples} onSource={debug.setSourceRunId} disabled={false} />
       <section className="space-y-2" aria-label={t("stepInput")}>
         <h3 className="text-sm font-semibold">{t("stepInput")}</h3>
         {fields.length === 0 && (
@@ -124,10 +143,15 @@ export function NodeDataContract({
             )
           }
         />
-        {observed != null ? (
+        {observedRunId && workflowId ? (
           <>
             <h4 className="text-xs font-medium">{t("nodeDebug.observed")}</h4>
-            <DataView value={observed} />
+            <NodeObservedOutput
+              workflowId={workflowId}
+              node={node}
+              graph={graph}
+              runId={observedRunId}
+            />
           </>
         ) : (
           <p className="text-muted-foreground text-xs">{t("stepNoDataYet")}</p>

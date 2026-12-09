@@ -367,7 +367,12 @@ export default function WorkflowEditorPage({ params }: PageProps) {
         </div>
         <WorkflowSummary workflow={workflow} catalog={nodes} editing={editing} />
       </div>
-      <NodeEditorDialog workflowId={workflow.id} catalog={nodes} readOnly={!editing} />
+      <NodeEditorDialog
+        workflowId={workflow.id}
+        catalog={nodes}
+        readOnly={!editing}
+        canvasEditor={editing}
+      />
       {canEdit && <StepDataFeed workflowId={workflow.id} />}
       {canEdit && debugRunId !== null && (
         <DebugRun runId={debugRunId} catalog={nodes} onDone={() => setDebugRunId(null)} />

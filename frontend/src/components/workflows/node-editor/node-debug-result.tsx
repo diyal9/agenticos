@@ -1,27 +1,52 @@
 "use client";
 
+import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, Spinner } from "@/components/ui";
 import { useMoney } from "@/components/providers/currency-provider";
-import { useWorkflowRun } from "@/hooks/use-workflow-runs";
-import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
-import { getErrorMessage } from "@/lib/api-error";
+import { useNodeDebugRun } from "@/hooks/use-node-debug-run";
+import { directInputFromGraph, nodeDebugConfigSignature } from "@/lib/workflows/debug-session";
+import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { formatRunDuration } from "@/lib/utils";
 import { isRunTerminal } from "@/lib/workflows/types";
+import type { NodeDefinition, NodeInstance, WorkflowGraph } from "@/lib/workflows/types";
 import { WorkflowRunStatusBadge } from "../runs/run-status";
+import { NodeOutputPreview } from "./node-output-preview";
+import { fillMissingDebugInput, debugInputValue } from "./debug-input-model";
+import { nodeInputFields } from "./node-input-samples";
+
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_, item: unknown) =>
+    typeof item === "object" && item !== null && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
+      : item,
+  );
+}
 
 export function NodeDebugResult({
   runId,
-  nodeId,
+  workflowId,
+  node,
+  graph,
+  definition,
   input,
   revision,
+  configSignature,
+  mappedSample,
   onAgain,
+  onUnavailable,
 }: {
   runId: string;
-  nodeId: string;
-  revision: number | null;
+  workflowId: string;
+  node: NodeInstance;
+  graph: WorkflowGraph;
+  definition: NodeDefinition;
   input: Record<string, unknown>;
-  onAgain: () => void;
+  revision: number | null;
+  configSignature: string;
+  mappedSample?: Record<string, unknown>;
+  onAgain: (input?: Record<string, unknown>, focusField?: string) => void;
+  onUnavailable: () => void;
 }) {
   const t = useTranslations("workflows");
   const tp = useTranslations("pages.workflows");
@@ -29,47 +54,130 @@ export function NodeDebugResult({
   const common = useTranslations("common");
   const locale = useLocale();
   const money = useMoney();
-  const changed = useWorkflowEditorStore(
-    (state) => state.isDirty || state.expectedRevision !== revision,
-  );
-  const { run, nodes, error, refetch, cancel } = useWorkflowRun(runId);
+  const {
+    run,
+    nodes,
+    graph: snapshot,
+    error,
+    refetch,
+    cancel,
+  } = useNodeDebugRun(runId, workflowId, node.id);
+  const invalid =
+    (error instanceof ApiError && [401, 403, 404].includes(error.status)) ||
+    (run !== null && (run.workflow_id !== workflowId || run.tested_step?.node_id !== node.id)) ||
+    (snapshot !== null && (snapshot.nodes.length !== 1 || snapshot.entry_node_id !== node.id));
+  useEffect(() => {
+    if (invalid) onUnavailable();
+  }, [invalid, onUnavailable]);
+  if (invalid) return <p role="status">{t("nodeDebug.historyUnavailable")}</p>;
+  if (run === null)
+    return (
+      <div className="space-y-3 p-2">
+        {error ? (
+          <>
+            <p role="alert">{getErrorMessage(error, translateError)}</p>
+            <Button size="sm" variant="outline" onClick={() => void refetch()}>
+              {common("retry")}
+            </Button>
+          </>
+        ) : (
+          <Spinner aria-label={common("loading")} />
+        )}
+      </div>
+    );
   const row = nodes.find(
-    (entry) => entry.node_instance_id === nodeId && entry.scope_path.length === 0,
+    (entry) => entry.node_instance_id === node.id && entry.scope_path.length === 0,
   );
-  // This is a persisted workflow diagnostic; request failures are localized above.
-  const stepProblem = row?.error ?? run?.error;
+  const actualInput = snapshot ? directInputFromGraph(snapshot, node.id, definition) : null;
+  const executed = snapshot?.nodes.find((entry) => entry.id === node.id);
+  const changed =
+    (configSignature.length > 0 && nodeDebugConfigSignature(node, graph) !== configSignature) ||
+    (executed !== undefined && nodeSnapshotChanged(node, executed));
+  const stepProblem = row?.error ?? run.error;
+  const missingKey = stepProblem?.message.match(/\bKeyError:\s*['"]?([\w-]+)/)?.[1];
+  const mappedField =
+    missingKey && actualInput
+      ? nodeInputFields(definition, node, graph, {})
+          .flatMap((field) => field.sources.map((source) => [field.name, ...source.path]))
+          .find(
+            (path) =>
+              path.at(-1) === missingKey && debugInputValue(actualInput, path) === undefined,
+          )
+      : undefined;
+  const repair =
+    mappedField &&
+    actualInput &&
+    mappedSample &&
+    debugInputValue(mappedSample, mappedField) !== undefined
+      ? () => onAgain(fillMissingDebugInput(actualInput, mappedSample), mappedField.join("."))
+      : null;
+  const started = run.created_at ?? run.started_at;
+  const terminal = isRunTerminal(run.status);
   return (
-    <section aria-label={t("stepTestAndOutput")} className="space-y-3">
-      {changed && <p className="text-muted-foreground text-xs">{t("nodeDebug.previousDraft")}</p>}
-      {error ? (
-        <div role="alert" className="text-destructive text-xs">
-          <p>{getErrorMessage(error, translateError)}</p>
-          <Button size="sm" variant="outline" onClick={() => void refetch()}>
-            {common("retry")}
-          </Button>
-        </div>
-      ) : run ? (
+    <section
+      aria-label={t("stepTestAndOutput")}
+      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2" data-debug-scroll>
         <div className="flex flex-wrap items-center gap-2" role="status">
           <WorkflowRunStatusBadge status={run.status} />
-          {!isRunTerminal(run.status) && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={cancel.isPending}
-              onClick={() => cancel.mutate()}
-            >
-              {t("stepTestStop")}
-            </Button>
+          {changed && (
+            <span className="rounded border border-amber-400/50 px-2 py-0.5 text-xs">
+              {t("nodeDebug.historicalResult")}
+            </span>
           )}
         </div>
-      ) : (
-        <Spinner aria-label={common("loading")} />
-      )}
-      <h3 className="text-sm font-semibold">{t("nodeDebug.handlerInput")}</h3>
-      <pre className="bg-muted max-h-44 overflow-auto rounded p-2 text-xs break-all whitespace-pre-wrap">
-        {JSON.stringify(input, null, 2)}
-      </pre>
-      {run && (
+        <p className="text-muted-foreground text-xs">
+          {t("nodeDebug.runContext", {
+            run: run.id.slice(0, 8),
+            time: started ? new Date(started).toLocaleString(locale) : "—",
+          })}
+        </p>
+        {revision !== null && (
+          <p className="text-muted-foreground text-xs">
+            {t("nodeDebug.draftAtStart", { revision })}
+          </p>
+        )}
+        <p className="text-muted-foreground text-xs">
+          {t(changed ? "nodeDebug.previousDraft" : "nodeDebug.inputOnlyVerified")}
+        </p>
+        {error && (
+          <div role="alert" className="text-destructive text-xs">
+            <p>{getErrorMessage(error, translateError)}</p>
+            <Button size="sm" variant="outline" onClick={() => void refetch()}>
+              {common("retry")}
+            </Button>
+          </div>
+        )}
+        {cancel.error && (
+          <p role="alert" className="text-destructive text-xs">
+            {getErrorMessage(cancel.error, translateError)}
+          </p>
+        )}
+        {stepProblem && (
+          <div
+            role="alert"
+            className="border-destructive/30 space-y-2 rounded-lg border p-3 text-sm"
+          >
+            <p>{t("nodeDebug.runtimeFailed")}</p>
+            <p className="text-xs">
+              {mappedField
+                ? t("nodeDebug.missingMappedField", { field: mappedField.join(".") })
+                : t("nodeDebug.checkInputAndCode")}
+            </p>
+            {repair && (
+              <Button size="sm" variant="outline" onClick={repair}>
+                {t("nodeDebug.repairMissing")}
+              </Button>
+            )}
+            <details className="text-xs">
+              <summary className="cursor-pointer">{t("nodeDebug.rawDetails")}</summary>
+              <pre className="max-h-40 overflow-auto whitespace-pre-wrap">
+                {stepProblem.code} · {stepProblem.message}
+              </pre>
+            </details>
+          </div>
+        )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
           <dt>{tp("runColumns.duration")}</dt>
           <dd>
@@ -82,25 +190,50 @@ export function NodeDebugResult({
           <dt>{tp("runColumns.cost")}</dt>
           <dd>{money.runCost(run.spent_cost, run.cost_is_partial, locale)}</dd>
         </dl>
-      )}
-      {stepProblem && (
-        <p role="alert" className="text-destructive text-xs break-words">
-          {stepProblem.code} · {stepProblem.message}
-        </p>
-      )}
-      {row?.output != null && (
-        <>
-          <h3 className="text-sm font-semibold">{t("stepOutput")}</h3>
-          <pre className="bg-muted max-h-72 overflow-auto rounded p-2 text-xs break-all whitespace-pre-wrap">
-            {JSON.stringify(row.output, null, 2)}
-          </pre>
-        </>
-      )}
-      {run && isRunTerminal(run.status) && (
-        <Button size="sm" variant="outline" onClick={onAgain}>
-          {t("nodeDebug.again")}
-        </Button>
-      )}
+        {row?.output != null && (
+          <>
+            <h3 className="text-sm font-semibold">{t("stepOutput")}</h3>
+            <NodeOutputPreview value={row.output} />
+          </>
+        )}
+        {actualInput !== null && (
+          <details className="text-xs">
+            <summary className="cursor-pointer font-medium">{t("nodeDebug.recordedInput")}</summary>
+            <pre className="bg-muted mt-2 max-h-56 overflow-auto rounded-lg p-3 break-all whitespace-pre-wrap">
+              {JSON.stringify(actualInput, null, 2)}
+            </pre>
+          </details>
+        )}
+      </div>
+      <footer
+        className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-t py-3"
+        data-debug-actions
+      >
+        {terminal ? (
+          <Button size="sm" variant="outline" onClick={() => onAgain(actualInput ?? input)}>
+            {t("nodeDebug.again")}
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={cancel.isPending}
+            onClick={() => cancel.mutate()}
+          >
+            {t("stepTestStop")}
+          </Button>
+        )}
+        <span className="text-muted-foreground text-xs">{t("nodeDebug.onlySelected")}</span>
+      </footer>
     </section>
+  );
+}
+
+/** Runtime graph comparison intentionally ignores compiled literal input bindings. */
+export function nodeSnapshotChanged(current: NodeInstance, executed: NodeInstance): boolean {
+  return (
+    current.definition_id !== executed.definition_id ||
+    current.definition_version !== executed.definition_version ||
+    canonical(current.config) !== canonical(executed.config)
   );
 }

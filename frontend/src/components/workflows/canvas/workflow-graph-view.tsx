@@ -135,6 +135,7 @@ export function WorkflowGraphView({
   const applyEdgeChanges = useWorkflowEditorStore((state) => state.applyEdgeChanges);
   const connectNodes = useWorkflowEditorStore((state) => state.connectNodes);
   const selection = useWorkflowEditorStore((state) => state.selection);
+  const editingNodeId = useWorkflowEditorStore((state) => state.editingNodeId);
   const revealNodeId = useWorkflowEditorStore((state) => state.revealNodeId);
   const clearReveal = useWorkflowEditorStore((state) => state.clearReveal);
   const insert = useInsertNode(catalog, readOnly);
@@ -164,14 +165,19 @@ export function WorkflowGraphView({
   );
   const short = isShortFlow(activeGraph.nodes.length);
   const overview = narrow || short;
-  const fitOptions = useMemo(() => fitViewOptions(readOnly, overview), [readOnly, overview]);
+  const fitOptions = useMemo(
+    () => fitViewOptions(readOnly, overview, short && !narrow),
+    [readOnly, overview, short, narrow],
+  );
   const quickNode =
-    !readOnly &&
-    selection.nodeIds.length === 1 &&
-    selection.edgeIds.length === 0 &&
-    selection.nodeIds[0] === quickId
-      ? activeGraph.nodes.find((node) => node.id === quickId)
-      : undefined;
+    !readOnly && editingNodeId !== null
+      ? graph?.nodes.find((node) => node.id === editingNodeId)
+      : !readOnly &&
+          selection.nodeIds.length === 1 &&
+          selection.edgeIds.length === 0 &&
+          selection.nodeIds[0] === quickId
+        ? activeGraph.nodes.find((node) => node.id === quickId)
+        : undefined;
   const quickNodeId = quickNode?.id;
   // Make room for the inspector without changing the scale or moving a visible card.
   useEffect(() => {
@@ -179,16 +185,24 @@ export function WorkflowGraphView({
     const region = regionRef.current;
     const card = region?.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(quickNodeId)}"]`);
     if (!region || !card) return;
-    const bounds = region.getBoundingClientRect();
-    const panelLeft =
-      region.parentElement?.querySelector("[data-quick-editor]")?.getBoundingClientRect().left ??
-      bounds.right;
-    const box = card.getBoundingClientRect();
-    const dx = Math.max(0, bounds.left + 12 - box.left) - Math.max(0, box.right - panelLeft + 12);
-    if (dx !== 0) {
-      const viewport = getViewport();
-      void setViewport({ ...viewport, x: viewport.x + dx });
-    }
+    const panel = region.parentElement?.querySelector<HTMLElement>("[data-quick-editor]");
+    const reveal = () => {
+      const bounds = region.getBoundingClientRect();
+      const panelLeft = panel?.getBoundingClientRect().left ?? bounds.right;
+      const box = card.getBoundingClientRect();
+      // A large editor deliberately covers the canvas; do not push the card off-screen.
+      if (panelLeft - bounds.left < box.width + 24) return;
+      const dx = Math.max(0, bounds.left + 12 - box.left) - Math.max(0, box.right - panelLeft + 12);
+      if (dx !== 0) {
+        const viewport = getViewport();
+        void setViewport({ ...viewport, x: viewport.x + dx });
+      }
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(region);
+    if (panel) observer.observe(panel);
+    return () => observer.disconnect();
   }, [quickNodeId, narrow, getViewport, setViewport]);
 
   const selectedNodeIds = useMemo(() => new Set(selection.nodeIds), [selection.nodeIds]);
@@ -596,11 +610,16 @@ export function WorkflowGraphView({
                 if (readOnly) return openNode(event, node);
                 if (node.type === "note" || event.shiftKey || event.metaKey || event.ctrlKey) {
                   setQuickId(null);
+                  editNode(null);
                   return;
                 }
                 setQuickId(node.id);
+                if (editingNodeId !== null) editNode(node.id);
               }}
-              onPaneClick={() => setQuickId(null)}
+              onPaneClick={() => {
+                setQuickId(null);
+                if (!readOnly) editNode(null);
+              }}
               onNodeDoubleClick={openNode}
               isValidConnection={isValid}
               nodesDraggable={!readOnly}
@@ -643,6 +662,7 @@ export function WorkflowGraphView({
             onFit={() => {
               zoomControl.current = false;
               setQuickId(null);
+              if (!readOnly) editNode(null);
               if (!readOnly && workflowId) rememberViewport(viewKey, null);
             }}
             onTidy={
@@ -664,9 +684,13 @@ export function WorkflowGraphView({
           graph={graph}
           catalog={catalog}
           problems={problems}
-          onExpand={() => editNode(quickNode.id)}
+          onExpand={() => {
+            setQuickId(quickNode.id);
+            editNode(editingNodeId === quickNode.id ? null : quickNode.id);
+          }}
           onClose={() => {
             setQuickId(null);
+            editNode(null);
             focusRegion();
           }}
         />

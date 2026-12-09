@@ -64,6 +64,16 @@ afterEach(() => {
 });
 
 describe("NodeEditorDialog", () => {
+  it("leaves editable canvas work to the unified workspace, retaining historical viewing", () => {
+    seed(node("a"));
+    store.getState().editNode("a");
+    const view = render(<NodeEditorDialog workflowId="wf" catalog={[DEBUG_ECHO]} canvasEditor />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    view.rerender(
+      <NodeEditorDialog workflowId="wf" catalog={[DEBUG_ECHO]} canvasEditor readOnly runData />,
+    );
+    expect(screen.getByRole("dialog")).toBeVisible();
+  });
   it("offers a model step's evals to an editor, and no other step's", async () => {
     const classify = { ...DEBUG_ECHO, id: "ai.classify", name: "Classify" };
     seed(node("a", "ai.classify"), node("b"));

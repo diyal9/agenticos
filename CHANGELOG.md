@@ -21,6 +21,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflow node editing shares one configuration and debugging workspace across
+  compact and expanded views. Field inputs, selected full-run samples and debug
+  result references survive refresh within the current account and organization;
+  refresh never starts a run. Debugging provides field validation, readable output
+  previews and warnings when a result belongs to earlier node configuration.
+
 - Workflow quick editing separates configuration, field-level input/output and
   single-node debugging. Prompt, Simple Python and Output steps accept explicit
   sample input without executing upstream or downstream steps; results show

@@ -99,6 +99,25 @@ function renderOutput(definition: NodeDefinition = STEP, catalog = [STEP], readO
   );
 }
 
+it("keeps pin-data editing without exposing a second step debugger", async () => {
+  const draft = line();
+  seed(draft);
+  render(
+    <OutputPane
+      workflowId="wf"
+      catalog={[STEP]}
+      graph={draft}
+      node={draft.nodes[1]!}
+      definition={STEP}
+      showTestAction={false}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: "Test step" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Set test data" }));
+  expect(screen.getByRole("textbox")).toBeVisible();
+  expect(mutate).not.toHaveBeenCalled();
+});
+
 const KNOWN = { output: { echoed: "hi" }, error: null, runId: "r" };
 
 beforeEach(() => {

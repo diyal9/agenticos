@@ -1,5 +1,5 @@
 ---
-source_sha: "57408407cb2c"
+source_sha: "e2942b64898d"
 ---
 
 # Workflows { #workflows }
@@ -416,11 +416,11 @@ Wyłączony krok może zachować politykę błędów i powiązania z plikami lub
 
 ### Dane kroku, dane testowe i testowanie jednego kroku { #a-steps-data-pinning-and-testing-one-step }
 
-W trakcie edycji okno umieszcza parametry kroku między dwoma panelami. **Input**
-pokazuje, co przekazał jeden wcześniejszy krok, najpierw ten najbliższy; gdy jest ich
-więcej, w nagłówku panelu można wybrać dowolny krok, z którego ten może czytać.
-**Output** pokazuje, co przekazał sam krok, oba z ostatniego przebiegu testowego
-uruchomionego w edytorze albo z najnowszego przy otwarciu. **Table** układa dane w
+Edycja otwiera obszar roboczy węzła. Widok zwarty i rozszerzony współdzielą
+konfigurację, szkic wejścia i trwający test; rozwinięcie nie zmienia trybu wykonania.
+W rozszerzonej konfiguracji **Input** pokazuje wyjście wcześniejszego kroku, a nagłówek
+pozwala wybrać inne dostępne źródło. **Output** pokazuje wyjście kroku ze
+zapisanego runu. **Table** układa dane w
 wiersze, listę rekordów po jednym wierszu na rekord. **JSON** pokazuje je takimi, jakie
 są, a **Fields** wymienia każde pole po ścieżce ze zwykłym słowem na to, co zawiera -
 text, number, list, ID: ścieżki, które czyta późniejszy krok.
@@ -448,15 +448,12 @@ systemu robi się raz i używa ponownie. Krok decydujący o drodze nigdy nie trz
 testowych, a publikacja usuwa je wszystkie: opublikowana wersja zawsze uruchamia swoje
 kroki. Ikona pinezki oznacza kartę, a **Remove test data** je usuwa.
 
-**Test step** uruchamia sam krok i jest głównym przyciskiem panelu, dopóki nie ma
-danych. Przebieg zachowuje tylko ten krok i kroki do niego prowadzące, a każdy z nich o
-znanym wyjściu, z danych testowych albo z ostatniego przebiegu testowego, przekazuje je
-zamiast działać. Reszta działa, a nic po tym kroku już nie. Krok, który zapisuje, najpierw
-pyta, bo test naprawdę zapisuje. Kroku w pętli nie da się przetestować osobno, bo działa
-raz na element, więc testuj pętlę. W trakcie testu kwadrat obok **Test step** go
-zatrzymuje. Gdy test skończy się bez uruchomienia kroku - bo go zatrzymano, run poszedł
-inną gałęzią albo skończył się wcześniej - znak ostrzeżenia w tym miejscu mówi, co się
-stało. Przez API to samo robi `step` w `POST /api/v1/workflow-runs`.
+Starszy **test z wcześniejszymi krokami** pozostaje osobną operacją API:
+`step.outputs` w `POST /api/v1/workflow-runs`. Zachowuje cel i jego poprzedników,
+ponownie wykorzystuje przekazane wyjścia, a pozostałe wcześniejsze kroki wykonuje,
+w tym rzeczywiste wywołania modeli i zapisy. Nic za celem się nie uruchamia.
+Wnętrza pętli nie można testować samodzielnie; testuj całą pętlę. Debugowanie jednego
+węzła w obszarze roboczym nie korzysta z tego trybu.
 
 Szybki edytor rozdziela **Konfigurację**, **Wejście i wyjście** oraz
 **Debugowanie pojedynczego kroku**. Pola wejściowe pokazują zadeklarowany typ,
@@ -478,6 +475,25 @@ W API ten ścisły tryb testowy otrzymuje `step.input`: wejście kroku, inne ni�
 wejście workflow `input` na najwyższym poziomie. Nie łącz go z wcześniejszymi
 `step.outputs`. Starsza ścieżka **Test step** opisana powyżej zachowuje dotychczasowe
 uruchamianie wcześniejszych kroków.
+
+Wybór przykładów odczytuje zakończone pełne runy workflow oddzielnie od ostatnich
+testów jednego węzła. Wielokrotne debugowanie nie wypiera więc wcześniejszych
+przykładów. Pełny run zakończony błędem również może dostarczyć dane utworzone przed
+błędem. Źródłowy run, czas i tryb odróżniają przykład od ręcznie zmienionego wejścia.
+Wybranie innego źródła nie nadpisuje ręcznych zmian; robi to dopiero jawne wypełnienie
+przykładem. Brakujące pola nie są po cichu uzupełniane z innych runów.
+
+Szkic wejścia, wybrane źródło i ostatni run debugowania są przywracane w sesji
+przeglądarki dla zalogowanego użytkownika, organizacji i workflow. Przywrócenie
+odczytuje dostępny rekord, nigdy nie uruchamia go ponownie. Znane pola można edytować
+oddzielnie, a otwarte obiekty i zaawansowane wejście mają tryb JSON. Nieprawidłowe
+wejście zachowuje inne zmiany i w miarę możliwości wskazuje właściwe pole.
+
+Przyciski uruchomienia i zatrzymania pozostają widoczne podczas przewijania długiego
+wejścia. Wyniki mają czytelny podgląd i surowy JSON wraz z tożsamością runu oraz
+kontekstem wykonania. Wynik poprzedniej konfiguracji jest historyczny i nie potwierdza
+obecnej. Samo przesunięcie karty nie unieważnia wyniku. Sprawdzenie struktury płótna
+jest oddzielone od rzeczywistego statusu wykonania.
 
 ### Wybór zasobów { #resource-pickers }
 

@@ -10,6 +10,21 @@ import {
 } from "./fit-view";
 
 describe("fitViewOptions", () => {
+  it.each([1080, 1560])("uses short-flow space without clipping at %spx", (width) => {
+    const bounds = { x: 0, y: 0, width: 1425, height: 180 };
+    const options = fitViewOptions(false, true, true);
+    const view = getViewportForBounds(
+      bounds,
+      width,
+      610,
+      options.minZoom!,
+      options.maxZoom!,
+      options.padding!,
+    );
+    expect(bounds.width * view.zoom).toBeLessThanOrEqual(width);
+    expect(18 * view.zoom).toBeGreaterThanOrEqual(12);
+    expect(fitViewOptions(true, true, true).padding).toBe(0.15);
+  });
   it.each([false, true])("fits a twenty-step flow on a phone (readOnly=%s)", (readOnly) => {
     const bounds = { x: 0, y: 0, width: 6000, height: 200 };
     const options = fitViewOptions(readOnly, true);
