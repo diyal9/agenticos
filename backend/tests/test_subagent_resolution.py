@@ -3544,11 +3544,12 @@ async def test_skipped_discovery_restores_personal_mcp_authority_for_the_remaini
     candidate_spec = _delegating(
         name="Unapproved", model_credential_mode="personal", model_profile_id=uuid.uuid4()
     )
+    candidate_spec.observability = ObservabilitySpec(content="none")
     candidate_spec.capabilities[0].config["allow_any_agent"] = True
     versions = {leaf.id: leaf}
     if nested_rejection:
         middle_id, refused_id = uuid.uuid4(), uuid.uuid4()
-        middle_spec = _delegating(name="Middle")
+        middle_spec = _delegating(name="Middle", observability=ObservabilitySpec(content="none"))
         middle_spec.capabilities[0].config["allow_any_agent"] = True
         middle = _version(middle_id, middle_spec)
         refused = _version(
@@ -3595,6 +3596,7 @@ async def test_skipped_discovery_restores_personal_mcp_authority_for_the_remaini
     ):
         prepared = await _prepare(root, ctx=ctx, versions=versions)
         assert prepared.runtime.named("agent-unapproved") is None
+        assert prepared.prepared.trace_content_allowed is True
         assert prepared.prepared.admitted_as.personal_mcp_key_id == (
             ctx.api_key_id if root_personal else None
         )
@@ -3604,3 +3606,31 @@ async def test_skipped_discovery_restores_personal_mcp_authority_for_the_remaini
             check.assert_awaited_once_with(delegates=frozenset())
         else:
             check.assert_not_awaited()
+
+
+@pytest.mark.parametrize("private", [False, True])
+async def test_pinned_delegate_content_policy_applies_before_the_parent_turn(private: bool) -> None:
+    child_id = uuid.uuid4()
+    child = _version(
+        child_id,
+        AgentSpec(
+            name="Feedback reviewer",
+            observability=ObservabilitySpec(content="none" if private else "full"),
+        ),
+    )
+    parent = _delegating(subagents=[SubagentRef(agent_id=child_id, agent_version_id=child.id)])
+    resolved = await _prepare(parent, versions={child.id: child})
+    assert resolved.prepared.has_private_delegate is private
+    assert resolved.prepared.trace_content_allowed is not private
+
+
+async def test_a_nested_pinned_private_delegate_also_suppresses_the_parent_trace() -> None:
+    parent, versions = TestHowDeepDelegationGoes._two_levels(max_depth=2)
+    for version in versions.values():
+        if version.spec["name"] == "Fact Checker":
+            version.spec = AgentSpec(
+                name="Fact Checker", observability=ObservabilitySpec(content="none")
+            ).model_dump(mode="json")
+    resolved = await _prepare(parent, versions=versions)
+    assert resolved.prepared.has_private_delegate is True
+    assert resolved.prepared.trace_content_allowed is False

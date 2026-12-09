@@ -34,8 +34,10 @@ from typing import Any
 from uuid import UUID
 
 from opentelemetry import propagate, trace
+from opentelemetry.trace import Span
+from pydantic import BaseModel, JsonValue
 
-from app.core.langfuse_setup import export_scope
+from app.core.langfuse_setup import content_scope, export_scope, set_observation_io
 from app.core.permissions import AuthContext
 from app.services.workflow_execution import budget
 from app.workflows.contracts.script import ScriptResume
@@ -84,6 +86,8 @@ class DispatchContext:
     project_id: UUID | None = None
     node_label: str | None = None
     node_definition: str | None = None
+    trace_content_allowed: bool = True
+    """A frozen graph or pinned agent's content refusal applies to all of its steps."""
     script_resume: ScriptResume | None = None
     """Saved state and result for the workflow interpreter after a child action finishes."""
     claim: ClaimState = field(default_factory=ClaimState)
@@ -156,7 +160,7 @@ class DispatchScope:
     nothing left to read from once it has resumed past its `yield`.
     """
 
-    __slots__ = ("_context", "_context_token", "_outbox", "_outbox_token", "_trace_stack")
+    __slots__ = ("_context", "_context_token", "_outbox", "_outbox_token", "_span", "_trace_stack")
 
     def __init__(self, context: DispatchContext) -> None:
         self._trace_stack = ExitStack()
@@ -164,6 +168,7 @@ class DispatchScope:
         self._outbox = _Outbox()
         self._context_token: Token[DispatchContext | None] | None = None
         self._outbox_token: Token[_Outbox | None] | None = None
+        self._span: Span | None = None
 
     def __enter__(self) -> DispatchScope:
         self._trace_stack.enter_context(
@@ -178,7 +183,8 @@ class DispatchScope:
                 attempt_no=self._context.attempt_no,
             )
         )
-        self._trace_stack.enter_context(
+        self._trace_stack.enter_context(content_scope(self._context.trace_content_allowed))
+        self._span = self._trace_stack.enter_context(
             trace.get_tracer(__name__).start_as_current_span(
                 self._context.node_label or self._context.node_definition or "workflow.step",
                 context=propagate.extract({"traceparent": self._context.tracing_context})
@@ -198,6 +204,13 @@ class DispatchScope:
         self._context_token = _current.set(self._context)
         self._outbox_token = _outbox.set(self._outbox)
         return self
+
+    def record_io(
+        self, *, node_input: JsonValue | BaseModel | None, node_output: JsonValue | BaseModel | None
+    ) -> None:
+        """Record resolved values after the handler can impose a stricter content policy."""
+        assert self._span is not None
+        set_observation_io(self._span, input_value=node_input, output_value=node_output)
 
     def __exit__(
         self,

@@ -1,5 +1,5 @@
 ---
-source_sha: "8e25a10d09a5"
+source_sha: "dfafb11cdb18"
 ---
 
 # Entornos { #environments }
@@ -344,9 +344,24 @@ secretos del servidor. `LANGFUSE_PUBLIC_KEY_FILE` y `LANGFUSE_SECRET_KEY_FILE`
 apuntan a archivos fuera del repositorio.
 
 El exportador envía tiempos, consumo de modelos e identificadores permitidos de
-la organización elegida. Excluye mensajes y argumentos de herramientas. Compruebe
-una ejecución real desde cada entrada antes de habilitarlo para empleados. Las
-ejecuciones históricas sin asociación de exportación conservan su destino previo.
+la organización elegida. La captura de contenido está desactivada por defecto.
+Configure `LANGFUSE_CAPTURE_CONTENT=true` en API y worker para incluir peticiones y
+respuestas del modelo, argumentos y resultados de herramientas y entradas y salidas
+resueltas de los nodos, con credenciales ocultas y límites de tamaño. La política
+`content=none` del agente sigue prevaleciendo, también en nodos contenedores y datos
+dependientes. Los resultados de flujos llamados con política desconocida no se copian
+a las trazas posteriores.
+
+Cada turno de chat con un agente tiene su propia traza; el ID de conversación agrupa
+los turnos en una sesión de Langfuse. El flujo conserva la traza inicial entre pasos
+duraderos del worker, modelos y herramientas. Los nodos de llamada muestran
+referencias a la ejecución hija, que registra sus propias entradas y resultados
+autorizados. Los metadatos distinguen contenido suprimido de contenido recogido.
+Los valores grandes llevan una marca de truncamiento; los medios embebidos se omiten.
+
+Compruebe una ejecución real desde cada entrada antes de habilitarlo para empleados.
+Las ejecuciones históricas sin asociación de exportación conservan su destino previo.
+Activar el contenido afecta a nuevas ejecuciones, sin completar registros anteriores.
 
 En Ask a model, seleccione una versión exacta del prompt de texto. El guardado
 automático habitual conserva el contenido y su resumen. La publicación fija esa

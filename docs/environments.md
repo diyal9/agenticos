@@ -321,9 +321,22 @@ credentials as server Secrets and point `LANGFUSE_PUBLIC_KEY_FILE` and
 `LANGFUSE_SECRET_KEY_FILE` at those files. Keep the files outside the repository.
 
 The exporter sends timing, model usage and approved identifiers for the selected
-organization. Message bodies and tool arguments are excluded. Check a real run
-from each entry point before enabling the integration for employees. Existing
-runs without export provenance keep their previous trace destination.
+organization. Content capture is off by default. Set `LANGFUSE_CAPTURE_CONTENT=true`
+on API and worker to include credential-scrubbed, bounded model requests and replies,
+tool arguments and results, and resolved workflow node inputs and outputs. An agent's
+`content=none` policy still takes precedence, including enclosing nodes and dependent
+workflow data. Unknown called-workflow results are not copied into downstream traces.
+
+Each agent-backed chat turn has its own trace; the conversation ID groups turns in
+one Langfuse session. A workflow keeps its admitted trace across durable worker
+steps, model calls and tools. Workflow-call wrappers show child-run references,
+while the child records its own authorized inputs and results. Content-policy
+metadata distinguishes suppressed content from collected content. Large values
+carry an explicit truncation marker, and inline media is omitted.
+
+Check a real run from each entry point before enabling the integration for employees.
+Existing runs without export provenance keep their previous trace destination.
+Enabling content capture affects new executions, not previously exported records.
 
 In an Ask a model step, resolve a managed text prompt by exact version. The draft
 saves a content snapshot and digest through the normal canvas autosave. Publishing

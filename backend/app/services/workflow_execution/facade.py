@@ -25,7 +25,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit import current_impersonator, record_audit
 from app.core.config import settings
 from app.core.exceptions import AuthorizationError, NotFoundError
-from app.core.langfuse_setup import active_export, export_scope, langfuse_trace_url
+from app.core.langfuse_setup import (
+    active_export,
+    content_scope,
+    export_scope,
+    langfuse_trace_url,
+    set_observation_io,
+)
 from app.core.permissions import AuthContext, Perm
 from app.db.locks import LockScope, hold_subject
 from app.db.models.app_task import AppTaskEventKind
@@ -875,6 +881,7 @@ class WorkflowExecutionService:
             parent_node_run_id=parent_node_run_id,
         )
         await refresh_credentials(self.db, run.organization_id)
+        content_allowed = await dispatcher.run_trace_content_allowed(self.db, run, graph)
         parent_context = None if active_export() else Context()
         with (
             export_scope(
@@ -885,12 +892,22 @@ class WorkflowExecutionService:
                 user_id=ctx.user_id,
                 project_id=run.project_id,
             ),
+            content_scope(content_allowed),
             trace.get_tracer(__name__).start_as_current_span(
                 "workflow.admission",
                 context=parent_context,
                 attributes={"workflow.run_id": str(run.id)},
             ) as admission_span,
         ):
+            set_observation_io(
+                admission_span,
+                input_value=payload,
+                output_value={
+                    "workflow_run_id": str(run.id),
+                    "workflow_version_id": str(run.workflow_version_id),
+                    "status": "admitted",
+                },
+            )
             carrier: dict[str, str] = {}
             propagate.inject(carrier)
             if admission_span.is_recording() and active_export():

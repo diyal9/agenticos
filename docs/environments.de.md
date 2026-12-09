@@ -1,5 +1,5 @@
 ---
-source_sha: "8e25a10d09a5"
+source_sha: "dfafb11cdb18"
 ---
 
 # Umgebungen { #environments }
@@ -365,9 +365,24 @@ als Server-Secrets ein. `LANGFUSE_PUBLIC_KEY_FILE` und
 `LANGFUSE_SECRET_KEY_FILE` verweisen auf Dateien außerhalb des Repositorys.
 
 Der Export überträgt Laufzeiten, Modellverbrauch und erlaubte Kennungen der
-ausgewählten Organisation. Nachrichten und Werkzeugargumente sind ausgeschlossen.
-Prüfen Sie einen echten Lauf je Einstieg vor der Freigabe. Historische Läufe
-ohne Exportzuordnung behalten ihr bisheriges Trace-Ziel.
+ausgewählten Organisation. Inhalte werden standardmäßig nicht erfasst. Aktivieren
+Sie `LANGFUSE_CAPTURE_CONTENT=true` in API und Worker für bereinigte, größenbegrenzte
+Modellanfragen und Antworten, Werkzeugargumente und Ergebnisse sowie aufgelöste
+Ein- und Ausgaben der Workflow-Knoten. `content=none` eines Agenten hat weiterhin
+Vorrang, auch für umschließende Knoten und abhängige Daten. Ergebnisse aufgerufener
+Workflows mit unbekannter Richtlinie werden nicht in nachfolgende Traces kopiert.
+
+Jeder Gesprächsschritt mit einem Agenten erhält einen eigenen Trace; die
+Gesprächs-ID verbindet die Schritte zu einer Langfuse-Sitzung. Workflows behalten
+ihren ursprünglichen Trace über dauerhafte Worker-Schritte, Modelle und Werkzeuge.
+Aufrufknoten zeigen Verweise auf den Kindlauf, der seine eigenen erlaubten Eingaben
+und Ergebnisse erfasst. Richtlinienmetadaten unterscheiden unterdrückte von
+erfassten Inhalten. Große Werte erhalten eine Kürzungsmarkierung; eingebettete
+Medien werden ausgelassen.
+
+Prüfen Sie einen echten Lauf je Einstieg vor der Freigabe. Historische Läufe ohne
+Exportzuordnung behalten ihr bisheriges Trace-Ziel. Die Inhaltserfassung betrifft
+neue Ausführungen und ergänzt keine früheren Datensätze.
 
 Im Schritt Ask a model wird ein Text-Prompt anhand seiner genauen Version
 aufgelöst. Das normale automatische Speichern hält Inhalt und Prüfsumme fest.
