@@ -156,7 +156,7 @@ describe("useChatWith", () => {
     );
   });
 
-  it("clears the pending project if its chat link cannot be read", async () => {
+  it("keeps the chosen project if its chat link cannot be read", async () => {
     getProject.mockRejectedValueOnce(new Error("Project not found"));
     window.history.replaceState({}, "", "/chat?project=p-gone");
     params.value = new URLSearchParams(window.location.search);
@@ -164,7 +164,8 @@ describe("useChatWith", () => {
     renderHook(() => useChatWith(), { wrapper: Wrapper });
 
     expect(useConversationStore.getState().pendingProjectId).toBe("p-gone");
-    await waitFor(() => expect(useConversationStore.getState().pendingProjectId).toBeNull());
+    await waitFor(() => expect(getProject).toHaveBeenCalledWith("p-gone"));
+    expect(useConversationStore.getState().pendingProjectId).toBe("p-gone");
     expect(window.location.search).toBe("");
   });
 

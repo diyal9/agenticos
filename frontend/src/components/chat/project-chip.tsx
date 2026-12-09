@@ -38,6 +38,7 @@ export function ProjectChip({
   onPickerOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("projects");
+  const common = useTranslations("common");
   const pending = useConversationStore((state) => state.pendingProjectId);
   const setPending = useConversationStore((state) => state.setPendingProjectId);
   const selectAgent = useAgentSelectionStore((state) => state.select);
@@ -47,19 +48,17 @@ export function ProjectChip({
 
   const shell = useShell();
   const local = useProjectFolder(projectId);
-  const { data: project, isError: unreadable } = useQuery({
+  const {
+    data: project,
+    isError: unreadable,
+    refetch,
+  } = useQuery({
     queryKey: qk.projects.detail(projectId ?? ""),
     queryFn: () => getProject(projectId as string),
     enabled: projectId !== null,
     retry: false,
   });
 
-  // A choice that cannot be read - a deleted project, one no longer shared, a
-  // mangled link - is dropped: kept, it drew no chip to clear it by and every
-  // first message was refused for it.
-  useEffect(() => {
-    if (conversationId === null && pending !== null && unreadable) setPending(null);
-  }, [conversationId, pending, unreadable, setPending]);
   useEffect(() => {
     if (conversationId !== null || !isDesktopShell(shell) || !local.available) return;
     if (pending === null) {
@@ -73,6 +72,21 @@ export function ProjectChip({
 
   return (
     <>
+      {projectId !== null && unreadable && (
+        <span className="text-destructive inline-flex flex-wrap items-center gap-2 text-xs">
+          <span role="alert">
+            {t("projectDiscussion")} · {common("error")}
+          </span>
+          <button type="button" onClick={() => void refetch()} className="underline">
+            {common("retry")}
+          </button>
+          {conversationId === null && (
+            <button type="button" onClick={() => setPending(null)} className="underline">
+              {t("standaloneDiscussion")}
+            </button>
+          )}
+        </span>
+      )}
       {showScope &&
         projectId === null &&
         (conversationId === null || started === null) &&

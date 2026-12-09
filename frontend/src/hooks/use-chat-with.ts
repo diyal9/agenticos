@@ -79,7 +79,8 @@ export function useChatWith(): void {
           if (project.default_agent_id && stillDraft()) select(project.default_agent_id);
         },
         () => {
-          if (stillDraft()) conversationApi.getState().setPendingProjectId(null);
+          // The chosen scope stays explicit. Its chip shows the failed lookup;
+          // only the person can choose to start outside the project.
         },
       );
   }, [request, agentId, projectId, select, startNewChat, conversationApi, queryClient]);
