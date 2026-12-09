@@ -10,9 +10,11 @@ from app.db.models.agent import Agent
 from app.db.models.artifact import Artifact
 from app.db.models.project_resource import ProjectResourceKind
 from app.db.models.workflow import Workflow, WorkflowStatus
+from app.db.models.workflow_run import WorkflowRunStatus
 from app.repositories import agent as agent_repo
 from app.repositories import project_resource as resource_repo
 from app.repositories import workflow as workflow_repo
+from app.repositories import workflow_run as run_repo
 from app.schemas.project_resource import (
     ProjectAccessReadiness,
     ProjectMemberReadiness,
@@ -24,6 +26,7 @@ from app.schemas.project_resource import (
     WorkflowLaunchCatalog,
     WorkflowProjectLink,
 )
+from app.schemas.workflow import WorkflowLastRun
 from app.services.access import (
     AGENT,
     ARTIFACT,
@@ -52,6 +55,8 @@ class ProjectResourceService:
         self.projects = ProjectService(db)
 
     async def workflow_launch_catalog(self, ctx: AuthContext) -> WorkflowLaunchCatalog:
+        from app.services.workflow_execution.facade import workflow_task_reader
+
         rows = await resource_repo.workflow_project_links(
             self.db, organization_id=ctx.organization_id
         )
@@ -69,6 +74,40 @@ class ProjectResourceService:
             Perm.WORKFLOWS_VIEW,
             resource_type=WORKFLOW,
         )
+        visible = [
+            (project, workflow, entrypoint)
+            for project, workflow, entrypoint in rows
+            if project.id in projects and workflow.id in workflows
+        ]
+        usable = await accessible_ids(
+            self.db,
+            ctx,
+            (project for project, _, _ in visible),
+            Perm.PROJECTS_USE,
+            resource_type=PROJECT,
+        )
+        runnable = await accessible_ids(
+            self.db,
+            ctx,
+            (workflow for _, workflow, _ in visible),
+            Perm.WORKFLOWS_RUN,
+            resource_type=WORKFLOW,
+        )
+        recent = await run_repo.launch_activity(
+            self.db,
+            organization_id=ctx.organization_id,
+            bindings=[(workflow.id, project.id) for project, workflow, _ in visible],
+            task_reader=await workflow_task_reader(self.db, ctx),
+            public_only=ctx.api_key_id is not None,
+        )
+        activity = {
+            (
+                run.workflow_id,
+                run.project_id,
+                WorkflowRunStatus(run.status).is_terminal,
+            ): WorkflowLastRun.model_validate(run)
+            for run in recent
+        }
         return WorkflowLaunchCatalog(
             bindings=[
                 WorkflowProjectLink(
@@ -76,9 +115,13 @@ class ProjectResourceService:
                     project_id=project.id,
                     project_name=project.name,
                     is_entrypoint=entrypoint,
+                    can_start=project.id in usable and workflow.id in runnable,
+                    active_run=activity.get((workflow.id, project.id, False)),
+                    latest_result=activity.get((workflow.id, project.id, True)),
+                    unscoped_active_run=activity.get((workflow.id, None, False)),
+                    unscoped_result=activity.get((workflow.id, None, True)),
                 )
-                for project, workflow, entrypoint in rows
-                if project.id in projects and workflow.id in workflows
+                for project, workflow, entrypoint in visible
             ]
         )
 

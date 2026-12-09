@@ -1,6 +1,7 @@
 """The launcher shows a workflow's project only when both ends of its link are visible."""
 
-from uuid import uuid4
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -11,9 +12,15 @@ from app.core.permissions import ROLE_PERMS, AuthContext, OrgRoleName, Perm, Sco
 from app.db.models.project_resource import ProjectResource
 from app.db.models.resource_grant import ResourceGrant
 from app.db.models.workflow import Workflow
+from app.db.models.workflow_run import WorkflowRun
 from app.main import app
+from app.repositories import workflow as workflow_repo
 from app.services.project_resources import ProjectResourceService
+from app.services.workflow_execution.facade import WorkflowExecutionService
+from app.services.workflow_registry import WorkflowRegistryService
 from tests.integration.test_project_repo import _org, _project, _user
+from tests.integration.test_workflow_calls import _graph_manual
+from tests.integration.test_workflow_run_repo import _run
 
 pytestmark = [pytest.mark.anyio, pytest.mark.security]
 
@@ -107,6 +114,14 @@ async def test_launch_catalog_checks_both_ends_and_keeps_each_visible_project_li
             "is_entrypoint": False,
         },
     ]
+    for record in expected:
+        record.update(
+            can_start=False,
+            active_run=None,
+            latest_result=None,
+            unscoped_active_run=None,
+            unscoped_result=None,
+        )
     response = await client.get(url)
     assert response.status_code == 200
     assert response.json() == {"bindings": expected}
@@ -120,3 +135,142 @@ async def test_launch_catalog_checks_both_ends_and_keeps_each_visible_project_li
 
     ctx = AuthContext(user_id=reader.id, organization_id=org.id, role="")
     assert (await client.get(url)).status_code == 403
+
+
+async def test_project_launch_persists_audience_and_catalog_selects_real_readable_activity(
+    db: AsyncSession, client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner, reader = await _user(db), await _user(db)
+    org = await _org(db, owner=owner)
+    project = await _project(db, org, owner, name="Private", visibility="private")
+    other = await _project(db, org, owner, name="Other", visibility="org")
+    graph = _graph_manual().model_dump(mode="json")
+    wf = Workflow(
+        id=uuid4(),
+        organization_id=org.id,
+        name="Tool",
+        slug="tool",
+        owner_user_id=owner.id,
+        visibility="org",
+        status="published",
+        draft_graph=graph,
+        live_trigger="trigger.manual",
+    )
+    db.add(wf)
+    await db.flush()
+    version = await workflow_repo.create_version(
+        db,
+        workflow_id=wf.id,
+        organization_id=org.id,
+        version=1,
+        graph=graph,
+        note=None,
+        published_by_user_id=owner.id,
+        budget_limit=None,
+    )
+    wf.current_version_id = version.id
+    db.add_all(
+        [
+            ProjectResource(project_id=project.id, workflow_id=wf.id),
+            ProjectResource(project_id=other.id, workflow_id=wf.id),
+        ]
+    )
+    await db.flush()
+    ctx = AuthContext(user_id=owner.id, organization_id=org.id, role=OrgRoleName.OWNER)
+    monkeypatch.setitem(app.dependency_overrides, deps.get_auth_context, lambda: ctx)
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        deps.get_project_resource_service,
+        lambda: ProjectResourceService(db),
+    )
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        deps.get_workflow_execution_service,
+        lambda: WorkflowExecutionService(db),
+    )
+    body = {"workflow_id": str(wf.id), "project_id": str(project.id)}
+    url = "/api/v1/workflow-runs"
+    catalog = "/api/v1/workflows/launch-catalog"
+    result = await client.post(url, json=body)
+    assert result.status_code == 201, result.text
+    active = await db.get(WorkflowRun, UUID(result.json()["id"]))
+    assert (
+        active is not None
+        and active.project_id == project.id
+        and active.for_app_task
+        and active.app_task_id is None
+    )
+    active.status = "waiting_approval"
+    assert (await client.post(url, json={"workflow_id": str(wf.id)})).status_code == 201
+
+    real = {"mode": "real", "workflow_version_id": version.id, "draft_graph_snapshot": None}
+    end = await _run(db, org, wf, **real, project_id=project.id, status="succeeded")
+    test = await _run(db, org, wf, project_id=project.id, status="running")
+    test.created_at = datetime.now(UTC) + timedelta(hours=1)
+    legacy = await _run(db, org, wf, **real, status="failed", public_origin=True)
+    private_task = await _run(
+        db,
+        org,
+        wf,
+        **real,
+        status="failed",
+        for_app_task=True,
+        execution_principal_user_id=owner.id,
+    )
+    private_task.created_at = datetime.now(UTC) + timedelta(hours=2)
+    await db.flush()
+    entries = (await client.get(catalog)).json()["bindings"]
+    scoped = next(item for item in entries if item["project_id"] == str(project.id))
+    assert scoped["active_run"]["id"] == str(active.id) and scoped["latest_result"]["id"] == str(
+        end.id
+    )
+    assert scoped["can_start"]
+    other_entry = next(item for item in entries if item["project_id"] == str(other.id))
+    assert other_entry["active_run"] is None and other_entry["latest_result"] is None
+    ctx = AuthContext(user_id=reader.id, organization_id=org.id, role=OrgRoleName.MEMBER)
+    assert (await client.get(url + "/" + str(active.id))).status_code == 404
+    last = (await WorkflowRegistryService(db).list(ctx)).items[0].last_run
+    assert last is not None and last.id not in (test.id, private_task.id, end.id, active.id)
+    assert (await client.post(url + "/" + str(active.id) + "/cancel")).status_code == 404
+    listing = (await client.get(url, params={"workflow_id": str(wf.id)})).json()
+    assert str(active.id) not in {item["id"] for item in listing["items"]}
+    entries = (await client.get(catalog)).json()["bindings"]
+    assert len(entries) == 1 and entries[0]["project_id"] == str(other.id)
+    assert entries[0]["unscoped_result"]["id"] == str(legacy.id)
+    assert (await client.post(url, json=body)).status_code == 404
+    db.add(
+        ResourceGrant(
+            organization_id=org.id,
+            subject_user_id=reader.id,
+            resource_type="project",
+            resource_id=project.id,
+            level="read",
+        )
+    )
+    await db.flush()
+    assert (await client.post(url, json=body)).status_code == 403
+    # The visible project's most recent test still belongs in the design catalog.
+    last = (await WorkflowRegistryService(db).list(ctx)).items[0].last_run
+    assert last is not None and last.id == test.id and last.mode == "test"
+    unlinked = await _project(db, org, owner, name="Unlinked", visibility="org")
+    assert (
+        await client.post(url, json={**body, "project_id": str(unlinked.id)})
+    ).status_code == 404
+    ctx = AuthContext(
+        user_id=reader.id, organization_id=org.id, role=OrgRoleName.MEMBER, api_key_id=uuid4()
+    )
+    entries = (await client.get(catalog)).json()["bindings"]
+    assert all(
+        item["active_run"] is None
+        and item["latest_result"] is None
+        and item["unscoped_result"]["id"] == str(legacy.id)
+        for item in entries
+    )
+    await db.delete(project)
+    await db.flush()
+    await db.refresh(active)
+    assert active.project_id is None and active.for_app_task
+    ctx = AuthContext(user_id=reader.id, organization_id=org.id, role=OrgRoleName.MEMBER)
+    assert (await client.get(url + "/" + str(active.id))).status_code == 404
+    ctx = AuthContext(user_id=owner.id, organization_id=org.id, role=OrgRoleName.OWNER)
+    assert (await client.get(url + "/" + str(active.id))).status_code == 200

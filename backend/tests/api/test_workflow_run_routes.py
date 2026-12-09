@@ -97,6 +97,7 @@ def _run_row(**overrides: object):
     run.updated_at = None
     run.organization_id = _ORGANIZATION_ID
     run.for_app_task = False
+    run.project_id = None
     for field, value in overrides.items():
         setattr(run, field, value)
     return run

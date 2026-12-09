@@ -82,6 +82,10 @@ class WorkflowRunStart(BaseSchema):
     """
 
     workflow_id: UUID
+    project_id: UUID | None = Field(
+        default=None,
+        description="Start in a project the caller can use and to which the workflow is linked.",
+    )
     entry_node_id: UUID | None = None
     mode: WorkflowRunMode = WorkflowRunMode.REAL
     input: dict[str, Any] = Field(

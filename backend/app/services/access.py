@@ -254,8 +254,8 @@ async def resolve_access(
 
 
 async def can_read_workflow_task(db: AsyncSession, ctx: AuthContext, run: WorkflowRun) -> bool:
-    """Apply the App task's access rules after checking access to the workflow."""
-    if not run.for_app_task:
+    """Check a project's or personal App task's audience after workflow access."""
+    if not run.for_app_task and run.project_id is None:
         return True
     if ctx.api_key_id is not None and not run.public_origin:
         return False
