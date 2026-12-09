@@ -1,6 +1,4 @@
 "use client";
-import { shortNodeId } from "@/lib/workflows/types";
-
 import { useMoney } from "@/components/providers/currency-provider";
 
 import {
@@ -426,18 +424,6 @@ export default function WorkflowRunPage({ params }: PageProps) {
               ? "testSkeletonVerified"
               : "testVerificationScope",
           )}
-        </p>
-      )}
-
-      {run.retry_of_run_id !== null && (
-        <p className="text-muted-foreground text-sm">
-          {t("runRetryOf")}{" "}
-          <Link
-            className="text-foreground underline underline-offset-4"
-            href={ROUTES.WORKFLOW_RUN_DETAIL(id, run.retry_of_run_id)}
-          >
-            {t("runTitle", { id: shortNodeId(run.retry_of_run_id) })}
-          </Link>
         </p>
       )}
 

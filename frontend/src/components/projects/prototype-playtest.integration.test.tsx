@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { usePrototypePlaytest } from "@/hooks/use-prototype-playtest";
 import { usePrototypeRunEvidence } from "@/hooks/use-prototype-run-evidence";
@@ -78,16 +79,20 @@ it("refuses a candidate URL pasted against another run in the same project", () 
   expect(screen.getByRole("alert")).toBeVisible();
 });
 
-it("withholds feedback when the stored candidate bytes fail verification", () => {
+it("withholds feedback and retries only the candidate read after its bytes fail verification", async () => {
+  const refetch = vi.fn();
   vi.mocked(usePrototypePlaytest).mockReturnValue({
     data: undefined,
     isPending: false,
     isError: true,
-    refetch: vi.fn(),
+    refetch,
   } as unknown as ReturnType<typeof usePrototypePlaytest>);
   render(<PrototypePlaytest {...{ projectId, organizationId, version, runId, workflowId }} />);
   expect(screen.queryByRole("link", { name: "Record playtest feedback" })).not.toBeInTheDocument();
   expect(screen.getByRole("alert")).toBeVisible();
+  expect(screen.queryByTitle("Isolated game prototype")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(refetch).toHaveBeenCalledOnce();
 });
 
 it("does not fetch or run a candidate from another active organization", () => {
@@ -95,4 +100,50 @@ it("does not fetch or run a candidate from another active organization", () => {
   render(<PrototypePlaytest {...{ projectId, organizationId, version, runId, workflowId }} />);
   expect(usePrototypePlaytest).toHaveBeenCalledWith(projectId, version, false);
   expect(screen.queryByTitle("Isolated game prototype")).not.toBeInTheDocument();
+});
+
+it("waits for the active organization before requesting run evidence or candidate bytes", () => {
+  useOrgStore.setState({ activeOrgId: null });
+  vi.mocked(usePrototypeRunEvidence).mockReturnValue({
+    ...evidence(),
+    data: undefined,
+    isPending: true,
+  } as ReturnType<typeof usePrototypeRunEvidence>);
+  render(<PrototypePlaytest {...{ projectId, organizationId, version, runId, workflowId }} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading the verified candidate");
+  expect(usePrototypeRunEvidence).toHaveBeenCalledWith(runId, false);
+  expect(usePrototypePlaytest).toHaveBeenCalledWith(projectId, version, false);
+});
+
+it("checks the run before loading the candidate and shows the corresponding pending states", () => {
+  vi.mocked(usePrototypeRunEvidence).mockReturnValue({
+    ...evidence(),
+    data: undefined,
+    isPending: true,
+  } as ReturnType<typeof usePrototypeRunEvidence>);
+  const props = { projectId, organizationId, version, runId, workflowId };
+  const view = render(<PrototypePlaytest {...props} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Checking the candidate");
+  expect(usePrototypeRunEvidence).toHaveBeenCalledWith(runId, true);
+  expect(usePrototypePlaytest).toHaveBeenCalledWith(projectId, version, false);
+
+  vi.mocked(usePrototypeRunEvidence).mockReturnValue(evidence());
+  vi.mocked(usePrototypePlaytest).mockReturnValue({
+    data: undefined,
+    isPending: true,
+    isError: false,
+  } as ReturnType<typeof usePrototypePlaytest>);
+  view.rerender(<PrototypePlaytest {...props} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading the verified candidate");
+  expect(usePrototypePlaytest).toHaveBeenCalledWith(projectId, version, true);
+  expect(screen.queryByTitle("Isolated game prototype")).not.toBeInTheDocument();
+});
+
+it("rejects malformed candidate links before looking up their evidence", () => {
+  render(
+    <PrototypePlaytest {...{ projectId, organizationId, runId, workflowId }} version="wrong" />,
+  );
+  expect(screen.getByRole("alert")).toHaveTextContent("This playtest link is missing");
+  expect(usePrototypeRunEvidence).toHaveBeenCalledWith(runId, false);
+  expect(usePrototypePlaytest).toHaveBeenCalledWith(projectId, "wrong", false);
 });

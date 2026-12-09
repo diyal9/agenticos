@@ -1,8 +1,7 @@
-import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { bffRefusal, backendFetch, BackendApiError } from "@/lib/server-api";
 import { ACCESS_TOKEN_COOKIE } from "@/lib/session-cookie";
-import { matchesPrototypeRun } from "@/lib/prototype-playtest";
+import { matchesPrototypeRun, prototypeBytesMatch } from "@/lib/prototype-playtest";
 import { PLAYTEST_FRAME_CSP } from "@/lib/playtest-frame-policy";
 import type { WorkflowGraph, WorkflowNodeRunRead, WorkflowRunRead } from "@/lib/workflows/types";
 
@@ -77,8 +76,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (Number.isFinite(declared) && declared > MAX_HTML_BYTES) return bffRefusal("FORBIDDEN", 403);
     const bytes = await file.arrayBuffer();
     if (bytes.byteLength > MAX_HTML_BYTES) return bffRefusal("FORBIDDEN", 403);
-    if (createHash("sha256").update(Buffer.from(bytes)).digest("hex") !== version)
-      return bffRefusal("FORBIDDEN", 403);
+    if (!(await prototypeBytesMatch(bytes, version))) return bffRefusal("FORBIDDEN", 403);
     return new NextResponse(bytes, {
       headers: {
         "Content-Type": "text/html; charset=utf-8",

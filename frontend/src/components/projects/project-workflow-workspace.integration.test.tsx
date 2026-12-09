@@ -36,6 +36,14 @@ const runs = [
     created_at: "2026-12-09T12:01:00Z",
   },
   {
+    id: "child-waiting-earlier",
+    root_run_id: "root-1",
+    workflow_id: "stage-02",
+    status: "waiting_approval",
+    depth: 1,
+    created_at: "2026-12-09T12:00:59Z",
+  },
+  {
     id: "root-1",
     root_run_id: "root-1",
     workflow_id: "main",
@@ -96,6 +104,15 @@ it("starts the bound main from project brief and keeps execution and approvals o
   );
   expect(screen.getByText("Execution child-1")).toBeVisible();
   expect(screen.getByText("Results child-1 note true")).toBeVisible();
+  await user.click(
+    within(screen.getByRole("complementary", { name: "Linked stages" })).getByRole("button", {
+      name: /^Game development/,
+    }),
+  );
+  expect(screen.getByText("Execution root-1")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "02 Prototype · child-2" }));
+  expect(screen.getByText("Execution child-2")).toBeVisible();
+  expect(screen.getByText("Results child-2 note true")).toBeVisible();
   await user.type(screen.getByRole("textbox", { name: /Game idea/ }), "  Ball duel  ");
   await user.type(screen.getByRole("textbox", { name: /Reference/ }), "  initial notes  ");
   await user.click(screen.getByRole("button", { name: /Start workflow/ }));
@@ -186,6 +203,109 @@ it.each([false, true])(
     }
   },
 );
+
+it.each(["workspace", "resources"])(
+  "shows loading and failure instead of stale results when the %s cannot be read",
+  (source) => {
+    function setRequest(isLoading: boolean, error: Error | null) {
+      if (source === "workspace") {
+        vi.mocked(useProjectWorkflow).mockReturnValue({
+          data: undefined,
+          isLoading,
+          error,
+          start,
+        } as unknown as ReturnType<typeof useProjectWorkflow>);
+      } else {
+        vi.mocked(useProjectResources).mockReturnValue({
+          data: undefined,
+          isLoading,
+          error,
+        } as unknown as ReturnType<typeof useProjectResources>);
+      }
+    }
+    setRequest(true, null);
+    const view = render(<ProjectWorkflowWorkspace project={project} />);
+    expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
+    expect(screen.queryByText("Execution child-2")).not.toBeInTheDocument();
+
+    setRequest(false, new Error("The project workflow could not be read."));
+    view.rerender(<ProjectWorkflowWorkspace project={project} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("The project workflow could not be read.");
+    expect(screen.queryByText("Execution child-2")).not.toBeInTheDocument();
+  },
+);
+
+it("keeps a failed first start in its form without inventing a selectable round", async () => {
+  vi.mocked(useProjectResources).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    error: null,
+  } as unknown as ReturnType<typeof useProjectResources>);
+  function setStart(isPending: boolean, error: Error | null) {
+    vi.mocked(useProjectWorkflow).mockReturnValue({
+      data: {
+        id: "main",
+        name: "Game development",
+        can_start: true,
+        supports_brief_form: true,
+        run_ids: [],
+        runs: [],
+        truncated: false,
+      },
+      isLoading: false,
+      error: null,
+      start: { ...start, isPending, error },
+    } as unknown as ReturnType<typeof useProjectWorkflow>);
+  }
+  setStart(true, null);
+  const view = render(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByRole("button", { name: "Game development" })).toBeDisabled();
+  expect(screen.queryByRole("combobox", { name: "Project run" })).not.toBeInTheDocument();
+  expect(
+    screen.getAllByText("Start a round to see its steps, outputs and approvals."),
+  ).toHaveLength(2);
+  await userEvent.type(screen.getByRole("textbox", { name: /Game idea/ }), "A second attempt");
+  expect(screen.getByRole("button", { name: "Start workflow" })).toBeDisabled();
+
+  setStart(false, new Error("Could not start the workflow."));
+  view.rerender(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not start the workflow.");
+  expect(screen.getByRole("button", { name: "Start workflow" })).toBeEnabled();
+  expect(screen.queryByRole("combobox", { name: "Project run" })).not.toBeInTheDocument();
+});
+
+it("shows a readable short ID for unlinked stages and stops history at a missing predecessor", () => {
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: {
+      id: "main",
+      name: "Game development",
+      can_start: true,
+      supports_brief_form: true,
+      run_ids: ["root-1"],
+      runs: [
+        {
+          id: "root-1",
+          root_run_id: "root-1",
+          retry_of_run_id: "root-not-visible",
+          workflow_id: "main",
+          status: "running",
+          depth: 0,
+          created_at: "2026-12-09T12:00:00Z",
+        },
+        { ...runs[0], id: "unlinked-123", workflow_id: "not-in-project-resources" },
+      ],
+      truncated: true,
+    },
+    isLoading: false,
+    error: null,
+    start,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectWorkflowWorkspace project={project} />);
+
+  expect(screen.getByRole("heading", { name: "Run unlinked" })).toBeVisible();
+  expect(screen.queryByText("Previous run")).not.toBeInTheDocument();
+  expect(screen.queryByText("root-not-visible")).not.toBeInTheDocument();
+});
 
 it("shows the project resource route when no workflow is bound", () => {
   vi.mocked(useProjectWorkflow).mockReturnValue({

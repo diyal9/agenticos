@@ -62,16 +62,22 @@ export function matchesPrototypeRun(
   });
 }
 
+export async function prototypeBytesMatch(bytes: ArrayBuffer, version: string): Promise<boolean> {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const actual = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return actual === version;
+}
+
 /** Only the exact stored candidate may run in the isolated preview frame. */
 export async function readVerifiedPrototype(projectId: string, version: string): Promise<string> {
   if (!SHA256.test(version)) throw new Error("INVALID_PROTOTYPE_VERSION");
   const bytes = await (
     await readProjectBytes(projectId, `prototype-${version}.html`)
   ).arrayBuffer();
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  const actual = Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-  if (actual !== version) throw new Error("PROTOTYPE_FINGERPRINT_MISMATCH");
+  if (!(await prototypeBytesMatch(bytes, version))) {
+    throw new Error("PROTOTYPE_FINGERPRINT_MISMATCH");
+  }
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }

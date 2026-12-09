@@ -218,6 +218,20 @@ describe("a run's page", () => {
     expect(await navigator.clipboard.readText()).toBe(RUN_ID);
   });
 
+  it("renders a root run's original execution as one link in the localized retry label", async () => {
+    state.runSource = { retry_of_run_id: "original" };
+    await renderPage();
+
+    const original = screen.getByRole("link", { name: "Run original" });
+    expect(original).toHaveAttribute("href", "/workflows/w1/runs/original");
+    expect(original.parentElement).toHaveTextContent("Retry of Run original");
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href") === "/workflows/w1/runs/original"),
+    ).toHaveLength(1);
+  });
+
   it("links to an authorized caller separately from the run being retried", async () => {
     state.runSource = {
       triggered_by: "workflow_call",
@@ -231,10 +245,14 @@ describe("a run's page", () => {
       "href",
       "/workflows/caller/runs/caller-run",
     );
-    expect(screen.getByRole("link", { name: "Run original" })).toHaveAttribute(
-      "href",
-      "/workflows/w1/runs/original",
-    );
+    const original = screen.getByRole("link", { name: "Run original" });
+    expect(original).toHaveAttribute("href", "/workflows/w1/runs/original");
+    expect(original.parentElement).toHaveTextContent("Retry of Run original");
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href") === "/workflows/w1/runs/original"),
+    ).toHaveLength(1);
     expect(state.readCause).toHaveBeenLastCalledWith(null);
   });
 
