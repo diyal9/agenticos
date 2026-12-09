@@ -139,7 +139,9 @@ draft = {
     'feedback': {'build_id': manifest['build_id'], 'manifest_sha256': sha, 'text': '', 'source': ''},
     'open_issues': [],
 }
-proposal = {'draft': draft, 'blockers': [], 'evidence_refs': []}
+proposal = {'draft': draft, 'blockers': [], 'evidence_refs': [
+    'project/playtest#' + manifest['artifact_sha256'],
+]}
 {'proposal': json.dumps(proposal, ensure_ascii=False),
  'details': '本版 Workbench 试玩入口 ' + manifest['entry_url'] +
             '；请填写本人的试玩反馈原文和出处，再确认。候选 SHA-256：' + manifest['artifact_sha256']}
@@ -183,6 +185,81 @@ scope['brief'] = brief
 scope
 """
 
+PRODUCTION_PACKET = PARENT_PACKET.replace(
+    "scope['brief'] = brief",
+    "scope['brief'] = brief\nscope['round_id'] = args.get('parent_run_id') or scope['round_id']",
+)
+
+KICKOFF_GATE = """decision = args['decision']
+if (decision['decision'] != 'approved' or decision['decided_by_user_id'] != args['producer']
+        or not decision['decided_at'] or not isinstance(decision['note'], str)
+        or not decision['note'].strip()):
+    raise ValueError('KICKOFF_ASSIGNMENT_REQUIRED: 记录制作人指定的接收项目、版本与开工委托原话')
+{'packet': args['packet'], 'producer_id': decision['decided_by_user_id'],
+ 'decided_at': decision['decided_at'], 'assignment': decision['note']}
+"""
+
+PRODUCT_SCOPE_CHECK = """
+        if packet["mode"] in ("production", "rehearsal"):
+            shape(data, ("choices", "loop", "structure_update"), "product scope")
+            changes = False
+            checked = []
+            for choice in data["choices"]:
+                shape(choice, ("id", "question", "blocking", "answer", "source", "options",
+                               "answer_status", "blocked_stage", "changes_structure"), "product choice")
+                require(isinstance(choice["options"], list), "CHOICE_OPTIONS_INVALID")
+                for option in choice["options"]:
+                    clean(option, "choice option")
+                clean(choice["blocked_stage"], "blocked stage")
+                require(type(choice["changes_structure"]) is bool, "CHOICE_SCOPE_CHANGE_INVALID")
+                expected = "answered" if choice["answer"].strip() else "pending"
+                require(choice["answer_status"] == expected, "CHOICE_ANSWER_STATUS_MISMATCH")
+                if choice["blocking"]:
+                    require(expected == "answered", "BLOCKING_CHOICE_NOT_ANSWERED")
+                if expected == "answered":
+                    sources = (packet["brief"], args.get("note") or "")
+                    require(any(choice["answer"].strip() in source for source in sources),
+                            "CHOICE_ANSWER_NOT_IN_PRODUCER_SOURCE")
+                changes = changes or choice["changes_structure"]
+                checked.append({key: choice[key] for key in ("id", "question", "blocking", "answer", "source")})
+            update = shape(data["structure_update"], ("text", "source"), "effective structure")
+            if changes:
+                statement(update, "confirmed structure update")
+            else:
+                require(update == {"text": "", "source": ""}, "UNDECLARED_STRUCTURE_CHANGE")
+            scope({"choices": checked, "loop": data["loop"]})
+        else:
+            scope(data)"""
+
+PRODUCT_CHOICE_TEMPLATE = '''    if action == "scope":
+        return {
+            "choices": [{
+                "id": "", "question": "", "blocking": None, "answer": "", "source": "",
+                "options": [""], "answer_status": "", "blocked_stage": "",
+                "changes_structure": False,
+            }],
+            "structure_update": {"text": "", "source": ""},
+            "loop": loop,'''
+
+PRODUCT_DRAFT_SOURCE_GUIDANCE = '''    if action in ("pack", "prd", "review"):
+        instructions += (
+            "从项目主线进入时，predecessors 是平台核验后的正式输入，"
+            "可和 brief、当前 version 共同作为起草与审校依据。"
+            "provided_record 是可选的补充原始资料，只有实际缺少必需证据时才列出阻断。"
+            "立项材料只覆盖已签的同版原型与验收范围；源文件缺失或超出本次范围的内容保留为待验证。"
+            "所有 evidence_refs、source、sources 和 evidence 都必须沿用材料中的可定位引用，"
+            "例如 input/brief#验收观察。引用前序记录自身时使用 packet/records/pack#structure 等可定位写法，"
+            "不得使用 predecessors.pack.structure 一类仅带点的标识。"
+        )
+    if action == "prd":
+        instructions += (
+            "需求编号与验收编号分开。acceptance[].covers 必须是实际引用该验收编号的需求 ID，"
+            "不能填写验收 ID 自己。例如需求 R1 的 acceptance_ids 含 T1，则验收 T1 的 covers 含 R1。"
+            "提交前逐条比较两个方向的关联，且至少各一项有依据的工作能派给 art、server、client。"
+            "未验证的实施、真机与其他模式只列为待验证事项，不能写为这次已经做完。"
+        )
+'''
+
 PACK_FILE_PROOF = """import hashlib
 import json
 packet = json.loads(json.dumps(args['packet']))
@@ -208,7 +285,7 @@ packet
 """
 
 
-def _sources() -> tuple[str, str]:
+def _sources(production: bool = False) -> tuple[str, str]:
     """Keep the source packet contract while naming the actual execution system."""
     validator = (BENCHMARK / "validators.py").read_text(encoding="utf-8").split("# Host-only API", 1)[0]
     adapter = (BENCHMARK / "adapters.py").read_text(encoding="utf-8").split("# Host-only API", 1)[0]
@@ -273,6 +350,24 @@ def _sources() -> tuple[str, str]:
     if marker not in adapter:
         raise ValueError("Benchmark agent prompt changed; review intake source guidance")
     adapter = adapter.replace(marker, intake_guidance + marker, 1)
+    if production:
+        validator = validator.replace('    elif action == "scope":\n        scope(data)', '    elif action == "scope":' + PRODUCT_SCOPE_CHECK)
+        adapter = adapter.replace(marker, PRODUCT_DRAFT_SOURCE_GUIDANCE + marker, 1)
+        adapter = adapter.replace(
+            '''    if action == "scope":
+        return {
+            "choices": [{"id": "", "question": "", "blocking": None, "answer": "", "source": ""}],
+            "loop": loop,''',
+            PRODUCT_CHOICE_TEMPLATE,
+        )
+        adapter = adapter.replace(marker, '''    if action == "scope":
+        instructions += (
+            "保留每题原始问法、选项、原答、出处、答复状态和受阻环节。"
+            "answer_status 只用 answered 或 pending；没有制作人原话时留空答案。"
+            "范围变更须标记 changes_structure，并形成有来源的已核定结构要点。"
+            "若无范围变更，structure_update 的两个字段留空。"
+        )
+''' + marker, 1)
     return validator, adapter
 
 
@@ -429,6 +524,7 @@ def _phase_three() -> dict:
 def _phase_one(deployment: dict) -> dict:
     """Verify the parent's raw project input before adding fixed pilot scope."""
     graph = phase_one()
+    product_approval = deployment.get("product_approval") or deployment["mode"] == "production"
     scope = {
         name: deployment[name]
         for name in (
@@ -439,7 +535,7 @@ def _phase_one(deployment: dict) -> dict:
     graph["nodes"].append({
         "key": "enriched", "definition_id": "code.python.simple",
         "label": "核对项目原始输入并绑定本轮具名范围",
-        "config": {"code": PARENT_PACKET},
+        "config": {"code": PRODUCTION_PACKET if product_approval else PARENT_PACKET},
     })
     next_nodes = [
         target for source, _, target in graph["edges"]
@@ -457,6 +553,11 @@ def _phase_one(deployment: dict) -> dict:
         },
         {"target": "enriched", "field": "args/scope_json", "literal": json.dumps(scope, ensure_ascii=False)},
     ])
+    if product_approval:
+        graph["bindings"].append({
+            "target": "enriched", "field": "args/parent_run_id", "source": "verify_handoff",
+            "path": ["parent_run_id"],
+        })
     for item in graph["bindings"]:
         if item.get("source") == "verified_packet" and item["target"] != "enriched":
             item["source"] = "enriched"
@@ -466,27 +567,59 @@ def _phase_one(deployment: dict) -> dict:
 
 def _parent(deployment: dict) -> dict:
     flow = Flow("main")
+    product_approval = deployment.get("product_approval") or deployment["mode"] == "production"
     entry = flow.node("entry", "trigger.manual", "从项目页发起产品立项", {"input_schema": {"type": "object", "properties": {"project_id": {"type": "string", "format": "uuid", "title": "当前项目 ID"}, "brief": {"type": "string", "minLength": 1, "title": "游戏想法原文"}, "reference": {"type": "string", "title": "参考材料"}}, "required": ["project_id", "brief"], "additionalProperties": False}})
     previous = entry
     for phase in ("01", "02", "03", "04"):
+        if product_approval and phase == "04":
+            gate = flow.node(
+                "kickoff_assignment",
+                "human.approval",
+                "制作人指定开工接收任务",
+                {"title": "制作人指定开工接收任务"},
+            )
+            flow.literal(gate, "approvers", [deployment["producer_user_id"]])
+            flow.literal(gate, "details", "核对本项目的双票锁包。请在审批备注中记录接收项目、版本及开工委托原话。")
+            flow.edge(previous, gate)
+            rejected = flow.node(
+                "kickoff_not_assigned", "error.raise", "留存锁包，等待另行派单",
+                {"code": "KICKOFF_NOT_ASSIGNED", "message": "已锁包，制作人尚未指定开工任务。"},
+            )
+            flow.edge(gate, rejected, "rejected")
+            assignment = flow.script("assignment", "核验制作人开工委托原话", KICKOFF_GATE)
+            flow.bind(assignment, "args/packet", previous, ["output", "structured", "packet"])
+            flow.bind(assignment, "args/decision", gate, port="approved")
+            flow.literal(assignment, "args/producer", deployment["producer_user_id"])
+            flow.edge(gate, assignment, "approved")
+            previous = assignment
         child = flow.node("phase_" + phase, "workflow.run", phase + " · 产品阶段", {"workflow_id": {"$workflow": phase}, "wait": True})
-        path = ["payload"] if phase == "01" else ["output", "structured", "packet"]
+        if product_approval and phase == "04":
+            path = ["result", "packet"]
+        else:
+            path = ["payload"] if phase == "01" else ["output", "structured", "packet"]
         flow.bind(child, "input/packet", previous, path)
         flow.edge(previous, child)
         previous = child
-    output = flow.node("output", "core.output", "留存 01–04 与现有 05 的运行证据")
+    output = flow.node(
+        "output", "core.output",
+        "封存产品立项与开工回执" if product_approval else "留存 01–04 与现有 05 的运行证据",
+    )
     flow.bind(output, "text", previous, ["output", "text"])
     flow.bind(output, "structured/packet", previous, ["output", "structured", "packet"])
     for phase in ("01", "02", "03", "04"):
         flow.bind(output, "structured/stage_" + phase + "_run_id", "phase_" + phase, ["run_id"])
-    flow.bind(output, "structured/implementation_run_id", previous, ["output", "structured", "implementation_run_id"])
+    if product_approval:
+        flow.bind(output, "structured/kickoff_assignment", "assignment", ["result", "assignment"])
+    else:
+        flow.bind(output, "structured/implementation_run_id", previous, ["output", "structured", "implementation_run_id"])
     flow.edge(previous, output)
     return flow.data
 
 
 def build_graphs(deployment: dict, node_versions: dict[str, int]) -> dict[str, dict]:
     """Compile four native graphs without publishing or starting any workflow."""
-    validator, adapter = _sources()
+    product_approval = deployment.get("product_approval") or deployment["mode"] == "production"
+    validator, adapter = _sources(product_approval)
     graphs = {}
     phases = {"01": _phase_one(deployment), "02": _phase_two(deployment["qa_user_id"]), "03": _phase_three(), "main": _parent(deployment)}
     resources = {
@@ -494,6 +627,25 @@ def build_graphs(deployment: dict, node_versions: dict[str, int]) -> dict[str, d
         "workflows": deployment["workflows"],
         "node_versions": node_versions,
     }
+    if product_approval:
+        node = next(node for node in phases["02"]["nodes"] if node["key"] == "producer")
+        draft = node["config"]["structured_output_schema"]["properties"]["draft"]
+        properties = draft["properties"]["choices"]["items"]
+        fields = {
+            "options": {"type": "array", "items": {"type": "string"}},
+            "answer_status": {"type": "string", "enum": ["answered", "pending"]},
+            "blocked_stage": {"type": "string"},
+            "changes_structure": {"type": "boolean"},
+        }
+        properties["properties"].update(fields)
+        properties["required"].extend(fields)
+        draft["properties"]["structure_update"] = {
+            "type": "object",
+            "properties": {"text": {"type": "string"}, "source": {"type": "string"}},
+            "required": ["text", "source"],
+            "additionalProperties": False,
+        }
+        draft["required"].append("structure_update")
     for phase, blueprint in phases.items():
         blueprint.update(validator_source=validator, adapter_source=adapter)
         graphs[phase] = compile_blueprint(blueprint, resources | {"workflow_id": deployment["workflows"][phase]})["graph"]

@@ -51,6 +51,41 @@ NODE_VERSIONS = {
 
 
 class ProductGraphsTest(unittest.TestCase):
+    def test_production_requires_a_native_assignment_before_04(self) -> None:
+        config = deployment() | {"mode": "production"}
+        graphs = graphs_module.build_graphs(config, NODE_VERSIONS)
+        main = graphs["main"]
+        by_label = {node["label"]: node for node in main["nodes"]}
+        gate = by_label["制作人指定开工接收任务"]["id"]
+        proof = by_label["核验制作人开工委托原话"]["id"]
+        calls = {node["config"]["workflow_id"]: node["id"] for node in main["nodes"]
+                 if node["definition_id"] == "workflow.run"}
+        self.assertEqual(set(calls), {config["workflows"][key] for key in ("01", "02", "03", "04")})
+        self.assertTrue(any(
+            edge["source_node_id"] == gate and edge["source_port"] == "approved"
+            and edge["target_node_id"] == proof for edge in main["edges"]
+        ))
+        self.assertTrue(any(
+            edge["source_node_id"] == proof and edge["target_node_id"] == calls[config["workflows"]["04"]]
+            for edge in main["edges"]
+        ))
+        self.assertNotIn("implementation_run_id", json.dumps(main))
+        self.assertIn("CHOICE_ANSWER_NOT_IN_PRODUCER_SOURCE", json.dumps(graphs["02"]))
+        self.assertTrue(any(
+            "provided_record 是可选的补充原始资料" in node["config"].get("code", "")
+            for node in graphs["03"]["nodes"]
+        ))
+
+        actor = config["producer_user_id"]
+        args = {"producer": actor, "packet": {"step": "feel_vote"}, "decision": {
+            "decision": "approved", "decided_by_user_id": actor, "decided_at": "2026-12-09T12:00:00Z",
+            "note": "",
+        }}
+        with self.assertRaisesRegex(ValueError, "KICKOFF_ASSIGNMENT_REQUIRED"):
+            exec(graphs_module.KICKOFF_GATE, {"args": args})
+        args["decision"]["note"] = "小球对决 v1，请按本版锁包开工。"
+        exec(graphs_module.KICKOFF_GATE, {"args": args})
+
     def test_material_votes_use_actual_preview_file_fingerprints(self) -> None:
         graph = graphs_module.build_graphs(deployment(), NODE_VERSIONS)["03"]
         labels = {node["label"]: node["id"] for node in graph["nodes"]}
@@ -247,6 +282,21 @@ class ProductGraphsTest(unittest.TestCase):
         args["final"] = json.dumps({"candidate_sha256": "0" * 64, "qa": qa})
         with self.assertRaisesRegex(ValueError, "QA_CANDIDATE_MISMATCH"):
             exec(graphs_module.QA_CHECK, {"args": args})
+
+    def test_playtest_proposal_cites_same_candidate(self) -> None:
+        entry_url = "/game-playtest?version=" + "a" * 64
+        args = {
+            "manifest": {"build_id": "candidate-a", "artifact_sha256": "a" * 64, "entry_url": entry_url},
+            "manifest_sha256": "b" * 64,
+            "qa": {"qa": {}},
+        }
+        context = {"args": args}
+        exec(graphs_module.PLAY_PROPOSAL, context)
+        refs = context["proposal"]["evidence_refs"]
+        self.assertEqual(refs, ["project/playtest#" + "a" * 64])
+        validator = {}
+        exec(graphs_module._sources()[0], validator)
+        validator["evidence_list"](refs, "Test evidence refs")
 
     def test_producer_cannot_edit_native_qa_receipt(self) -> None:
         qa_receipt = {"qa": {"case_results": [{"id": "T1", "verdict": "pass"}]}, "actor_id": uid(), "decided_at": "2026-12-09T10:00:00+08:00", "note": "已复验"}
