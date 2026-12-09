@@ -34,7 +34,9 @@ class AiPromptConfig(_model_step.ModelStepConfig):
         description="What the model is told to do with every prompt - its role and rules.",
     )
     langfuse_prompt: LangfusePromptSnapshot | None = Field(
-        default=None, description="Exact managed prompt snapshot pinned with this workflow version."
+        default=None,
+        description="Exact managed prompt snapshot pinned with this workflow version.",
+        json_schema_extra={"x-internal": True},
     )
     structured_output_schema: dict[str, Any] | None = Field(
         default=None,
