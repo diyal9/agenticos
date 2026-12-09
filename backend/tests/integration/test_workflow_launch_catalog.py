@@ -5,10 +5,13 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import deps
+from app.core.exceptions import AuthorizationError, NotFoundError
 from app.core.permissions import ROLE_PERMS, AuthContext, OrgRoleName, Perm, Scope
+from app.db.models.organization import OrganizationMember
 from app.db.models.project_resource import ProjectResource
 from app.db.models.resource_grant import ResourceGrant
 from app.db.models.workflow import Workflow
@@ -274,3 +277,78 @@ async def test_project_launch_persists_audience_and_catalog_selects_real_readabl
     assert (await client.get(url + "/" + str(active.id))).status_code == 404
     ctx = AuthContext(user_id=owner.id, organization_id=org.id, role=OrgRoleName.OWNER)
     assert (await client.get(url + "/" + str(active.id))).status_code == 200
+
+
+async def test_retry_of_manual_project_run_requires_current_use_and_link(db: AsyncSession) -> None:
+    owner, member = await _user(db), await _user(db)
+    org = await _org(db, owner=owner)
+    db.add(OrganizationMember(organization_id=org.id, user_id=member.id, role="member"))
+    project = await _project(db, org, owner, name="Launch project", visibility="private")
+    graph = _graph_manual().model_dump(mode="json")
+    workflow = Workflow(
+        organization_id=org.id,
+        name="Continue",
+        slug="continue",
+        owner_user_id=owner.id,
+        visibility="org",
+        status="published",
+        draft_graph=graph,
+        live_trigger="trigger.manual",
+    )
+    db.add(workflow)
+    await db.flush()
+    version = await workflow_repo.create_version(
+        db,
+        workflow_id=workflow.id,
+        organization_id=org.id,
+        version=1,
+        graph=graph,
+        note=None,
+        published_by_user_id=owner.id,
+        budget_limit=None,
+    )
+    workflow.current_version_id = version.id
+    link = ProjectResource(project_id=project.id, workflow_id=workflow.id)
+    grant = ResourceGrant(
+        organization_id=org.id,
+        subject_user_id=member.id,
+        resource_type="project",
+        resource_id=project.id,
+        level="use",
+    )
+    db.add_all([link, grant])
+    await db.flush()
+    ctx = AuthContext(user_id=member.id, organization_id=org.id, role=OrgRoleName.MEMBER)
+    service = WorkflowExecutionService(db)
+    started = await service.start(ctx, workflow.id, project_id=project.id)
+    original = await db.get(WorkflowRun, started.id)
+    assert original is not None and original.app_task_id is None and original.for_app_task
+    original.status = "failed"
+    grant.level = "read"
+    await db.flush()
+    with pytest.raises(AuthorizationError):
+        await service.retry(ctx, started.id)
+    grant.level = "use"
+    await db.delete(link)
+    await db.flush()
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, started.id)
+    retries = (
+        select(func.count())
+        .select_from(WorkflowRun)
+        .where(WorkflowRun.retry_of_run_id == started.id)
+    )
+    assert await db.scalar(retries) == 0
+    db.add(ProjectResource(project_id=project.id, workflow_id=workflow.id))
+    await db.flush()
+    retried = await service.retry(ctx, started.id)
+    retry = await db.get(WorkflowRun, retried.id)
+    assert retry is not None and retry.project_id == project.id and retry.for_app_task
+    assert retry.retry_of_run_id == started.id and retry.workflow_version_id == version.id
+    await db.delete(project)
+    await db.flush()
+    await db.refresh(original)
+    assert original.project_id is None and (await service.get(ctx, original.id)).id == started.id
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, started.id)
+    assert await db.scalar(retries) == 1

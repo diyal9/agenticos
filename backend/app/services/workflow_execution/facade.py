@@ -345,6 +345,29 @@ class WorkflowExecutionService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
+    async def _require_project_launch(
+        self, ctx: AuthContext, workflow_id: UUID, project_id: UUID | None
+    ) -> None:
+        """Lock the project and verify the current link before admitting manual project work."""
+        if project_id is None:
+            raise NotFoundError(message="Launch project no longer exists", details={})
+        from app.db.models.project_resource import ProjectResourceKind
+        from app.repositories import project_resource as project_resource_repo
+        from app.services.project import ProjectService
+
+        await ProjectService(self.db).get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        linked = await project_resource_repo.member_ids(
+            self.db,
+            organization_id=ctx.organization_id,
+            project_id=project_id,
+            kind=ProjectResourceKind.WORKFLOW,
+        )
+        if workflow_id not in linked:
+            raise NotFoundError(
+                message="Workflow not linked to this project",
+                details={"workflow_id": workflow_id},
+            )
+
     async def start(
         self,
         ctx: AuthContext,
@@ -446,22 +469,7 @@ class WorkflowExecutionService:
             and triggered_by is WorkflowRunTrigger.API
             and not from_project_milestone
         ):
-            from app.db.models.project_resource import ProjectResourceKind
-            from app.repositories import project_resource as project_resource_repo
-            from app.services.project import ProjectService
-
-            await ProjectService(self.db).get(ctx, project_id, perm=Perm.PROJECTS_USE)
-            linked = await project_resource_repo.member_ids(
-                self.db,
-                organization_id=ctx.organization_id,
-                project_id=project_id,
-                kind=ProjectResourceKind.WORKFLOW,
-            )
-            if workflow_id not in linked:
-                raise NotFoundError(
-                    message="Workflow not linked to this project",
-                    details={"workflow_id": workflow_id},
-                )
+            await self._require_project_launch(ctx, workflow_id, project_id)
         if workflow.status == WorkflowStatus.ARCHIVED.value:
             raise WorkflowArchivedError(
                 workflow_id=workflow.id, message="This workflow is archived and cannot be run"
@@ -1249,6 +1257,10 @@ class WorkflowExecutionService:
 
             # Submitting a task locks the task before taking the file-byte lock.
             await AppTaskService(self.db).require_continuation(ctx, original.app_task_id)
+        elif original.triggered_by == WorkflowRunTrigger.API and (
+            original.project_id is not None or original.for_app_task
+        ):
+            await self._require_project_launch(ctx, original.workflow_id, original.project_id)
         await hold_subject(self.db, LockScope.WORKFLOW_FILE_BYTES, ctx.organization_id)
         original = await self._load(ctx, run_id, Perm.WORKFLOWS_VIEW)
         if original.status not in _RETRYABLE:
