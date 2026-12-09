@@ -93,7 +93,7 @@ test("phone project creation preserves refusal and leads to stored instructions 
     );
     id = String(project.id);
     await expect(page).toHaveURL(new RegExp(`/projects/${id}$`));
-    await page.getByRole("tab", { name: "Files", exact: true }).click();
+    await page.getByRole("tab", { name: "Materials", exact: true }).click();
     const uploaded = page.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
@@ -110,7 +110,8 @@ test("phone project creation preserves refusal and leads to stored instructions 
     expect((await uploaded).ok()).toBe(true);
     await page.reload();
     await expect(page.getByRole("main").getByText("brief.md", { exact: true })).toBeVisible();
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Project options", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "Instructions", exact: true })).toHaveValue(
       "Always include the next action.",
     );
