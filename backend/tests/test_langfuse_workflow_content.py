@@ -114,6 +114,7 @@ def _finished(provider: TracerProvider, sink: InMemorySpanExporter) -> tuple[Rea
     return sink.get_finished_spans()
 
 
+@pytest.mark.security
 async def test_resolved_input_and_actual_output_are_recorded_with_secret_redaction(traced) -> None:
     organization_id, provider, sink = traced
 
@@ -271,6 +272,7 @@ async def test_independent_worker_restores_names_from_fixed_run_version(
 
 
 @pytest.mark.parametrize("mode", ["deleted", "draft", "foreign", "version_mismatch"])
+@pytest.mark.security
 async def test_trace_name_resolution_preserves_missing_values_without_cross_tenant_reads(
     traced: tuple[UUID, TracerProvider, InMemorySpanExporter],
     monkeypatch: pytest.MonkeyPatch,
@@ -317,6 +319,7 @@ async def test_trace_name_resolution_preserves_missing_values_without_cross_tena
 
 
 @pytest.mark.parametrize("source_kind", ["project", "foreign", "plain", "missing", "explicit"])
+@pytest.mark.security
 async def test_source_conversation_project_is_observational_only_and_tenant_checked(
     traced: tuple[UUID, TracerProvider, InMemorySpanExporter],
     monkeypatch: pytest.MonkeyPatch,

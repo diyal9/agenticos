@@ -104,6 +104,7 @@ def test_switched_context_clears_parent_name_version_and_run(tracing: Tracing) -
     assert not any("business_project" in k or "workflow" in k for k in ordinary)
 
 
+@pytest.mark.security
 def test_foreign_tenant_and_unbound_names_do_not_inherit_business_context(tracing: Tracing) -> None:
     org, tracer, provider, sink = tracing
     with (

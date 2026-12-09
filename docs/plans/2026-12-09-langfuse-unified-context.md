@@ -23,3 +23,9 @@
 ## 协议核对
 
 已核对 Langfuse 官方 OpenTelemetry 属性映射：observation input/output 使用 JSON 字符串；Session 与 trace metadata 传播至每个 observation。来源：https://langfuse.com/integrations/native/opentelemetry 。实际效果仍以同候选运行和页面读回为准。
+
+## 合并检查记录
+
+独立代码复审未发现 P1/P2；前端相对基线无差异。Linux Python 3.15.3 下核心四文件 89 项通过，相邻工作流、项目、对话和子智能体业务断言 341 项通过。安全标记守卫发现六项新增隔离/脱敏测试漏标，已补入安全批次并复验。Ruff、ty 与文档四语、段落和生成指南检查通过。上述代码与定向检查不替代部署后的真实浏览器验收。
+
+Langfuse Web 的现有登录只在用户原生 Chrome；IAB 尚无该服务登录。验收先在右侧内置浏览器完成工作台和调用链入口；若 IAB 仍需登录，不导入其他浏览器 Cookie、不用服务 API 密钥冒充 Web 认证，可在既有 Chrome 会话补核同 Trace 正文，并明确两处浏览器证据的范围。

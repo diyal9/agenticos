@@ -196,6 +196,7 @@ def test_content_none_cannot_be_reenabled_or_reexported_by_the_enclosing_node(
     )
 
 
+@pytest.mark.security
 def test_content_scrubs_secret_fields_strings_and_signed_media_urls() -> None:
     encoded = _content_json(
         {

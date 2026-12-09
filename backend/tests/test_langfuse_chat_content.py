@@ -337,12 +337,15 @@ async def test_a_parent_with_a_private_pinned_delegate_does_not_export_its_turn(
 
 
 @pytest.mark.parametrize("project_exists", [True, False])
+@pytest.mark.security
 async def test_project_chat_resolves_name_inside_authorized_tenant(
     chat_harness: ChatHarness, monkeypatch: pytest.MonkeyPatch, project_exists: bool
 ) -> None:
     harness = chat_harness
     project_id = uuid4()
-    harness.prepared.project_workspace = MagicMock(conversation_project_id=project_id, workspace=None)
+    harness.prepared.project_workspace = MagicMock(
+        conversation_project_id=project_id, workspace=None
+    )
     get = AsyncMock(return_value=SimpleNamespace(name="小球对决") if project_exists else None)
     monkeypatch.setattr("app.services.agent_chat.project_repo.get", get)
     await harness.run(AsyncMock())
