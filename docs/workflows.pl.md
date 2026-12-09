@@ -1,10 +1,10 @@
 ---
-source_sha: "7370505a835b"
+source_sha: "dec3e81a9bb2"
 ---
 
 # Workflows { #workflows }
 
-Strona główna workflow wyświetla bieżące uruchomienia obok pozycji z tagiem `main-entry`. Gdy powiązane uruchomienie projektu czeka na etapie, bieżący wiersz może wskazać ten etap i otworzyć go w obszarze roboczym projektu. Rozwiń **Przepływy projektu i historia**, aby zobaczyć jawnie powiązane workflow z tagiem `project-continuation` i ich wyniki. Inne dostępne workflow nadal można uruchomić.
+Strona główna workflow pokazuje najpierw bieżącą pracę. **Workflow projektów** otwiera obszar pracy każdego aktywnego projektu z opublikowanym punktem wejścia. Samodzielne workflow z tagiem `main-entry` mają własne linki startowe. Rozwiń **Przepływy projektu i historia**, aby zobaczyć powiązane kontynuacje i wyniki, lub **Próby i weryfikacja**, aby zobaczyć workflow z tagiem `rehearsal` lub `internal-validation` i ich oczekujące przebiegi. Próba przypisana jako punkt wejścia jest dostępna z poziomu projektu. **Uruchomienia** zawierają pełną historię.
 
 Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
 

@@ -1,10 +1,10 @@
 ---
-source_sha: "7370505a835b"
+source_sha: "dec3e81a9bb2"
 ---
 
 # Workflows { #workflows }
 
-Die Workflow-Startseite zeigt laufende Ausführungen neben Startoptionen mit dem Tag `main-entry`. Wartet ein verknüpfter Projektlauf an einer Phase, kann die aktuelle Zeile diese Phase anzeigen und im Projektarbeitsbereich öffnen. Öffnen Sie **Projektworkflows und Verlauf** für ausdrücklich verknüpfte Workflows mit `project-continuation` und ihre Ergebnisse. Andere ausführbare Workflows bleiben verfügbar.
+Die Workflow-Startseite zeigt zuerst die laufende Arbeit. **Projektworkflows** öffnet den Workflow-Arbeitsbereich jedes aktiven Projekts mit veröffentlichtem Einstieg. Eigenständige Workflows mit dem Tag `main-entry` haben eigene Startlinks. **Projektworkflows und Verlauf** zeigt verknüpfte Fortsetzungen und ihre Ergebnisse. **Probeläufe und Validierung** enthält Workflows mit `rehearsal` oder `internal-validation` und ihre offenen Läufe. Ein Probelauf, der als Projekteinstieg verknüpft ist, bleibt über das Projekt erreichbar. **Ausführungen** enthält den vollständigen Verlauf.
 
 Projektfortsetzungen öffnen zuerst einen zugänglichen, noch nicht abgeschlossenen Produktionslauf. Tests verdrängen diesen Lauf nicht. Ergebnisse haben einen eigenen Link zur Ausgabe-Registerkarte, auch bei reiner Textausgabe. Ältere Läufe ohne Projekt bleiben als Workflow-Verlauf gekennzeichnet. Ein Start aus einem Projekt speichert dessen Identität und erfordert die Nutzungsberechtigung für Projekt und Workflow.
 

@@ -1,6 +1,6 @@
 # Workflows
 
-The workflow home shows current runs alongside launch entries tagged `main-entry`. When a linked project run is waiting on a stage, the current row can show that stage and open it in the project workspace. Expand **Project workflows and history** for explicitly linked `project-continuation` workflows and their results. Other runnable workflows remain available.
+The workflow home lists current work first. **Project workflows** opens the workflow workspace for each active project with a published entry. Standalone workflows tagged `main-entry` have their own start links. Expand **Project workflows and history** for linked continuations and their results, or **Rehearsals and validation** for workflows tagged `rehearsal` or `internal-validation` and their pending runs. A rehearsal linked as the project's entry is available from the project row. **Runs** includes the complete run history.
 
 Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
 

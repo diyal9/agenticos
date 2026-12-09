@@ -122,6 +122,15 @@ async function showFilters() {
   if (toggle?.getAttribute("aria-expanded") === "false") await userEvent.click(toggle);
 }
 
+async function openWorkflowGroup(title: string) {
+  const label = await screen.findByText(title);
+  const group = label.closest("details");
+  if (!group) throw new Error(`Expected a disclosure for ${title}`);
+  expect(group).not.toHaveAttribute("open");
+  await userEvent.click(label);
+  return within(group);
+}
+
 beforeEach(() => {
   params = new URLSearchParams();
   window.history.replaceState({}, "", "/workflows");
@@ -197,32 +206,35 @@ describe("employee workflow home", () => {
       useAuthStore.setState({ user: priorUser });
       useOrgStore.setState({ activeOrgId: priorOrg });
     });
-    const projects = await screen.findByRole("region", { name: "Continue a project" });
+    const projectsLabel = await screen.findByText("Project workflows and history");
+    const projects = await openWorkflowGroup("Project workflows and history");
     const main = screen.getByRole("region", { name: "Main workflows" });
-    const active = await screen.findByRole("region", { name: "Run in progress" });
+    const active = await screen.findByRole("region", { name: "Current work" });
     expect(within(active).getByRole("link", { name: "View this run" })).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/earlier-active",
     );
     expect(
-      active.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING,
+      active.compareDocumentPosition(projectsLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(main.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(main.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(active.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      main.compareDocumentPosition(projectsLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(within(main).getByText(/Intake → Playtest/)).toBeVisible();
-    expect(within(projects).getByRole("link", { name: "Launch team" })).toHaveAttribute(
+    expect(projects.getByRole("link", { name: "Launch team" })).toHaveAttribute(
       "href",
-      "/projects/p1?tab=resources",
+      "/projects/p1",
     );
     expect(
-      within(projects)
-        .getAllByRole("link", { name: "Continue" })
+      projects
+        .getAllByRole("link", { name: /^(Start run|View this run)$/ })
         .map((link) => link.getAttribute("href")),
     ).toEqual([
       "/workflows/Review-id/runs?start=published&project=p1",
       "/workflows/Review-id/runs/p2-pending",
     ]);
-    expect(within(projects).getAllByRole("link", { name: "View result" })[0]).toHaveAttribute(
+    expect(projects.getAllByRole("link", { name: "View result" })[0]).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/r1?tab=output",
     );
@@ -257,21 +269,24 @@ describe("employee workflow home", () => {
       },
     ]);
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+    const projects = await openWorkflowGroup("Project workflows and history");
+    expect(projects.getByRole("link", { name: "View this run" })).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/legacy",
     );
     expect(screen.getByText("Pending run without a project")).toBeVisible();
   });
 
-  it("honors a run grant on a project binding even without general workflow launch permission", async () => {
+  it("offers the result to a viewer without showing a launch action", async () => {
     perms.can = (permission) => permission !== "workflows:run";
-    serve([linked, ...WORKFLOWS], [{ ...binding, latest_result: null }]);
+    serve([linked, ...WORKFLOWS], [binding]);
     render(<EmployeeHome />, { wrapper });
-    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+    const projects = await openWorkflowGroup("Project workflows and history");
+    expect(projects.getByRole("link", { name: "View result" })).toHaveAttribute(
       "href",
-      "/workflows/Review-id/runs?start=published&project=p1",
+      "/workflows/Review-id/runs/r1?tab=output",
     );
+    expect(projects.queryByRole("link", { name: "Start run" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Available workflows" })).toBeNull();
   });
 
@@ -284,7 +299,80 @@ describe("employee workflow home", () => {
       "/chat?new=workflow&workflow=Review-id",
     );
     await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith("/workflows/launch-catalog"));
-    expect(screen.queryByRole("region", { name: "Continue a project" })).toBeNull();
+    expect(screen.queryByText("Project workflows and history")).toBeNull();
+  });
+
+  it("shows one entry per project and isolates validation launchers and their pending runs", async () => {
+    const priorUser = useAuthStore.getState().user;
+    const priorOrg = useOrgStore.getState().activeOrgId;
+    useAuthStore.setState({
+      user: {
+        id: "member",
+        email: "member@example.test",
+        is_active: true,
+        created_at: "2026-01-01",
+      },
+    });
+    useOrgStore.setState({ activeOrgId: "team" });
+    const rehearsal = {
+      ...workflow("Product rehearsal", "published"),
+      tags: ["main-entry", "product-approval-entry", "rehearsal"],
+    };
+    const legacy = { ...workflow("Intake", "published"), tags: ["main-entry"] };
+    const tool = { ...workflow("Already waiting", "published"), tags: ["internal-validation"] };
+    const experiment = {
+      ...workflow("Standalone experiment", "published"),
+      live_trigger: "trigger.chat" as const,
+      tags: ["internal-validation"],
+    };
+    serve(
+      [rehearsal, legacy, tool, experiment, ...WORKFLOWS],
+      [
+        { ...binding, workflow_id: rehearsal.id, project_name: "Ball duel", is_entrypoint: true },
+        {
+          ...binding,
+          workflow_id: legacy.id,
+          project_name: "Hoop roll",
+          project_id: "p2",
+          is_entrypoint: true,
+        },
+        { ...binding, workflow_id: legacy.id, project_name: "Ball duel", is_entrypoint: false },
+      ],
+      [
+        { id: "old-pending", workflow_id: tool.id, status: "waiting_approval" },
+        { id: "daily-pending", workflow_id: legacy.id, status: "running" },
+      ],
+    );
+    const { unmount } = render(<EmployeeHome />, { wrapper });
+    onTestFinished(() => {
+      unmount();
+      useAuthStore.setState({ user: priorUser });
+      useOrgStore.setState({ activeOrgId: priorOrg });
+    });
+    const main = within(await screen.findByRole("region", { name: "Project workflows" }));
+    expect(main.getByRole("link", { name: "Ball duel Product rehearsal" })).toHaveAttribute(
+      "href",
+      "/projects/p1?tab=workflow&workflowView=current",
+    );
+    expect(main.getByRole("link", { name: "Hoop roll Intake" })).toHaveAttribute(
+      "href",
+      "/projects/p2?tab=workflow&workflowView=current",
+    );
+    expect(main.queryByRole("link", { name: "Start run" })).toBeNull();
+    const active = within(screen.getByRole("region", { name: "Current work" }));
+    expect(await active.findByText("Intake")).toBeVisible();
+    expect(active.queryByText("Already waiting")).toBeNull();
+    const ordinary = within(screen.getByRole("region", { name: "Available workflows" }));
+    expect(ordinary.queryByText("Standalone experiment")).toBeNull();
+    const validation = await openWorkflowGroup("Rehearsals and validation");
+    expect(validation.getByRole("link", { name: "View this run" })).toHaveAttribute(
+      "href",
+      "/workflows/Already waiting-id/runs/old-pending",
+    );
+    expect(validation.getByRole("link", { name: "Start in chat" })).toHaveAttribute(
+      "href",
+      "/chat?new=workflow&workflow=Standalone%20experiment-id",
+    );
   });
 
   it("offers published chat and manual entries apart from the design catalog", async () => {

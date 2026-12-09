@@ -1,10 +1,10 @@
 ---
-source_sha: "7370505a835b"
+source_sha: "dec3e81a9bb2"
 ---
 
 # Workflows { #workflows }
 
-La página de workflows muestra las ejecuciones actuales junto a las entradas con la etiqueta `main-entry`. Si una ejecución vinculada a un proyecto está esperando en una fase, la fila puede mostrar esa fase y abrirla en el espacio del proyecto. Despliega **Workflows del proyecto e historial** para consultar los workflows vinculados explícitamente con `project-continuation` y sus resultados. Los demás workflows ejecutables siguen disponibles.
+La página de workflows muestra primero el trabajo actual. **Workflows de los proyectos** abre el espacio de workflows de cada proyecto activo con un punto de entrada publicado. Los workflows independientes con la etiqueta `main-entry` tienen sus propios enlaces de inicio. Despliega **Workflows del proyecto e historial** para ver las continuaciones vinculadas y sus resultados, o **Ensayos y validación** para ver los workflows con `rehearsal` o `internal-validation` y sus ejecuciones pendientes. Un ensayo vinculado como entrada de un proyecto está disponible desde ese proyecto. **Ejecuciones** incluye todo el historial.
 
 Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado que abre la pestaña de salida, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
 

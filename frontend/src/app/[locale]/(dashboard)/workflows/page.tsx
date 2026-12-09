@@ -22,7 +22,7 @@ export default function WorkflowsPage() {
     return <WorkflowManagement />;
   if (isLoading) return <Skeleton className="h-24 w-full" />;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <PageHeader
         title={t("title")}
         actions={

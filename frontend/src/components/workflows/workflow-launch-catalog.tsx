@@ -1,11 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, FolderOpen } from "lucide-react";
+import { ArrowRight, FolderOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { ROUTES } from "@/lib/constants";
+import { projectWorkflowHref } from "@/lib/project-workflow-navigation";
 import { hasPublishedManualEntry, isChattable } from "@/lib/workflows/triggers";
 import type { WorkflowRead } from "@/lib/workflows/types";
 import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
@@ -15,6 +17,9 @@ export const canLaunch = (workflow: WorkflowRead) =>
 
 export const isProjectContinuation = (workflow: WorkflowRead) =>
   !workflow.tags.includes("main-entry") && workflow.tags.includes("project-continuation");
+
+export const isValidationWorkflow = (workflow: WorkflowRead) =>
+  workflow.tags.includes("rehearsal") || workflow.tags.includes("internal-validation");
 
 function startHref(workflow: WorkflowRead) {
   return isChattable(workflow)
@@ -77,30 +82,47 @@ export function ContinuationActions({
   );
 }
 
-export function MainEntries({ workflows }: { workflows: WorkflowRead[] }) {
+export function MainEntries({
+  workflows,
+  projects,
+}: {
+  workflows: WorkflowRead[];
+  projects: WorkflowProjectBinding[];
+}) {
   const t = useTranslations("pages.workflows");
+  const byId = new Map(workflows.map((workflow) => [workflow.id, workflow]));
+  const title = t(projects.length ? "projectEntries" : "mainEntries");
   return (
-    <section aria-label={t("mainEntries")} className="space-y-3">
-      <h2 className="text-lg font-semibold">{t("mainEntries")}</h2>
-      {workflows.map((workflow) => (
-        <article key={workflow.id} className="bg-card space-y-3 rounded-xl border p-4 sm:p-5">
-          <div className="space-y-1">
-            <h3 className="font-semibold">{workflow.name}</h3>
-            {workflow.description && (
-              <p className="text-muted-foreground text-sm">{workflow.description}</p>
-            )}
-            {workflow.tags.includes("game-product-prototype") && (
-              <p className="text-muted-foreground text-xs">{t("prototypeStages")}</p>
-            )}
-          </div>
-          <Button asChild size="sm">
-            <Link href={startHref(workflow)}>
-              {t(isChattable(workflow) ? "launchInChat" : "launchManually")}{" "}
-              <ArrowRight aria-hidden />
+    <section aria-label={title} className="space-y-2.5">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <ul className="bg-card divide-y rounded-xl border">
+        {projects.map((project) => (
+          <li key={project.project_id}>
+            <Link
+              href={projectWorkflowHref(project.project_id)}
+              className="hover:bg-muted/50 focus-visible:ring-ring flex items-center gap-3 rounded-lg px-4 py-3.5 focus-visible:ring-2 focus-visible:outline-none sm:px-5"
+            >
+              <FolderOpen aria-hidden className="text-muted-foreground size-4 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium break-words">{project.project_name}</span>{" "}
+                <span className="text-muted-foreground block text-sm">
+                  {byId.get(project.workflow_id)?.name}
+                </span>
+              </span>
+              <ArrowRight aria-hidden className="text-muted-foreground size-4 shrink-0" />
             </Link>
-          </Button>
-        </article>
-      ))}
+          </li>
+        ))}
+        {workflows
+          .filter(
+            (workflow) =>
+              !workflow.tags.includes("product-approval-entry") &&
+              !projects.some((project) => project.workflow_id === workflow.id),
+          )
+          .map((workflow) => (
+            <LaunchEntry key={workflow.id} workflow={workflow} showStages />
+          ))}
+      </ul>
     </section>
   );
 }
@@ -152,12 +174,8 @@ export function ProjectEntries({
 }) {
   const t = useTranslations("pages.workflows");
   return (
-    <details className="bg-card group rounded-xl border">
-      <summary className="flex cursor-pointer list-none items-center gap-2 p-4 font-semibold [&::-webkit-details-marker]:hidden">
-        <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
-        {t("projectContinuations")}
-      </summary>
-      <div className="space-y-3 border-t p-3 sm:p-4">
+    <LaunchDisclosure title={t("projectContinuations")}>
+      <div className="space-y-3 p-3 sm:p-4">
         {projects.map((project) => (
           <article key={project.id} className="bg-card overflow-hidden rounded-xl border">
             <h3 className="bg-muted/40 border-b px-4 py-2.5 text-sm font-semibold sm:px-5">
@@ -184,27 +202,54 @@ export function ProjectEntries({
           </article>
         ))}
       </div>
+    </LaunchDisclosure>
+  );
+}
+
+export function LaunchDisclosure({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details aria-label={title} className="bg-card rounded-xl border">
+      <summary className="hover:bg-muted/40 flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        {title}
+      </summary>
+      <div className="border-t">{children}</div>
     </details>
   );
 }
 
-export function OrdinaryEntries({ workflows }: { workflows: WorkflowRead[] }) {
+function LaunchEntry({ workflow, showStages }: { workflow: WorkflowRead; showStages?: boolean }) {
   const t = useTranslations("pages.workflows");
   return (
-    <ul className="bg-card divide-y rounded-xl border">
-      {workflows.map((w) => (
-        <li
-          key={w.id}
-          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
-        >
-          <div className="min-w-0 flex-1">
-            <h3 className="font-medium">{w.name}</h3>
-            {w.description && <p className="text-muted-foreground mt-1 text-sm">{w.description}</p>}
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href={startHref(w)}>{t(isChattable(w) ? "launchInChat" : "launchManually")}</Link>
-          </Button>
-        </li>
+    <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+      <div className="min-w-0 flex-1">
+        <h3 className="font-medium">{workflow.name}</h3>
+        {workflow.description && (
+          <p className="text-muted-foreground mt-1 text-sm">{workflow.description}</p>
+        )}
+        {showStages && workflow.tags.includes("game-product-prototype") && (
+          <p className="text-muted-foreground text-xs">{t("prototypeStages")}</p>
+        )}
+      </div>
+      <Button asChild variant="outline" size="sm">
+        <Link href={startHref(workflow)}>
+          {t(isChattable(workflow) ? "launchInChat" : "launchManually")}
+        </Link>
+      </Button>
+    </li>
+  );
+}
+
+export function OrdinaryEntries({
+  workflows,
+  embedded = false,
+}: {
+  workflows: WorkflowRead[];
+  embedded?: boolean;
+}) {
+  return (
+    <ul className={embedded ? "divide-y" : "bg-card divide-y rounded-xl border"}>
+      {workflows.map((workflow) => (
+        <LaunchEntry key={workflow.id} workflow={workflow} />
       ))}
     </ul>
   );
