@@ -1,5 +1,6 @@
 """The launcher shows a workflow's project only when both ends of its link are visible."""
 
+import json
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -13,17 +14,21 @@ from app.core.exceptions import AuthorizationError, NotFoundError
 from app.core.permissions import ROLE_PERMS, AuthContext, OrgRoleName, Perm, Scope
 from app.db.models.organization import OrganizationMember
 from app.db.models.project_resource import ProjectResource
-from app.db.models.resource_grant import ResourceGrant
+from app.db.models.resource_grant import ResourceGrant, Visibility
 from app.db.models.workflow import Workflow
 from app.db.models.workflow_run import WorkflowRun
 from app.main import app
+from app.repositories import project_flow as flow_repo
 from app.repositories import workflow as workflow_repo
+from app.repositories import workflow_run as run_repo
+from app.schemas.project_flow import MilestoneWorkflowStart
+from app.services.project_flow import ProjectFlowService
 from app.services.project_resources import ProjectResourceService
-from app.services.workflow_execution.facade import WorkflowExecutionService
+from app.services.workflow_execution.facade import Causation, WorkflowExecutionService
 from app.services.workflow_registry import WorkflowRegistryService
 from tests.integration.test_project_repo import _org, _project, _user
-from tests.integration.test_workflow_calls import _graph_manual
-from tests.integration.test_workflow_run_repo import _run
+from tests.integration.test_workflow_calls import _callee, _caller, _graph_manual
+from tests.integration.test_workflow_run_repo import _run, _workflow
 
 pytestmark = [pytest.mark.anyio, pytest.mark.security]
 
@@ -279,7 +284,9 @@ async def test_project_launch_persists_audience_and_catalog_selects_real_readabl
     assert (await client.get(url + "/" + str(active.id))).status_code == 200
 
 
-async def test_retry_of_manual_project_run_requires_current_use_and_link(db: AsyncSession) -> None:
+async def test_retry_of_manual_project_run_requires_current_use_and_link(
+    db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
     owner, member = await _user(db), await _user(db)
     org = await _org(db, owner=owner)
     db.add(OrganizationMember(organization_id=org.id, user_id=member.id, role="member"))
@@ -331,6 +338,36 @@ async def test_retry_of_manual_project_run_requires_current_use_and_link(db: Asy
     grant.level = "use"
     await db.delete(link)
     await db.flush()
+    node = await flow_repo.create_flow(db, organization_id=org.id, project_id=project.id)
+    await flow_repo.create_node(
+        db,
+        organization_id=org.id,
+        flow_id=node.id,
+        key="production",
+        position=0,
+        required_inputs=[],
+    )
+    monkeypatch.setenv(
+        "AGENTICOS_MILESTONE_WORKFLOWS",
+        json.dumps({f"{org.id}/{project.id}/production": str(workflow.id)}),
+    )
+    milestone = await ProjectFlowService(db).start_milestone_workflow(
+        ctx, project.id, "production", MilestoneWorkflowStart(brief="Test handoff")
+    )
+    milestone_run = await db.get(WorkflowRun, milestone.id)
+    assert (
+        milestone_run is not None
+        and milestone_run.for_app_task
+        and milestone_run.project_id == project.id
+    )
+    milestone_run.status = "failed"
+    await db.flush()
+    milestone_retry = await service.retry(ctx, milestone.id)
+    again = await db.get(WorkflowRun, milestone_retry.id)
+    assert again is not None and again.retry_of_run_id == milestone.id
+    again.status = "failed"
+    await db.flush()
+    assert (await service.retry(ctx, again.id)).retry_of_run_id == again.id
     with pytest.raises(NotFoundError):
         await service.retry(ctx, started.id)
     retries = (
@@ -341,6 +378,9 @@ async def test_retry_of_manual_project_run_requires_current_use_and_link(db: Asy
     assert await db.scalar(retries) == 0
     db.add(ProjectResource(project_id=project.id, workflow_id=workflow.id))
     await db.flush()
+    monkeypatch.setenv("AGENTICOS_MILESTONE_WORKFLOWS", "{}")
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, milestone.id)
     retried = await service.retry(ctx, started.id)
     retry = await db.get(WorkflowRun, retried.id)
     assert retry is not None and retry.project_id == project.id and retry.for_app_task
@@ -352,3 +392,134 @@ async def test_retry_of_manual_project_run_requires_current_use_and_link(db: Asy
     with pytest.raises(NotFoundError):
         await service.retry(ctx, started.id)
     assert await db.scalar(retries) == 1
+
+
+async def test_independent_and_repeated_child_retry_uses_the_actual_root_project_binding(
+    db: AsyncSession,
+) -> None:
+    owner, member = await _user(db), await _user(db)
+    org = await _org(db, owner=owner)
+    project = await _project(db, org, owner, name="Release", visibility="private")
+    grant = ResourceGrant(
+        organization_id=org.id,
+        subject_user_id=member.id,
+        resource_type="project",
+        resource_id=project.id,
+        level="use",
+    )
+    parent = await _workflow(db, org, owner_user_id=owner.id, visibility=Visibility.ORG)
+    child = await _workflow(db, org, owner_user_id=owner.id, visibility=Visibility.ORG)
+    parent_graph, call_node = _caller(child.id)
+    parent_version = await workflow_repo.create_version(
+        db,
+        workflow_id=parent.id,
+        organization_id=org.id,
+        version=1,
+        graph=parent_graph.model_dump(mode="json"),
+        note=None,
+        published_by_user_id=owner.id,
+        budget_limit=None,
+    )
+    child_version = await workflow_repo.create_version(
+        db,
+        workflow_id=child.id,
+        organization_id=org.id,
+        version=1,
+        graph=_callee().model_dump(mode="json"),
+        note=None,
+        published_by_user_id=owner.id,
+        budget_limit=None,
+    )
+    parent.current_version_id, child.current_version_id = parent_version.id, child_version.id
+    link = ProjectResource(project_id=project.id, workflow_id=parent.id)
+    db.add_all([link, grant])
+    await db.flush()
+    ctx = AuthContext(user_id=member.id, organization_id=org.id, role=OrgRoleName.MEMBER)
+    service = WorkflowExecutionService(db)
+    root = await service.start(ctx, parent.id, project_id=project.id)
+    step = await run_repo.create_node_run(
+        db,
+        organization_id=org.id,
+        workflow_run_id=root.id,
+        node_instance_id=call_node.id,
+        scope_path=[],
+    )
+    called = await service.admit_call(
+        ctx,
+        child,
+        child_version,
+        run_input={"name": "Ada"},
+        causation=Causation(
+            root_run_id=root.id, causation_run_id=root.id, visited_trigger_ids=[], depth=1
+        ),
+        parent_node_run_id=step.id,
+    )
+    assert called.project_id == project.id and called.for_app_task and called.app_task_id is None
+    called.status = "failed"
+    await db.flush()
+    first = await service.retry(ctx, called.id)
+    again = await db.get(WorkflowRun, first.id)
+    assert (
+        again is not None and again.root_run_id == first.id and again.retry_of_run_id == called.id
+    )
+    again.status = "failed"
+    grant.level = "read"
+    await db.flush()
+    with pytest.raises(AuthorizationError):
+        await service.retry(ctx, again.id)
+    grant.level = "use"
+    await db.delete(link)
+    child_link = ProjectResource(project_id=project.id, workflow_id=child.id)
+    db.add(child_link)
+    await db.flush()
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, called.id)
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, again.id)
+    restored_link = ProjectResource(project_id=project.id, workflow_id=parent.id)
+    db.add(restored_link)
+    await db.flush()
+    assert (await service.retry(ctx, again.id)).retry_of_run_id == again.id
+
+    # A missing source, corrupt cycle or foreign tree cannot supply launch authority.
+    again.retry_of_run_id = None
+    await db.flush()
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, again.id)
+    again.retry_of_run_id = again.id
+    await db.flush()
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, again.id)
+    foreign_org = await _org(db, owner=owner)
+    foreign_workflow = await _workflow(db, foreign_org, owner_user_id=owner.id)
+    foreign_root = await _run(db, foreign_org, foreign_workflow)
+    again.root_run_id = foreign_root.id
+    await db.flush()
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, again.id)
+
+    # App-launched project work uses its own admission contract; a called workflow
+    # is allowed without a catalog link. A different project's root proves nothing.
+    app_origin = await _run(
+        db,
+        org,
+        parent,
+        mode="real",
+        workflow_version_id=parent_version.id,
+        draft_graph_snapshot=None,
+        triggered_by="app",
+        project_id=project.id,
+        for_app_task=True,
+    )
+    other_project = await _project(db, org, owner, name="Other tree", visibility="org")
+    await db.delete(child_link)
+    await db.delete(restored_link)
+    again.retry_of_run_id = called.id
+    again.root_run_id = app_origin.id
+    again.project_id = other_project.id
+    await db.flush()
+    with pytest.raises(NotFoundError):
+        await service.retry(ctx, again.id)
+    again.project_id = project.id
+    await db.flush()
+    assert (await service.retry(ctx, again.id)).retry_of_run_id == again.id

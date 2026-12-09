@@ -199,6 +199,50 @@ async def get_run(db: AsyncSession, run_id: UUID, *, organization_id: UUID) -> W
     return result.scalar_one_or_none()
 
 
+async def project_launch_origin(
+    db: AsyncSession, *, run_id: UUID, organization_id: UUID
+) -> WorkflowRun | None:
+    """Follow a call to its root and each retry to its source, ending at the original launch.
+
+    A retry starts a new execution tree. UNION deduplicates visited rows so
+    missing, cross-tenant or cyclic history yields no authority to start work.
+    """
+    rows = select(
+        WorkflowRun.id,
+        WorkflowRun.triggered_by,
+        WorkflowRun.root_run_id,
+        WorkflowRun.retry_of_run_id,
+    ).where(WorkflowRun.organization_id == organization_id)
+    chain = rows.where(WorkflowRun.id == run_id).cte("launch_origin", recursive=True)
+    next_id = case(
+        (
+            and_(
+                chain.c.triggered_by == WorkflowRunTrigger.WORKFLOW_CALL,
+                chain.c.id != chain.c.root_run_id,
+            ),
+            chain.c.root_run_id,
+        ),
+        else_=chain.c.retry_of_run_id,
+    )
+    chain = chain.union(rows.join(chain, WorkflowRun.id == next_id))
+    return await db.scalar(
+        select(WorkflowRun)
+        .join(chain, WorkflowRun.id == chain.c.id)
+        .options(
+            load_only(
+                WorkflowRun.id,
+                WorkflowRun.workflow_id,
+                WorkflowRun.project_id,
+                WorkflowRun.triggered_by,
+            )
+        )
+        .where(
+            chain.c.triggered_by != WorkflowRunTrigger.WORKFLOW_CALL,
+            chain.c.retry_of_run_id.is_(None),
+        )
+    )
+
+
 async def handoff_parent(
     db: AsyncSession, *, organization_id: UUID, child_id: UUID, workflow_id: UUID
 ) -> WorkflowRun | None:

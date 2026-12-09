@@ -346,7 +346,12 @@ class WorkflowExecutionService:
         self.db = db
 
     async def _require_project_launch(
-        self, ctx: AuthContext, workflow_id: UUID, project_id: UUID | None
+        self,
+        ctx: AuthContext,
+        workflow_id: UUID,
+        project_id: UUID | None,
+        *,
+        origin_run_id: UUID | None = None,
     ) -> None:
         """Lock the project and verify the current link before admitting manual project work."""
         if project_id is None:
@@ -356,6 +361,24 @@ class WorkflowExecutionService:
         from app.services.project import ProjectService
 
         await ProjectService(self.db).get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        if origin_run_id is not None:
+            from app.repositories import project_flow as flow_repo
+            from app.services.project_flow import ProjectFlowService
+
+            key = await flow_repo.native_run_milestone(
+                self.db,
+                organization_id=ctx.organization_id,
+                project_id=project_id,
+                workflow_id=workflow_id,
+                run_id=origin_run_id,
+            )
+            if key is not None:
+                binding = await ProjectFlowService(self.db).milestone_workflow(ctx, project_id, key)
+                if binding is None or binding.id != workflow_id:
+                    raise NotFoundError(
+                        message="Milestone workflow no longer linked", details={"node_key": key}
+                    )
+                return
         linked = await project_resource_repo.member_ids(
             self.db,
             organization_id=ctx.organization_id,
@@ -1257,10 +1280,21 @@ class WorkflowExecutionService:
 
             # Submitting a task locks the task before taking the file-byte lock.
             await AppTaskService(self.db).require_continuation(ctx, original.app_task_id)
-        elif original.triggered_by == WorkflowRunTrigger.API and (
-            original.project_id is not None or original.for_app_task
-        ):
-            await self._require_project_launch(ctx, original.workflow_id, original.project_id)
+        elif original.project_id is not None or original.for_app_task:
+            origin = original
+            if (
+                original.triggered_by == WorkflowRunTrigger.WORKFLOW_CALL
+                or original.retry_of_run_id is not None
+            ):
+                origin = await workflow_run_repo.project_launch_origin(
+                    self.db, run_id=run_id, organization_id=ctx.organization_id
+                )
+                if origin is None or origin.project_id != original.project_id:
+                    raise NotFoundError(message="Launch project could not be verified", details={})
+            if origin.triggered_by in (WorkflowRunTrigger.API, WorkflowRunTrigger.CHAT):
+                await self._require_project_launch(
+                    ctx, origin.workflow_id, origin.project_id, origin_run_id=origin.id
+                )
         await hold_subject(self.db, LockScope.WORKFLOW_FILE_BYTES, ctx.organization_id)
         original = await self._load(ctx, run_id, Perm.WORKFLOWS_VIEW)
         if original.status not in _RETRYABLE:
