@@ -16744,7 +16744,6 @@
   "projects": {
     "workspaceV2": {
       "roundHistory": "项目执行记录",
-      "noRounds": "暂无项目执行记录。",
       "owner": "负责人 · {name}",
       "latestAccepted": "最近已签收交付 · {version}",
       "olderRounds": "更早记录请查看工作流历史",

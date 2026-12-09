@@ -19,7 +19,7 @@ export function ProjectWorkflowHistory({ project }: { project: Project }) {
   const roots = history.data?.runs.filter((run) => run.id === run.root_run_id) ?? [];
   return (
     <div className="space-y-6">
-      {project.can_use && (
+      {project.can_use && (history.isLoading || history.error || roots.length > 0) && (
         <section className="space-y-3" aria-label={t("roundHistory")}>
           <h2 className="font-semibold">{t("roundHistory")}</h2>
           {history.isLoading ? (
@@ -39,9 +39,6 @@ export function ProjectWorkflowHistory({ project }: { project: Project }) {
                   </Link>
                 </li>
               ))}
-              {roots.length === 0 && (
-                <li className="text-muted-foreground px-4 py-3 text-sm">{t("noRounds")}</li>
-              )}
             </ul>
           )}
           {history.data?.truncated && (

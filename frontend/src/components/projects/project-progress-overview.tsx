@@ -7,7 +7,7 @@ import { ErrorState, LoadingState } from "@/components/states";
 import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
 import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
 import { useProjectFlowDetails } from "@/hooks/use-project-flow";
-import { nextMilestone, signed, milestoneHref } from "@/lib/project-flow-items";
+import { nextMilestone, signed, milestoneHref, signoffFor } from "@/lib/project-flow-items";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Perm } from "@/types/permissions";
 import { getErrorMessage } from "@/lib/api-error";
@@ -18,7 +18,9 @@ import type { DeliverableVersion } from "@/lib/project-flow-api";
 function latestSignoff(item: DeliverableVersion) {
   return (
     item.decisions
-      .filter((decision) => decision.verdict === "accepted")
+      .filter(
+        (decision) => decision.dimension === signoffFor(item) && decision.verdict === "accepted",
+      )
       .map((decision) => decision.created_at)
       .sort()
       .at(-1) ?? item.created_at
@@ -92,7 +94,8 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
           cta={{ label: t("retry"), onClick: () => void flow.refetch() }}
         />
       ) : (
-        milestone && (
+        milestone &&
+        active.length === 0 && (
           <section className="bg-card space-y-3 rounded-xl border p-5">
             <h2 className="text-lg font-semibold">{t("currentMilestone")}</h2>
             <Link

@@ -16743,7 +16743,6 @@
   "projects": {
     "workspaceV2": {
       "roundHistory": "Project rounds",
-      "noRounds": "No project rounds yet.",
       "owner": "Owner · {name}",
       "latestAccepted": "Latest accepted delivery · {version}",
       "olderRounds": "Older records are available in workflow history",

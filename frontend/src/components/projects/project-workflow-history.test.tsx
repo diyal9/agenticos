@@ -70,7 +70,29 @@ it("discloses a truncated project history and links to the source workflow histo
     data: { ...current.data, id: "main", truncated: true },
   } as ReturnType<typeof useProjectWorkflow>);
   render(<ProjectWorkflowHistory project={project} />);
-  expect(screen.getByRole("link", { name: "Older records are available in workflow history" })).toHaveAttribute(
-    "href", "/workflows/main/runs",
-  );
+  expect(
+    screen.getByRole("link", { name: "Older records are available in workflow history" }),
+  ).toHaveAttribute("href", "/workflows/main/runs");
+});
+
+it("uses a single empty state when the project has no native rounds", () => {
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    isLoading: false,
+    error: null,
+    data: null,
+  } as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectWorkflowHistory project={project} />);
+  expect(screen.queryByRole("region", { name: "Project rounds" })).not.toBeInTheDocument();
+  expect(screen.getByText("App tasks and other workflows")).toBeVisible();
+});
+
+it("keeps loading history visible until the real rounds are available", () => {
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    isLoading: true,
+    error: null,
+    data: null,
+  } as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectWorkflowHistory project={project} />);
+  expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
+  expect(screen.queryAllByRole("link")).toHaveLength(0);
 });

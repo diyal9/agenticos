@@ -44,3 +44,10 @@ it("does not load the project start workspace without permission to use the proj
   expect(screen.getByText("Scoped run history")).toBeVisible();
   expect(screen.queryByText("Project execution")).not.toBeInTheDocument();
 });
+
+it("falls back to the selected destination when a stale view value is in the URL", () => {
+  vi.mocked(useUrlState).mockReturnValue(["removed-view", setView]);
+  render(<ProjectWorkflowPanel project={project} initialView="history" />);
+  expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByText("Scoped run history")).toBeVisible();
+});
