@@ -27,6 +27,10 @@ import {
   Spinner,
 } from "@/components/ui";
 import { useAppTask, useAppTaskActions, useProjectTasks } from "@/hooks/use-app-tasks";
+import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
+import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
+import { usePermissions } from "@/hooks/use-permissions";
+import { Perm } from "@/types/permissions";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -78,6 +82,14 @@ export function ProjectWorkflowRuns({ project }: { project: Project }) {
     [status, workflow, since, until, page],
   );
   const { tasks, total, isLoading, error } = useProjectTasks(project.id, filters);
+  const { can } = usePermissions();
+  const launches = useProjectWorkflowEntries(project.id, can(Perm.workflowsView));
+  // The project runs tab records scoped work only. Older runs without a project stay in the workflow's history.
+  const native = [...launches.entries.values()].filter(
+    ({ binding }) => binding.active_run || binding.latest_result,
+  );
+  const tw = useTranslations("pages.workflows");
+  const tc = useTranslations("common");
   const workflows = workflowsOf(tasks, workflow);
   const filtered = status !== null || workflow !== null || since !== null || until !== null;
 
@@ -89,6 +101,34 @@ export function ProjectWorkflowRuns({ project }: { project: Project }) {
 
   return (
     <div className="space-y-4">
+      {launches.error && (
+        <ErrorState
+          description={getErrorMessage(launches.error, tErrors)}
+          cta={{ label: tc("retry"), onClick: () => void launches.retry() }}
+        />
+      )}
+      {native.length > 0 && (
+        <section aria-label={tw("nativeProjectRuns")} className="space-y-2">
+          <h2 className="font-semibold">{tw("nativeProjectRuns")}</h2>
+          <ul className="bg-card divide-y rounded-xl border">
+            {native.map(({ workflow: nativeWorkflow, binding }) => (
+              <li
+                key={nativeWorkflow.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              >
+                <span className="font-medium">{nativeWorkflow.name}</span>
+                <ContinuationActions
+                  workflow={nativeWorkflow}
+                  binding={{ ...binding, unscoped_active_run: null, unscoped_result: null }}
+                  canRun={can(Perm.workflowsRun)}
+                  showStart={false}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {native.length > 0 && <h2 className="font-semibold">{tw("appTaskRuns")}</h2>}
       <div className="@container flex flex-wrap items-end gap-3">
         <div className="grid w-full max-w-[44rem] grid-cols-1 gap-3 @min-[21rem]:grid-cols-2 @min-[42rem]:grid-cols-4">
           <div className="min-w-0 space-y-1">
@@ -174,7 +214,7 @@ export function ProjectWorkflowRuns({ project }: { project: Project }) {
           </Button>
         )}
       </div>
-      {isLoading ? (
+      {isLoading || (launches.isLoading && tasks.length === 0) ? (
         <LoadingState variant="skeleton-list" rows={3} />
       ) : error ? (
         <ErrorState description={getErrorMessage(error, tErrors)} />
@@ -182,8 +222,20 @@ export function ProjectWorkflowRuns({ project }: { project: Project }) {
         <EmptyState
           className="flex-1"
           icon={ListChecks}
-          title={filtered ? t("noMatches") : t("empty")}
-          description={filtered ? t("noMatchesHint") : t("emptyHint")}
+          title={
+            filtered
+              ? t("noMatches")
+              : native.length || launches.error
+                ? tw("noAppTaskRuns")
+                : t("empty")
+          }
+          description={
+            filtered
+              ? t("noMatchesHint")
+              : native.length || launches.error
+                ? undefined
+                : t("emptyHint")
+          }
         />
       ) : (
         <>

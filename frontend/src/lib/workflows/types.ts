@@ -787,6 +787,7 @@ export interface WorkflowRunFileList {
 
 /** What starting a run sends. Mirrors `WorkflowRunStart`. */
 export interface WorkflowRunStart {
+  project_id?: Uuid;
   entry_node_id?: Uuid;
   workflow_id: Uuid;
   mode?: "real" | "test";

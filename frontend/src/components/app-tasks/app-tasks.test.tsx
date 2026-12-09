@@ -10,6 +10,7 @@ import { NewAppTaskDialog } from "./new-app-task-dialog";
 import { ProjectWorkflowRuns } from "@/components/projects/project-workflow-runs";
 import { apiClient } from "@/lib/api-client";
 import { appTaskFileFixture, appTaskFixture, appTaskRunFixture } from "@/test-utils/app-task";
+import * as workflowAccess from "@/hooks/use-permissions";
 import type { AppTask } from "@/types/app-task";
 import type { Project } from "@/types/projects";
 
@@ -318,6 +319,46 @@ describe("a Project's Workflow runs", () => {
     inputs: [appTaskFileFixture()],
     state: { step: 2 },
     runs: [appTaskRunFixture({ status: "failed", error_message: "The PDF could not be read" })],
+  });
+
+  it("shows this project's native workflow results when it has no App tasks", async () => {
+    const permissions = await vi.importActual<typeof workflowAccess>("@/hooks/use-permissions");
+    const original = permissions.usePermissions;
+    vi.spyOn(workflowAccess, "usePermissions").mockImplementation(() => {
+      const access = original();
+      return { ...access, can: () => true };
+    });
+    const result = { id: "native-run", status: "succeeded", mode: "real", created_at: null };
+    const base = {
+      workflow_id: "w1",
+      project_id: "p1",
+      project_name: "Legal",
+      is_entrypoint: true,
+      can_start: true,
+      active_run: null,
+      latest_result: result,
+      unscoped_active_run: null,
+      unscoped_result: null,
+    };
+    serve({
+      "/projects/p1/tasks": { items: [], total: 0 },
+      "/workflows": { items: [{ id: "w1", name: "Project acceptance" }], total: 1 },
+      "/workflows/launch-catalog": {
+        bindings: [
+          { ...base, project_id: "other", latest_result: { ...result, id: "other-result" } },
+          base,
+        ],
+      },
+    });
+    wrapped(<ProjectWorkflowRuns project={project} />);
+    const activity = await screen.findByRole("region", { name: "Project workflow activity" });
+    expect(within(activity).getByText("Project acceptance")).toBeVisible();
+    expect(within(activity).getByRole("link", { name: "View result" })).toHaveAttribute(
+      "href",
+      "/workflows/w1/runs/native-run",
+    );
+    expect(screen.queryByText("No workflow runs yet")).toBeNull();
+    expect(screen.getByText("No App tasks yet")).toBeVisible();
   });
 
   it("lists the Project's tasks and opens one to its runs, inputs and results", async () => {

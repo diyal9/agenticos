@@ -6925,9 +6925,10 @@
       "clearFilter": "清除过滤器",
       "filterByStatus": "按状态过滤",
       "filter": {
-        "all": "任何状态",
+        "active": "未归档（草稿及已发布）",
+        "all": "全部（含归档）",
         "draft": "草稿",
-        "published": "实时",
+        "published": "已发布",
         "archived": "已归档"
       },
       "status": {
@@ -7527,7 +7528,23 @@
       "runPublished": "运行已发布版本",
       "runPublishedNamed": "运行「{name}」的已发布版本",
       "availableFlows": "可发起的流程",
-      "designLibrary": "流程目录与设计",
+      "mainEntries": "主流程入口",
+      "prototypeStages": "收件 → 试玩复验 → 方案冻结 → PRD 与开工",
+      "projectContinuations": "项目续办",
+      "continueWorkflow": "继续办理",
+      "runResult": "查看结果",
+      "workflowHistory": "运行记录",
+      "latestWorkflowRun": "流程最近运行",
+      "projectPending": "项目待办",
+      "unscopedPending": "未标项目的流程待办",
+      "projectResult": "项目最近结果",
+      "unscopedResult": "流程历史结果",
+      "activeExecution": "进行中的运行",
+      "nativeProjectRuns": "项目工作流运行",
+      "appTaskRuns": "应用任务",
+      "noAppTaskRuns": "暂无应用任务",
+      "bindingError": "项目关联加载失败。",
+      "designLibrary": "管理流程",
       "latestExecution": "我的最近运行",
       "launchInChat": "在对话中发起",
       "launchManually": "发起运行",
@@ -7538,7 +7555,8 @@
       "triggerTableReadFailed": "暂时无法读取已发布版本所用的表。",
       "createWorkflowHint": "先选工作流怎么启动。创建后可在画布添加步骤、测试草稿，确认后再发布。",
       "runMore": "更多操作",
-      "copyDraft": "复制为草稿"
+      "copyDraft": "复制为草稿",
+      "libraryTitle": "管理流程"
     },
     "retention": {
       "organizations": "组织",

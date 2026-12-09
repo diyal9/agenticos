@@ -21,6 +21,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflow home highlights designated main entries and groups continuations by
+  explicit project resource links. Project launches retain their project scope;
+  continuation and result links respect run visibility and ignore draft tests.
+  Recent completed runs are compact, and workflow management hides archived
+  definitions by default while keeping them available through filters.
+
 - Workflows can compute a stored file's SHA-256 from its actual bytes and verify
   a handoff against persisted caller and predecessor runs. These read-only steps
   preserve file access boundaries and reject unverified workflow history.

@@ -1,12 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import WorkflowsPage from "./manage/page";
 import EmployeeHome from "./page";
 import { apiClient } from "@/lib/api-client";
+import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
+import { useAuthStore, useOrgStore } from "@/stores";
 import type { WorkflowRead } from "@/lib/workflows/types";
 
 /**
@@ -83,9 +85,19 @@ const WORKFLOWS = [
 ];
 
 /** Serve `rows` from `/workflows` the way the paged route does — a `skip`/`limit` window. */
-function serve(rows: WorkflowRead[]) {
+function serve(
+  rows: WorkflowRead[],
+  bindings: WorkflowProjectBinding[] | Error = [],
+  history: { id: string; workflow_id: string; status: string; started_at?: string }[] = [],
+) {
   vi.mocked(apiClient.get).mockImplementation((path: string, config?: unknown) => {
     if (path === "/projects/flow/workflow-bindings") return Promise.resolve([]);
+    if (path.endsWith("/graph"))
+      return Promise.resolve({ graph: { nodes: [], edges: [], bindings: [], scopes: [] } });
+    if (path === "/workflows/launch-catalog")
+      return bindings instanceof Error ? Promise.reject(bindings) : Promise.resolve({ bindings });
+    if (path === "/workflow-runs")
+      return Promise.resolve({ items: history, total: history.length });
     if (path === "/workflows") {
       const params = (config as { params?: { skip?: string; limit?: string } } | undefined)?.params;
       const skip = Number(params?.skip ?? 0);
@@ -110,6 +122,145 @@ beforeEach(() => {
 });
 
 describe("employee workflow home", () => {
+  const linked = {
+    ...workflow("Review", "published"),
+    tags: ["project-continuation"],
+    last_run: { id: "r1", mode: "real" as const, status: "succeeded" as const, created_at: null },
+  };
+  const binding = {
+    workflow_id: linked.id,
+    project_id: "p1",
+    project_name: "Launch team",
+    active_run: null,
+    latest_result: linked.last_run,
+    unscoped_active_run: null,
+    unscoped_result: null,
+    is_entrypoint: false,
+    can_start: true,
+  };
+
+  it("pins designated entries, groups a shared continuation by every visible project and keeps unbound entries", async () => {
+    const priorUser = useAuthStore.getState().user;
+    const priorOrg = useOrgStore.getState().activeOrgId;
+    useAuthStore.setState({
+      user: {
+        id: "member",
+        email: "member@example.test",
+        is_active: true,
+        created_at: "2026-01-01",
+      },
+    });
+    useOrgStore.setState({ activeOrgId: "team" });
+    const primary = {
+      ...workflow("Intake", "published"),
+      tags: ["main-entry", "game-product-prototype"],
+    };
+    const unbound = { ...workflow("Unassigned", "published"), tags: ["project-continuation"] };
+    serve(
+      [linked, ...WORKFLOWS, unbound, primary],
+      [
+        binding,
+        {
+          ...binding,
+          project_id: "p2",
+          project_name: "Second project",
+          active_run: { ...linked.last_run, id: "p2-pending", status: "running" },
+        },
+      ],
+      [
+        {
+          id: "r1",
+          workflow_id: linked.id,
+          status: "succeeded",
+          started_at: "2026-10-01T12:00:00Z",
+        },
+        { id: "earlier-active", workflow_id: linked.id, status: "waiting_for_user" },
+      ],
+    );
+    const { unmount } = render(<EmployeeHome />, { wrapper });
+    onTestFinished(() => {
+      unmount();
+      useAuthStore.setState({ user: priorUser });
+      useOrgStore.setState({ activeOrgId: priorOrg });
+    });
+    const projects = await screen.findByRole("region", { name: "Continue a project" });
+    const main = screen.getByRole("region", { name: "Main workflows" });
+    const active = screen.getByRole("region", { name: "Run in progress" });
+    expect(within(active).getByRole("link", { name: "View this run" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs/earlier-active",
+    );
+    expect(
+      active.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(main.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(main.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(main).getByText(/Intake → Playtest/)).toBeVisible();
+    expect(within(projects).getByRole("link", { name: "Launch team" })).toHaveAttribute(
+      "href",
+      "/projects/p1?tab=resources",
+    );
+    expect(
+      within(projects)
+        .getAllByRole("link", { name: "Continue" })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/workflows/Review-id/runs?start=published&project=p1",
+      "/workflows/Review-id/runs/p2-pending",
+    ]);
+    expect(within(projects).getAllByRole("link", { name: "View result" })[0]).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs/r1",
+    );
+    const ordinary = screen.getByRole("region", { name: "Available workflows" });
+    expect(within(ordinary).queryByText("Review")).toBeNull();
+    expect(within(ordinary).getByText("Unassigned")).toBeVisible();
+    const recent = screen.getByRole("region", { name: "My latest run" });
+    expect(within(recent).getByRole("link", { name: "View result" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs/r1",
+    );
+    expect(vi.mocked(apiClient.get).mock.calls.map(([path]) => path)).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/r1\/(graph|nodes)/)]),
+    );
+  });
+
+  it("shows a retry when bindings fail and resumes an unfinished run after recovery", async () => {
+    const rows = [
+      { ...linked, last_run: { ...linked.last_run, status: "waiting_for_user" as const } },
+      ...WORKFLOWS,
+    ];
+    serve(rows, new Error("offline"));
+    render(<EmployeeHome />, { wrapper });
+    expect(await screen.findByText("Project links could not be loaded.")).toBeVisible();
+    expect(screen.queryByText("Review")).toBeNull();
+    expect(screen.getByRole("link", { name: "Start run" })).toBeVisible();
+    serve(rows, [
+      {
+        ...binding,
+        latest_result: null,
+        unscoped_active_run: { ...linked.last_run, id: "legacy", status: "waiting_for_user" },
+      },
+    ]);
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs/legacy",
+    );
+    expect(screen.getByText("Pending run without a project")).toBeVisible();
+  });
+
+  it("honors a run grant on a project binding even without general workflow launch permission", async () => {
+    perms.can = (permission) => permission !== "workflows:run";
+    serve([linked, ...WORKFLOWS], [{ ...binding, latest_result: null }]);
+    render(<EmployeeHome />, { wrapper });
+    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs?start=published&project=p1",
+    );
+    expect(screen.queryByRole("region", { name: "Available workflows" })).toBeNull();
+  });
+
   it("offers published chat and manual entries apart from the design catalog", async () => {
     serve([...WORKFLOWS, { ...workflow("Feedback", "published"), live_trigger: "trigger.chat" }]);
     render(<EmployeeHome />, { wrapper });
@@ -121,7 +272,7 @@ describe("employee workflow home", () => {
       "href",
       "/workflows/Live-id/runs?start=published",
     );
-    expect(screen.getByRole("link", { name: "Catalog and design" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Manage workflows" })).toHaveAttribute(
       "href",
       "/workflows/manage",
     );
@@ -148,13 +299,26 @@ describe("the workflows list", () => {
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
   });
 
-  it("shows every status on 'All'", async () => {
+  it("hides archived workflows by default and includes them when All is selected", async () => {
     render(<WorkflowsPage />, { wrapper });
 
     // The name is a link; the status badge beside it can carry the same word.
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Draft" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open Old" })).toBeNull();
+    await showFilters();
+    await userEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
+    await userEvent.click(screen.getByRole("option", { name: "All (including archived)" }));
     expect(screen.getByRole("link", { name: "Open Old" })).toBeInTheDocument();
+    expect(new URL(window.location.href).searchParams.get("status")).toBe("all");
+  });
+
+  it("opens the archive from an otherwise empty active catalog", async () => {
+    serve([workflow("Old", "archived")]);
+    render(<WorkflowsPage />, { wrapper });
+    await userEvent.click(await screen.findByRole("button", { name: "Archived" }));
+    expect(screen.getByRole("link", { name: "Open Old" })).toBeVisible();
+    expect(new URL(window.location.href).searchParams.get("status")).toBe("archived");
   });
 
   it("narrows to one status when one is chosen", async () => {
@@ -175,7 +339,7 @@ describe("the workflows list", () => {
     await screen.findByRole("link", { name: "Open Live" });
 
     expect(screen.getByRole("button", { name: "New workflow" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(WORKFLOWS.length);
+    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(2);
   });
 
   it("loads the list and opens Import on plain HTTP without randomUUID", async () => {
@@ -382,6 +546,7 @@ describe("the workflows list past one page", () => {
 
   describe("looking after one", () => {
     it("archives, restores and deletes from a card's menu", async () => {
+      params = new URLSearchParams("status=all");
       serve(WORKFLOWS);
       vi.mocked(apiClient.post).mockResolvedValue({
         ...workflow("Live", "archived"),

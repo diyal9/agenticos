@@ -1,8 +1,14 @@
 ---
-source_sha: "9207e31b5690"
+source_sha: "f87bb6d1791d"
 ---
 
 # Workflows { #workflows }
+
+Die Workflow-Startseite zeigt Einträge mit dem Tag `main-entry` zuerst. Fortsetzungen mit `project-continuation` stehen unter den Projekten, die den Workflow ausdrücklich als Ressource verknüpfen. Andere ausführbare Workflows bleiben verfügbar. Ein abgeschlossener letzter Lauf erscheint als kompakte Zeile; ein laufender zeigt weiterhin seinen Fortschritt.
+
+Projektfortsetzungen öffnen zuerst einen zugänglichen, noch nicht abgeschlossenen Produktionslauf. Tests verdrängen diesen Lauf nicht. Ergebnisse haben einen eigenen Link, auch bei reiner Textausgabe. Ältere Läufe ohne Projekt bleiben als Workflow-Verlauf gekennzeichnet. Ein Start aus einem Projekt speichert dessen Identität und erfordert die Nutzungsberechtigung für Projekt und Workflow.
+
+**Workflows verwalten** öffnet den Entwurfskatalog mit Entwürfen und veröffentlichten Workflows. Über **Archiviert** oder **Alle** sehen Sie archivierte Definitionen. Das Zurücksetzen der Filter stellt die Voreinstellung mit ausgeblendetem Archiv wieder her. Archivieren bewahrt bestehende Datensätze.
 
 Das Workflow-Symbol wählen Sie neben dem Namen im Editor. Dieselbe neutrale Kachel erscheint im Katalog. Die Auswahl bleibt nach dem Neuladen erhalten; **Standardsymbol verwenden** setzt sie zurück. Dies ändert Darstellungsmetadaten, weder die Entwurfsrevision noch den veröffentlichten Graphen.
 
@@ -40,7 +46,7 @@ Kopie einer veröffentlichten Version.
 
     **No workflows yet** und **Nothing matches** sind unterschiedliche Zustände:
     Das erste ist eine Organisation ohne Workflows, das zweite ein Statusfilter,
-    unter den keine Zeile fällt. **Clear filter** bringt die volle Liste zurück.
+    unter den keine Zeile fällt. **Clear filter** zeigt wieder Entwürfe und veröffentlichte Workflows.
     Ein mit Ihnen geteilter Workflow erscheint in derselben Liste, sobald Sie
     `workflows:view` haben.
 

@@ -90,6 +90,7 @@ describe("starting a run with files", () => {
     await startWorkflowRun({
       workflow_id: "wf",
       mode: "real",
+      project_id: "project-A",
       input: { note: "urgent" },
       files: { contract: [pdf], annexes: notes, empty: [] },
     });
@@ -99,6 +100,7 @@ describe("starting a run with files", () => {
     expect(JSON.parse(String(form.get("start")))).toEqual({
       workflow_id: "wf",
       mode: "real",
+      project_id: "project-A",
       input: { note: "urgent" },
     });
     expect(form.getAll("fields")).toEqual(["contract", "annexes", "annexes"]);

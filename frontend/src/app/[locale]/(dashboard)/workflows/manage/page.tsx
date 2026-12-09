@@ -44,15 +44,15 @@ import type { WorkflowRead, WorkflowStatus } from "@/lib/workflows/types";
 import { hasPublishedManualEntry } from "@/lib/workflows/triggers";
 import { FULLSCREEN_SAFE_PADDED } from "@/lib/safe-area";
 
-type Filter = "all" | WorkflowStatus;
+type Filter = "active" | "all" | WorkflowStatus;
 type Sort = "edited" | "name" | "created";
 
-const FILTERS: readonly Filter[] = ["all", "draft", "published", "archived"];
+const FILTERS: readonly Filter[] = ["active", "all", "draft", "published", "archived"];
 const SORTS: readonly Sort[] = ["edited", "name", "created"];
 const ALL_TAGS = "__all__";
 
 function parseFilter(value: string | null): Filter {
-  return FILTERS.includes(value as Filter) ? (value as Filter) : "all";
+  return FILTERS.includes(value as Filter) ? (value as Filter) : "active";
 }
 
 function parseSort(value: string | null): Sort {
@@ -117,7 +117,13 @@ export default function WorkflowsPage() {
   const narrowed = useMemo(
     () =>
       workflows
-        .filter((workflow) => filter === "all" || workflow.status === filter)
+        .filter(
+          (workflow) =>
+            filter === "all" ||
+            (filter === "active"
+              ? workflow.status === "draft" || workflow.status === "published"
+              : workflow.status === filter),
+        )
         .filter((workflow) => tagParam === null || workflow.tags.includes(tagParam))
         .sort(compare(sort)),
     [workflows, filter, tagParam, sort],
@@ -135,10 +141,13 @@ export default function WorkflowsPage() {
       workflow.tags.some((tag) => tag.includes(needle)),
   });
   const filtersActive =
-    projectId !== null || filter !== "all" || tagParam !== null || (queryParam ?? "") !== "";
+    projectId !== null || filter !== "active" || tagParam !== null || (queryParam ?? "") !== "";
+
+  const onlyArchived =
+    !filtersActive && workflows.length > 0 && workflows.every((w) => w.status === "archived");
 
   const onFilter = (value: Filter) => {
-    setFilterParam(value === "all" ? null : value);
+    setFilterParam(value === "active" ? null : value);
     list.setPage(0);
   };
   const clearFilters = () => {
@@ -177,7 +186,7 @@ export default function WorkflowsPage() {
       />
       <ListFilters
         compact
-        active={Number(filter !== "all") + Number(tagParam !== null) + Number(sort !== "edited")}
+        active={Number(filter !== "active") + Number(tagParam !== null) + Number(sort !== "edited")}
       >
         <Select value={filter} onValueChange={(value) => onFilter(value as Filter)}>
           <SelectTrigger size="sm" className="w-36" aria-label={t("filterByStatus")}>
@@ -285,7 +294,7 @@ export default function WorkflowsPage() {
         }
       />
 
-      {can(Perm.workflowsView) && filter === "all" && !tagParam && (
+      {can(Perm.workflowsView) && (filter === "active" || filter === "all") && !tagParam && (
         <ProjectPlaytests projectId={projectId} search={queryParam} />
       )}
       <ListCard
@@ -330,9 +339,14 @@ export default function WorkflowsPage() {
           <ListCardEmpty
             onClearFilters={filtersActive ? clearFilters : undefined}
             icon={Workflow}
-            title={filtersActive ? t("nothingMatches") : t("noWorkflowsYet")}
+            title={filtersActive || onlyArchived ? t("nothingMatches") : t("noWorkflowsYet")}
+            cta={
+              onlyArchived
+                ? { label: t("filter.archived"), onClick: () => onFilter("archived") }
+                : undefined
+            }
             description={
-              filtersActive
+              filtersActive || onlyArchived
                 ? tRunList("noMatchesHint")
                 : canCreate
                   ? t("createFirst")

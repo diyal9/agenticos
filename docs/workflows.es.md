@@ -1,8 +1,14 @@
 ---
-source_sha: "9207e31b5690"
+source_sha: "f87bb6d1791d"
 ---
 
 # Workflows { #workflows }
+
+La página de workflows muestra primero las entradas con la etiqueta `main-entry`. Las continuaciones con `project-continuation` aparecen bajo los proyectos que vinculan explícitamente el workflow como recurso. Los demás workflows ejecutables siguen disponibles. Una ejecución reciente terminada ocupa una fila compacta; una pendiente mantiene visible su progreso.
+
+Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
+
+**Gestionar workflows** abre el catálogo de diseño con borradores y workflows publicados. Selecciona **Archivados** o **Todos** para consultar el archivo. Restablecer los filtros vuelve a ocultar los archivados por defecto. Archivar conserva los registros existentes.
 
 Elige el icono del workflow junto a su nombre en el editor. El catálogo muestra la misma ficha neutra. La selección se conserva al recargar; **Usar icono predeterminado** la restablece. Solo cambia metadatos de presentación, no la revisión del borrador ni el grafo publicado.
 
@@ -40,7 +46,7 @@ versión publicada.
 
     **No workflows yet** y **Nothing matches** son estados distintos: el primero es
     una organización sin ninguno, el segundo un filtro de estado bajo el que no cae
-    ninguna fila. **Clear filter** devuelve la lista completa. Un workflow compartido
+    ninguna fila. **Clear filter** vuelve a mostrar borradores y workflows publicados. Un workflow compartido
     contigo aparece en la misma lista en cuanto tienes `workflows:view`.
 
 ### Plantillas, exportar e importar { #templates-exporting-and-importing }
