@@ -1301,6 +1301,7 @@ function ChatUIContent({
   onVisualReport,
 }: ChatUIProps) {
   const composerFocusRequest = useConversationStore((state) => state.composerFocusRequest);
+  const chatNavigationPending = useConversationStore((state) => state.chatNavigationPending);
   const t = useTranslations("chat");
   const latestRoutineAnswer = messages.findLast(
     (message) =>
@@ -2138,6 +2139,7 @@ function ChatUIContent({
                               mentionsFromDraft={testingDraft}
                               agentName={callAgent?.name}
                               disabled={
+                                chatNavigationPending ||
                                 isStopping ||
                                 isLoadingConversation ||
                                 (!isConnected && !keepsOutbox) ||

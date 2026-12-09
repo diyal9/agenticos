@@ -9,6 +9,7 @@ import { qk } from "@/lib/query-keys";
 import { setUrlParam } from "@/lib/utils";
 import { useAgentSelectionStore, useAuthStore, useConversationStore, useOrgStore } from "@/stores";
 import type { Organization } from "@/types";
+import { chatNavigationKey } from "@/stores/conversation-store";
 import { useConversations } from "@/hooks/use-conversations";
 import { serverFallbackOrg } from "@/hooks/use-organizations";
 
@@ -27,16 +28,21 @@ export function useChatWith(): void {
   const queryClient = useQueryClient();
   const { startNewChat } = useConversations();
   const consumed = useRef<string | null>(null);
+  const navigationRequest = useConversationStore((state) => state.chatNavigationRequest);
 
   useEffect(() => {
-    const key = projectId ? `project:${projectId}` : request || agentId;
+    const key = chatNavigationKey(params);
     if (!key) {
       consumed.current = null;
       return;
     }
-    if (consumed.current === key) return;
-    consumed.current = key;
+    const navigation = conversationApi.getState();
+    if (navigation.chatNavigationPending && navigation.chatNavigationTarget !== key) return;
+    const consumption = `${key}:${navigationRequest}`;
+    if (consumed.current === consumption) return;
+    consumed.current = consumption;
     void startNewChat(projectId);
+    conversationApi.getState().finishChatNavigation(navigationRequest);
     if (request) setUrlParam("new", null);
     if (agentId) setUrlParam("with", null);
     if (projectId === null) {
@@ -83,5 +89,5 @@ export function useChatWith(): void {
           // only the person can choose to start outside the project.
         },
       );
-  }, [request, agentId, projectId, select, startNewChat, conversationApi, queryClient]);
+  }, [request, agentId, projectId, select, startNewChat, conversationApi, queryClient, params, navigationRequest]);
 }

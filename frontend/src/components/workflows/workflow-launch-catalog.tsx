@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useConversationStore } from "@/stores";
 import { ArrowRight, ChevronRight, FolderOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
@@ -94,7 +95,7 @@ export function MainEntries({ workflows }: { workflows: WorkflowRead[] }) {
             )}
           </div>
           <Button asChild size="sm">
-            <Link href={startHref(workflow)}>
+            <Link href={startHref(workflow)} onNavigate={() => { if (isChattable(workflow)) useConversationStore.getState().beginChatNavigation(startHref(workflow)); }}>
               {t(isChattable(workflow) ? "launchInChat" : "launchManually")}{" "}
               <ArrowRight aria-hidden />
             </Link>
@@ -202,7 +203,7 @@ export function OrdinaryEntries({ workflows }: { workflows: WorkflowRead[] }) {
             {w.description && <p className="text-muted-foreground mt-1 text-sm">{w.description}</p>}
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link href={startHref(w)}>{t(isChattable(w) ? "launchInChat" : "launchManually")}</Link>
+            <Link href={startHref(w)} onNavigate={() => { if (isChattable(w)) useConversationStore.getState().beginChatNavigation(startHref(w)); }}>{t(isChattable(w) ? "launchInChat" : "launchManually")}</Link>
           </Button>
         </li>
       ))}
