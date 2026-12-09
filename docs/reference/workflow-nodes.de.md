@@ -1,5 +1,5 @@
 ---
-source_sha: "2072e15f3de9"
+source_sha: "27d1c0665cad"
 ---
 
 # Workflow-Knoten { #workflow-nodes }
@@ -1593,9 +1593,50 @@ Aufruf eines Workflows, der weiter oben in der Kette schon läuft, scheitert mit
 `WORKFLOW_CALL_LOOP`, einer tiefer als fünf Aufrufe mit `WORKFLOW_CALL_TOO_DEEP`. Ein
 Testlauf des Entwurfs ruft den veröffentlichten Workflow wirklich auf.
 
+Mit `expected_version_id` legst du die veröffentlichte Version fest, die du
+geprüft hast. Beim Veröffentlichen wird geprüft, ob der aufgerufene Workflow
+noch auf diese Version zeigt. Ändert sich die Version vor dem Start eines
+neuen Aufrufs, stoppt der Schritt mit `CALLED_WORKFLOW_VERSION_CHANGED`. Der
+Fehler lässt sich nicht umgehen. Ein Wiederholungsversuch verwendet einen
+vorhandenen erfolgreichen Aufruf erneut. Ein fehlgeschlagener untergeordneter
+Durchlauf behält seine gespeicherte Version und kann wiederholt werden, solange
+die veröffentlichte Version der festgelegten Version entspricht.
+
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+**Verify a workflow handoff.** Füge diesen Schritt in den aufgerufenen Workflow
+ein. Binde das eingehende JSON-Objekt an `packet` und wähle den erwarteten
+Aufrufer in `caller_workflow_id`. Ohne `predecessor_workflow_id` muss das Paket
+der gespeicherten Eingabe des Aufrufers entsprechen. Andernfalls muss es mit
+`output.structured.packet` aus genau einem erfolgreichen direkten Aufruf des
+ausgewählten Vorgängers durch denselben übergeordneten Durchlauf übereinstimmen.
+Der Vergleich berücksichtigt die Typen der JSON-Werte.
+
+Der Schritt liest den gespeicherten Verlauf der aktuellen Organisation. Er gibt
+das geprüfte Paket, die Durchlauf- und Versions-IDs des Aufrufers und, falls
+vorhanden, des Vorgängers zurück. Ein fehlender oder mehrdeutiger Verlauf, ein
+Durchlauf ohne den erwarteten Aufrufer oder ein abweichendes Paket stoppt den
+Schritt mit dem nicht umgehbaren Fehler `WORKFLOW_HANDOFF_UNVERIFIED`. Der
+Schritt schreibt keine Daten.
+
+## workbench.prototype { #workbench-prototype }
+
+**Build a prototype in Workbench.** Binde in einer dafür konfigurierten
+Organisation `brief` so, dass `项目 ID：<UUID>` in der ersten Zeile und die
+freigegebenen Anforderungen darunter stehen. Der Schritt erstellt die passende
+Workbench-Aufgabe oder verwendet sie erneut und wartet auf ihren
+HTML-Kandidaten. Er gleicht die Aufgabe und den SHA-256-Wert des Kandidaten mit
+der Workbench-Quittung ab, bevor er ihn im Projekt bereitstellt.
+
+Beide Versionen geben Projekt-ID, Aufgabe, SHA-256 und die Spieltest-URL zurück.
+Version 2 gibt für nachgelagerte Prüfungen außerdem eine diesem Durchlauf
+zugeordnete HTML-Datei zurück. Ihre URL öffnet die Projektseite für den Spieltest
+des gespeicherten Kandidaten. Beim Öffnen gelten die Zugriffsregeln für den
+Durchlauf und das Projekt.
 
 ## Einen Knoten hinzufügen { #adding-a-node }
 

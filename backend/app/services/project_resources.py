@@ -13,6 +13,7 @@ from app.db.models.workflow import Workflow, WorkflowStatus
 from app.repositories import agent as agent_repo
 from app.repositories import project_resource as resource_repo
 from app.repositories import workflow as workflow_repo
+from app.repositories import workflow_run as workflow_run_repo
 from app.schemas.project_resource import (
     ProjectAccessReadiness,
     ProjectMemberReadiness,
@@ -21,7 +22,11 @@ from app.schemas.project_resource import (
     ProjectResourceReadiness,
     ProjectResourceReadinessList,
     ProjectResourceRef,
+    ProjectWorkflowRead,
+    ProjectWorkflowRunRead,
+    ProjectWorkflowStart,
 )
+from app.schemas.workflow_run import WorkflowRunRead
 from app.services.access import (
     AGENT,
     ARTIFACT,
@@ -31,10 +36,15 @@ from app.services.access import (
     OwnedResource,
     ResourceType,
     accessible_ids,
+    can_read_workflow_task,
     member_context,
     resolve_access,
 )
 from app.services.project import ProjectService
+from app.services.workflow_execution import WorkflowExecutionService
+from app.workflows.graph.model import WorkflowGraph
+from app.workflows.nodes.core_input._handler import TriggerInputConfig
+from app.workflows.triggers import MANUAL, entry_nodes
 
 ACCESS: dict[ProjectResourceKind, ResourceType] = {
     ProjectResourceKind.AGENT: AGENT,
@@ -48,6 +58,164 @@ class ProjectResourceService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    async def project_workflow(
+        self, ctx: AuthContext, project_id: UUID
+    ) -> ProjectWorkflowRead | None:
+        """Read the runnable linked entrypoint and this project's native run chain."""
+        await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        workflow = await self._entrypoint(ctx, project_id, perm=Perm.WORKFLOWS_VIEW)
+        if workflow is None:
+            return None
+        roots, runs, _ = await workflow_run_repo.list_project_entrypoint_runs(
+            self.db,
+            organization_id=ctx.organization_id,
+            project_id=project_id,
+            workflow_id=workflow.id,
+        )
+        workflows = (
+            await workflow_run_repo.workflows_for_runs(
+                self.db,
+                run_ids={run.id for run in runs},
+                organization_id=ctx.organization_id,
+                public_only=ctx.api_key_id is not None,
+            )
+            if runs
+            else {}
+        )
+        visible_ids = (
+            await accessible_ids(
+                self.db, ctx, workflows.values(), Perm.WORKFLOWS_VIEW, resource_type=WORKFLOW
+            )
+            if workflows
+            else set()
+        )
+        visible_runs = [
+            run
+            for run in runs
+            if (owner := workflows.get(run.id)) is not None
+            and owner.id in visible_ids
+            and await can_read_workflow_task(self.db, ctx, run)
+        ]
+        # A visible child cannot reveal the ID or existence of an unreadable
+        # caller through root_run_id/causation_run_id.
+        visible_run_ids = {run.id for run in visible_runs}
+        while True:
+            closed = {
+                run.id
+                for run in visible_runs
+                if run.root_run_id in visible_run_ids
+                and (run.causation_run_id is None or run.causation_run_id in visible_run_ids)
+            }
+            if closed == visible_run_ids:
+                break
+            visible_run_ids = closed
+        visible_runs = [run for run in visible_runs if run.id in visible_run_ids]
+        return ProjectWorkflowRead(
+            id=workflow.id,
+            name=workflow.name,
+            run_ids=[run.id for run in roots if run.id in visible_run_ids],
+            runs=[
+                ProjectWorkflowRunRead.model_validate(run).model_copy(
+                    update={
+                        "retry_of_run_id": (
+                            run.retry_of_run_id
+                            if getattr(run, "retry_of_run_id", None) in visible_run_ids
+                            else None
+                        )
+                    }
+                )
+                for run in visible_runs[:500]
+            ],
+            truncated=len(visible_runs) > 500,
+        )
+
+    async def start_project_workflow(
+        self, ctx: AuthContext, project_id: UUID, data: ProjectWorkflowStart
+    ) -> WorkflowRunRead:
+        """Run only this project's published manual entrypoint under its own authority."""
+        await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        workflow = await self._entrypoint(ctx, project_id, perm=Perm.WORKFLOWS_RUN)
+        if workflow is None:
+            raise NotFoundError(
+                message="Project workflow not found", details={"project_id": project_id}
+            )
+        version = await workflow_repo.get_version(
+            self.db, workflow.current_version_id, organization_id=ctx.organization_id
+        )
+        if version is None:
+            raise NotFoundError(message="Project workflow version not found")
+        graph = WorkflowGraph.model_validate(version.graph)
+        manual = next(
+            (node for node in entry_nodes(graph) if node.definition_id == "trigger.manual"),
+            None,
+        )
+        if manual is None:
+            raise BadRequestError(message="Project workflow has no manual entry")
+        run_input = self._project_start_input(
+            TriggerInputConfig.model_validate(manual.config), project_id, data
+        )
+        return await WorkflowExecutionService(self.db).start(
+            ctx,
+            workflow.id,
+            run_input=run_input,
+            project_id=project_id,
+            entry_node_id=manual.id,
+        )
+
+    @staticmethod
+    def _project_start_input(
+        config: TriggerInputConfig, project_id: UUID, data: ProjectWorkflowStart
+    ) -> dict[str, str]:
+        """Fit the project form to declared manual fields; keep project authority in run metadata."""
+        values = {"project_id": str(project_id), "brief": data.brief, "reference": data.reference}
+        if config.fields:
+            fields = {field.name: field for field in config.fields}
+            required = {name for name, field in fields.items() if field.required}
+            text = {name for name, field in fields.items() if field.type == "text"}
+        elif config.input_schema is not None:
+            schema = config.input_schema
+            properties = schema.get("properties", {})
+            fields = {name: value for name, value in properties.items() if isinstance(value, dict)}
+            required = set(schema.get("required", []))
+            # A property without `type` accepts a string; the native schema
+            # validator still checks its other constraints before admission.
+            text = {name for name, value in fields.items() if value.get("type") in (None, "string")}
+        else:
+            return values
+        result = {name: value for name, value in values.items() if name in fields and name in text}
+        missing = required - result.keys()
+        if len(missing) == 1 and len(text - result.keys()) == 1:
+            result[missing.pop()] = data.brief
+        elif missing:
+            raise BadRequestError(
+                message="Project workflow requires inputs this form cannot supply",
+                details={"fields": sorted(missing)},
+            )
+        return result
+
+    async def _entrypoint(
+        self, ctx: AuthContext, project_id: UUID, *, perm: Perm
+    ) -> Workflow | None:
+        linked = await resource_repo.list_resources(
+            self.db,
+            organization_id=ctx.organization_id,
+            project_id=project_id,
+            kind=ProjectResourceKind.WORKFLOW,
+        )
+        workflow = next(
+            (row for link, row in linked if link.is_entrypoint and isinstance(row, Workflow)),
+            None,
+        )
+        if (
+            workflow is None
+            or workflow.status != WorkflowStatus.PUBLISHED.value
+            or workflow.current_version_id is None
+            or MANUAL not in (workflow.live_triggers or [workflow.live_trigger])
+            or not await resolve_access(self.db, ctx, workflow, perm, resource_type=WORKFLOW)
+        ):
+            return None
+        return workflow
 
     async def readiness(
         self, ctx: AuthContext, project_id: UUID, *, user_ids: list[UUID]

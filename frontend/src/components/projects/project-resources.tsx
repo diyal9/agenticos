@@ -120,6 +120,14 @@ export function ProjectResources({ project }: { project: Project }) {
                     {t(item.kind)}
                     {item.is_entrypoint && ` · ${t("main")}`}
                   </p>
+                  {item.kind === "workflow" && item.is_entrypoint && (
+                    <Link
+                      href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=workflow`}
+                      className="text-primary mt-1 inline-block text-sm underline underline-offset-2"
+                    >
+                      {t("openProjectWorkflow")}
+                    </Link>
+                  )}
                   {item.description && (
                     <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">
                       {item.description}

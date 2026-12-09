@@ -363,6 +363,70 @@ async def test_project_resource_routes_preserve_typed_refs_and_delegate_authoriz
     assert isinstance(deps.get_project_resource_service(MagicMock()), ProjectResourceService)
 
 
+async def test_project_workflow_routes_use_bound_project_and_accept_only_brief_reference(
+    client: OpenClient,
+) -> None:
+    workflow_id, run_id = uuid.uuid4(), uuid.uuid4()
+    now = datetime(2026, 12, 9, tzinfo=UTC)
+    listing = {
+        "id": workflow_id,
+        "name": "01 Intake",
+        "run_ids": [run_id],
+        "runs": [
+            {
+                "id": run_id,
+                "workflow_id": workflow_id,
+                "workflow_version_id": uuid.uuid4(),
+                "root_run_id": run_id,
+                "causation_run_id": None,
+                "depth": 0,
+                "status": "waiting_approval",
+                "triggered_by": "api",
+                "created_at": now,
+            }
+        ],
+    }
+    started = {
+        "id": run_id,
+        "workflow_id": workflow_id,
+        "workflow_version_id": uuid.uuid4(),
+        "mode": "real",
+        "status": "queued",
+        "triggered_by": "api",
+        "budget_limit": None,
+        "spent_cost": 0,
+        "cost_is_partial": False,
+        "deadline_at": None,
+        "paused_reason": None,
+        "error": None,
+        "root_run_id": run_id,
+        "causation_run_id": None,
+        "depth": 0,
+        "started_at": None,
+        "ended_at": None,
+        "created_at": now,
+    }
+    resources = MagicMock(
+        project_workflow=AsyncMock(return_value=listing),
+        start_project_workflow=AsyncMock(return_value=started),
+    )
+    app.dependency_overrides[deps.get_project_resource_service] = lambda: resources
+    root = f"/api/v1/projects/{PROJECT_ID}/workflow"
+    async with client() as http:
+        fetched = await http.get(root)
+        refused = await http.post(
+            root, json={"brief": "Game idea", "project_id": str(uuid.uuid4())}
+        )
+        launched = await http.post(root, json={"brief": "Game idea", "reference": "Sketch A"})
+    assert fetched.status_code == 200
+    assert fetched.json()["runs"][0]["status"] == "waiting_approval"
+    assert refused.status_code == 422
+    assert launched.status_code == 201 and launched.json()["id"] == str(run_id)
+    assert resources.project_workflow.await_args.args[1] == PROJECT_ID
+    assert resources.start_project_workflow.await_args.args[1] == PROJECT_ID
+    assert resources.start_project_workflow.await_args.args[2].reference == "Sketch A"
+
+
 async def test_registry_http_filters_forward_the_selected_project(client: OpenClient):
     agents = MagicMock(
         list_agents=AsyncMock(return_value=([], 0)), list_labels=AsyncMock(return_value=([], []))

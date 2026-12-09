@@ -11,7 +11,11 @@ import { useAuthStore } from "@/stores/auth-store";
 import type { User } from "@/types";
 import type { WorkflowApprovalRead } from "@/lib/workflows/types";
 
-import { DecidedWorkflowApproval, WorkflowApprovalsCard } from "./workflow-approvals-card";
+import {
+  DecidedWorkflowApproval,
+  StepApprovalRow,
+  WorkflowApprovalsCard,
+} from "./workflow-approvals-card";
 
 vi.mock("@/lib/api-client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
@@ -74,6 +78,31 @@ const CHOOSING: WorkflowApprovalRead = {
 };
 
 describe("WorkflowApprovalsCard", () => {
+  it("requires producer words and sends them with the edited approval", async () => {
+    const onDecide = vi.fn();
+    render(
+      <StepApprovalRow approval={EDITABLE} deciding={false} requireNote onDecide={onDecide} />,
+    );
+    const approve = screen.getByRole("button", { name: "Approve" });
+    expect(approve).toBeDisabled();
+    await userEvent.clear(screen.getByRole("textbox", { name: "Reply to the customer" }));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Reply to the customer" }),
+      "Revised plan",
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: /Your decision in your own words/ }),
+      "  I approve this version.  ",
+    );
+    await userEvent.click(approve);
+    expect(onDecide).toHaveBeenCalledWith(
+      true,
+      "Revised plan",
+      undefined,
+      "I approve this version.",
+    );
+  });
+
   it("announces a queue failure and reloads the workflow requests on retry", async () => {
     vi.mocked(apiClient.get)
       .mockRejectedValueOnce(new Error("offline"))

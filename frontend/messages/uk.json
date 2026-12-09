@@ -8937,7 +8937,8 @@
       "surfaceWhatsapp": "WhatsApp",
       "undeliveredOther": "Цю відповідь не доставлено.",
       "undeliveredWindowNoTemplate": "Відповідь не доставлено. 24-годинне вікно WhatsApp завершилося, а шаблон для пізніх відповідей не налаштовано.",
-      "undeliveredWindowTemplateFailed": "Відповідь не доставлено. 24-годинне вікно WhatsApp завершилося, а повідомлення за шаблоном для пізніх відповідей надіслати не вдалося."
+      "undeliveredWindowTemplateFailed": "Відповідь не доставлено. 24-годинне вікно WhatsApp завершилося, а повідомлення за шаблоном для пізніх відповідей надіслати не вдалося.",
+      "stepApprovalDecisionNote": "Your decision in your own words (required)"
     },
     "sandboxes": {
       "noAccess": "Немає доступу до sandbox з’єднань",
@@ -16893,7 +16894,8 @@
       "kind": "Тип ресурсу",
       "addSelected": "Додати вибране ({count})",
       "filterHint": "Оберіть проєкт для фільтрування цього каталогу.",
-      "noMatches": "Немає відповідних ресурсів."
+      "noMatches": "Немає відповідних ресурсів.",
+      "openProjectWorkflow": "Open in this project"
     },
     "runs": {
       "title": "Запуски workflow",
@@ -17105,7 +17107,8 @@
         "output": "Вихідні дані та файли запуску",
         "noOutput": "Ще немає кінцевих вихідних даних.",
         "approvals": "Схвалення робочого процесу",
-        "noApprovals": "Схвалення ще не запитувалися."
+        "noApprovals": "Схвалення ще не запитувалися.",
+        "playCandidate": "Play this candidate"
       },
       "nextAction": "Наступний крок",
       "advanceMilestone": "Відкрити наступний етап",
@@ -17219,6 +17222,24 @@
       "openResource": "Відкрити ресурс",
       "askResourceOwner": "Попросіть власника ресурсу надати доступ. Якщо ви керуєте ним, відкрийте «Спільний доступ» на його сторінці.",
       "checkAvailability": "Перевірте, чи цей ресурс опубліковано й увімкнено. Якщо ви не керуєте ним, попросіть власника перевірити."
+    },
+    "workflow": {
+      "title": "Project workflow",
+      "stages": "Linked stages",
+      "execution": "Discuss and run",
+      "discussion": "Project discussion",
+      "deliverables": "This run's output and approvals",
+      "unbound": "Link a published workflow and set it as this project's entry point to start here.",
+      "openResources": "Set up workflow",
+      "runShort": "Run {id}",
+      "notStarted": "Not started",
+      "startTitle": "Start a new round",
+      "brief": "Game idea and requirements",
+      "reference": "References and source notes",
+      "start": "Start workflow",
+      "round": "Project run",
+      "noRun": "Start a round to see its steps, outputs and approvals.",
+      "reused": "Reused"
     }
   },
   "voiceGlow": {
@@ -30882,5 +30903,21 @@
     "reviewSources": "Перегляньте джерела цього регулярного завдання, перш ніж воно знову зможе працювати. <link>Відкрити завдання</link>",
     "resumed": "Увімкнено знову",
     "deleted": "Видалено"
+  },
+  "prototypePlaytest": {
+    "title": "Playtest this prototype",
+    "hint": "Play this exact candidate, then record your feedback on its workflow approval card.",
+    "fingerprint": "Candidate SHA-256: {version}",
+    "project": "Back to project",
+    "feedback": "Record playtest feedback",
+    "feedbackHint": "After playing, open the workflow card to enter your original feedback and decide this version.",
+    "invalidLink": "This playtest link is missing its project, candidate, or workflow run.",
+    "wrongOrganization": "Switch to the project's organization to open this candidate.",
+    "loading": "Loading the verified candidate…",
+    "checkingRun": "Checking the candidate against this workflow run…",
+    "runMismatch": "This candidate does not belong to the linked workflow run or project.",
+    "loadFailed": "The candidate could not be loaded or its fingerprint has changed.",
+    "retry": "Try again",
+    "frameTitle": "Isolated game prototype"
   }
 }

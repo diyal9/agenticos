@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "cf8cafd3f0d9"
+source_sha: "1548a1b33db7"
 ---
 
 # Proyectos { #projects }
@@ -273,6 +273,25 @@ La consola de escritorio envía los archivos arrastrados a los mismos destinos q
 aplicación web. Al soltarlos sobre un archivo se usa su carpeta; el espacio vacío de
 cualquiera de los dos paneles usa la raíz del proyecto. Blobby y el Dock conservan su
 función de adjuntar al chat.
+
+## Flujo de trabajo del proyecto { #project-workflow }
+
+En **Resources**, vincula un flujo de trabajo publicado con un disparador
+**By hand** y márcalo como el flujo principal del proyecto. En **Project workflow**,
+escribe el encargo y las notas sobre sus fuentes, si las hay, y elige **Start
+workflow**. La ejecución pertenece al proyecto abierto. Necesitas permiso para
+usar el proyecto y ejecutar el flujo.
+
+Elige una ejecución del proyecto para seguir sus fases vinculadas y las
+ejecuciones secundarias que realmente se lanzaron. Abre una fase para ver sus
+pasos, archivos de salida y solicitudes de aprobación. Las personas asignadas
+pueden decidir y dejar un motivo allí mismo. **Project discussion** abre las
+conversaciones del proyecto. El enlace de la ejecución muestra los detalles
+según las reglas de acceso del flujo.
+
+Cuando un paso de prototipo de Workbench devuelve un candidato HTML verificado,
+**Play this candidate** en la salida del paso abre ese candidato exacto. La página
+de prueba muestra su huella y enlaza con la ejecución en la que puedes dejar comentarios.
 
 ## Workflow runs { #workflow-runs }
 

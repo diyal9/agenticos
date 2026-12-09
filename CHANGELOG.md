@@ -21,6 +21,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Start a published project workflow from its project, follow linked stages,
+  play verified Workbench prototypes, and decide assigned approvals. Workflow
+  calls can require a reviewed version and verify handoff packets against
+  recorded run history.
+
 - Workflow runs can link to tenant-scoped Langfuse traces across API and worker
   execution. AI steps can pin managed prompt versions, and durable jobs project
   rule, LLM judge and human scores. Deployment bindings can read replaceable

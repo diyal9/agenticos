@@ -186,6 +186,10 @@ it("shows start errors, preserves unnamed output references and reports empty or
   );
   state.available = false;
   state.list.mockResolvedValue({ items: [] });
+  const loading = render(results());
+  expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
+  loading.unmount();
+  state.available = true;
   const empty = render(results());
   expect(await screen.findByText(/no approval/i)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "file" }));

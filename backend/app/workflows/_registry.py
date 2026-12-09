@@ -181,6 +181,7 @@ def load_builtins() -> None:
         webhook_respond,
         workbench_nodes,
         workflow_run,
+        workflow_verify_handoff,
     )
 
     _builtins_loaded = True

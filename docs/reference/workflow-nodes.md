@@ -1477,9 +1477,44 @@ fails with `WORKFLOW_CALL_LOOP`, and one deeper than five calls with
 `WORKFLOW_CALL_TOO_DEEP`. A test run of the draft calls the published workflow for
 real.
 
+Set `expected_version_id` to require the published version you reviewed.
+Publishing verifies that the called workflow still points to that version.
+If the version changes before a new call is admitted, the step stops with
+`CALLED_WORKFLOW_VERSION_CHANGED`. The error cannot be bypassed. A retry reuses
+an existing successful call. A failed child keeps its recorded version and can
+be retried while the published version still matches the pin.
+
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+**Verify a workflow handoff.** Add this step inside a called workflow. Bind its
+incoming JSON object to `packet` and select the expected caller in
+`caller_workflow_id`. When `predecessor_workflow_id` is empty, the packet must
+equal the caller's stored input. Otherwise it must equal
+`output.structured.packet` from exactly one successful direct call by the same
+parent to the selected predecessor. The comparison preserves JSON value types.
+
+The step uses the current organization's stored run history and returns the
+verified packet, parent run and version IDs, and predecessor run and version
+IDs when applicable. Missing or ambiguous history, a run without the expected
+caller or a packet mismatch stops the step with the non-bypassable
+`WORKFLOW_HANDOFF_UNVERIFIED` error. The step writes no data.
+
+## workbench.prototype { #workbench-prototype }
+
+**Build a prototype in Workbench.** In a configured organization, bind `brief`
+with `项目 ID：<UUID>` on the first line and the approved requirements below.
+The step creates or reuses the matching Workbench task and waits for its HTML
+candidate. It verifies the task and the candidate's SHA-256 against the Workbench
+receipt before making the candidate available in the project.
+
+Both versions return the project ID, task, SHA-256 and playtest URL. Version 2
+also returns a run-scoped HTML file for downstream checks and links to the
+project playtest page for the recorded candidate. The run and project access
+rules apply when opening it.
 
 ## Adding a node { #adding-a-node }
 

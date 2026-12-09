@@ -8863,6 +8863,7 @@
       "stepApprovalExpires": "到期 {at}",
       "stepApprovalNamed": "{count, plural, one {# 指定批准人} other {# 指定审批人}}",
       "stepApprovalProposal": "提案",
+      "stepApprovalDecisionNote": "批准或退回意见原文（必填）",
       "stepApprovalRestore": "恢复原来的",
       "stepApprovalShowChanges": "显示更改",
       "stepApprovalHideChanges": "隐藏更改",
@@ -16915,6 +16916,7 @@
       "app": "应用程序",
       "table": "数据表",
       "main": "主要工作流",
+      "openProjectWorkflow": "在本项目中打开",
       "unsetMain": "取消设为主工作流",
       "setMain": "设置为主要工作流",
       "remove": "从项目中删除 {name}",
@@ -16954,6 +16956,24 @@
       "inputCleaned": "已清理",
       "answers": "{count, plural, =0 {无已保存的答案。} one {# 个已保存的答案。} other {# 个已保存的答案。}}",
       "results": "结果"
+    },
+    "workflow": {
+      "title": "项目工作流",
+      "stages": "关联流程",
+      "execution": "讨论与执行",
+      "discussion": "项目讨论",
+      "deliverables": "本次运行的产出与审批",
+      "unbound": "先关联已发布工作流，并设为本项目入口，即可从这里发起。",
+      "openResources": "设置工作流",
+      "runShort": "运行 {id}",
+      "notStarted": "未开始",
+      "startTitle": "发起新一轮",
+      "brief": "游戏想法与需求",
+      "reference": "参考材料与出处",
+      "start": "开始运行",
+      "round": "项目运行",
+      "noRun": "发起一轮后，在这里查看节点、产出和审批。",
+      "reused": "复用"
     },
     "production": {
       "viewReturn": "查看退回意见",
@@ -17134,6 +17154,7 @@
         "backToMilestone": "返回里程碑产出",
         "output": "本次运行的产出和文件",
         "noOutput": "本次运行还没有最终产出。",
+        "playCandidate": "试玩本版候选",
         "approvals": "原生工作流审批",
         "noApprovals": "本次运行暂无审批。"
       },
@@ -30883,5 +30904,21 @@
     "reviewSources": "在该自动任务再次运行前，请先审核其数据源。<link>打开自动任务</link>",
     "resumed": "已重新启用",
     "deleted": "已删除"
+  },
+  "prototypePlaytest": {
+    "title": "试玩本版原型",
+    "hint": "试玩这个候选后，在对应工作流审批卡填写反馈原文。",
+    "fingerprint": "候选 SHA-256：{version}",
+    "project": "返回项目",
+    "feedback": "填写试玩反馈",
+    "feedbackHint": "试玩完成后打开工作流卡片，填写反馈原文并决定是否通过本版。",
+    "invalidLink": "试玩链接缺少项目、候选或工作流运行信息。",
+    "wrongOrganization": "切换到该项目所属的组织后再打开候选。",
+    "loading": "正在加载已核对的候选…",
+    "checkingRun": "正在核对候选与本次工作流运行…",
+    "runMismatch": "此候选与链接中的项目或工作流运行不一致。",
+    "loadFailed": "候选无法加载，或文件指纹已变化。",
+    "retry": "重试",
+    "frameTitle": "隔离运行的游戏原型"
   }
 }

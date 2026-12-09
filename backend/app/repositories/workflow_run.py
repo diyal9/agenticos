@@ -56,6 +56,7 @@ from app.db.models.workflow_run import (
     WorkflowNodeSpend,
     WorkflowRetainedSpend,
     WorkflowRun,
+    WorkflowRunMode,
     WorkflowRunStatus,
     WorkflowRunTrigger,
 )
@@ -195,6 +196,106 @@ async def get_run(db: AsyncSession, run_id: UUID, *, organization_id: UUID) -> W
         )
     )
     return result.scalar_one_or_none()
+
+
+async def handoff_parent(
+    db: AsyncSession, *, organization_id: UUID, child_id: UUID, workflow_id: UUID
+) -> WorkflowRun | None:
+    """Find the verifying run's actual caller using both server-written call links."""
+    child = aliased(WorkflowRun)
+    result = await db.execute(
+        select(WorkflowRun)
+        .select_from(child)
+        .join(NodeRun, NodeRun.id == child.parent_node_run_id)
+        .join(WorkflowRun, WorkflowRun.id == NodeRun.workflow_run_id)
+        .where(
+            child.id == child_id,
+            child.organization_id == organization_id,
+            NodeRun.organization_id == organization_id,
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.id == child.causation_run_id,
+            WorkflowRun.workflow_id == workflow_id,
+            child.project_id.is_not_distinct_from(WorkflowRun.project_id),
+        )
+    )
+    return result.scalar_one_or_none()
+
+
+async def handoff_predecessor(
+    db: AsyncSession, *, organization_id: UUID, parent_id: UUID, workflow_id: UUID
+) -> tuple[WorkflowRun | None, bool]:
+    """Only one successful direct call to the requested workflow qualifies as a source."""
+    parent = await get_run(db, parent_id, organization_id=organization_id)
+    if parent is None:
+        return None, False
+    result = await db.execute(
+        select(WorkflowRun)
+        .join(NodeRun, NodeRun.id == WorkflowRun.parent_node_run_id)
+        .where(
+            WorkflowRun.causation_run_id == parent_id,
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.workflow_id == workflow_id,
+            WorkflowRun.project_id.is_not_distinct_from(parent.project_id),
+            WorkflowRun.status == WorkflowRunStatus.SUCCEEDED.value,
+            NodeRun.organization_id == organization_id,
+            NodeRun.workflow_run_id == parent_id,
+        )
+        .limit(2)
+    )
+    matches = result.scalars().all()
+    return (matches[0] if len(matches) == 1 else None, len(matches) > 1)
+
+
+async def handoff_reused_predecessor(
+    db: AsyncSession, *, organization_id: UUID, parent_id: UUID, workflow_id: UUID
+) -> WorkflowRun | None:
+    """Accept a prior sibling only when this retry's completed call reuses its exact receipt."""
+    parent = await get_run(db, parent_id, organization_id=organization_id)
+    if parent is None:
+        return None
+    previous_id = parent.retry_of_run_id
+    visited = {parent.id}
+    while previous_id is not None and previous_id not in visited:
+        visited.add(previous_id)
+        previous = await get_run(db, previous_id, organization_id=organization_id)
+        if (
+            previous is None
+            or previous.project_id != parent.project_id
+            or previous.workflow_id != parent.workflow_id
+            or previous.workflow_version_id != parent.workflow_version_id
+        ):
+            return None
+        candidate, ambiguous = await handoff_predecessor(
+            db, organization_id=organization_id, parent_id=previous.id, workflow_id=workflow_id
+        )
+        if ambiguous:
+            return None
+        if candidate is not None and candidate.parent_node_run_id is not None:
+            old_step = await get_node_run_by_id(db, candidate.parent_node_run_id)
+            if old_step is None or old_step.workflow_run_id != previous.id:
+                return None
+            reused_step = await get_node_run_by_identity(
+                db,
+                workflow_run_id=parent.id,
+                node_instance_id=old_step.node_instance_id,
+                scope_path=old_step.scope_path,
+            )
+            if reused_step is None or reused_step.status != NodeRunStatus.SUCCEEDED.value:
+                return None
+            attempt = await get_latest_attempt(db, node_run_id=reused_step.id)
+            output = (attempt.result or {}).get("output") if attempt is not None else None
+            if (
+                attempt is not None
+                and (attempt.receipt_only or parent.mode == WorkflowRunMode.REAL.value)
+                and isinstance(output, dict)
+                and output.get("run_id") == str(candidate.id)
+                and output.get("status") == WorkflowRunStatus.SUCCEEDED.value
+                and output.get("output") == candidate.output
+            ):
+                return candidate
+            return None
+        previous_id = previous.retry_of_run_id
+    return None
 
 
 async def workflows_for_runs(
@@ -402,6 +503,43 @@ async def list_runs(
         .limit(limit)
     )
     return list(result.scalars().all()), total
+
+
+async def list_project_entrypoint_runs(
+    db: AsyncSession,
+    *,
+    organization_id: UUID,
+    project_id: UUID,
+    workflow_id: UUID,
+    root_limit: int = 25,
+) -> tuple[list[WorkflowRun], list[WorkflowRun], bool]:
+    """The project's recent entrypoint roots and their same-project call chains."""
+    roots_result = await db.execute(
+        select(WorkflowRun)
+        .where(
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.project_id == project_id,
+            WorkflowRun.workflow_id == workflow_id,
+            WorkflowRun.causation_run_id.is_(None),
+            WorkflowRun.root_run_id == WorkflowRun.id,
+        )
+        .order_by(WorkflowRun.created_at.desc(), WorkflowRun.id.desc())
+        .limit(root_limit)
+    )
+    roots = list(roots_result.scalars().all())
+    if not roots:
+        return [], [], False
+    chain_result = await db.execute(
+        select(WorkflowRun)
+        .where(
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.project_id == project_id,
+            WorkflowRun.root_run_id.in_([run.id for run in roots]),
+        )
+        .order_by(WorkflowRun.created_at.desc(), WorkflowRun.id.desc())
+    )
+    runs = list(chain_result.scalars().all())
+    return roots, runs, False
 
 
 async def update_run(

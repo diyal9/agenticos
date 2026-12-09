@@ -1,0 +1,229 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it, vi } from "vitest";
+import { useProjectWorkflow } from "@/hooks/use-project-workflow";
+import { useProjectResources } from "@/hooks/use-project-resources";
+import type { Project } from "@/types/projects";
+import { ProjectWorkflowWorkspace } from "./project-workflow-workspace";
+
+vi.mock("@/hooks/use-project-workflow", () => ({ useProjectWorkflow: vi.fn() }));
+vi.mock("@/hooks/use-project-resources", () => ({ useProjectResources: vi.fn() }));
+vi.mock("./milestone-native-workflow", () => ({
+  MilestoneNativeRun: ({ runId }: { runId: string }) => <div>Execution {runId}</div>,
+  MilestoneNativeResults: ({ runId, requireNote }: { runId: string; requireNote: boolean }) => (
+    <div>
+      Results {runId} note {String(requireNote)}
+    </div>
+  ),
+}));
+
+const project = { id: "project-1", can_use: true } as Project;
+const runs = [
+  {
+    id: "child-2",
+    root_run_id: "root-1",
+    workflow_id: "stage-02",
+    status: "waiting_approval",
+    depth: 1,
+    created_at: "2026-12-09T12:02:00Z",
+  },
+  {
+    id: "child-1",
+    root_run_id: "root-1",
+    workflow_id: "stage-01",
+    status: "succeeded",
+    depth: 1,
+    created_at: "2026-12-09T12:01:00Z",
+  },
+  {
+    id: "root-1",
+    root_run_id: "root-1",
+    workflow_id: "main",
+    status: "running",
+    depth: 0,
+    created_at: "2026-12-09T12:00:00Z",
+  },
+  {
+    id: "root-old",
+    root_run_id: "root-old",
+    workflow_id: "main",
+    status: "succeeded",
+    depth: 0,
+    created_at: "2026-12-08T12:00:00Z",
+  },
+];
+const start = { mutate: vi.fn(), isPending: false, error: null };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: { id: "main", name: "Game development", run_ids: ["root-1"], runs, truncated: false },
+    isLoading: false,
+    error: null,
+    start,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  vi.mocked(useProjectResources).mockReturnValue({
+    data: {
+      items: [
+        { kind: "workflow", resource_id: "main", name: "Game development" },
+        { kind: "workflow", resource_id: "stage-01", name: "01 Scope" },
+        { kind: "workflow", resource_id: "stage-02", name: "02 Prototype" },
+      ],
+    },
+    isLoading: false,
+    error: null,
+  } as unknown as ReturnType<typeof useProjectResources>);
+});
+
+it("starts the bound main from project brief and keeps execution and approvals on the selected child", async () => {
+  const user = userEvent.setup();
+  render(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByText("Execution child-2")).toBeVisible();
+  expect(screen.getByText("Results child-2 note true")).toBeVisible();
+  expect(screen.queryByText("Execution root-old")).not.toBeInTheDocument();
+  await user.click(
+    within(screen.getByRole("complementary", { name: "Linked stages" })).getByRole("button", {
+      name: /^01 Scope/,
+    }),
+  );
+  expect(screen.getByText("Execution child-1")).toBeVisible();
+  expect(screen.getByText("Results child-1 note true")).toBeVisible();
+  await user.type(screen.getByRole("textbox", { name: /Game idea/ }), "  Ball duel  ");
+  await user.type(screen.getByRole("textbox", { name: /Reference/ }), "  initial notes  ");
+  await user.click(screen.getByRole("button", { name: /Start workflow/ }));
+  expect(start.mutate).toHaveBeenCalledWith(
+    { brief: "Ball duel", reference: "initial notes" },
+    expect.objectContaining({ onSuccess: expect.any(Function) }),
+  );
+});
+
+it("selects the latest project round and follows a newly started round to its waiting child", async () => {
+  const user = userEvent.setup();
+  const view = render(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByText("Execution child-2")).toBeVisible();
+  await user.selectOptions(screen.getByRole("combobox", { name: "Project run" }), "root-old");
+  expect(screen.getByText("Execution root-old")).toBeVisible();
+  await user.type(screen.getByRole("textbox", { name: /Game idea/ }), "Another round");
+  await user.click(screen.getByRole("button", { name: "Start workflow" }));
+  const startCall = start.mutate.mock.calls[0];
+  if (!startCall) throw new Error("Project workflow was not started");
+  const onSuccess = startCall[1].onSuccess as (run: { id: string }) => void;
+  onSuccess({ id: "root-new" });
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: {
+      id: "main",
+      name: "Game development",
+      run_ids: ["root-new", "root-1", "root-old"],
+      runs: [
+        {
+          id: "child-new",
+          root_run_id: "root-new",
+          workflow_id: "stage-01",
+          status: "waiting_approval",
+          depth: 1,
+          created_at: "2026-12-09T12:04:00Z",
+        },
+        {
+          id: "root-new",
+          root_run_id: "root-new",
+          workflow_id: "main",
+          status: "running",
+          depth: 0,
+          created_at: "2026-12-09T12:03:00Z",
+        },
+        ...runs,
+      ],
+      truncated: false,
+    },
+    isLoading: false,
+    error: null,
+    start,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  view.rerender(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByText("Execution child-new")).toBeVisible();
+  expect(screen.getByText("Results child-new note true")).toBeVisible();
+});
+
+it("shows the project resource route when no workflow is bound", () => {
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: null,
+    isLoading: false,
+    error: null,
+    start,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByRole("link", { name: "Set up workflow" })).toHaveAttribute(
+    "href",
+    "/projects/project-1?tab=resources",
+  );
+});
+
+it("links reused completed stages from a retry without selecting old approvals as current", () => {
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: {
+      id: "main",
+      name: "Game development",
+      run_ids: ["root-retry", "root-prior"],
+      runs: [
+        {
+          id: "current-02",
+          root_run_id: "root-retry",
+          workflow_id: "stage-02",
+          status: "waiting_approval",
+          depth: 1,
+          created_at: "2026-12-09T13:02:00Z",
+        },
+        {
+          id: "root-retry",
+          root_run_id: "root-retry",
+          retry_of_run_id: "root-prior",
+          workflow_id: "main",
+          status: "running",
+          depth: 0,
+          created_at: "2026-12-09T13:00:00Z",
+        },
+        {
+          id: "old-02",
+          root_run_id: "root-prior",
+          workflow_id: "stage-02",
+          status: "succeeded",
+          depth: 1,
+          created_at: "2026-12-09T12:02:00Z",
+        },
+        {
+          id: "old-01",
+          root_run_id: "root-prior",
+          workflow_id: "stage-01",
+          status: "succeeded",
+          depth: 1,
+          created_at: "2026-12-09T12:01:00Z",
+        },
+        {
+          id: "root-prior",
+          root_run_id: "root-prior",
+          retry_of_run_id: null,
+          workflow_id: "main",
+          status: "failed",
+          depth: 0,
+          created_at: "2026-12-09T12:00:00Z",
+        },
+      ],
+      truncated: false,
+    },
+    isLoading: false,
+    error: null,
+    start,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectWorkflowWorkspace project={project} />);
+  const stages = within(screen.getByRole("complementary", { name: "Linked stages" }));
+  expect(stages.getByRole("link", { name: /01 Scope Reused/ })).toHaveAttribute(
+    "href",
+    "/workflows/stage-01/runs/old-01",
+  );
+  expect(stages.queryByRole("button", { name: /01 Scope/ })).not.toBeInTheDocument();
+  expect(stages.getByRole("button", { name: /^02 Prototype/ })).toBeVisible();
+  expect(stages.queryAllByText("Reused")).toHaveLength(1);
+  expect(screen.getByText("Execution current-02")).toBeVisible();
+  expect(screen.getByText("Results current-02 note true")).toBeVisible();
+  expect(screen.queryByText("Results old-01 note true")).not.toBeInTheDocument();
+});

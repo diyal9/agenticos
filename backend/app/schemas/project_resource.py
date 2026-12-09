@@ -1,11 +1,13 @@
 """Project membership is distinct from access to the linked resource."""
 
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.db.models.project_resource import ProjectResourceKind
+from app.db.models.workflow_run import WorkflowRunStatus
 from app.schemas.base import BaseSchema
 
 
@@ -34,6 +36,34 @@ class ProjectResourcesAdd(BaseSchema):
 
 class ProjectEntrypointUpdate(BaseSchema):
     workflow_id: UUID | None
+
+
+class ProjectWorkflowStart(BaseSchema):
+    model_config = ConfigDict(extra="forbid")
+
+    brief: str = Field(min_length=1, max_length=8000)
+    reference: str = Field(default="", max_length=24000)
+
+
+class ProjectWorkflowRunRead(BaseSchema):
+    id: UUID
+    workflow_id: UUID
+    workflow_version_id: UUID | None
+    root_run_id: UUID
+    causation_run_id: UUID | None
+    retry_of_run_id: UUID | None = None
+    depth: int
+    status: WorkflowRunStatus
+    triggered_by: str
+    created_at: datetime
+
+
+class ProjectWorkflowRead(BaseSchema):
+    id: UUID
+    name: str
+    run_ids: list[UUID]
+    runs: list[ProjectWorkflowRunRead]
+    truncated: bool = False
 
 
 class ProjectResourceReadiness(BaseSchema):

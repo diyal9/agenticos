@@ -104,10 +104,12 @@ export function StepApprovalRow({
   deciding,
   onDecide,
   className,
+  requireNote = false,
 }: {
   className?: string;
   approval: WorkflowApprovalRead;
   deciding: boolean;
+  requireNote?: boolean;
   onDecide: (approved: boolean, final?: string, choice?: string, note?: string) => void;
 }) {
   const t = useTranslations("pages.runs");
@@ -116,6 +118,7 @@ export function StepApprovalRow({
   const headingId = useId();
   const original = approval.proposal ?? "";
   const [draft, setDraft] = useState(original);
+  const [note, setNote] = useState("");
   const [showChanges, setShowChanges] = useState(false);
   // The diff is quadratic in the lines; it may lag a keystroke behind the editor.
   const shownDraft = useDeferredValue(draft);
@@ -127,7 +130,8 @@ export function StepApprovalRow({
       : !approval.can_decide;
   const unsendable = draft.trim() === "" || draft.length > MAX_PROPOSAL_CHARS;
   const heading = approval.proposal_label ?? t("stepApprovalProposal");
-  const approveDisabled = deciding || notYours || (approval.editable && unsendable);
+  const noteMissing = requireNote && note.trim() === "";
+  const approveDisabled = deciding || notYours || noteMissing || (approval.editable && unsendable);
   // What goes with an approval: the edit, when there is one, whichever button is pressed.
   const edit = approval.editable && draft !== original ? draft : undefined;
 
@@ -172,14 +176,18 @@ export function StepApprovalRow({
                 key={choice.id}
                 size="sm"
                 disabled={approveDisabled}
-                onClick={() => onDecide(true, edit, choice.id)}
+                onClick={() => onDecide(true, edit, choice.id, note.trim() || undefined)}
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {choice.label}
               </Button>
             ))
           ) : (
-            <Button size="sm" disabled={approveDisabled} onClick={() => onDecide(true, edit)}>
+            <Button
+              size="sm"
+              disabled={approveDisabled}
+              onClick={() => onDecide(true, edit, undefined, note.trim() || undefined)}
+            >
               <CheckCircle2 className="h-4 w-4" />
               {t("approve")}
             </Button>
@@ -187,13 +195,13 @@ export function StepApprovalRow({
           <Button
             size="sm"
             variant="outline"
-            disabled={deciding || notYours}
-            onClick={() => onDecide(false)}
+            disabled={deciding || notYours || noteMissing}
+            onClick={() => onDecide(false, undefined, undefined, note.trim() || undefined)}
           >
             <XCircle className="h-4 w-4" />
             {t("reject")}
           </Button>
-          {!notYours && (
+          {!notYours && !requireNote && (
             <RejectionFeedback
               requests={[{ id: approval.id }]}
               disabled={deciding}
@@ -203,6 +211,19 @@ export function StepApprovalRow({
         </div>
       </div>
       {notYours && <p className="text-muted-foreground text-xs">{t("stepApprovalNotYours")}</p>}
+      {requireNote && (
+        <label className="text-sm font-medium">
+          {t("stepApprovalDecisionNote")}
+          <Textarea
+            className="mt-2"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            disabled={notYours || deciding}
+            rows={3}
+            required
+          />
+        </label>
+      )}
       {approval.editable ? (
         <div className="space-y-2">
           {approval.proposal_format === "markdown" ? (

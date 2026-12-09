@@ -1,5 +1,5 @@
 ---
-source_sha: "2072e15f3de9"
+source_sha: "27d1c0665cad"
 ---
 
 # Węzły workflow { #workflow-nodes }
@@ -1522,9 +1522,47 @@ wyżej w łańcuchu, kończy się `WORKFLOW_CALL_LOOP`, a głębsze niż pięć 
 `WORKFLOW_CALL_TOO_DEEP`. Przebieg testowy wersji roboczej naprawdę wywołuje
 opublikowany workflow.
 
+Ustaw `expected_version_id`, aby wymagać sprawdzonej przez siebie opublikowanej
+wersji. Publikowanie sprawdza, czy wywoływany przepływ nadal wskazuje tę
+wersję. Jeśli zmieni się przed dopuszczeniem nowego wywołania, krok zatrzyma się
+z błędem `CALLED_WORKFLOW_VERSION_CHANGED`. Tego błędu nie można ominąć.
+Ponowienie wykorzystuje wcześniejsze udane wywołanie. Nieudane wykonanie
+podrzędne zachowuje zapisaną wersję i można je ponowić, dopóki opublikowana
+wersja odpowiada przypiętej.
+
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+**Verify a workflow handoff.** Dodaj ten krok w wywoływanym przepływie. Powiąż
+przychodzący obiekt JSON z polem `packet` i wskaż wymagany przepływ wywołujący
+w `caller_workflow_id`. Jeśli `predecessor_workflow_id` jest puste, pakiet musi
+odpowiadać zapisanym danym wejściowym wywołującego. W przeciwnym razie musi
+odpowiadać `output.structured.packet` z dokładnie jednego udanego,
+bezpośredniego wywołania wybranego poprzednika przez to samo wykonanie
+nadrzędne. Porównanie uwzględnia typy wartości JSON.
+
+Krok korzysta z zapisanej historii bieżącej organizacji. Zwraca sprawdzony
+pakiet, identyfikatory wykonania i wersji wywołującego oraz, w odpowiednich
+przypadkach, poprzednika. Brak historii lub jej niejednoznaczność, wykonanie
+bez oczekiwanego wywołującego i niezgodny pakiet zatrzymują krok z błędem
+`WORKFLOW_HANDOFF_UNVERIFIED`, którego nie można ominąć. Krok nie zapisuje
+danych.
+
+## workbench.prototype { #workbench-prototype }
+
+**Build a prototype in Workbench.** W skonfigurowanej organizacji powiąż
+`brief` tak, by w pierwszym wierszu był `项目 ID：<UUID>`, a poniżej
+zatwierdzone wymagania. Krok tworzy lub wykorzystuje odpowiadające im zadanie
+Workbench i czeka na wariant HTML. Przed udostępnieniem go w projekcie porównuje
+zadanie i SHA-256 wariantu z potwierdzeniem z Workbench.
+
+Obie wersje zwracają identyfikator projektu, zadanie, SHA-256 i adres testu gry.
+Wersja 2 zwraca też plik HTML przypisany do wykonania na użytek kolejnych
+sprawdzeń i podaje link do strony testu tego wariantu w projekcie. Przy
+otwieraniu linku obowiązują reguły dostępu do wykonania i projektu.
 
 ## Dodawanie węzła { #adding-a-node }
 

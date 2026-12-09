@@ -5290,7 +5290,8 @@
       "inputTokenHint": "Kaydedilen model isteklerinin toplamı. Önbellek tokenları girdiye dahildir, ayrıca eklenmez.",
       "systemRoleChannelDecision": "Kanala katılım kararı (sistem)",
       "approveNeedsItsAdminPerson": "Yalnızca bu çalıştırmanın adına işlem yaptığı kişi, dağıtım yöneticisi olarak oturum açtığında onaylayabilir. Reddedebilirsiniz.",
-      "spendOverTimeHint": "Aralıktaki her günün maliyeti; UTC günlerine göre."
+      "spendOverTimeHint": "Aralıktaki her günün maliyeti; UTC günlerine göre.",
+      "stepApprovalDecisionNote": "Your decision in your own words (required)"
     },
     "adminSettingsLayout": {
       "title": "Dağıtım ayarları",
@@ -14302,7 +14303,8 @@
       "kind": "Kaynak türü",
       "addSelected": "Seçilenleri ekle ({count})",
       "filterHint": "Bu kataloğu filtrelemek için bir proje seçin.",
-      "noMatches": "Eşleşen kaynak yok."
+      "noMatches": "Eşleşen kaynak yok.",
+      "openProjectWorkflow": "Open in this project"
     },
     "runs": {
       "title": "Workflow çalıştırmaları",
@@ -14335,6 +14337,29 @@
       "inputCleaned": "temizlendi",
       "answers": "{count, plural, =0 {Kayıtlı yanıt yok.} other {# kayıtlı yanıt.}}",
       "results": "Sonuçlar"
+    },
+    "workflow": {
+      "title": "Project workflow",
+      "stages": "Linked stages",
+      "execution": "Discuss and run",
+      "discussion": "Project discussion",
+      "deliverables": "This run's output and approvals",
+      "unbound": "Link a published workflow and set it as this project's entry point to start here.",
+      "openResources": "Set up workflow",
+      "runShort": "Run {id}",
+      "notStarted": "Not started",
+      "startTitle": "Start a new round",
+      "brief": "Game idea and requirements",
+      "reference": "References and source notes",
+      "start": "Start workflow",
+      "round": "Project run",
+      "noRun": "Start a round to see its steps, outputs and approvals.",
+      "reused": "Reused"
+    },
+    "production": {
+      "nativeWorkflow": {
+        "playCandidate": "Play this candidate"
+      }
     }
   },
   "vault": {
@@ -27443,5 +27468,21 @@
   },
   "workspaceHome": {
     "backgroundEmpty": "Bir agent’tan arka planda çalışmasını isteyin ve buradan izleyin."
+  },
+  "prototypePlaytest": {
+    "title": "Playtest this prototype",
+    "hint": "Play this exact candidate, then record your feedback on its workflow approval card.",
+    "fingerprint": "Candidate SHA-256: {version}",
+    "project": "Back to project",
+    "feedback": "Record playtest feedback",
+    "feedbackHint": "After playing, open the workflow card to enter your original feedback and decide this version.",
+    "invalidLink": "This playtest link is missing its project, candidate, or workflow run.",
+    "wrongOrganization": "Switch to the project's organization to open this candidate.",
+    "loading": "Loading the verified candidate…",
+    "checkingRun": "Checking the candidate against this workflow run…",
+    "runMismatch": "This candidate does not belong to the linked workflow run or project.",
+    "loadFailed": "The candidate could not be loaded or its fingerprint has changed.",
+    "retry": "Try again",
+    "frameTitle": "Isolated game prototype"
   }
 }
