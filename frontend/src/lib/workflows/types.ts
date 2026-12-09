@@ -568,13 +568,17 @@ export function nodeDisplayName(
 
 // Runs - `app/schemas/workflow_run.py`
 
+export const ACTIVE_WORKFLOW_RUN_STATUSES = [
+  "queued",
+  "running",
+  "waiting_approval",
+  "waiting_for_user",
+  "waiting_retry",
+  "needs_attention",
+] as const;
+
 export type WorkflowRunStatus =
-  | "queued"
-  | "running"
-  | "waiting_approval"
-  | "waiting_for_user"
-  | "waiting_retry"
-  | "needs_attention"
+  | (typeof ACTIVE_WORKFLOW_RUN_STATUSES)[number]
   | "budget_exceeded"
   | "failed"
   | "cancelled"
@@ -801,7 +805,8 @@ export interface RunHistoryQuery {
   mine?: boolean;
   /** One workflow's runs; every workflow the caller may see when unset. */
   workflowId?: Uuid;
-  status?: WorkflowRunStatus;
+  status?: WorkflowRunStatus | readonly WorkflowRunStatus[];
+  limit?: number;
   mode?: "real" | "test";
   /** Only step tests when true; leaves them out when false. */
   stepTest?: boolean;

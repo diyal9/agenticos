@@ -7533,8 +7533,6 @@
       "projectContinuations": "项目续办",
       "continueWorkflow": "继续办理",
       "runResult": "查看结果",
-      "workflowHistory": "运行记录",
-      "latestWorkflowRun": "流程最近运行",
       "projectPending": "项目待办",
       "unscopedPending": "未标项目的流程待办",
       "projectResult": "项目最近结果",
@@ -7555,8 +7553,7 @@
       "triggerTableReadFailed": "暂时无法读取已发布版本所用的表。",
       "createWorkflowHint": "先选工作流怎么启动。创建后可在画布添加步骤、测试草稿，确认后再发布。",
       "runMore": "更多操作",
-      "copyDraft": "复制为草稿",
-      "libraryTitle": "管理流程"
+      "copyDraft": "复制为草稿"
     },
     "retention": {
       "organizations": "组织",

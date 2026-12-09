@@ -129,7 +129,16 @@ export function groupLaunchEntries(workflows: WorkflowRead[], bindings: Workflow
   for (const binding of bindings) {
     const workflow = continuations.get(binding.workflow_id);
     if (!workflow) continue;
-    assigned.add(workflow.id);
+    // Only manual starts can carry a verified project ID. Chat-only tools keep
+    // their ordinary start, with a project row only when there is work to open.
+    if (hasPublishedManualEntry(workflow)) assigned.add(workflow.id);
+    else if (
+      !binding.active_run &&
+      !binding.latest_result &&
+      !binding.unscoped_active_run &&
+      !binding.unscoped_result
+    )
+      continue;
     const group = projects.get(binding.project_id) ?? {
       id: binding.project_id,
       name: binding.project_name,

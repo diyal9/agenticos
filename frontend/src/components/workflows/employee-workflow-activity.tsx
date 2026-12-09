@@ -24,7 +24,12 @@ import {
   OrdinaryEntries,
   ProjectEntries,
 } from "./workflow-launch-catalog";
-import { isRunTerminal, type WorkflowRunRead } from "@/lib/workflows/types";
+import {
+  ACTIVE_WORKFLOW_RUN_STATUSES,
+  isRunTerminal,
+  type WorkflowRunRead,
+} from "@/lib/workflows/types";
+import { hasPublishedManualEntry } from "@/lib/workflows/triggers";
 import { Perm } from "@/types/permissions";
 
 function RunProgress({ run }: { run: WorkflowRunRead }) {
@@ -60,7 +65,9 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
   const tc = useTranslations("common");
   const { can } = usePermissions();
   const catalog = useWorkflows();
-  const history = useRunHistory({ page: 0, mode: "real", stepTest: false, mine: true });
+  const personal = { page: 0, limit: 1, mode: "real", stepTest: false, mine: true } as const;
+  const history = useRunHistory(personal);
+  const pending = useRunHistory({ ...personal, status: ACTIVE_WORKFLOW_RUN_STATUSES });
   const canRun = can(Perm.workflowsRun);
   const visible = catalog.workflows.filter(canLaunch);
   const available = canRun ? visible : [];
@@ -77,7 +84,7 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
     : home
       ? available.slice(0, 3)
       : hasContinuations && (bindings.error || !bindings.data)
-        ? ordinary.filter((w) => !isProjectContinuation(w))
+        ? ordinary.filter((w) => !isProjectContinuation(w) || !hasPublishedManualEntry(w))
         : ordinary;
   const showGeneral =
     general.length > 0 ||
@@ -87,7 +94,7 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
       !projects.length &&
       (!hasContinuations || (!bindings.isLoading && !bindings.error)));
   const latest = history.runs[0];
-  const active = history.runs.find((run) => !isRunTerminal(run.status));
+  const active = pending.runs[0];
   const highlighted = active ?? (latest?.status !== "succeeded" ? latest : undefined);
   const highlightedName = catalog.workflows.find((w) => w.id === highlighted?.workflow_id)?.name;
   const highlightedHeading = t(active ? "activeExecution" : "latestExecution");
@@ -96,7 +103,13 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
   return (
     <div className="flex flex-col gap-6">
       {main.length > 0 && <MainEntries workflows={main} />}
-      {highlighted && !history.error && (
+      {pending.error && (
+        <ErrorState
+          title={t("activeExecution")}
+          cta={{ label: tc("retry"), onClick: () => void pending.refetch() }}
+        />
+      )}
+      {highlighted && !pending.error && (
         <section aria-label={highlightedHeading} className="bg-card rounded-xl border p-4 sm:px-5">
           <h2 className="text-muted-foreground text-sm font-medium">{highlightedHeading}</h2>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">

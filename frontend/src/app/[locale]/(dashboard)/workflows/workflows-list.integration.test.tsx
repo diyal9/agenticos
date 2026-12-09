@@ -96,8 +96,17 @@ function serve(
       return Promise.resolve({ graph: { nodes: [], edges: [], bindings: [], scopes: [] } });
     if (path === "/workflows/launch-catalog")
       return bindings instanceof Error ? Promise.reject(bindings) : Promise.resolve({ bindings });
-    if (path === "/workflow-runs")
-      return Promise.resolve({ items: history, total: history.length });
+    if (path === "/workflow-runs") {
+      const raw = (config as { params: Record<string, string> | [string, string][] }).params;
+      const query = new URLSearchParams(raw);
+      const statuses = query.getAll("status");
+      const matching = history.filter((run) => !statuses.length || statuses.includes(run.status));
+      const skip = Number(query.get("skip"));
+      return Promise.resolve({
+        items: matching.slice(skip, skip + Number(query.get("limit"))),
+        total: matching.length,
+      });
+    }
     if (path === "/workflows") {
       const params = (config as { params?: { skip?: string; limit?: string } } | undefined)?.params;
       const skip = Number(params?.skip ?? 0);
@@ -174,6 +183,11 @@ describe("employee workflow home", () => {
           status: "succeeded",
           started_at: "2026-10-01T12:00:00Z",
         },
+        ...Array.from({ length: 25 }, (_, i) => ({
+          id: "success-" + i,
+          workflow_id: linked.id,
+          status: "succeeded",
+        })),
         { id: "earlier-active", workflow_id: linked.id, status: "waiting_for_user" },
       ],
     );
@@ -185,7 +199,7 @@ describe("employee workflow home", () => {
     });
     const projects = await screen.findByRole("region", { name: "Continue a project" });
     const main = screen.getByRole("region", { name: "Main workflows" });
-    const active = screen.getByRole("region", { name: "Run in progress" });
+    const active = await screen.findByRole("region", { name: "Run in progress" });
     expect(within(active).getByRole("link", { name: "View this run" })).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/earlier-active",
@@ -259,6 +273,18 @@ describe("employee workflow home", () => {
       "/workflows/Review-id/runs?start=published&project=p1",
     );
     expect(screen.queryByRole("region", { name: "Available workflows" })).toBeNull();
+  });
+
+  it("keeps chat-only continuations launchable as ordinary tools without an empty project row", async () => {
+    const chat = { ...linked, live_trigger: "trigger.chat" };
+    serve([chat], [{ ...binding, latest_result: null }]);
+    render(<EmployeeHome />, { wrapper });
+    expect(await screen.findByRole("link", { name: "Start in chat" })).toHaveAttribute(
+      "href",
+      "/chat?new=workflow&workflow=Review-id",
+    );
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith("/workflows/launch-catalog"));
+    expect(screen.queryByRole("region", { name: "Continue a project" })).toBeNull();
   });
 
   it("offers published chat and manual entries apart from the design catalog", async () => {
