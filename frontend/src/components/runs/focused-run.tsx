@@ -413,9 +413,13 @@ export function FocusedRun({
               resolved server-side because an agent may redirect its traces to a
               client's Logfire project - a link only when there is genuinely
               somewhere to land, never a guess from the id. */}
-          {run.logfire_url != null && (
+          {(run.trace_url ?? run.logfire_url) != null && (
             <Button variant="outline" size="sm" className="h-7 text-xs" asChild>
-              <a href={run.logfire_url} target="_blank" rel="noreferrer">
+              <a
+                href={run.trace_url ?? run.logfire_url ?? undefined}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                 {t("openTheTraceInLogfire")}
               </a>

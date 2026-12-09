@@ -605,6 +605,9 @@ export interface WorkflowRunReference {
 
 /** One run of a workflow. Mirrors `WorkflowRunRead`. */
 export interface WorkflowRunRead {
+  /** Present on an authorized single-run read when this execution was traced. */
+  trace_url?: string | null;
+  trace_provider?: string | null;
   id: Uuid;
   workflow_id: Uuid;
   workflow_version_id: Uuid | null;

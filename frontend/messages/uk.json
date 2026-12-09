@@ -8681,7 +8681,7 @@
       "openTheAgent": "Відкрити агента",
       "openTheChatBehind": "Відкрити чат, у якому відбувся цей запуск",
       "openTheRunItCame": "Відкрити вихідний запуск",
-      "openTheTraceInLogfire": "Відкрити траєкторію у Logfire",
+      "openTheTraceInLogfire": "Переглянути ланцюжок викликів",
       "othersRanAgents": "{count, plural, =1 {Ще 1 людина запускала принаймні одного агента} one {Ще # людина запускала принаймні одного агента} few {Ще # людини запускали принаймні одного агента} many {Ще # людей запускали принаймні одного агента} other {Ще # людини запускали принаймні одного агента}}",
       "overRunsInWindow": "За {count, plural, =0 {цей період запусків не було} =1 {цей період відбувся 1 запуск} one {цей період відбувся # запуск} few {цей період відбулося # запуски} many {цей період відбулося # запусків} other {цей період відбулося # запуску}}.",
       "perPersonDisclosure": "Цей список бачать також автори й оператори, а не лише власники й адміністратори.",
@@ -13447,7 +13447,17 @@
     "insertBetweenSteps": "Вставити між {source} і {target}",
     "publishStepDelta": "Зміни кроків · додано: {added} · змінено: {changed} · видалено: {removed}",
     "quickInputSources": "Зчитує з",
-    "quickOutputConsumers": "Результат використовується в"
+    "quickOutputConsumers": "Результат використовується в",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Apps",

@@ -8309,7 +8309,7 @@
       "openTheAgent": "Ouvrir l’agent",
       "openTheChatBehind": "Ouvrir le chat dans lequel ce run a eu lieu",
       "openTheRunItCame": "Ouvrir le run d’où il vient",
-      "openTheTraceInLogfire": "Ouvrir la trace dans Logfire",
+      "openTheTraceInLogfire": "Voir la chaîne d’appels",
       "othersRanAgents": "{count, plural, =1 {1 autre personne a exécuté au moins un agent} other {# autres personnes ont exécuté au moins un agent}}",
       "overRunsInWindow": "Sur {count, plural, =0 {aucun run} =1 {1 run} other {# runs}} dans cette période.",
       "perPersonDisclosure": "Concepteurs et opérateurs voient aussi cette liste, pas seulement propriétaires et administrateurs.",
@@ -12809,7 +12809,17 @@
     "pythonToolArguments": "Schéma des arguments de l’outil",
     "pythonRequiredConfigArgs": "Fournissez {fields} à chaque appel ou définissez une valeur par défaut ci-dessous.",
     "pythonOverrideFields": "Valeurs modifiables : {fields}. Omettez ces arguments pour utiliser les valeurs configurées.",
-    "pythonResultFields": "Champs du résultat : {fields}"
+    "pythonResultFields": "Champs du résultat : {fields}",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Apps",

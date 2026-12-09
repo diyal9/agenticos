@@ -58,6 +58,7 @@ import { canSwitchOff } from "@/lib/workflows/switch-off";
 import { isTrigger } from "@/lib/workflows/triggers";
 import type { NodeCatalog, NodeDefinition } from "@/lib/workflows/types";
 import { MODEL_STEPS, StepEvals } from "./step-evals";
+import { LangfusePrompt } from "./langfuse-prompt";
 
 interface NodeEditorDialogProps {
   /** The workflow being edited: with it, the step's Input and Output show beside its settings. */
@@ -224,10 +225,21 @@ export function NodeEditorDialog({
           node.id,
         )}
         disabled={readOnly}
-        updateNodeConfig={store.updateNodeConfig}
+        updateNodeConfig={(nodeId, config) =>
+          store.updateNodeConfig(
+            nodeId,
+            Object.hasOwn(config, "instructions") &&
+              config.instructions !== node.config.instructions
+              ? { ...config, langfuse_prompt: undefined }
+              : config,
+          )
+        }
         upsertBinding={store.upsertBinding}
         removeBinding={store.removeBinding}
       />
+      {workflowId && !readOnly && node.definition_id === "ai.prompt" && (
+        <LangfusePrompt key={node.id} workflowId={workflowId} node={node} />
+      )}
     </div>
   );
   // How the step runs rather than what it does - n8n's Settings tab: whether it
