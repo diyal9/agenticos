@@ -113,6 +113,8 @@ it("starts the bound main from project brief and keeps execution and approvals o
   await user.click(screen.getByRole("button", { name: "02 Prototype · child-2" }));
   expect(screen.getByText("Execution child-2")).toBeVisible();
   expect(screen.getByText("Results child-2 note true")).toBeVisible();
+  expect(screen.queryByRole("textbox", { name: /Game idea/ })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Start a new round" }));
   await user.type(screen.getByRole("textbox", { name: /Game idea/ }), "  Ball duel  ");
   await user.type(screen.getByRole("textbox", { name: /Reference/ }), "  initial notes  ");
   await user.click(screen.getByRole("button", { name: /Start workflow/ }));
@@ -128,6 +130,7 @@ it("selects the latest project round and follows a newly started round to its wa
   expect(screen.getByText("Execution child-2")).toBeVisible();
   await user.selectOptions(screen.getByRole("combobox", { name: "Project run" }), "root-old");
   expect(screen.getByText("Execution root-old")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Start a new round" }));
   await user.type(screen.getByRole("textbox", { name: /Game idea/ }), "Another round");
   await user.click(screen.getByRole("button", { name: "Start workflow" }));
   const startCall = start.mutate.mock.calls[0];
@@ -392,4 +395,36 @@ it("links an earlier completed stage as history without claiming reuse or showin
   expect(screen.getByText("Execution current-02")).toBeVisible();
   expect(screen.getByText("Results current-02 note true")).toBeVisible();
   expect(screen.queryByText("Results old-01 note true")).not.toBeInTheDocument();
+});
+
+it("prioritizes an approval over a deeper running descendant and returns to current work after cancelling a new round", async () => {
+  const current = vi.mocked(useProjectWorkflow).getMockImplementation()!("project-1");
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    ...current,
+    data: {
+      ...current.data,
+      runs: [
+        {
+          ...runs[0],
+          id: "running-grandchild",
+          workflow_id: "background",
+          depth: 2,
+          status: "running",
+        },
+        ...runs,
+      ],
+    },
+  } as ReturnType<typeof useProjectWorkflow>);
+  const user = userEvent.setup();
+  render(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByText("Execution child-2")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Open run details" })).toHaveAttribute(
+    "href",
+    "/workflows/stage-02/runs/child-2",
+  );
+  await user.click(screen.getByRole("button", { name: "Start a new round" }));
+  expect(screen.getByRole("textbox", { name: /Game idea/ })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Cancel new round" }));
+  expect(screen.queryByRole("textbox", { name: /Game idea/ })).not.toBeInTheDocument();
+  expect(screen.getByText("Results child-2 note true")).toBeVisible();
 });

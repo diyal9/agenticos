@@ -21,6 +21,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Projects open on progress and group conversations, workflow execution and history,
+  and materials into four primary views. Project approvals open the actual waiting
+  stage, while starting another round is an explicit action.
+
 - Workflow home highlights designated main entries and groups continuations by
   explicit project resource links. Project launches retain their project scope;
   continuation and result links respect run visibility and ignore draft tests.

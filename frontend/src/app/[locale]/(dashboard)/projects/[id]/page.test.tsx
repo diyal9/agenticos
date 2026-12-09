@@ -2,8 +2,13 @@ vi.mock("@/components/projects/project-tracking-control", () => ({
   ProjectTrackingControl: () => null,
 }));
 vi.mock("@/lib/project-flow-api", () => ({ projectFlowApi: { get: async () => null } }));
-vi.mock("@/components/projects/project-workflow-workspace", () => ({
-  ProjectWorkflowWorkspace: () => <div>Dedicated project workspace</div>,
+vi.mock("@/components/projects/project-workflow-panel", () => ({
+  ProjectWorkflowPanel: ({ initialView }: { initialView: string }) => (
+    <div>{initialView === "current" ? "Dedicated project workspace" : "Project history"}</div>
+  ),
+}));
+vi.mock("@/components/projects/project-progress-overview", () => ({
+  ProjectProgressOverview: () => <div>Project progress</div>,
 }));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -82,7 +87,7 @@ beforeEach(() => {
 });
 
 describe("project loading layout", () => {
-  it.each(["files", "chats", "production", "tasks", "apps", "runs", "settings"])(
+  it.each(["files", "chats", "production", "tasks", "apps", "runs"])(
     "keeps the selected %s tab while the project loads",
     async (selected) => {
       tab = selected;
@@ -90,7 +95,7 @@ describe("project loading layout", () => {
       const active = await screen.findByRole("tab", { selected: true });
       expect(active).toBeDisabled();
       expect(active).toHaveAttribute("data-state", "active");
-      expect(screen.getAllByRole("tab")).toHaveLength(8);
+      expect(screen.getAllByRole("tab")).toHaveLength(4);
     },
   );
 
@@ -99,7 +104,7 @@ describe("project loading layout", () => {
     const { container, rerender } = await mount(<ProjectPage params={params} />);
     const tabs = await screen.findByRole("tablist");
     const header = container.querySelector("h1");
-    const files = screen.getByRole("tabpanel", { name: "Files" });
+    const files = screen.getByRole("tabpanel", { name: "Materials" });
     const gridClasses = Array.from(files.querySelectorAll(".grid")).map((node) => node.className);
     project = {
       id: "p-1",
@@ -124,7 +129,7 @@ describe("project loading layout", () => {
     expect(await screen.findByRole("heading", { name: "Launch" })).toBe(header);
     expect(screen.getByText("L")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("tablist")).toBe(tabs);
-    expect(screen.getByRole("tabpanel", { name: "Files" })).toBe(files);
+    expect(screen.getByRole("tabpanel", { name: "Materials" })).toBe(files);
     expect(Array.from(files.querySelectorAll(".grid")).map((node) => node.className)).toEqual(
       gridClasses,
     );
@@ -136,25 +141,25 @@ it("lets only members with project use open the dedicated workflow tab", async (
   project = { ...trackingProject, id: "p-1", can_use: false, can_edit: false };
   const params = Promise.resolve({ id: "p-1" });
   const view = await mount(<ProjectPage params={params} />);
-  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Resources");
+  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Workflows");
   expect(screen.queryByRole("tab", { name: "Project workflow" })).not.toBeInTheDocument();
   expect(screen.queryByText("Dedicated project workspace")).not.toBeInTheDocument();
 
   project = { ...project, can_use: true };
   view.rerender(<ProjectPage params={params} />);
-  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Project workflow");
+  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Workflows");
   expect(screen.getByText("Dedicated project workspace")).toBeVisible();
 });
 
-it("opens a project on Chats while keeping explicit Files links", async () => {
+it("opens a project on Progress while keeping explicit Files links", async () => {
   tab = "";
   const view = await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
-  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Chats");
-  expect(screen.getAllByRole("tab")[0]).toHaveTextContent("Chats");
+  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Progress");
+  expect(screen.getAllByRole("tab")[0]).toHaveTextContent("Progress");
   view.rerender(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
   tab = "files";
   view.rerender(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
-  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Files");
+  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Materials");
 });
 
 it("shows the workflow setup and project tabs before production is enabled", async () => {
@@ -181,8 +186,8 @@ it("shows the workflow setup and project tabs before production is enabled", asy
   await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
   expect(await screen.findByRole("heading", { name: "Set up the project workflow" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Enable project flow" })).toBeVisible();
-  expect(screen.getByRole("tab", { name: "Files" })).toBeVisible();
-  await userEvent.click(screen.getByRole("tab", { name: "Chats" }));
+  expect(screen.getByRole("tab", { name: "Materials" })).toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Conversations" }));
   expect(setTab).toHaveBeenCalledWith("chats");
   expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Accept art" })).not.toBeInTheDocument();
@@ -211,14 +216,14 @@ it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", a
   };
   await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
   expect(await screen.findAllByRole("link", { name: "New chat" })).toHaveLength(1);
-  const chatsTab = screen.getByRole("tab", { name: "Chats" });
+  const chatsTab = screen.getByRole("tab", { name: "Conversations" });
   for (const trigger of screen.getAllByRole("tab")) {
     expect(trigger).toHaveClass("gap-2");
     expect(trigger.querySelector("svg")).toHaveClass("size-4", "shrink-0");
     expect(trigger.querySelector("svg")).not.toHaveClass("mr-1.5");
   }
   expect(chatsTab.querySelector("span[aria-hidden]")).not.toHaveClass("ml-1.5");
-  expect(chatsTab).toHaveAccessibleName("Chats");
+  expect(chatsTab).toHaveAccessibleName("Conversations");
   expect(chatsTab).toHaveAccessibleDescription(count === 0 ? "No chats yet" : `${count} chats`);
   act(() =>
     client.setQueryData<InfiniteData<ProjectChatList>>(qk.conversations.inProject("p-1"), {
@@ -229,7 +234,7 @@ it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", a
   await waitFor(() =>
     expect(chatsTab).toHaveAccessibleDescription(`${count + 1} ${count === 0 ? "chat" : "chats"}`),
   );
-  expect(chatsTab).toHaveAccessibleName("Chats");
+  expect(chatsTab).toHaveAccessibleName("Conversations");
   expect(chatsTab.querySelector("[aria-hidden] + .sr-only")).toHaveTextContent(String(count + 1));
   expect(screen.getByRole("tabpanel").querySelector("[hidden]")).toHaveAttribute("hidden");
   expect(screen.getByRole("link", { name: "New chat" })).toHaveAttribute(

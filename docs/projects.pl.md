@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "015148fd9569"
+source_sha: "62fae053af3d"
 ---
 
 # Projekty { #projects }
@@ -244,13 +244,7 @@ który otwiera Markdown, PDF-y, obrazy, arkusze i kod na miejscu.
 Katalog `.agenticos` i własne foldery platformy nie są stąd zapisywalne; ścieżka
 poza projektem jest odrzucana, zanim cokolwiek zostanie zapisane.
 
-Projekt otwiera się na **Plikach**. Pliki można też upuścić w dowolnym miejscu
-karty, a każdy pokazuje postęp przesyłania; pusty projekt to jedno miejsce na
-pierwsze pliki. **Czaty** to tabela czatów projektu, **Aplikacje** -
-aplikacje opublikowane przez run w jednym z nich, te, które czytający może
-otworzyć - a [**Workflow runs**](#workflow-runs) praca wykonana przez aplikację
-dla tego projektu. **Instrukcje** edytuje się w Markdownie, ze Źródłem i Podglądem, jak
-instrukcje agenta w Agent Builderze, nad nazwą, opisem i domyślnym agentem projektu.
+Projekt otwiera się w widoku **Postęp**. Cztery główne widoki to **Postęp**, **Rozmowy**, **Przepływy pracy** i **Materiały**. Postęp prowadzi do bieżącej pracy i zadań. Rozmowy zawierają dyskusje projektu. Przepływy pracy łączą bieżące wykonanie z historią; rozpoczęcie kolejnej rundy otwiera osobny formularz. Materiały zawierają pliki i aplikacje. Ustawienia projektu zawierają powiązane zasoby, instrukcje i kontrolę dostępu. Dotychczasowe odnośniki do kart otwierają odpowiedni widok.
 
 Upuść pliki z komputera na folder, aby przesłać je do niego, albo w innym miejscu zakładki Pliki, aby dodać je do głównego katalogu projektu. Zatrzymanie przeciąganego elementu nad zwiniętym folderem rozwija go po krótkiej chwili. Podpowiedź pozostaje w obszarze plików, akcje wiersza mają stałe miejsce, a foldery nie pokazują liczników. Długa kolejka przesyłania pokazuje pierwsze trzy pozycje i liczbę oczekujących. Ikony rozróżniają kod, JSON, markup, dokumenty, arkusze i multimedia w projektach, załącznikach czatu, RAG oraz plikach skilli.
 

@@ -4,7 +4,7 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { use, useId } from "react";
 import Link from "next/link";
-import { Plus, AppWindow, Layers, ListChecks, ListTodo, Settings, Network } from "lucide-react";
+import { Plus, Network, MoreHorizontal } from "lucide-react";
 import { DocumentIcon as Files, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
@@ -15,8 +15,13 @@ import { ProjectInviteButton } from "@/components/projects/project-invite-button
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
 import { ProductionWorkbench } from "@/components/projects/production-workbench";
-import { ProjectWorkflowWorkspace } from "@/components/projects/project-workflow-workspace";
-import { ProjectWorkflowRuns } from "@/components/projects/project-workflow-runs";
+import { ProjectWorkflowPanel } from "@/components/projects/project-workflow-panel";
+import { ProjectProgressOverview } from "@/components/projects/project-progress-overview";
+import {
+  projectSection,
+  resolveProjectView,
+} from "@/components/projects/project-workspace-navigation";
+
 import { FileExplorer } from "@/components/sandboxes/workspace-explorer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectFiles } from "@/components/projects/project-files";
@@ -26,26 +31,23 @@ import { ShareResourceButton } from "@/components/sharing/share-resource-button"
 import { AudienceChip } from "@/components/sharing/audience-chip";
 import { ErrorState, LoadingState } from "@/components/states";
 import { ResourceUnavailable } from "@/components/states/resource-unavailable";
-import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import {
+  Button,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui";
 import { useUrlState } from "@/hooks";
 import { useProject, useProjectChatCount } from "@/hooks/use-projects";
-import { useProjectFlowDetails } from "@/hooks/use-project-flow";
+
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
-
-const TABS = [
-  "chats",
-  "production",
-  "workflow",
-  "tasks",
-  "resources",
-  "files",
-  "apps",
-  "runs",
-  "settings",
-] as const;
-type Tab = (typeof TABS)[number];
 
 /**
  * One project: its chats, its tasks, the files every agent in it shares, and the
@@ -58,17 +60,16 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const t = useTranslations("projects");
   const tErrors = useTranslations("errors");
   const tNav = useTranslations("nav");
-  const tTasks = useTranslations("durableTasks");
+  const tw = useTranslations("projects.workspaceV2");
   const { project, isLoading, error } = useProject(id);
   const chatCount = useProjectChatCount(id) ?? project?.chat_count;
   const [tabParam, setTabParam] = useUrlState("tab");
-  const requestedTab = TABS.find((entry) => entry === tabParam);
-  const defaultFlow = useProjectFlowDetails(id, !requestedTab && project !== null);
   const canUseProjectWorkflow = project?.can_use === true;
-  const tab: Tab =
-    requestedTab === "workflow" && !canUseProjectWorkflow
-      ? "resources"
-      : (requestedTab ?? (defaultFlow.data ? "production" : "chats"));
+  const tab = resolveProjectView(tabParam, project?.can_use === true);
+  const section = projectSection(tab);
+  const navigate = (value: string) => {
+    useUnsavedChangesStore.getState().leave(() => setTabParam(value), [`project-settings:${id}`]);
+  };
 
   // A missing or private project is a way back to the list, not "Something went
   // wrong" with nowhere to go.
@@ -77,9 +78,6 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   }
   if (error || (project === null && !isLoading)) {
     return <ErrorState description={getErrorMessage(error, tErrors)} />;
-  }
-  if (project && !requestedTab && defaultFlow.isLoading) {
-    return <LoadingState variant="skeleton-list" rows={3} />;
   }
 
   return (
@@ -117,25 +115,30 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         }
         secondaryActions={
           project && (
-            <>
-              <ShareResourceButton
-                resourceType="project"
-                resourceId={project.id}
-                name={project.name}
-                canManage={project.can_edit}
-              />
-              <ProjectInviteButton project={project} />
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label={tw("projectMenu")}>
+                  <MoreHorizontal className="size-4" aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => navigate("access")}>
+                  {tw("members")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("resources")}>
+                  {t("resources.title")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("settings")}>
+                  {tNav("settings")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )
         }
         actions={
           project ? (
             <>
-              {project.can_use &&
-                !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
-                  <ProjectTrackingControl project={project} />
-                )}
-              {tab !== "production" &&
+              {tab === "chats" &&
                 project.can_use &&
                 !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
                   <Button asChild>
@@ -156,138 +159,199 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         }
       />
 
-      <Tabs
-        value={tab}
-        onValueChange={(value) => {
-          if (value === tab) return;
-          useUnsavedChangesStore
-            .getState()
-            .leave(() => setTabParam(value), [`project-settings:${id}`]);
-        }}
-        className="flex min-h-0 flex-1 flex-col"
-      >
-        <TabsList data-tour="project-tabs" className="shrink-0">
-          <TabsTrigger
-            disabled={isLoading}
-            value="chats"
-            aria-label={t("chats")}
-            aria-describedby={project ? chatCountId : undefined}
-          >
-            <MessageSquare className="size-4 shrink-0" aria-hidden />
-            {t("chats")}
-            {project && (
-              <>
-                <span
-                  className="bg-muted text-muted-foreground rounded-md px-1.5 py-0.5 text-xs tabular-nums"
-                  aria-hidden
-                >
-                  {chatCount}
-                </span>
-                <span id={chatCountId} className="sr-only">
-                  {t("chatCount", { count: chatCount ?? 0 })}
-                </span>
-              </>
-            )}
-          </TabsTrigger>
-          <TabsTrigger disabled={isLoading} value="production">
-            <Network className="size-4 shrink-0" aria-hidden />
-            {t("production.title")}
-          </TabsTrigger>
-          {canUseProjectWorkflow && (
-            <TabsTrigger value="workflow">
-              <Network className="size-4 shrink-0" aria-hidden />
-              {t("workflow.title")}
+      <Tabs value={section} onValueChange={navigate} className="flex min-h-0 flex-1 flex-col">
+        <TabsList data-tour="project-tabs" className="shrink-0" aria-label={tw("navigation")}>
+          {(
+            [
+              ["progress", Network, tw("progress")],
+              ["chats", MessageSquare, tw("conversations")],
+              ["workflow", Network, tw("workflows")],
+              ["files", Files, tw("materials")],
+            ] as const
+          ).map(([value, Icon, label]) => (
+            <TabsTrigger
+              key={value}
+              disabled={isLoading}
+              value={value}
+              aria-label={label}
+              aria-describedby={value === "chats" && project ? chatCountId : undefined}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              {label}
+              {value === "chats" && project && (
+                <>
+                  <span aria-hidden className="text-muted-foreground text-xs">
+                    {chatCount ?? 0}
+                  </span>
+                  <span id={chatCountId} className="sr-only">
+                    {t("chatCount", { count: chatCount ?? 0 })}
+                  </span>
+                </>
+              )}
             </TabsTrigger>
-          )}
-          <TabsTrigger disabled={isLoading} value="tasks">
-            <ListTodo className="size-4 shrink-0" aria-hidden />
-            {tTasks("tasks")}
-          </TabsTrigger>
-          <TabsTrigger disabled={isLoading} value="resources" data-tour="project-tab-resources">
-            <Layers className="size-4 shrink-0" aria-hidden />
-            {t("resources.title")}
-          </TabsTrigger>
-          <TabsTrigger disabled={isLoading} value="files">
-            <Files className="size-4 shrink-0" aria-hidden />
-            {t("files")}
-          </TabsTrigger>
-          <TabsTrigger disabled={isLoading} value="apps">
-            <AppWindow className="size-4 shrink-0" aria-hidden />
-            {t("apps")}
-          </TabsTrigger>
-          <TabsTrigger disabled={isLoading} value="runs">
-            <ListChecks className="size-4 shrink-0" aria-hidden />
-            {t("runs.title")}
-          </TabsTrigger>
-          <TabsTrigger disabled={isLoading} value="settings">
-            <Settings className="size-4 shrink-0" aria-hidden />
-            {tNav("settings")}
-          </TabsTrigger>
+          ))}
         </TabsList>
-        <TabsContent value="production" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {project ? (
-            <ProductionWorkbench project={project} />
-          ) : (
-            <LoadingState variant="skeleton-list" rows={3} />
-          )}
-        </TabsContent>
-        {canUseProjectWorkflow && (
-          <TabsContent value="workflow" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <ProjectWorkflowWorkspace project={project} />
+        {project && section === "progress" && (
+          <nav aria-label={tw("progressNavigation")} className="flex shrink-0 gap-2 py-3">
+            {(["progress", "production", "tasks"] as const).map((view) => (
+              <Button
+                key={view}
+                variant={tab === view ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => navigate(view)}
+              >
+                {tw(view === "production" ? "milestones" : view === "tasks" ? "tasks" : "overview")}
+              </Button>
+            ))}
+          </nav>
+        )}
+        {project && section === "files" && (
+          <nav aria-label={tw("materials")} className="flex shrink-0 gap-2 py-3">
+            {(["files", "apps"] as const).map((view) => (
+              <Button
+                key={view}
+                variant={tab === view ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => navigate(view)}
+              >
+                {t(view)}
+              </Button>
+            ))}
+          </nav>
+        )}
+        {project && section === "settings" && (
+          <nav aria-label={tNav("settings")} className="flex shrink-0 gap-2 py-3">
+            {(["access", "resources", "settings"] as const).map((view) => (
+              <Button
+                key={view}
+                variant={tab === view ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => navigate(view)}
+              >
+                {view === "access"
+                  ? tw("members")
+                  : view === "resources"
+                    ? t("resources.title")
+                    : tNav("settings")}
+              </Button>
+            ))}
+          </nav>
+        )}
+        {tab === "progress" && (
+          <TabsContent value="progress" className="min-h-0 flex-1 overflow-auto">
+            {project ? (
+              <ProjectProgressOverview project={project} />
+            ) : (
+              <LoadingState variant="skeleton-list" rows={3} />
+            )}
           </TabsContent>
         )}
-        <TabsContent value="tasks" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {project ? (
-            <ProjectTasks project={project} />
-          ) : (
-            <LoadingState variant="skeleton-list" rows={4} />
-          )}
-        </TabsContent>
-        <TabsContent value="resources" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {project && <ProjectResources project={project} />}
-        </TabsContent>
-        <TabsContent value="files" className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {project ? (
-            <ProjectFiles project={project} />
-          ) : (
-            <FileExplorer source={{ kind: "project", id }} files={null} isLoading error={null} />
-          )}
-        </TabsContent>
-        <TabsContent value="chats" className="flex min-h-0 flex-1 flex-col overflow-auto">
-          {project ? (
-            <ProjectChats project={project} />
-          ) : (
-            <LoadingState variant="skeleton-list" rows={3} />
-          )}
-        </TabsContent>
-        <TabsContent value="apps" className="flex min-h-0 flex-1 flex-col overflow-auto">
-          {project ? (
-            <ProjectApps project={project} />
-          ) : (
-            <LoadingState
-              variant="skeleton-cards"
-              className="grid-cols-1 sm:grid-cols-1 md:grid-cols-2"
-            />
-          )}
-        </TabsContent>
-        <TabsContent value="runs" className="flex min-h-0 flex-1 flex-col overflow-auto">
-          {project ? (
-            <ProjectWorkflowRuns project={project} />
-          ) : (
-            <LoadingState variant="skeleton-list" rows={3} />
-          )}
-        </TabsContent>
-        <TabsContent value="settings" className="min-h-0 flex-1 overflow-auto">
-          {/* Keyed on the saved row, so a save that comes back re-seeds the form. */}
-          {project ? (
-            <ProjectSettings key={project.updated_at ?? project.id} project={project} />
-          ) : (
-            <div className="space-y-6">
-              <Skeleton className="h-80 w-full rounded-2xl" />
-              <Skeleton className="h-64 w-full rounded-2xl" />
-            </div>
-          )}
-        </TabsContent>
+        {tab === "access" && (
+          <TabsContent value="settings" className="min-h-0 flex-1 overflow-auto">
+            {project && (
+              <section className="space-y-4 rounded-xl border p-5">
+                <h2 className="font-semibold">{tw("members")}</h2>
+                <div className="flex flex-wrap gap-3">
+                  <ShareResourceButton
+                    resourceType="project"
+                    resourceId={project.id}
+                    name={project.name}
+                    canManage={project.can_edit}
+                  />
+                  <ProjectInviteButton project={project} />
+                </div>
+              </section>
+            )}
+          </TabsContent>
+        )}
+        {tab === "production" && (
+          <TabsContent value="progress" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {project ? (
+              <ProductionWorkbench project={project} />
+            ) : (
+              <LoadingState variant="skeleton-list" rows={3} />
+            )}
+          </TabsContent>
+        )}
+        {canUseProjectWorkflow && tab === "workflow" && (
+          <TabsContent value="workflow" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <ProjectWorkflowPanel project={project} initialView="current" />
+          </TabsContent>
+        )}
+        {tab === "tasks" && (
+          <TabsContent value="progress" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {project ? (
+              <>
+                <div className="flex justify-end pb-3">
+                  {project.can_use &&
+                    !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
+                      <ProjectTrackingControl project={project} />
+                    )}
+                </div>
+                <ProjectTasks project={project} />
+              </>
+            ) : (
+              <LoadingState variant="skeleton-list" rows={4} />
+            )}
+          </TabsContent>
+        )}
+        {tab === "resources" && (
+          <TabsContent value="settings" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {project && <ProjectResources project={project} />}
+          </TabsContent>
+        )}
+        {tab === "files" && (
+          <TabsContent value="files" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {project ? (
+              <ProjectFiles project={project} />
+            ) : (
+              <FileExplorer source={{ kind: "project", id }} files={null} isLoading error={null} />
+            )}
+          </TabsContent>
+        )}
+        {tab === "chats" && (
+          <TabsContent value="chats" className="flex min-h-0 flex-1 flex-col overflow-auto">
+            {project ? (
+              <ProjectChats project={project} />
+            ) : (
+              <LoadingState variant="skeleton-list" rows={3} />
+            )}
+          </TabsContent>
+        )}
+        {tab === "apps" && (
+          <TabsContent value="files" className="flex min-h-0 flex-1 flex-col overflow-auto">
+            {project ? (
+              <ProjectApps project={project} />
+            ) : (
+              <LoadingState
+                variant="skeleton-cards"
+                className="grid-cols-1 sm:grid-cols-1 md:grid-cols-2"
+              />
+            )}
+          </TabsContent>
+        )}
+        {tab === "runs" && (
+          <TabsContent value="workflow" className="flex min-h-0 flex-1 flex-col overflow-auto">
+            {project ? (
+              <ProjectWorkflowPanel project={project} initialView="history" />
+            ) : (
+              <LoadingState variant="skeleton-list" rows={3} />
+            )}
+          </TabsContent>
+        )}
+        {tab === "settings" && (
+          <TabsContent value="settings" className="min-h-0 flex-1 overflow-auto">
+            {/* Keyed on the saved row, so a save that comes back re-seeds the form. */}
+            {project ? (
+              <ProjectSettings key={project.updated_at ?? project.id} project={project} />
+            ) : (
+              <div className="space-y-6">
+                <Skeleton className="h-80 w-full rounded-2xl" />
+                <Skeleton className="h-64 w-full rounded-2xl" />
+              </div>
+            )}
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

@@ -242,13 +242,7 @@ that opens Markdown, PDFs, images, spreadsheets and code in place.
 The `.agenticos` directory and the platform's own folders are not writable from
 here; a path outside the project is refused before anything is written.
 
-A project opens on **Files**. Files can also be dropped anywhere on the tab, and
-each one shows its progress as it goes up; an empty project is one place to drop
-the first ones. **Chats** is a table of the project's chats, **Apps** the
-apps a run in one of them published - those the reader may open - and
-[**Workflow runs**](#workflow-runs) the work done through an App for this project.
-**Instructions** edits them in Markdown with Source and Preview, as the Agent
-Builder does an agent's, above the project's name, description and default agent.
+A project opens on **Progress**. Its four primary views are **Progress**, **Conversations**, **Workflows** and **Materials**. Progress links to current work and tasks. Conversations holds project discussions. Workflows brings current execution and history together; starting another round opens an explicit form. Materials holds files and applications. Project settings contains linked resources, instructions and access controls. Existing tab links still open the matching view.
 
 Drop external files onto a folder to upload into it, or elsewhere on the Files tab to upload at the project root. Holding a drag over a collapsed folder opens it after a short delay. The drop hint stays within the file area, row actions keep their space, and folders show no item counts. Large upload queues show the first three entries and the number waiting. File-type icons distinguish source code, JSON, markup, documents, spreadsheets and media across projects, chat attachments, RAG and skill files.
 

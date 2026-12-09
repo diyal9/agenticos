@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "015148fd9569"
+source_sha: "62fae053af3d"
 ---
 
 # Projekte { #projects }
@@ -259,14 +259,7 @@ Das Verzeichnis `.agenticos` und die eigenen Ordner der Plattform sind hier nich
 beschreibbar; ein Pfad außerhalb des Projekts wird abgelehnt, bevor etwas
 geschrieben wird.
 
-Ein Projekt öffnet sich auf **Dateien**. Dateien lassen sich auch irgendwo auf
-dem Tab ablegen, und jede zeigt beim Hochladen ihren Fortschritt; ein leeres
-Projekt ist ein Ort, die ersten abzulegen. **Chats** ist eine Tabelle der Chats
-des Projekts, **Apps** die Apps, die ein Run in einem davon veröffentlicht
-hat - die, die der Leser öffnen darf -, und [**Workflow runs**](#workflow-runs)
-die Arbeit, die über eine App für dieses Projekt getan wurde. **Anweisungen** werden in Markdown mit
-Quelltext und Vorschau bearbeitet, wie die eines Agents im Agent Builder, über
-Name, Beschreibung und Standard-Agent des Projekts.
+Ein Projekt öffnet sich mit **Fortschritt**. Die vier Hauptansichten sind **Fortschritt**, **Gespräche**, **Workflows** und **Materialien**. Fortschritt führt zur aktuellen Arbeit und zu Aufgaben. Gespräche enthält die Projektgespräche. Workflows vereint aktuelle Ausführungen und Verlauf; eine weitere Runde beginnt über ein ausdrücklich geöffnetes Formular. Materialien enthält Dateien und Apps. Projekteinstellungen enthält verknüpfte Ressourcen, Anweisungen und Zugriffssteuerung. Bestehende Tab-Links öffnen weiterhin die passende Ansicht.
 
 Lassen Sie externe Dateien auf einem Ordner fallen, um sie dort hochzuladen, oder anderswo im Reiter Dateien für das Projektstammverzeichnis. Ein kurzer Halt über einem geschlossenen Ordner öffnet ihn. Der Hinweis bleibt im Dateibereich, Zeilenaktionen behalten ihren Platz, und Ordner zeigen keine Anzahlen. Lange Upload-Warteschlangen zeigen die ersten drei Einträge und die Anzahl der übrigen. Dateitypsymbole unterscheiden Quellcode, JSON, Markup, Dokumente, Tabellen und Medien in Projekten, Chat-Anhängen, RAG und Skill-Dateien.
 
