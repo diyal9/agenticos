@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import httpx
@@ -15,6 +15,9 @@ from app.core.exceptions import BadRequestError, NotFoundError
 from app.core.permissions import AuthContext
 from app.schemas.langfuse_quality import LangfusePromptPin, LangfusePromptSnapshot
 from app.services import langfuse_quality as quality
+from app.workflows.contracts.results import Completed
+from app.workflows.nodes import _model_step
+from app.workflows.nodes.ai_prompt import _handler as ai_prompt
 from app.workflows.nodes.ai_prompt._handler import AiPromptConfig, _spec
 
 pytestmark = pytest.mark.anyio
@@ -57,6 +60,16 @@ async def test_exact_prompt_version_substitutes_once_and_stays_frozen(
         model_profile_id=uuid4(), instructions=snapshot.text, langfuse_prompt=snapshot
     )
     assert _spec(config).instructions == snapshot.text
+    model_call = AsyncMock(return_value=_model_step.Answer("ranked", None, uuid4()))
+    monkeypatch.setattr(_model_step, "ask", model_call)
+    with patch.object(ai_prompt, "prompt_scope", wraps=ai_prompt.prompt_scope) as scope:
+        result = await ai_prompt.handle(
+            config, ai_prompt.AiPromptInput(prompt="Rank this feedback")
+        )
+    assert isinstance(result, Completed)
+    assert result.output.text == "ranked"
+    scope.assert_called_once_with(snapshot.name, snapshot.version, snapshot.sha256)
+    model_call.assert_awaited_once_with(config, _spec(config), "Rank this feedback")
     assert LangfusePromptSnapshot.model_validate(snapshot.model_dump()).version == 2
     with pytest.raises(ValidationError, match="Detach"):
         AiPromptConfig(model_profile_id=uuid4(), instructions="changed", langfuse_prompt=snapshot)

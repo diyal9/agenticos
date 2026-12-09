@@ -20,16 +20,17 @@ pytestmark = pytest.mark.anyio
 
 
 @pytest.mark.parametrize(
-    "surface,stored,visible,expected",
+    "surface,stored,visible,node_exists,expected",
     [
-        ("workflow", "actual model answer", True, "actual model answer"),
-        ("workflow", {"not": "text"}, True, None),
-        ("workflow", "restricted output", False, None),
-        ("web", "unrelated output", True, None),
+        ("workflow", "actual model answer", True, True, "actual model answer"),
+        ("workflow", {"not": "text"}, True, True, None),
+        ("workflow", None, True, False, None),
+        ("workflow", "restricted output", False, True, None),
+        ("web", "unrelated output", True, True, None),
     ],
 )
 async def test_only_authorized_workflow_saved_text_can_be_scored(
-    monkeypatch, surface, stored, visible, expected
+    monkeypatch, surface, stored, visible, node_exists, expected
 ):
     org, run_id, workflow_run_id = uuid4(), uuid4(), uuid4()
     ctx = AuthContext(user_id=uuid4(), organization_id=org, role="owner")
@@ -46,7 +47,7 @@ async def test_only_authorized_workflow_saved_text_can_be_scored(
         AgentRunnerService, "get_run_transcript", AsyncMock(return_value=(run, [], 0))
     )
     node = SimpleNamespace(id=uuid4(), workflow_run_id=workflow_run_id)
-    lookup = AsyncMock(return_value=node)
+    lookup = AsyncMock(return_value=node if node_exists else None)
     monkeypatch.setattr(workflow_run_repo, "model_answer_node", lookup)
     access = AsyncMock(
         return_value=SimpleNamespace(
@@ -69,6 +70,8 @@ async def test_only_authorized_workflow_saved_text_can_be_scored(
             await service.answer_of(ctx, run_id)
     if surface != "workflow":
         lookup.assert_not_awaited()
+    if not node_exists:
+        access.assert_not_awaited()
 
 
 async def test_model_answer_query_reads_actual_attempt_result_and_scopes_both_tables():

@@ -13,10 +13,11 @@ import uuid
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from opentelemetry.sdk.trace import TracerProvider
 from sqlalchemy import select
 from sqlalchemy import update as sql_update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -43,7 +44,7 @@ from app.db.models.workflow_run import (
 from app.main import app
 from app.repositories import workflow_run as workflow_run_repo
 from app.services.background_jobs import enqueue
-from app.services.workflow_execution import WorkflowExecutionService, dispatcher
+from app.services.workflow_execution import WorkflowExecutionService, dispatcher, facade
 from app.worker.jobs import WORKFLOW_DISPATCH_NODE, DispatchWorkflowNode
 from app.workflows.graph.model import NodeInstance, NodePosition, WorkflowGraph
 
@@ -145,6 +146,30 @@ class TestStartAndCancelOnARealSession:
         assert started.status == WorkflowRunStatus.RUNNING.value
         assert started.workflow_id == workflow.id
         assert started.updated_at is not None
+
+    async def test_an_exported_admission_persists_the_worker_trace_parent(
+        self, db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        owner = await _user(db)
+        org = await _org(db, owner=owner)
+        workflow = await _workflow(db, org=org, owner=owner)
+        provider = TracerProvider()
+        monkeypatch.setattr(facade.trace, "get_tracer", provider.get_tracer)
+        monkeypatch.setattr(facade, "active_export", lambda: True)
+        monkeypatch.setattr(facade, "refresh_credentials", AsyncMock(return_value=True))
+        try:
+            started = await WorkflowExecutionService(db).start(_ctx(owner, org), workflow.id)
+        finally:
+            provider.shutdown()
+
+        run = await db.get(WorkflowRun, started.id)
+        assert run is not None
+        assert run.tracing_context is not None
+        version, trace_id, parent_id, flags = run.tracing_context.split("-")
+        assert version == "00"
+        assert len(trace_id) == 32 and int(trace_id, 16)
+        assert len(parent_id) == 16 and int(parent_id, 16)
+        assert int(flags, 16) & 1
 
     async def test_a_test_mode_start_answers_with_the_run_it_admitted(self, db: AsyncSession):
         owner = await _user(db)
