@@ -157,6 +157,38 @@ describe("employee workflow home", () => {
     can_start: true,
   };
 
+  it("orders the published stages and keeps development in a separate group", async () => {
+    const stage = (name: string, number: string, tags: string[] = []) => ({
+      ...workflow(name, "published"),
+      live_trigger: "trigger.workflow_call" as const,
+      tags: [`product-stage-${number}`, ...tags],
+    });
+    serve([
+      stage("Implementation", "05"),
+      stage("Playtest rehearsal", "02", ["rehearsal"]),
+      stage("Kickoff", "04"),
+      stage("Internal shadow", "02", ["internal-validation"]),
+      { ...stage("Archived project lock", "03"), status: "archived" },
+      { ...stage("Unpublished project lock", "03"), current_version_id: null, status: "draft" },
+      stage("Intake", "01"),
+      stage("Playtest", "02"),
+    ]);
+    render(<EmployeeHome />, { wrapper });
+    const overview = within(await screen.findByRole("region", { name: "Workflow stages" }));
+    const approval = within(overview.getByRole("region", { name: "Product approval" }));
+    const development = within(overview.getByRole("region", { name: "Game development" }));
+    expect(approval.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/workflows/Intake-id/runs",
+      "/workflows/Playtest-id/runs",
+      "/workflows/Kickoff-id/runs",
+    ]);
+    expect(development.getByRole("link")).toHaveAttribute(
+      "href",
+      "/workflows/Implementation-id/runs",
+    );
+    expect(overview.queryByText("Project lock")).toBeNull();
+  });
+
   it("pins designated entries, groups a shared continuation by every visible project and keeps unbound entries", async () => {
     const priorUser = useAuthStore.getState().user;
     const priorOrg = useOrgStore.getState().activeOrgId;

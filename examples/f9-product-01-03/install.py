@@ -315,7 +315,11 @@ def main() -> None:
         if key not in receipt["workflows"]:
             metadata = {"name": name, "visibility": "private"}
             if product_approval:
-                tags = ["main-entry", "product-approval-entry"] if key == "main" else ["product-approval"]
+                tags = (
+                    ["main-entry", "product-approval-entry"]
+                    if key == "main"
+                    else ["product-approval", f"product-stage-{key}"]
+                )
                 if options.product_approval_rehearsal:
                     tags.append("rehearsal")
                 metadata.update(

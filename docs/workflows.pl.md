@@ -1,10 +1,12 @@
 ---
-source_sha: "dec3e81a9bb2"
+source_sha: "d11c7c8a05f9"
 ---
 
 # Workflows { #workflows }
 
 Strona główna workflow pokazuje najpierw bieżącą pracę. **Workflow projektów** otwiera obszar pracy każdego aktywnego projektu z opublikowanym punktem wejścia. Samodzielne workflow z tagiem `main-entry` mają własne linki startowe. Rozwiń **Przepływy projektu i historia**, aby zobaczyć powiązane kontynuacje i wyniki, lub **Próby i weryfikacja**, aby zobaczyć workflow z tagiem `rehearsal` lub `internal-validation` i ich oczekujące przebiegi. Próba przypisana jako punkt wejścia jest dostępna z poziomu projektu. **Uruchomienia** zawierają pełną historię.
+
+**Etapy workflow** grupują skonfigurowane etapy zatwierdzania produktu i produkcji gry. Wybierz etap, aby otworzyć jego przebiegi. Lista używa opublikowanych workflow z tagami od `product-stage-01` do `product-stage-05`. Jeśli dla danego etapu skonfigurowano także próbę, pierwszeństwo ma właściwy workflow.
 
 Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
 

@@ -2,6 +2,8 @@
 
 The workflow home lists current work first. **Project workflows** opens the workflow workspace for each active project with a published entry. Standalone workflows tagged `main-entry` have their own start links. Expand **Project workflows and history** for linked continuations and their results, or **Rehearsals and validation** for workflows tagged `rehearsal` or `internal-validation` and their pending runs. A rehearsal linked as the project's entry is available from the project row. **Runs** includes the complete run history.
 
+**Workflow stages** groups the configured product approval and game development stages. Select a stage to open its runs. Published workflows tagged `product-stage-01` through `product-stage-05` fill the stage list. A formal workflow takes priority when a rehearsal is configured for the same stage.
+
 Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
 
 **Manage workflows** opens the design catalog. It initially shows drafts and published workflows. Choose **Archived** or **All** to inspect archived definitions; clearing filters restores the default that hides archived workflows. Archiving keeps existing records.

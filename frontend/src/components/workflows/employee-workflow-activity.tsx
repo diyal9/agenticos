@@ -8,6 +8,7 @@ import { Button, Skeleton } from "@/components/ui";
 import { ErrorState } from "@/components/states";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { RunHandoff } from "@/components/workflows/runs/run-handoff";
+import { WorkflowStageOverview } from "@/components/workflows/workflow-stage-overview";
 import { usePermissions, useWorkflows } from "@/hooks";
 import { useRunHistory } from "@/hooks/use-workflow-runs";
 import { useProjectWorkflow } from "@/hooks/use-project-workflow";
@@ -204,6 +205,7 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
             </p>
           )}
         </section>
+        {!home && <WorkflowStageOverview workflows={catalog.workflows} />}
         {main.length > 0 && <MainEntries workflows={main} projects={entrypoints} />}
       </div>
       {hasContinuations && bindings.isLoading && <Skeleton className="h-16 w-full" />}
