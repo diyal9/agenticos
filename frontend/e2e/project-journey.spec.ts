@@ -47,11 +47,18 @@ for (const viewport of [
     await nowListed(page.request, "/api/projects", "name", name);
     await expect(page).toHaveURL(/\/projects\/[^/?]+$/);
     const projectPath = new URL(page.url()).pathname;
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
+    const primary = page.getByRole("tablist", { name: "Project navigation", exact: true });
+    await expect(primary.getByRole("tab")).toHaveCount(4);
+    await expect(primary.getByRole("tab", { name: "Progress", exact: true })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.getByRole("button", { name: "Project options", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
     const instructions = page.getByRole("textbox", { name: "Instructions", exact: true });
     const draft = "Finish every answer with a clear next step.";
     await instructions.fill(draft);
-    await page.getByRole("tab", { name: "Files", exact: true }).click();
+    await page.getByRole("tab", { name: "Materials", exact: true }).click();
     const guard = page.getByRole("dialog", { name: "You have unsaved changes" });
     await expect(guard).toBeVisible();
     await guard.getByRole("button", { name: "Stay", exact: true }).click();
@@ -64,19 +71,16 @@ for (const viewport of [
         ? route.fulfill({ status: 409, json: { detail: "Project was changed elsewhere" } })
         : route.continue(),
     );
-    await page.getByRole("tab", { name: "Files", exact: true }).click();
+    await page.getByRole("tab", { name: "Materials", exact: true }).click();
     await guard.getByRole("button", { name: "Save", exact: true }).click();
     await expect(guard).toBeHidden();
     await expect(instructions).toHaveValue(draft);
-    await expect(page.getByRole("tab", { name: "Settings", exact: true })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    await expect(page).toHaveURL(/[?&]tab=settings(?:&|$)/);
     await page.unroute(updatePath);
 
-    await page.getByRole("tab", { name: "Files", exact: true }).click();
+    await page.getByRole("tab", { name: "Materials", exact: true }).click();
     await guard.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("tab", { name: "Files", exact: true })).toHaveAttribute(
+    await expect(page.getByRole("tab", { name: "Materials", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -106,13 +110,15 @@ for (const viewport of [
     await expect(page.getByRole("main").getByText("brief.md", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("main").getByText("brief.md", { exact: true })).toBeVisible();
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Project options", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
     await expect(instructions).toHaveValue(draft);
 
     await instructions.fill("This change is deliberately discarded.");
-    await page.getByRole("tab", { name: "Chats", exact: true }).click();
+    await page.getByRole("tab", { name: "Conversations", exact: true }).click();
     await guard.getByRole("button", { name: "Discard", exact: true }).click();
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Project options", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
     await expect(instructions).toHaveValue(draft);
     await expect(page.locator("main")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
