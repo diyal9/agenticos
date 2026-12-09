@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from app.api.deps import get_langfuse_quality_service
 from app.api.routes.v1 import langfuse_quality as routes
 from app.core.config import settings
 from app.core.exceptions import BadRequestError, NotFoundError
@@ -171,7 +172,7 @@ async def test_empty_scores_withdraw_human_verdict_and_transport_failure(
 
 async def test_route_delegates_to_authorized_service() -> None:
     db = AsyncMock()
-    assert routes.get_langfuse_quality_service(db).db is db
+    assert get_langfuse_quality_service(db).db is db
     service = AsyncMock()
     service.resolve_prompt.return_value = "snapshot"
     ctx = AuthContext(user_id=uuid4(), organization_id=uuid4(), role="owner")
