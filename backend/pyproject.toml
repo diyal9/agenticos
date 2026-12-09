@@ -29,6 +29,10 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "python-multipart>=0.0.34",
     "logfire[fastapi,asyncpg,redis,httpx]>=6.1.0",
+    "requests>=2.32.5",
+    "opentelemetry-api>=1.45.2",
+    "opentelemetry-sdk>=1.45.2",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.2",
     "sqlalchemy[asyncio]>=2.1.9",
     "asyncpg>=0.32.0",
     # Alembic's, not the application's. Every application URL is
@@ -691,6 +695,12 @@ include = [
     # a webhook, an MCP server address. A hole here is a request to an internal
     # address the operator cannot see, which is the pair to pinned_http below (#28).
     "app/core/sanitize.py",
+    "app/core/langfuse_setup.py",
+    "app/schemas/langfuse_quality.py",
+    "app/services/langfuse_quality.py",
+    "app/services/langfuse_credentials.py",
+    "app/api/routes/v1/langfuse_quality.py",
+    "app/worker/tasks/langfuse_tasks.py",
     # The bounded opening of a skill or context body that a listing card peeks at.
     "app/core/excerpt.py",
     # Which characters a proposed or edited text may not carry before a person accepts it.
@@ -1761,6 +1771,12 @@ include = [
     # a webhook, an MCP server address. A hole here is a request to an internal
     # address the operator cannot see, which is the pair to pinned_http below (#28).
     "app/core/sanitize.py",
+    "app/core/langfuse_setup.py",
+    "app/schemas/langfuse_quality.py",
+    "app/services/langfuse_quality.py",
+    "app/services/langfuse_credentials.py",
+    "app/api/routes/v1/langfuse_quality.py",
+    "app/worker/tasks/langfuse_tasks.py",
     # The bounded opening of a skill or context body that a listing card peeks at.
     "app/core/excerpt.py",
     # Which characters a proposed or edited text may not carry before a person accepts it.

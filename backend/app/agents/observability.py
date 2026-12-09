@@ -27,6 +27,7 @@ from pydantic_ai.models.instrumented import InstrumentationSettings, instrument_
 from pydantic_ai.tools import RunContext
 
 from app import __version__
+from app.core.langfuse_setup import span_processor
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,7 @@ def instrument_agent(
     instance = _instances.get(key)
     if instance is None:
         try:
+            langfuse = span_processor()
             instance = logfire.configure(
                 local=True,
                 token=token,
@@ -94,6 +96,7 @@ def instrument_agent(
                 environment=environment or "",
                 send_to_logfire=True,
                 console=False,
+                additional_span_processors=[langfuse] if langfuse is not None else [],
             )
         except Exception:
             logger.exception("agent_logfire_configure_failed", extra={"service_name": service_name})

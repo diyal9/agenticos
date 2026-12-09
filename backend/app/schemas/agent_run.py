@@ -159,6 +159,8 @@ class AgentRunRead(BaseSchema):
             "a deployment with no `LOGFIRE_TOKEN`"
         ),
     )
+    trace_url: str | None = None
+    trace_provider: str | None = None
     logfire_url: str | None = Field(
         default=None,
         description=(

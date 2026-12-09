@@ -1,5 +1,5 @@
 ---
-source_sha: "58eec76b2613"
+source_sha: "8e25a10d09a5"
 ---
 
 # Entornos { #environments }
@@ -332,3 +332,24 @@ encuentra con una versión que nadie lanzó.
   herramienta que escribe sin conexión de prueba **se registra, no se ejecuta**.
 - El entorno por defecto lo gestiona la publicación, y deliberadamente no se edita
   aquí.
+
+## Trazas con Langfuse { #langfuse-tracing }
+
+Cree una credencial HTTP en el Vault existente con la clave pública como usuario, la privada como token y el origen HTTPS de Langfuse como destino permitido. Configure `LANGFUSE_CREDENTIAL_SECRET_ID` con su ID. API y worker leen el valor vigente en cada operación. Sustituirlo en el Vault surte efecto en la siguiente operación. La vinculación explícita del despliegue autoriza el uso por el servicio dentro de la organización configurada. La visibilidad privada limita su administración. `LANGFUSE_PROXY_URL` permite indicar un proxy CONNECT cuando solo el host alcanza la red interna. La verificación TLS sigue activa.
+
+Un despliegue puede exportar trazas de flujos a un proyecto propio de Langfuse v4.
+Configure `LANGFUSE_BASE_URL`, `LANGFUSE_PROJECT_ID` y
+`LANGFUSE_ORGANIZATION_ID` en API y worker. Monte las nuevas credenciales como
+secretos del servidor. `LANGFUSE_PUBLIC_KEY_FILE` y `LANGFUSE_SECRET_KEY_FILE`
+apuntan a archivos fuera del repositorio.
+
+El exportador envía tiempos, consumo de modelos e identificadores permitidos de
+la organización elegida. Excluye mensajes y argumentos de herramientas. Compruebe
+una ejecución real desde cada entrada antes de habilitarlo para empleados. Las
+ejecuciones históricas sin asociación de exportación conservan su destino previo.
+
+En Ask a model, seleccione una versión exacta del prompt de texto. El guardado
+automático habitual conserva el contenido y su resumen. La publicación fija esa
+copia. Editar las instrucciones desvincula el prompt. Los trabajos duraderos
+pueden enviar puntuaciones de reglas, del juez LLM y veredictos humanos a la traza
+asociada. Revise los fallos en la interfaz de trabajos existente.

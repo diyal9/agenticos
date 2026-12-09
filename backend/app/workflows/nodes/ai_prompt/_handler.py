@@ -6,14 +6,18 @@ No tools, so nothing it does needs an approval. It runs as the step's own agent
 (see `_model_step`), which is where its budget, cost and trace come from.
 """
 
+from contextlib import AbstractContextManager, nullcontext
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+import logfire
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.spec import AgentSpec, checked_output_schema
+from app.core.langfuse_setup import prompt_scope
 from app.core.permissions import AuthContext
+from app.schemas.langfuse_quality import LangfusePromptSnapshot
 from app.workflows.contracts.results import Completed, Failed, NodeResult, WorkflowError
 from app.workflows.nodes import _model_step
 
@@ -29,12 +33,21 @@ class AiPromptConfig(_model_step.ModelStepConfig):
         json_schema_extra={"x-multiline": True},
         description="What the model is told to do with every prompt - its role and rules.",
     )
+    langfuse_prompt: LangfusePromptSnapshot | None = Field(
+        default=None, description="Exact managed prompt snapshot pinned with this workflow version."
+    )
     structured_output_schema: dict[str, Any] | None = Field(
         default=None,
         description="The JSON Schema of an object to answer with. Empty answers in text.",
     )
 
     _a_schema = field_validator("structured_output_schema")(checked_output_schema)
+
+    @model_validator(mode="after")
+    def managed_instructions_match(self) -> AiPromptConfig:
+        if self.langfuse_prompt is not None and self.instructions != self.langfuse_prompt.text:
+            raise ValueError("Detach the managed prompt before editing its instructions")
+        return self
 
 
 class AiPromptInput(BaseModel):
@@ -59,7 +72,9 @@ def _spec(config: AiPromptConfig) -> AgentSpec:
     return _model_step.spec_for(
         config,
         name=NAME,
-        instructions=config.instructions or "Answer the prompt.",
+        instructions=config.langfuse_prompt.text
+        if config.langfuse_prompt
+        else config.instructions or "Answer the prompt.",
         output_schema=config.structured_output_schema,
     )
 
@@ -80,7 +95,21 @@ async def handle(config: BaseModel | None, node_input: BaseModel | None) -> Node
                 code="MODEL_STEP_NOT_CONFIGURED", message="This step needs a model and a prompt"
             )
         )
-    answer = await _model_step.ask(config, _spec(config), node_input.prompt)
+    prompt_attributes: dict[str, str | int] = {}
+    managed_scope: AbstractContextManager[None] = nullcontext()
+    if config.langfuse_prompt is not None:
+        prompt_attributes = {
+            "langfuse.prompt.name": config.langfuse_prompt.name,
+            "langfuse.prompt.version": config.langfuse_prompt.version,
+            "prompt_sha256": config.langfuse_prompt.sha256,
+        }
+        managed_scope = prompt_scope(
+            config.langfuse_prompt.name,
+            config.langfuse_prompt.version,
+            config.langfuse_prompt.sha256,
+        )
+    with managed_scope, logfire.span("workflow.ai_prompt", **prompt_attributes):
+        answer = await _model_step.ask(config, _spec(config), node_input.prompt)
     if isinstance(answer, Failed):
         return answer
     if config.structured_output_schema is not None and answer.structured is None:

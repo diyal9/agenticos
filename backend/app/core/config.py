@@ -385,6 +385,15 @@ class Settings(BaseSettings):
     EVENT_LOOP_WEDGED_AFTER: float = 15.0
 
     LOGFIRE_TOKEN: str | None = None
+    LANGFUSE_BASE_URL: str | None = None
+    LANGFUSE_PROJECT_ID: str | None = None
+    LANGFUSE_ORGANIZATION_ID: UUID | None = None
+    LANGFUSE_PUBLIC_KEY: SecretStr | None = None
+    LANGFUSE_SECRET_KEY: SecretStr | None = None
+    LANGFUSE_PUBLIC_KEY_FILE: str | None = None
+    LANGFUSE_SECRET_KEY_FILE: str | None = None
+    LANGFUSE_CREDENTIAL_SECRET_ID: UUID | None = None
+    LANGFUSE_PROXY_URL: str | None = None
     LOGFIRE_CONSOLE: bool = False
     LOGFIRE_SERVICE_NAME: str = "agenticos"
     LOGFIRE_ENVIRONMENT: str = "development"

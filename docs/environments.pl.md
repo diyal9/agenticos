@@ -1,5 +1,5 @@
 ---
-source_sha: "58eec76b2613"
+source_sha: "8e25a10d09a5"
 ---
 
 # Środowiska { #environments }
@@ -333,3 +333,24 @@ spotykający wersję, której nikt nie wydał.
   uruchamiane**.
 - Środowisko domyślne jest zarządzane przez publikację i celowo nie da się go tu
   edytować.
+
+## Śledzenie w Langfuse { #langfuse-tracing }
+
+Utwórz w istniejącym sejfie poświadczenie HTTP z kluczem publicznym jako nazwą użytkownika, kluczem prywatnym jako tokenem i adresem HTTPS Langfuse jako dozwolonym origin. Ustaw `LANGFUSE_CREDENTIAL_SECRET_ID` na jego identyfikator. API i worker odczytują bieżącą wartość przy każdej operacji. Zastąpienie wartości działa od następnej operacji. Jawne powiązanie wdrożenia upoważnia usługę w obrębie wskazanej organizacji. Prywatna widoczność ogranicza zarządzanie poświadczeniem. Opcjonalne `LANGFUSE_PROXY_URL` wskazuje proxy CONNECT, gdy sieć wewnętrzna jest dostępna wyłącznie z hosta. Weryfikacja TLS pozostaje włączona.
+
+Wdrożenie może eksportować ślady przepływów do własnego projektu Langfuse v4.
+Ustaw `LANGFUSE_BASE_URL`, `LANGFUSE_PROJECT_ID` oraz
+`LANGFUSE_ORGANIZATION_ID` w API i workerze. Zamontuj nowe dane projektu jako
+sekrety serwera. `LANGFUSE_PUBLIC_KEY_FILE` i `LANGFUSE_SECRET_KEY_FILE` wskazują
+pliki poza repozytorium.
+
+Eksporter przesyła czas, zużycie modeli i dozwolone identyfikatory wybranej
+organizacji. Pomija treść wiadomości i argumenty narzędzi. Sprawdź rzeczywiste
+uruchomienie z każdego wejścia przed udostępnieniem pracownikom. Historyczne
+uruchomienia bez potwierdzonego przeznaczenia eksportu zachowują poprzedni adres.
+
+W kroku Ask a model pobierz tekstowy prompt według dokładnej wersji. Zwykły
+automatyczny zapis płótna utrwala treść i skrót, a publikacja zamraża tę kopię.
+Edycja instrukcji odłącza prompt. Trwałe zadania mogą przesyłać wyniki reguł,
+sędziego LLM i werdykty ludzi do powiązanego śladu. Błędy eksportu sprawdzisz
+w istniejącym interfejsie zadań.

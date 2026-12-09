@@ -150,6 +150,8 @@ class WorkflowCausingRun(BaseSchema):
 
 
 class WorkflowRunRead(BaseSchema, TimestampSchema):
+    trace_url: str | None = None
+    trace_provider: str | None = None
     id: UUID
     workflow_id: UUID
     workflow_version_id: UUID | None

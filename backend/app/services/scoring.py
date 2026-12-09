@@ -26,6 +26,8 @@ from functools import partial
 from typing import Any
 from uuid import UUID
 
+from opentelemetry import trace
+from opentelemetry.context import Context
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,6 +44,7 @@ from app.core.exceptions import (
     SystemAgentUnavailableError,
 )
 from app.core.field_errors import field_problems, refused_field
+from app.core.langfuse_setup import active_export, export_scope
 from app.core.permissions import AuthContext, Perm, Scope
 from app.core.redaction import redact_secrets
 from app.db.locks import LockScope, hold_subject
@@ -516,7 +519,23 @@ class ScoringService:
                 ctx, run_id, skip=total - _MAX_TURNS, limit=_MAX_TURNS
             )
         answers = [message for message in messages if message.role == "assistant"]
-        if not answers:
+        answer_text = answers[-1].content if answers else None
+        if answer_text is None and run.surface == "workflow":
+            from app.repositories import workflow_run as workflow_run_repo
+            from app.services.workflow_execution.facade import WorkflowExecutionService
+
+            node = await workflow_run_repo.model_answer_node(
+                self.db, run.id, organization_id=ctx.organization_id
+            )
+            if node is not None:
+                page = await WorkflowExecutionService(self.db).node_runs(
+                    ctx, node.workflow_run_id, node_run_id=node.id
+                )
+                output = page.items[0].output if page.items else None
+                stored = (output or {}).get("text")
+                if isinstance(stored, str) and (output or {}).get("agent_run_id") == str(run.id):
+                    answer_text = stored
+        if answer_text is None:
             raise BadRequestError(
                 message="This run kept no answer to score",
                 details={"run_id": run_id, "status": run.status},
@@ -529,7 +548,7 @@ class ScoringService:
         )
         calls, kept = await self._calls_of(ctx, run.id)
         return ScoredAnswer(
-            text=answers[-1].content,
+            text=answer_text,
             calls=calls,
             calls_kept=kept,
             cost_usd=run.cost_usd,
@@ -636,6 +655,9 @@ class ScoringService:
         )
         if waits:
             await self.route_to_review(ctx, dataset_id=dataset.id, score_ids=[score.id])
+        from app.services.langfuse_quality import enqueue_score
+
+        await enqueue_score(self.db, ctx.organization_id, dataset.id, score.id)
         return score
 
     async def rescore(self, ctx: AuthContext, dataset_id: UUID, data: RescoreRequest) -> Rescored:
@@ -845,7 +867,7 @@ class ScoringService:
         # A score waiting because nothing graded it, now graded a pass, has
         # nothing left for a person to decide; one somebody decided stays decided.
         settled = passed is True and score.review_state == "pending" and score.human_passed is None
-        return await case_score_repo.update(
+        updated = await case_score_repo.update(
             self.db,
             score=score,
             update_data={
@@ -857,6 +879,10 @@ class ScoringService:
                 "review_state": "none" if settled else score.review_state,
             },
         )
+        from app.services.langfuse_quality import enqueue_score
+
+        await enqueue_score(self.db, ctx.organization_id, score.dataset_id, score.id)
+        return updated
 
     async def evaluate(
         self,
@@ -936,20 +962,32 @@ class ScoringService:
                 )
             )
         try:
-            result = await self.judge.run(
-                ctx,
-                key=JUDGE.key,
-                prompt=judge_prompt(case, answer, criteria, scale_max=scoring.judge.scale_max),
-                output_type=JudgeVerdict,
-                schema=verdict_schema(criteria, scale_max=scoring.judge.scale_max),
-                agent_id=scoring.judge.agent_id,
-                model_profile_id=scoring.judge.model_profile_id,
-                instructions=scoring.judge.instructions,
-                version_id=judge_version_id,
-                improvement_run_id=improvement_run_id,
-                on_run_open=on_judge_open,
-                knowledge_base_ids=await self._answering_bases(ctx, answer),
-            )
+            from app.services.langfuse_credentials import refresh_credentials
+
+            await refresh_credentials(self.db, ctx.organization_id)
+            parent_context = None if active_export() else Context()
+            with (
+                export_scope(ctx.organization_id, user_id=ctx.user_id),
+                trace.get_tracer(__name__).start_as_current_span(
+                    "evaluation.judge",
+                    context=parent_context,
+                    attributes={"evaluation.answer_run_id": str(answer.run_id or "")},
+                ),
+            ):
+                result = await self.judge.run(
+                    ctx,
+                    key=JUDGE.key,
+                    prompt=judge_prompt(case, answer, criteria, scale_max=scoring.judge.scale_max),
+                    output_type=JudgeVerdict,
+                    schema=verdict_schema(criteria, scale_max=scoring.judge.scale_max),
+                    agent_id=scoring.judge.agent_id,
+                    model_profile_id=scoring.judge.model_profile_id,
+                    instructions=scoring.judge.instructions,
+                    version_id=judge_version_id,
+                    improvement_run_id=improvement_run_id,
+                    on_run_open=on_judge_open,
+                    knowledge_base_ids=await self._answering_bases(ctx, answer),
+                )
         except NotFoundError as exc:
             return Evaluation(
                 not_graded(criteria, skipped=True, code="judge_missing", reason=exc.message)
@@ -1391,6 +1429,9 @@ class ScoringService:
                 target_id=str(score.id),
                 details={"dataset_id": str(dataset_id), "passed": data.passed},
             )
+            from app.services.langfuse_quality import enqueue_score
+
+            await enqueue_score(self.db, ctx.organization_id, dataset_id, score.id)
             return (await self._reads(ctx, [score]))[0]
 
     async def request_review(

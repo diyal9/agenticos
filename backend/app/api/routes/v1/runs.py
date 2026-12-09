@@ -327,10 +327,17 @@ async def get_run(
         if run.initiated_by_publisher_fallback and run.channel_identity_id is not None
         else {}
     )
+    trace_url = await service.trace_url(ctx, run)
     return AgentRunRead.model_validate(run).model_copy(
         update={
             "asked_in_chat": askers.get(run.id),
-            "logfire_url": await service.trace_url(ctx, run),
+            "logfire_url": trace_url,
+            "trace_url": trace_url,
+            "trace_provider": "langfuse"
+            if trace_url and "/traces/" in trace_url
+            else "logfire"
+            if trace_url
+            else None,
             "down_rated": run.id in down_rated,
             "prev_run_id": prev_run_id,
             "next_run_id": next_run_id,

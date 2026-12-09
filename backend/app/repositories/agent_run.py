@@ -222,6 +222,7 @@ async def finish_run(
     error: str | None = None,
     partial_reason: PartialReason | None = None,
     logfire_trace_id: str | None = None,
+    trace_provider: str | None = None,
     paused_state: dict[str, Any] | None = None,
     tool_args_repaired: int | None = None,
     cache_read_tokens: int | None = None,
@@ -264,6 +265,7 @@ async def finish_run(
     run.cache_missed_tokens += cache_missed_tokens
     if logfire_trace_id is not None:
         run.logfire_trace_id = logfire_trace_id
+        run.trace_provider = trace_provider
     db.add(run)
     await db.flush()
     # The rows already written; see `Message.guardrail_refused` for why on the row.

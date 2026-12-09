@@ -50,6 +50,8 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Literal, TypeGuard
 from uuid import UUID, uuid4, uuid5
 
+from opentelemetry import trace
+from opentelemetry.trace import StatusCode
 from pydantic import BaseModel, ConfigDict, JsonValue, RootModel
 from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.exc import IntegrityError
@@ -83,6 +85,7 @@ from app.repositories import workflow_run as workflow_run_repo
 from app.schemas.workflow_run import StepChoice
 from app.services.access import WORKFLOW, member_context, resolve_access
 from app.services.api_key import ApiKeyService
+from app.services.langfuse_credentials import refresh_credentials
 from app.services.workflow_execution import (
     admission,
     budget,
@@ -1208,7 +1211,13 @@ async def begin_attempt(
     alias = script_calls.child_alias(node_run)
     owns_agent = definition.id == "agent.run" or definition.category == "model"
     context_id = uuid5(node.id, alias) if alias is not None and owns_agent else node.id
+    await refresh_credentials(db, run.organization_id)
     dispatch_context = context.DispatchContext(
+        tracing_context=run.tracing_context,
+        workflow_version_id=run.workflow_version_id,
+        project_id=run.project_id,
+        node_label=node.label,
+        node_definition=definition.id,
         organization_id=run.organization_id,
         workflow_run_id=run.id,
         node_run_id=node_run.id,
@@ -1267,6 +1276,9 @@ async def call_handler(begun: BegunAttempt) -> HandlerOutcome:
         with scope:
             async with asyncio.timeout(begun.timeout_seconds):
                 result = await begun.handler(begun.handler_config, begun.handler_input)
+                trace.get_current_span().set_attribute("workflow.result", type(result).__name__)
+                if isinstance(result, Failed | Uncertain):
+                    trace.get_current_span().set_status(StatusCode.ERROR)
     except TimeoutError:
         result = _timed_out(begun)
     except WorkflowFileQuotaError as exc:
