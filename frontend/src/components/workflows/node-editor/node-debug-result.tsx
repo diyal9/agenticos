@@ -25,7 +25,7 @@ export function NodeDebugResult({
 }) {
   const t = useTranslations("workflows");
   const tp = useTranslations("pages.workflows");
-  const te = useTranslations("errors");
+  const translateError = useTranslations("errors");
   const common = useTranslations("common");
   const locale = useLocale();
   const money = useMoney();
@@ -42,7 +42,7 @@ export function NodeDebugResult({
       {changed && <p className="text-muted-foreground text-xs">{t("nodeDebug.previousDraft")}</p>}
       {error ? (
         <div role="alert" className="text-destructive text-xs">
-          <p>{getErrorMessage(error, te)}</p>
+          <p>{getErrorMessage(error, translateError)}</p>
           <Button size="sm" variant="outline" onClick={() => void refetch()}>
             {common("retry")}
           </Button>
