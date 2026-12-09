@@ -334,3 +334,39 @@ async def test_a_parent_with_a_private_pinned_delegate_does_not_export_its_turn(
         assert "langfuse.observation.input" not in span.attributes
         assert "langfuse.observation.output" not in span.attributes
     assert "private delegated material" not in str([s.attributes for s in harness.sink.spans])
+
+
+@pytest.mark.parametrize("project_exists", [True, False])
+async def test_project_chat_resolves_name_inside_authorized_tenant(
+    chat_harness: ChatHarness, monkeypatch: pytest.MonkeyPatch, project_exists: bool
+) -> None:
+    harness = chat_harness
+    project_id = uuid4()
+    harness.prepared.project_workspace = MagicMock(conversation_project_id=project_id, workspace=None)
+    get = AsyncMock(return_value=SimpleNamespace(name="小球对决") if project_exists else None)
+    monkeypatch.setattr("app.services.agent_chat.project_repo.get", get)
+    await harness.run(AsyncMock())
+    get.assert_awaited_once_with(
+        harness.chat.db, project_id, organization_id=harness.organization_id
+    )
+    root = next(span for span in harness.sink.spans if span.name == "chat.turn")
+    assert root.attributes["langfuse.session.id"] == str(harness.conversation_id)
+    assert root.attributes["langfuse.trace.metadata.business_project_id"] == str(project_id)
+    if project_exists:
+        assert root.attributes["langfuse.trace.metadata.business_project_name"] == "小球对决"
+    else:
+        assert "langfuse.trace.metadata.business_project_name" not in root.attributes
+
+
+async def test_plain_chat_has_no_business_project_or_extra_lookup(
+    chat_harness: ChatHarness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    harness = chat_harness
+    get = AsyncMock()
+    monkeypatch.setattr("app.services.agent_chat.project_repo.get", get)
+    await harness.run(AsyncMock())
+    get.assert_not_awaited()
+    root = next(span for span in harness.sink.spans if span.name == "chat.turn")
+    assert root.attributes["langfuse.session.id"] == str(harness.conversation_id)
+    assert "langfuse.trace.metadata.business_project_id" not in root.attributes
+    assert "langfuse.trace.metadata.workflow_id" not in root.attributes

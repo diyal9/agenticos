@@ -1,5 +1,5 @@
 ---
-source_sha: "dfafb11cdb18"
+source_sha: "b9265bb80054"
 ---
 
 # Środowiska { #environments }
@@ -335,6 +335,19 @@ spotykający wersję, której nikt nie wydał.
   edytować.
 
 ## Śledzenie w Langfuse { #langfuse-tracing }
+
+Kontekst projektu biznesowego i przepływu trafia do każdej obserwacji sesji.
+Metadane obejmują, gdy zasoby istnieją, `business_project_id`,
+`business_project_name`, `business_project_url`, `workflow_id`, `workflow_name`,
+`workflow_version_id`, `workflow_version_number`, `workflow_run_id`,
+`workflow_url` i `workflow_run_url`. Linki do konsoli korzystają z `FRONTEND_URL`.
+Nazwy są odczytywane w organizacji uruchomienia i odpowiadają bieżącym nazwom
+wyświetlanym. Numer wersji przepływu zawsze pochodzi z wersji przypiętej do
+uruchomienia, a nie z najnowszej publikacji. Zmiana nazwy zasobu nie zmienia więc
+wykonywanej wersji. Zwykły czat nie otrzymuje projektu ani przepływu na podstawie
+swojej treści. UUID rozmowy pozostaje identyfikatorem sesji. Metadane i czytelny
+tytuł śladu ułatwiają nawigację i filtrowanie; nie dodają własnej kolumny do tabeli
+sesji Langfuse.
 
 Utwórz w istniejącym sejfie poświadczenie HTTP z kluczem publicznym jako nazwą użytkownika, kluczem prywatnym jako tokenem i adresem HTTPS Langfuse jako dozwolonym origin. Ustaw `LANGFUSE_CREDENTIAL_SECRET_ID` na jego identyfikator. API i worker odczytują bieżącą wartość przy każdej operacji. Zastąpienie wartości działa od następnej operacji. Jawne powiązanie wdrożenia upoważnia usługę w obrębie wskazanej organizacji. Prywatna widoczność ogranicza zarządzanie poświadczeniem. Opcjonalne `LANGFUSE_PROXY_URL` wskazuje proxy CONNECT, gdy sieć wewnętrzna jest dostępna wyłącznie z hosta. Weryfikacja TLS pozostaje włączona.
 

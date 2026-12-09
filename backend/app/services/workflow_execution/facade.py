@@ -882,6 +882,7 @@ class WorkflowExecutionService:
         )
         await refresh_credentials(self.db, run.organization_id)
         content_allowed = await dispatcher.run_trace_content_allowed(self.db, run, graph)
+        names = await dispatcher.trace_names(self.db, run, workflow=workflow)
         parent_context = None if active_export() else Context()
         with (
             export_scope(
@@ -890,7 +891,11 @@ class WorkflowExecutionService:
                 workflow_run_id=run.id,
                 workflow_version_id=run.workflow_version_id,
                 user_id=ctx.user_id,
-                project_id=run.project_id,
+                project_id=names.project_id,
+                project_name=names.project_name,
+                workflow_id=workflow.id,
+                workflow_name=names.workflow_name,
+                workflow_version_number=names.workflow_version_number,
             ),
             content_scope(content_allowed),
             trace.get_tracer(__name__).start_as_current_span(

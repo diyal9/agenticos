@@ -131,3 +131,35 @@ Credential-free per-span receipts, queries, screenshots and report are under
 owner must compare completed queue jobs, blob objects and per-instance
 `events_full`/`events_core` ID lists. No specific server cause is confirmed.
 Do not replay observations or label a merged response union as a passing read.
+
+
+### Project and workflow session context follow-up
+
+User requested readable project/workflow context and a complete graph. Base is
+`a61f4d48212345c058640278a3a6176f490a66d6`. Preserve unrelated dirty changes.
+
+| ID | Owner | Acceptance | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| META1 | lead | Tenant-resolved project/workflow names and URLs on every span; same session UUID | Passed | 121 focused tests; native Session title and attributes verified |
+| META2 | backend | Durable workers restore the run's pinned version after republishing | Passed | Real run bef111d7 pinned v3 after publishing v4; 338 adjacent tests |
+| GRAPH2 | QA | A single remote query and UI show all actual models/tools/nodes | Failed; external cause unresolved | Same Session and fixed query returns 12 then 9 complementary records within 103 ms; proper cursor traversal only 12 |
+| META-UAT | lead | Real project chat and workflow retain readable context after refresh | Passed for association; graph still failed | Session 533a4be1-cc4b-432e-8e0b-cd5deeb4596b; readback metadata correct, 4/17/17 graph subsets |
+
+Do not update the original Feishu wiki: the coordinator relayed the user's stop
+instruction. Keep new evidence locally until a new document destination is given.
+
+
+Metadata UAT uses a state-backed private project in the isolated database. A chat
+and a five-step workflow retain session identity and readable business titles.
+The run has no execution project; observability alone follows its source chat's
+project. Worker execution after publishing version 4 still exports pinned version
+3. Every returned observation has the expected names/IDs/URLs. Langfuse converts
+the numeric version metadata to a JSON number; both value and immutable version
+ID were checked. The native Session and attributes panels were inspected and
+screenshotted. The complete remote graph is still not accepted: fresh queries
+return complementary 4 or 17 records, with no continuation cursor.
+
+Local evidence: `%LOCALAPPDATA%/AgenticOS/web-preview/langfuse-business-context/`.
+The Web check exercises persistence and association; it does not certify the
+quality of the model's feedback summary. New run records are never replayed to
+make the graph appear complete. Daily deployment remains with the coordinator.

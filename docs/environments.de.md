@@ -1,5 +1,5 @@
 ---
-source_sha: "dfafb11cdb18"
+source_sha: "b9265bb80054"
 ---
 
 # Umgebungen { #environments }
@@ -355,6 +355,20 @@ Kunde einer Version begegnet, die niemand ausgeliefert hat.
   nicht bearbeitbar.
 
 ## Langfuse-Tracing { #langfuse-tracing }
+
+Der Kontext von Geschäftsprojekt und Workflow wird an jede Beobachtung der
+Sitzung weitergegeben. Metadaten enthalten, soweit verfügbar,
+`business_project_id`, `business_project_name`, `business_project_url`,
+`workflow_id`, `workflow_name`, `workflow_version_id`, `workflow_version_number`,
+`workflow_run_id`, `workflow_url` und `workflow_run_url`. Konsolenlinks verwenden
+`FRONTEND_URL`. Namen werden innerhalb der Organisation des Laufs aufgelöst und
+entsprechen dem aktuellen Anzeigenamen. Die Workflow-Versionsnummer stammt immer
+von der für den Lauf festgelegten Version, nicht von der neuesten Veröffentlichung.
+Ein umbenanntes Objekt kann deshalb einen neuen Namen anzeigen, ohne die ausgeführte
+Version zu ändern. Normale Chats erhalten keine Projekt- oder Workflow-Zuordnung
+aus ihrem Text. Die Gesprächs-UUID bleibt die Sitzungs-ID. Die Metadaten und ein
+lesbarer Trace-Titel helfen bei Navigation und Filterung; sie ergänzen keine
+benutzerdefinierte Spalte in der Sitzungstabelle von Langfuse.
 
 Erstellen Sie im vorhandenen Vault eine HTTP-Zugangsdatenressource mit dem öffentlichen Schlüssel als Benutzername, dem privaten Schlüssel als Token und dem HTTPS-Ursprung von Langfuse als erlaubtem Ziel. Setzen Sie `LANGFUSE_CREDENTIAL_SECRET_ID` auf deren ID. API und Worker lesen den aktuellen Wert bei jedem Vorgang. Ein Austausch im Vault wirkt ab dem nächsten Vorgang. Die explizite Bereitstellungsbindung autorisiert die Nutzung durch den Dienst innerhalb der konfigurierten Organisation. Private Sichtbarkeit begrenzt die Verwaltung. Optional verweist `LANGFUSE_PROXY_URL` auf einen CONNECT-Proxy für interne Netze, die nur der Host erreicht. Die TLS-Prüfung bleibt aktiv.
 

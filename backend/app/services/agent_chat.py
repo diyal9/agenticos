@@ -56,6 +56,7 @@ from app.agents.steering import SteeringInbox
 from app.agents.subagent_events import SubagentEventSink
 from app.agents.system_agents import refuse_system_agent
 from app.agents.visual_reports import VisualReports
+from app.core.config import settings
 from app.core.exceptions import AuthorizationError, BadRequestError, RunFailedError
 from app.core.field_errors import field_problems
 from app.core.langfuse_setup import active_export, content_scope, export_scope, set_observation_io
@@ -66,6 +67,7 @@ from app.db.models.chat_file import ChatFile
 from app.db.models.organization import Organization
 from app.db.models.user import User
 from app.repositories import conversation_repo, member_repo
+from app.repositories import project as project_repo
 from app.schemas.conversation import HistoryCheckpointFrontier, HistoryProvenance
 from app.schemas.mention import MentionRef, MentionRequest
 from app.schemas.project_context import ProjectExecutionTarget
@@ -777,12 +779,19 @@ class ChatAgentRunner:
             if prepared.project_workspace is not None
             else None
         )
+        project_name = None
+        if project_id is not None and ctx.organization_id == settings.LANGFUSE_ORGANIZATION_ID:
+            project = await project_repo.get(
+                self.db, project_id, organization_id=ctx.organization_id
+            )
+            project_name = None if project is None else project.name
         with (
             export_scope(
                 ctx.organization_id,
                 session_id=conversation_id,
                 user_id=ctx.user_id,
                 project_id=project_id,
+                project_name=project_name,
             ),
             content_scope(prepared.trace_content_allowed),
             trace.get_tracer(__name__).start_as_current_span(
