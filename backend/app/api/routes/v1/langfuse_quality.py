@@ -1,19 +1,14 @@
 """Pin a managed prompt into an authorized workflow draft."""
 
-from typing import Annotated, Any
+from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from app.api.deps import Auth, DBSession
+from app.api.deps import Auth, LangfuseQualitySvc
 from app.schemas.langfuse_quality import LangfusePromptPin, LangfusePromptSnapshot
-from app.services.langfuse_quality import LangfuseQualityService
 
 router = APIRouter()
-
-
-def get_langfuse_quality_service(db: DBSession) -> LangfuseQualityService:
-    return LangfuseQualityService(db)
 
 
 @router.post(
@@ -24,7 +19,7 @@ async def resolve_prompt(
     node_id: UUID,
     data: LangfusePromptPin,
     ctx: Auth,
-    service: Annotated[LangfuseQualityService, Depends(get_langfuse_quality_service)],
+    service: LangfuseQualitySvc,
 ) -> Any:
     """Resolve an exact text version for the editor's existing draft autosave path."""
     return await service.resolve_prompt(ctx, workflow_id, node_id, data)
