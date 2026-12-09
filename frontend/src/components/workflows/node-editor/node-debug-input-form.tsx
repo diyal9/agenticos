@@ -20,7 +20,7 @@ interface Props {
   problems: Record<string, string>;
   disabled: boolean;
   focusField?: string;
-  onText: (text: string) => void;
+  onInputText: (text: string) => void;
   onMode: (mode: "fields" | "json") => void;
   onFieldDrafts: (drafts: Record<string, string>) => void;
 }
@@ -33,7 +33,7 @@ export function NodeDebugInputForm({
   problems,
   disabled,
   focusField,
-  onText,
+  onInputText,
   onMode,
   onFieldDrafts,
 }: Props) {
@@ -64,14 +64,14 @@ export function NodeDebugInputForm({
         const value: unknown = JSON.parse(raw);
         delete drafts[key];
         onFieldDrafts(drafts);
-        onText(JSON.stringify(withDebugInputValue(input ?? {}, path, value), null, 2));
+        onInputText(JSON.stringify(withDebugInputValue(input ?? {}, path, value), null, 2));
       } catch {
         onFieldDrafts({ ...drafts, [key]: raw });
       }
     } else {
       delete drafts[key];
       onFieldDrafts(drafts);
-      onText(JSON.stringify(withDebugInputValue(input ?? {}, path, raw), null, 2));
+      onInputText(JSON.stringify(withDebugInputValue(input ?? {}, path, raw), null, 2));
     }
   };
   return (
@@ -105,7 +105,7 @@ export function NodeDebugInputForm({
             disabled={disabled}
             value={text}
             aria-invalid={input === null}
-            onChange={(event) => onText(event.target.value)}
+            onChange={(event) => onInputText(event.target.value)}
           />
         </div>
       ) : (

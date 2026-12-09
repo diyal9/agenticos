@@ -282,7 +282,7 @@ export function NodeDebugForm({
           problems={problems}
           disabled={Boolean(pending)}
           focusField={focusField}
-          onText={edit}
+          onInputText={edit}
           onMode={debug.setInputMode}
           onFieldDrafts={debug.setFieldDrafts}
         />
