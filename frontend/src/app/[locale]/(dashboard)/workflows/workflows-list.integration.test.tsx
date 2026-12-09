@@ -224,7 +224,7 @@ describe("employee workflow home", () => {
     ]);
     expect(within(projects).getAllByRole("link", { name: "View result" })[0]).toHaveAttribute(
       "href",
-      "/workflows/Review-id/runs/r1",
+      "/workflows/Review-id/runs/r1?tab=output",
     );
     const ordinary = screen.getByRole("region", { name: "Available workflows" });
     expect(within(ordinary).queryByText("Review")).toBeNull();
@@ -232,7 +232,7 @@ describe("employee workflow home", () => {
     const recent = screen.getByRole("region", { name: "My latest run" });
     expect(within(recent).getByRole("link", { name: "View result" })).toHaveAttribute(
       "href",
-      "/workflows/Review-id/runs/r1",
+      "/workflows/Review-id/runs/r1?tab=output",
     );
     expect(vi.mocked(apiClient.get).mock.calls.map(([path]) => path)).not.toEqual(
       expect.arrayContaining([expect.stringMatching(/r1\/(graph|nodes)/)]),

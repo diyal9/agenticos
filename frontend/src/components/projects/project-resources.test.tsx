@@ -122,7 +122,7 @@ it("uses this project's authorized pending run and result, even when the workflo
   );
   expect(screen.getByRole("link", { name: "View result" })).toHaveAttribute(
     "href",
-    "/workflows/w1/runs/r1",
+    "/workflows/w1/runs/r1?tab=output",
   );
   catalogLinks.data.bindings = [
     { ...binding, active_run: null, latest_result: null, unscoped_result: result },
@@ -134,7 +134,7 @@ it("uses this project's authorized pending run and result, even when the workflo
   );
   expect(screen.getByRole("link", { name: "Workflow history result" })).toHaveAttribute(
     "href",
-    "/workflows/w1/runs/r1",
+    "/workflows/w1/runs/r1?tab=output",
   );
   workflowCatalog.workflows = [{ ...flow, tags: ["main-entry"] }];
   catalogLinks.data.bindings = [

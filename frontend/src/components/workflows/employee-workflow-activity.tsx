@@ -178,7 +178,7 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
                 )}
                 <Link
                   className="text-sm underline-offset-4 hover:underline"
-                  href={ROUTES.WORKFLOW_RUN_DETAIL(latest.workflow_id, latest.id)}
+                  href={ROUTES.WORKFLOW_RUN_DETAIL(latest.workflow_id, latest.id) + "?tab=output"}
                 >
                   {t("runResult")}
                 </Link>

@@ -355,7 +355,7 @@ describe("a Project's Workflow runs", () => {
     expect(within(activity).getByText("Project acceptance")).toBeVisible();
     expect(within(activity).getByRole("link", { name: "View result" })).toHaveAttribute(
       "href",
-      "/workflows/w1/runs/native-run",
+      "/workflows/w1/runs/native-run?tab=output",
     );
     expect(screen.queryByText("No workflow runs yet")).toBeNull();
     expect(screen.getByText("No App tasks yet")).toBeVisible();

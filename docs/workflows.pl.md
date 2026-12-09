@@ -1,12 +1,12 @@
 ---
-source_sha: "f87bb6d1791d"
+source_sha: "e77bafbb24a4"
 ---
 
 # Workflows { #workflows }
 
 Strona główna workflow pokazuje najpierw pozycje z tagiem `main-entry`. Kontynuacje z tagiem `project-continuation` znajdują się pod projektami, które jawnie łączą workflow jako zasób. Pozostałe dostępne workflow nadal można uruchomić. Ostatni zakończony przebieg zajmuje zwarty wiersz; niezakończony nadal pokazuje postęp.
 
-Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
+Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
 
 **Zarządzaj workflow** otwiera katalog projektowania, domyślnie z draftami i opublikowanymi workflow. Wybierz **Zarchiwizowane** lub **Wszystkie**, aby zobaczyć archiwum. Wyczyszczenie filtrów przywraca domyślne ukrywanie archiwum. Archiwizacja zachowuje istniejące rekordy.
 

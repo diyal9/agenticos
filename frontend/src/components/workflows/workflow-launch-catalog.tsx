@@ -74,7 +74,7 @@ export function ContinuationActions({
       {result && (
         <Link
           className="text-muted-foreground text-sm underline-offset-4 hover:underline"
-          href={ROUTES.WORKFLOW_RUN_DETAIL(workflow.id, result.id)}
+          href={ROUTES.WORKFLOW_RUN_DETAIL(workflow.id, result.id) + "?tab=output"}
         >
           {t(binding.latest_result ? "runResult" : "unscopedResult")}
         </Link>

@@ -29,6 +29,7 @@ const state = vi.hoisted(() => ({
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
   useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/workflows/w1/runs/r1",
 }));
 vi.mock("@/hooks", async (original) => ({

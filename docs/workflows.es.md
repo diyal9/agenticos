@@ -1,12 +1,12 @@
 ---
-source_sha: "f87bb6d1791d"
+source_sha: "e77bafbb24a4"
 ---
 
 # Workflows { #workflows }
 
 La página de workflows muestra primero las entradas con la etiqueta `main-entry`. Las continuaciones con `project-continuation` aparecen bajo los proyectos que vinculan explícitamente el workflow como recurso. Los demás workflows ejecutables siguen disponibles. Una ejecución reciente terminada ocupa una fila compacta; una pendiente mantiene visible su progreso.
 
-Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
+Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado que abre la pestaña de salida, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
 
 **Gestionar workflows** abre el catálogo de diseño con borradores y workflows publicados. Selecciona **Archivados** o **Todos** para consultar el archivo. Restablecer los filtros vuelve a ocultar los archivados por defecto. Archivar conserva los registros existentes.
 
