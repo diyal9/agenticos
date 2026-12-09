@@ -21,6 +21,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflows can compute a stored file's SHA-256 from its actual bytes and verify
+  a handoff against persisted caller and predecessor runs. These read-only steps
+  preserve file access boundaries and reject unverified workflow history.
+
 - Shared, project and ordinary chat history now share the application sidebar,
   retaining conversation avatars, agents, times, run states, search and filters;
   eight rows show at first, with eight more added in place. Organization switching

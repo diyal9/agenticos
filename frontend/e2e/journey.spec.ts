@@ -471,7 +471,7 @@ test("an agent goes from a stored key to a run with a cost", async ({ page, brow
 
   // 9. A project hands its default agent to chat and keeps the conversation.
   await page.goto("/projects");
-  await page.getByRole("button", { name: "New project", exact: true }).first().click();
+  await page.getByRole("main").getByRole("button", { name: "New project", exact: true }).click();
   const projectDialog = page.getByRole("dialog");
   const projectName = `Journey project ${stamp}`;
   await projectDialog.getByRole("textbox", { name: "Name", exact: true }).fill(projectName);

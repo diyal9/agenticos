@@ -1,5 +1,5 @@
 ---
-source_sha: "cd8982a3320c"
+source_sha: "b9ee567d3d5d"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -16,9 +16,12 @@ Los títulos, los controles de listas y los encabezados de tablas comparten una 
 
 **Nuevo chat**, debajo de la marca, inicia un chat sin proyecto. Para iniciar
 un chat de proyecto, abre el proyecto y selecciona **Nuevo chat** en su
-encabezado. La fila **Proyectos** despliega o pliega los proyectos recientes
-y el enlace **Todos los proyectos**. El navegador recuerda esa elección.
-En el historial de **Chat**, las conversaciones de proyecto aparecen con
+encabezado. La fila **Proyectos** despliega o pliega los proyectos recientes.
+El navegador recuerda esa elección. Coloca el puntero sobre la fila o
+enfócala con el teclado para ver las acciones. En pantallas táctiles son
+visibles. **+** abre **Nuevo proyecto** si tienes permiso para crearlo.
+**Más** abre el menú con **Todos los proyectos**. En el historial de
+**Chat**, las conversaciones de proyecto aparecen con
 sangría bajo su nombre, junto a las demás conversaciones recientes a las que
 tienes acceso. Si perteneces a varias organizaciones, cambia desde el menú de
 la cuenta.

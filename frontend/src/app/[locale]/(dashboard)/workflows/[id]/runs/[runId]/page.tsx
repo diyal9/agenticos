@@ -12,7 +12,15 @@ import {
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
-import { AlertTriangle, Bug, Ellipsis, RotateCcw, ScrollText, Square } from "lucide-react";
+import {
+  AlertTriangle,
+  Bug,
+  Ellipsis,
+  ExternalLink,
+  RotateCcw,
+  ScrollText,
+  Square,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -102,6 +110,7 @@ interface PageProps {
 export default function WorkflowRunPage({ params }: PageProps) {
   const { id, runId } = use(params);
   const t = useTranslations("pages.workflows");
+  const runLabels = useTranslations("pages.runs");
   const locale = useLocale();
   const money = useMoney();
   const common = useTranslations("common");
@@ -379,6 +388,17 @@ export default function WorkflowRunPage({ params }: PageProps) {
         <p>
           <RunSource run={run} reference={source} describeTrigger />
         </p>
+        {run.trace_url && (
+          <a
+            href={run.trace_url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground inline-flex items-center gap-1 underline-offset-4 hover:underline"
+          >
+            {runLabels("openTheTraceInLogfire")}
+            <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        )}
         {run.retry_of_run_id !== null && run.causation_run_id !== null && (
           <p>
             <RunRetryReference workflowId={id} runId={run.retry_of_run_id} />

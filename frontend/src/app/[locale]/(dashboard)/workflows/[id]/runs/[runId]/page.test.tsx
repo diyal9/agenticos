@@ -161,6 +161,19 @@ async function renderPage() {
 }
 
 describe("a run's page", () => {
+  it("links to the server-resolved trace of this execution", async () => {
+    state.runSource = { trace_url: "https://langfuse.example/project/game/traces/abc" };
+    await renderPage();
+    expect(screen.getByRole("link", { name: "View call chain" })).toHaveAttribute(
+      "href",
+      "https://langfuse.example/project/game/traces/abc",
+    );
+  });
+
+  it("keeps a run without exported trace free of a guessed link", async () => {
+    await renderPage();
+    expect(screen.queryByRole("link", { name: "View call chain" })).toBeNull();
+  });
   it("shows the version frozen for this run", async () => {
     state.runSource = { workflow_version_id: "frozen-v1" };
     await renderPage();

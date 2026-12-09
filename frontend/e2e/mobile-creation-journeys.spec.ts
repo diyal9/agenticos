@@ -53,7 +53,7 @@ test("phone project creation preserves refusal and leads to stored instructions 
   let release: (() => void) | undefined;
   try {
     await page.goto("/projects");
-    await page.getByRole("button", { name: "New project", exact: true }).first().click();
+    await page.getByRole("main").getByRole("button", { name: "New project", exact: true }).click();
     const form = page.getByRole("dialog");
     await form.getByLabel("Name", { exact: true }).fill(name);
     await form.getByRole("button", { name: "Instructions and defaults", exact: true }).click();

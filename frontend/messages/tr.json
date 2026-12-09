@@ -1878,7 +1878,17 @@
     "notificationChannelHint": "Her kişinin bildirim tercihleri geçerliliğini korur.",
     "fileBindingHint": "Data ile önceki bir adımdan dosya seçin. Türü ve boyutu otomatik eklenir. Yapıştırılan metni dönüştürmek için önce Text to file adımı ekleyin.",
     "problemTableSchemaChanged": "Tablo şeması değişti. Tablo başvurusunu güncellemeden önce bu adımın kullandığı sütun adlarını, türleri ve değerleri gözden geçirin.",
-    "problemTableDependenciesChanged": "Tablo şemasını güncellemeden önce bu adımdaki değişen filtreleri, sıralamayı ve değer bağlamalarını kaldırın veya değiştirin."
+    "problemTableDependenciesChanged": "Tablo şemasını güncellemeden önce bu adımdaki değişen filtreleri, sıralamayı ve değer bağlamalarını kaldırın veya değiştirin.",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "tables": {
     "cells": {
@@ -5075,7 +5085,7 @@
       "openTheAgent": "Agenti aç",
       "openTheChatBehind": "Bu runın gerçekleştiği sohbeti aç",
       "openTheRunItCame": "Kaynak runı aç",
-      "openTheTraceInLogfire": "Logfire içindeki trace kaydını aç",
+      "openTheTraceInLogfire": "Çağrı zincirini görüntüle",
       "othersRanAgents": "{count, plural, =1 {En az bir agent çalıştıran 1 kişi daha} other {En az bir agent çalıştıran # kişi daha}}",
       "overRunsInWindow": "Bu aralıkta {count, plural, =0 {hiç run yok} =1 {1 run} other {# run}}.",
       "perPersonDisclosure": "Bu listeyi yalnızca sahipler ve yöneticiler değil, builderlar ve operatörler de görür.",
@@ -16200,6 +16210,10 @@
         "name": "Hata oluştur",
         "description": "Bu dalı, tanımladığınız bir hatayla başarısız kılın."
       },
+      "file_checksum": {
+        "name": "Dosya sağlama toplamını hesapla",
+        "description": "Bu çalıştırmadaki bir dosyanın SHA-256 özetini ve bayt cinsinden boyutunu hesaplar."
+      },
       "file_read": {
         "name": "Dosya oku",
         "description": "Run’ın dosyalarından birini UTF-8 metin, JSON değeri veya CSV satırları olarak okuyun."
@@ -16467,6 +16481,10 @@
       "workflow_run": {
         "name": "Workflow çalıştır",
         "description": "Başka bir workflow’u bir adım olarak çalıştırın ve yanıtını aktarın."
+      },
+      "workflow_verify_handoff": {
+        "name": "İş akışı devrini doğrula",
+        "description": "Paketi, çağıran iş akışının kayıtlı girdisiyle veya aynı üst çalıştırmadaki tamamlanmış bir iş akışının çıktısıyla karşılaştırır."
       },
       "integration_gmail_search_threads": {
         "name": "Gmail: Konuları ara",
@@ -17741,6 +17759,28 @@
           "retryable": {
             "title": "Yeniden denenebilir",
             "description": "Adımın yeniden deneme politikasının tekrar deneyip deneyemeyeceği."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "En fazla bayt",
+            "description": "Bu adımın okuyabileceği en büyük dosyanın bayt cinsinden boyutu."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Tür"
+          },
+          "file__file_id": {
+            "title": "Dosya kimliği"
+          },
+          "file__content_type": {
+            "title": "İçerik türü"
+          },
+          "file__byte_size": {
+            "title": "Bayt cinsinden boyut"
           }
         }
       },
@@ -19441,6 +19481,24 @@
         "input": {
           "input": {
             "title": "Girdi"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Çağıran iş akışı",
+            "description": "Bu çalıştırmayı çağırmış olması gereken iş akışı."
+          },
+          "predecessor_workflow_id": {
+            "title": "Önceki iş akışı",
+            "description": "Aynı üst çalıştırmada tamamlanan ve paketi sağlayan iş akışı. Çağıran iş akışının girdisini denetlemek için boş bırakın."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Paket",
+            "description": "Kayıtlı çalıştırma geçmişiyle karşılaştırılacak yapılandırılmış paket."
           }
         }
       },

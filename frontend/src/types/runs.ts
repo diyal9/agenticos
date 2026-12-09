@@ -113,6 +113,9 @@ export interface AgentRun {
    * link to.
    */
   logfire_url?: string | null;
+  /** Authorized, server-resolved link to the configured tracing backend. */
+  trace_url?: string | null;
+  trace_provider?: string | null;
   /**
    * The runs either side of this one in its own conversation, by start time.
    * Sent on the single-run read only, like `logfire_url`; null at the thread's

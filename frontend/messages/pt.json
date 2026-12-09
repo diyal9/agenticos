@@ -8708,7 +8708,7 @@
       "openTheAgent": "Abrir o agente",
       "openTheChatBehind": "Abrir o chat em que esta execução aconteceu",
       "openTheRunItCame": "Abrir a execução de origem",
-      "openTheTraceInLogfire": "Abrir o trace no Logfire",
+      "openTheTraceInLogfire": "Ver cadeia de chamadas",
       "othersRanAgents": "{count, plural, =1 {Mais 1 pessoa executou pelo menos um agente} other {Mais # pessoas executaram pelo menos um agente}}",
       "overRunsInWindow": "Mais de {count, plural, =0 {nenhuma execução} =1 {1 execução} other {# execuções}} neste período.",
       "perPersonDisclosure": "Criadores e operadores também veem esta lista, não só proprietários e administradores.",
@@ -13474,7 +13474,17 @@
     "insertBetweenSteps": "Inserir entre {source} e {target}",
     "publishStepDelta": "Alterações nos passos · {added} adicionados · {changed} alterados · {removed} removidos",
     "quickInputSources": "Lê de",
-    "quickOutputConsumers": "Resultado utilizado por"
+    "quickOutputConsumers": "Resultado utilizado por",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Aplicativos",
@@ -21644,6 +21654,10 @@
         "name": "Gerar erro",
         "description": "Faz este caminho falhar com um erro que você define."
       },
+      "file_checksum": {
+        "name": "Calcular soma de verificação de um arquivo",
+        "description": "Calcula o hash SHA-256 e o tamanho em bytes de um arquivo desta execução."
+      },
       "file_read": {
         "name": "Ler um arquivo",
         "description": "Lê um dos arquivos da execução como texto UTF-8, um valor JSON ou linhas CSV."
@@ -21911,6 +21925,10 @@
       "workflow_run": {
         "name": "Executar um fluxo de trabalho",
         "description": "Executa outro fluxo de trabalho como etapa e repassa o que ele responder."
+      },
+      "workflow_verify_handoff": {
+        "name": "Verificar a transferência entre fluxos de trabalho",
+        "description": "Compara um pacote com a entrada registrada do fluxo que fez a chamada ou com a saída de um fluxo concluído na mesma execução principal."
       },
       "code_python_actions": {
         "name": "Python com ações",
@@ -23166,6 +23184,28 @@
           "retryable": {
             "title": "Pode ser repetido",
             "description": "Se a política de repetição da etapa pode tentar novamente."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Máximo de bytes",
+            "description": "Tamanho máximo, em bytes, de um arquivo que esta etapa pode ler."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Tipo"
+          },
+          "file__file_id": {
+            "title": "ID do arquivo"
+          },
+          "file__content_type": {
+            "title": "Tipo de conteúdo"
+          },
+          "file__byte_size": {
+            "title": "Tamanho em bytes"
           }
         }
       },
@@ -24854,6 +24894,24 @@
         "input": {
           "input": {
             "title": "Entrada"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Fluxo de trabalho chamador",
+            "description": "Este fluxo de trabalho deve ter iniciado a execução atual."
+          },
+          "predecessor_workflow_id": {
+            "title": "Fluxo de trabalho anterior",
+            "description": "O fluxo concluído na mesma execução principal que forneceu o pacote. Deixe em branco para conferir a entrada do fluxo chamador."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Pacote",
+            "description": "O pacote estruturado a ser comparado com o histórico de execuções."
           }
         }
       },

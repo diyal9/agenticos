@@ -11,8 +11,20 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/projects");
-    await page.getByRole("button", { name: "New project", exact: true }).first().click();
+    if (viewport.width >= 768) {
+      await page.goto("/chat");
+      const projects = page
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("group", { name: "Projects", exact: true });
+      await projects.getByRole("button", { name: "Projects", exact: true }).hover();
+      await projects.getByRole("button", { name: "New project", exact: true }).click();
+    } else {
+      await page.goto("/projects");
+      await page
+        .getByRole("main")
+        .getByRole("button", { name: "New project", exact: true })
+        .click();
+    }
     const dialog = page.getByRole("dialog");
     const name = `Project journey ${viewport.width} ${Date.now().toString(36)}`;
     await dialog.getByRole("textbox", { name: "Name", exact: true }).fill(name);

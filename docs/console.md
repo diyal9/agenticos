@@ -2,8 +2,11 @@
 
 **New chat** below the brand starts a chat without a project. To start a
 project chat, open the project and select **New chat** in its header. The
-**Projects** row expands or collapses recent projects and the **All projects**
-link. The browser remembers that choice. In **Chat** history, project
+**Projects** row expands or collapses recent projects. The browser remembers
+that choice. Hover over the row or focus it with the keyboard to reveal its
+actions. On touch screens the actions are visible. **+** opens **New project**
+when you can create projects, and **More** opens the menu with **All projects**.
+In **Chat** history, project
 conversations are indented under the project name alongside the other recent
 conversations you can access. Switch organizations from the account menu when
 you belong to more than one.

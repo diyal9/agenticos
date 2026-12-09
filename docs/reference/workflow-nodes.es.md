@@ -1,5 +1,5 @@
 ---
-source_sha: "2072e15f3de9"
+source_sha: "7844a51a79d3"
 ---
 
 # Nodos de workflow { #workflow-nodes }
@@ -1383,6 +1383,7 @@ concede nada. Los archivos de un run se listan y se descargan desde su página.
 | `http.download` | Descarga un archivo por HTTP, en streaming, y lo guarda | write |
 | `http.upload` | Envía un archivo a un endpoint HTTP, en streaming desde el almacenamiento | write |
 | `file.read` | Lee un archivo como texto, un valor JSON o filas CSV | read |
+| `file.checksum` | Calcula el SHA-256 de los bytes almacenados de un archivo autorizado para la ejecución (`FileRef`) y devuelve `sha256`, `byte_size` y `file_id`. `max_bytes` admite de 1 a 25 000 000 bytes (por defecto, 25 000 000). Un archivo mayor produce el error `FILE_TOO_LARGE`. | read |
 | `file.write` | Guarda texto, un valor JSON o filas como archivo | write |
 | `text.extract` | El texto de un archivo TXT, JSON, CSV, PDF con texto o DOCX | read |
 | `convert.csv_to_json` | Un archivo CSV como archivo JSON de filas | write |
@@ -1550,6 +1551,21 @@ llama de verdad al workflow publicado.
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
+
+## workflow.verify_handoff { #workflow-verify-handoff }
+
+Asigna a `caller_workflow_id` el workflow que debe haber iniciado esta ejecución. El paso
+comprueba la ejecución principal registrada en la organización actual. Sin
+`predecessor_workflow_id`, compara todo el paquete de entrada `packet` con la entrada guardada
+del workflow que hizo la llamada. Si indicas un predecesor, exige que haya una única ejecución
+correcta de ese workflow bajo la misma ejecución principal y compara el paquete con
+`structured.packet` en la salida guardada de esa ejecución.
+
+Si coinciden, devuelve `packet`, `parent_run_id` y `parent_workflow_version_id`. Si se ha
+indicado un predecesor, también devuelve `predecessor_run_id` y
+`predecessor_workflow_version_id`. Las ejecuciones sin versión tienen identificadores de versión
+nulos. Si el workflow que hizo la llamada falta o es incorrecto, falta un predecesor inequívoco
+o cambia el contenido del paquete, el paso falla con `WORKFLOW_HANDOFF_UNVERIFIED`.
 
 ## Añadir un nodo { #adding-a-node }
 

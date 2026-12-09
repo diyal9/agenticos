@@ -414,6 +414,19 @@ describe("a voice call in focus", () => {
 });
 
 describe("the header a run opens on", () => {
+  it("uses the configured tracing backend in preference to the legacy link", () => {
+    serve({
+      run: run({
+        trace_url: "https://langfuse.example/trace/new",
+        logfire_url: "https://logfire.example/trace/old",
+      }),
+    });
+    renderRun();
+    expect(screen.getByRole("link", { name: "View call chain" })).toHaveAttribute(
+      "href",
+      "https://langfuse.example/trace/new",
+    );
+  });
   it("steps up to the run a delegation came from, and out to its trace", async () => {
     serve({
       run: run({
@@ -423,7 +436,7 @@ describe("the header a run opens on", () => {
     });
     const onFocusRun = renderRun();
 
-    expect(screen.getByRole("link", { name: /Logfire/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /View call chain/ })).toHaveAttribute(
       "href",
       "https://logfire.example/trace/abc",
     );

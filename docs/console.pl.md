@@ -1,5 +1,5 @@
 ---
-source_sha: "cd8982a3320c"
+source_sha: "b9ee567d3d5d"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -16,8 +16,11 @@ Tytuły stron, kontrolki list i nagłówki tabel mają wspólną, zwartą hierar
 
 **Nowy czat** pod logo rozpoczyna rozmowę bez projektu. Aby rozpocząć
 rozmowę projektową, otwórz projekt i wybierz **Nowy czat** w jego nagłówku.
-Wiersz **Projekty** rozwija lub zwija ostatnie projekty i link **Wszystkie
-projekty**. Przeglądarka zapamiętuje ten wybór. W historii **Czat** rozmowy
+Wiersz **Projekty** rozwija lub zwija ostatnie projekty. Przeglądarka
+zapamiętuje ten wybór. Najedź na wiersz lub ustaw na nim fokus klawiaturą,
+aby wyświetlić akcje. Na ekranach dotykowych są widoczne. **+** otwiera
+**Nowy projekt**, jeśli masz uprawnienia do tworzenia projektów. **Więcej**
+otwiera menu z pozycją **Wszystkie projekty**. W historii **Czat** rozmowy
 projektowe są wcięte pod nazwą projektu, obok pozostałych dostępnych
 ostatnich rozmów. Jeśli należysz do kilku organizacji, zmienisz ją w menu
 konta.

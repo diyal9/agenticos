@@ -8708,7 +8708,7 @@
       "openTheAgent": "De agent openen",
       "openTheChatBehind": "De chat openen waarin deze run plaatsvond",
       "openTheRunItCame": "De run openen waaruit het kwam",
-      "openTheTraceInLogfire": "De trace openen in Logfire",
+      "openTheTraceInLogfire": "Aanroepketen bekijken",
       "othersRanAgents": "{count, plural, =1 {Nog 1 persoon voerde minstens één agent uit} other {Nog # personen voerden minstens één agent uit}}",
       "overRunsInWindow": "Op basis van {count, plural, =0 {geen runs} =1 {1 run} other {# runs}} in deze periode.",
       "perPersonDisclosure": "Ook builders en operators zien deze lijst, niet alleen eigenaren en beheerders.",
@@ -13474,7 +13474,17 @@
     "insertBetweenSteps": "Invoegen tussen {source} en {target}",
     "publishStepDelta": "Stapwijzigingen · {added} toegevoegd · {changed} gewijzigd · {removed} verwijderd",
     "quickInputSources": "Leest uit",
-    "quickOutputConsumers": "Resultaat gebruikt door"
+    "quickOutputConsumers": "Resultaat gebruikt door",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Apps",
@@ -21644,6 +21654,10 @@
         "name": "Fout genereren",
         "description": "Laat deze tak mislukken met een fout die je zelf definieert."
       },
+      "file_checksum": {
+        "name": "Controlesom van een bestand berekenen",
+        "description": "Berekent de SHA-256-hash en de grootte in bytes van een bestand van deze uitvoering."
+      },
       "file_read": {
         "name": "Een bestand lezen",
         "description": "Lees een van de bestanden van de run als UTF-8-tekst, een JSON-waarde of CSV-rijen."
@@ -21911,6 +21925,10 @@
       "workflow_run": {
         "name": "Een workflow uitvoeren",
         "description": "Voer een andere workflow uit als stap, en geef door wat die antwoordt."
+      },
+      "workflow_verify_handoff": {
+        "name": "Workflowoverdracht controleren",
+        "description": "Vergelijkt een gegevenspakket met de opgeslagen invoer van de aanroepende workflow of de uitvoer van een voltooide workflow met dezelfde bovenliggende uitvoering."
       },
       "code_python_actions": {
         "name": "Python met acties",
@@ -23166,6 +23184,28 @@
           "retryable": {
             "title": "Opnieuw te proberen",
             "description": "Of het herhaalbeleid van de stap het opnieuw mag proberen."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Maximumaantal bytes",
+            "description": "De maximale grootte in bytes van een bestand dat deze stap mag lezen."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Soort"
+          },
+          "file__file_id": {
+            "title": "Bestands-ID"
+          },
+          "file__content_type": {
+            "title": "Inhoudstype"
+          },
+          "file__byte_size": {
+            "title": "Grootte in bytes"
           }
         }
       },
@@ -24854,6 +24894,24 @@
         "input": {
           "input": {
             "title": "Invoer"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Aanroepende workflow",
+            "description": "Deze workflow moet de huidige uitvoering hebben aangeroepen."
+          },
+          "predecessor_workflow_id": {
+            "title": "Voorafgaande workflow",
+            "description": "De voltooide workflow met dezelfde bovenliggende uitvoering die het pakket heeft geleverd. Laat dit veld leeg om de invoer van de aanroepende workflow te controleren."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Gegevenspakket",
+            "description": "Het gestructureerde pakket dat met de opgeslagen uitvoeringsgeschiedenis wordt vergeleken."
           }
         }
       },

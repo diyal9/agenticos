@@ -8681,7 +8681,7 @@
       "openTheAgent": "Відкрити агента",
       "openTheChatBehind": "Відкрити чат, у якому відбувся цей запуск",
       "openTheRunItCame": "Відкрити вихідний запуск",
-      "openTheTraceInLogfire": "Відкрити траєкторію у Logfire",
+      "openTheTraceInLogfire": "Переглянути ланцюжок викликів",
       "othersRanAgents": "{count, plural, =1 {Ще 1 людина запускала принаймні одного агента} one {Ще # людина запускала принаймні одного агента} few {Ще # людини запускали принаймні одного агента} many {Ще # людей запускали принаймні одного агента} other {Ще # людини запускали принаймні одного агента}}",
       "overRunsInWindow": "За {count, plural, =0 {цей період запусків не було} =1 {цей період відбувся 1 запуск} one {цей період відбувся # запуск} few {цей період відбулося # запуски} many {цей період відбулося # запусків} other {цей період відбулося # запуску}}.",
       "perPersonDisclosure": "Цей список бачать також автори й оператори, а не лише власники й адміністратори.",
@@ -13447,7 +13447,17 @@
     "insertBetweenSteps": "Вставити між {source} і {target}",
     "publishStepDelta": "Зміни кроків · додано: {added} · змінено: {changed} · видалено: {removed}",
     "quickInputSources": "Зчитує з",
-    "quickOutputConsumers": "Результат використовується в"
+    "quickOutputConsumers": "Результат використовується в",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Apps",
@@ -21621,6 +21631,10 @@
         "name": "Помилка підняття",
         "description": "Помилка у цій гілці з помилкою, яку ви визначаєте."
       },
+      "file_checksum": {
+        "name": "Обчислити контрольну суму файлу",
+        "description": "Обчислює хеш SHA-256 і розмір у байтах для одного з файлів цього запуску."
+      },
       "file_read": {
         "name": "Читати файл",
         "description": "Прочитати файл запуску як текст UTF-8, значення JSON або рядки CSV."
@@ -21888,6 +21902,10 @@
       "workflow_run": {
         "name": "Запустити робочий процес",
         "description": "Запустити інший робочий процес як крок і передати його відповідь далі."
+      },
+      "workflow_verify_handoff": {
+        "name": "Перевірити передавання даних між робочими процесами",
+        "description": "Порівнює пакет зі збереженим входом робочого процесу, що його викликав, або з виходом завершеного процесу з того самого батьківського запуску."
       },
       "integration_excel_append_rows": {
         "description": "Додайте рядки до таблиці Excel за допомогою масиву значень.",
@@ -23162,6 +23180,28 @@
           "retryable": {
             "title": "Повторний",
             "description": "Чи можуть політики повторення кроку спробувати знову."
+          }
+        }
+      },
+      "file_checksum": {
+        "config": {
+          "max_bytes": {
+            "title": "Максимальна кількість байтів",
+            "description": "Найбільший розмір файлу в байтах, який може прочитати цей крок."
+          }
+        },
+        "input": {
+          "file__kind": {
+            "title": "Вид"
+          },
+          "file__file_id": {
+            "title": "ІД файла"
+          },
+          "file__content_type": {
+            "title": "Тип вмісту"
+          },
+          "file__byte_size": {
+            "title": "Розмір байтів"
           }
         }
       },
@@ -24862,6 +24902,24 @@
         "input": {
           "input": {
             "title": "Ввід"
+          }
+        }
+      },
+      "workflow_verify_handoff": {
+        "config": {
+          "caller_workflow_id": {
+            "title": "Робочий процес, що викликає",
+            "description": "Цей робочий процес має бути джерелом виклику поточного запуску."
+          },
+          "predecessor_workflow_id": {
+            "title": "Попередній робочий процес",
+            "description": "Завершений процес із того самого батьківського запуску, який передав пакет. Залиште поле порожнім, щоб перевірити вхід процесу, що викликає."
+          }
+        },
+        "input": {
+          "packet": {
+            "title": "Пакет",
+            "description": "Структурований пакет для порівняння зі збереженою історією запусків."
           }
         }
       },
