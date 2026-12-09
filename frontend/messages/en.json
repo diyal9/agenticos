@@ -8824,7 +8824,7 @@
       "openTheAgent": "Open the agent",
       "openTheChatBehind": "Open the chat this run happened in",
       "openTheRunItCame": "Open the run it came from",
-      "openTheTraceInLogfire": "Open the trace in Logfire",
+      "openTheTraceInLogfire": "View call chain",
       "othersRanAgents": "{count, plural, =1 {1 more person ran at least one agent} other {# more people ran at least one agent}}",
       "overRunsInWindow": "Over {count, plural, =0 {no runs} =1 {1 run} other {# runs}} in this window.",
       "perPersonDisclosure": "Builders and operators see this list too, not only owners and admins.",
@@ -13590,7 +13590,17 @@
     "quickStepEditor": "Quick edit",
     "expandStepEditor": "Open full editor",
     "stepTestAndOutput": "Test and output",
-    "insertBetweenSteps": "Insert between {source} and {target}"
+    "insertBetweenSteps": "Insert between {source} and {target}",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Apps",

@@ -1878,7 +1878,17 @@
     "notificationChannelHint": "Her kişinin bildirim tercihleri geçerliliğini korur.",
     "fileBindingHint": "Data ile önceki bir adımdan dosya seçin. Türü ve boyutu otomatik eklenir. Yapıştırılan metni dönüştürmek için önce Text to file adımı ekleyin.",
     "problemTableSchemaChanged": "Tablo şeması değişti. Tablo başvurusunu güncellemeden önce bu adımın kullandığı sütun adlarını, türleri ve değerleri gözden geçirin.",
-    "problemTableDependenciesChanged": "Tablo şemasını güncellemeden önce bu adımdaki değişen filtreleri, sıralamayı ve değer bağlamalarını kaldırın veya değiştirin."
+    "problemTableDependenciesChanged": "Tablo şemasını güncellemeden önce bu adımdaki değişen filtreleri, sıralamayı ve değer bağlamalarını kaldırın veya değiştirin.",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "tables": {
     "cells": {
@@ -5075,7 +5085,7 @@
       "openTheAgent": "Agenti aç",
       "openTheChatBehind": "Bu runın gerçekleştiği sohbeti aç",
       "openTheRunItCame": "Kaynak runı aç",
-      "openTheTraceInLogfire": "Logfire içindeki trace kaydını aç",
+      "openTheTraceInLogfire": "Çağrı zincirini görüntüle",
       "othersRanAgents": "{count, plural, =1 {En az bir agent çalıştıran 1 kişi daha} other {En az bir agent çalıştıran # kişi daha}}",
       "overRunsInWindow": "Bu aralıkta {count, plural, =0 {hiç run yok} =1 {1 run} other {# run}}.",
       "perPersonDisclosure": "Bu listeyi yalnızca sahipler ve yöneticiler değil, builderlar ve operatörler de görür.",

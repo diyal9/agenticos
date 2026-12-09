@@ -3724,7 +3724,7 @@
       "openTheAgent": "Otwórz agenta",
       "openTheChatBehind": "Otwórz czat, w którym odbył się ten run",
       "openTheRunItCame": "Otwórz run, z którego pochodzi",
-      "openTheTraceInLogfire": "Otwórz trace w Logfire",
+      "openTheTraceInLogfire": "Zobacz łańcuch wywołań",
       "othersRanAgents": "{count, plural, one {Jeszcze 1 osoba uruchomiła co najmniej jednego agenta} few {Jeszcze # osoby uruchomiły co najmniej jednego agenta} many {Jeszcze # osób uruchomiło co najmniej jednego agenta} other {Jeszcze # osoby uruchomiło co najmniej jednego agenta}}",
       "overRunsInWindow": "Z {count, plural, =0 {zera runów} one {1 runu} few {# runów} many {# runów} other {# runu}} w tym oknie.",
       "perPersonDisclosure": "Tę listę widzą też builderzy i operatorzy, nie tylko właściciele i admini.",
@@ -14309,7 +14309,17 @@
     "stepEditorView": "Widok kroku",
     "stepEditorSettings": "Ustawienia kroku",
     "problemTableSchemaChanged": "Schemat tabeli uległ zmianie. Przed zaktualizowaniem odwołania do tabeli sprawdź nazwy kolumn, typy i wartości używane w tym kroku.",
-    "problemTableDependenciesChanged": "Usuń lub zastąp zmienione filtry, sortowanie i powiązania wartości w tym kroku przed aktualizacją schematu tabeli."
+    "problemTableDependenciesChanged": "Usuń lub zastąp zmienione filtry, sortowanie i powiązania wartości w tym kroku przed aktualizacją schematu tabeli.",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Aplikacje",

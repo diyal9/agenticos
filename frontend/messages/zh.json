@@ -8708,7 +8708,7 @@
       "openTheAgent": "打开智能体",
       "openTheChatBehind": "打开本次运行所在的聊天会话",
       "openTheRunItCame": "打开其来源的运行",
-      "openTheTraceInLogfire": "在 Logfire 中打开跟踪信息",
+      "openTheTraceInLogfire": "查看调用链",
       "othersRanAgents": "{count, plural, =1 {另有 1 人运行了至少一个智能体} other {# 更多人运行了至少一个智能体}}",
       "overRunsInWindow": "本窗口内共结束 {count, plural, =0 {无运行} =1 {1 次运行} other {# 次运行}}。",
       "perPersonDisclosure": "所有持有 runs:view 权限的用户均可查看——包括开发者、运维人员，以及所有者和管理员。",
@@ -13475,7 +13475,17 @@
     "quickStepEditor": "快速编辑",
     "expandStepEditor": "展开编辑",
     "stepTestAndOutput": "测试与输出",
-    "insertBetweenSteps": "插入到「{source}」与「{target}」之间"
+    "insertBetweenSteps": "插入到「{source}」与「{target}」之间",
+    "langfuse": {
+      "title": "Langfuse 提示词",
+      "name": "提示词名称",
+      "version": "版本",
+      "variables": "变量（JSON，值须为文本）",
+      "pin": "使用此版本",
+      "pinned": "已固定 {name} · 版本 {version}",
+      "invalidVariables": "请输入值均为文本的 JSON 对象。",
+      "changed": "加载期间此步骤已修改，请核对后重新应用提示词。"
+    }
   },
   "artifacts": {
     "title": "应用",

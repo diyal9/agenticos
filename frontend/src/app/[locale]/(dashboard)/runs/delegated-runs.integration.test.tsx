@@ -516,7 +516,7 @@ describe("the trace behind a run", () => {
     render(<RunsPage />, { wrapper });
     await openRunsTab();
 
-    const link = await screen.findByRole("link", { name: /Open the trace in Logfire/ });
+    const link = await screen.findByRole("link", { name: /View call chain/ });
     expect(link).toHaveAttribute("href", "https://logfire.pydantic.dev/acme/agents/traces/abc123");
     expect(link).toHaveAttribute("target", "_blank");
   });
@@ -532,6 +532,6 @@ describe("the trace behind a run", () => {
 
     const drawer = await findPanel();
     await within(drawer).findByRole("table");
-    expect(within(drawer).queryByRole("link", { name: /Open the trace in Logfire/ })).toBeNull();
+    expect(within(drawer).queryByRole("link", { name: /View call chain/ })).toBeNull();
   });
 });

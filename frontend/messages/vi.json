@@ -8782,7 +8782,7 @@
       "openTheAgent": "Mở agent",
       "openTheChatBehind": "Mở cuộc trò chuyện mà run này diễn ra",
       "openTheRunItCame": "Mở run mà nó bắt nguồn",
-      "openTheTraceInLogfire": "Mở trace trong Logfire",
+      "openTheTraceInLogfire": "Xem chuỗi lời gọi",
       "othersRanAgents": "{count, plural, =1 {1 người nữa đã chạy ít nhất một agent} other {# người nữa đã chạy ít nhất một agent}}",
       "overRunsInWindow": "Trên {count, plural, =0 {0 run} =1 {1 run} other {# run}} trong khoảng này.",
       "perPersonDisclosure": "Người xây dựng và người vận hành cũng thấy danh sách này, không chỉ chủ sở hữu và quản trị viên.",
@@ -13551,7 +13551,17 @@
     "insertBetweenSteps": "Chèn giữa {source} và {target}",
     "publishStepDelta": "Thay đổi bước · thêm {added} · sửa {changed} · xóa {removed}",
     "quickInputSources": "Đọc từ",
-    "quickOutputConsumers": "Kết quả được dùng bởi"
+    "quickOutputConsumers": "Kết quả được dùng bởi",
+    "langfuse": {
+      "title": "Langfuse Prompt",
+      "name": "Prompt name",
+      "version": "Version",
+      "variables": "Variables (JSON string values)",
+      "pin": "Use this version",
+      "pinned": "Pinned to {name} · v{version}",
+      "invalidVariables": "Enter a JSON object whose values are text.",
+      "changed": "This step changed while loading. Review it and apply the prompt again."
+    }
   },
   "artifacts": {
     "title": "Ứng dụng",
