@@ -697,7 +697,7 @@ async function acceptAsColleague(
 setup("a project exists for the phone file actions", async ({ page }) => {
   if (await alreadyThere(page.request, "/api/projects", "name", SEEDED_PROJECT_NAME)) return;
   await page.goto("/projects");
-  await page.getByRole("button", { name: "New project", exact: true }).first().click();
+  await page.getByRole("main").getByRole("button", { name: "New project", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Name", { exact: true }).fill(SEEDED_PROJECT_NAME);
   await submitDialog(page, {
