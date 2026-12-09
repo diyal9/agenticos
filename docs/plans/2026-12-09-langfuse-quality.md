@@ -82,6 +82,25 @@ browser scenarios. Local credential-free evidence is under
 
 ## Remaining dependency
 
+### Full conversation and workflow content follow-up
+
+The user now requires complete visible input/output for one ordinary conversation
+and one real workflow, after requesting cleanup of earlier test traces. Base revision
+is `fe49ca3f6f422dc18b2eb2f78f3e178d9cd95cd1`. Preserve all unrelated company-access
+and console work currently present in the shared working tree.
+
+| ID | Owner | Acceptance | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| IO1 | lead | Opt-in redacted I/O; none cannot be widened | Passed | Independent QA; 76 tests; exporter 266 statements/108 branches, 100% coverage |
+| CHAT1 | backend chat | Two turns share a session and retain separate traces | Business passed; remote graph open | Session 0f962208-56b1-4054-8b3b-dd00e1bd6f2b; two completed turns with actual read_plan |
+| FLOW1 | backend workflow | Actual inputs/results; cross-worker privacy | Passed | Five-step run 32f2cc86-58e5-42b9-8990-624edea8d86b succeeded; independent privacy tests |
+| UAT1 | lead + QA | Complete remote model/tool graph | Failed remote completeness | 18 worker spans HTTP 200; repeated queries 9/12/12 complementary rows; UI partial |
+
+Only the selected organization can export content. Deployment capture is off by
+default and must be enabled on both API and worker. Agent content suppression,
+tenant isolation, credential scrubbing, bounded payloads and durable privacy
+inheritance are required gates, not optional UAT exclusions.
+
 Only the Langfuse URL and project key are available. Follow-up captures a real
 run after the application filter: all eight spans, including two actual models
 and read_plan, match complete remote responses. Three batches receive HTTP 200
@@ -94,3 +113,21 @@ complementary subsets. Server job, storage and query evidence is needed to locat
 the boundary. The complete remote graph criterion stays open. See the
 [per-span forensic report](2026-12-09-langfuse-trace-forensics.md) for the exact
 model/tool IDs, queue jobs and service-owner questions.
+
+
+### Full-content candidate evidence
+
+Isolated API/frontend on 8019/3119 use a cloned database. Daily 3000 is unchanged.
+Chat traces are `01a25a10ea99065127b055e8fd7fa699` and
+`01a25a110002d8cc0d105139143a1ea3`. Successful workflow trace is
+`01a25a140605d70bd8cae50f69762037`: six real generations and four tool calls.
+The worker sends 18 distinct observations in three HTTP-200 batches. Remote reads
+return complementary 9 or 12 records without a continuation cursor. Native Langfuse
+shows actual admission input and read_plan output, but an incomplete tree.
+Acceptance into a queue is not processing completion or a complete readable graph.
+
+Credential-free per-span receipts, queries, screenshots and report are under
+`%LOCALAPPDATA%/AgenticOS/web-preview/langfuse-full-io/acceptance.md`. The service
+owner must compare completed queue jobs, blob objects and per-instance
+`events_full`/`events_core` ID lists. No specific server cause is confirmed.
+Do not replay observations or label a merged response union as a passing read.

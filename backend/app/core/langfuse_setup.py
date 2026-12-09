@@ -1,9 +1,12 @@
 """Server-owned Langfuse export and links, shared by API and durable workers."""
 
 import base64
+import json
+import re
 from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import quote, urlsplit
@@ -13,18 +16,65 @@ from opentelemetry.context import Context
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
-from opentelemetry.trace import Status
+from opentelemetry.trace import Span, Status
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 from requests import Session
 
 from app.core.config import settings
+from app.core.redaction import scrubbed
 
 if TYPE_CHECKING:
-    from opentelemetry.sdk.trace import Span
+    from opentelemetry.sdk.trace import Span as SDKSpan
 
 _scope: ContextVar[dict[str, str] | None] = ContextVar("langfuse_export_scope", default=None)
 _export_enabled = False
 _vault_credentials: tuple[str, str] | None = None
 _prompt: ContextVar[dict[str, str | int] | None] = ContextVar("langfuse_prompt_scope", default=None)
+_content_allowed: ContextVar[bool] = ContextVar("langfuse_content_allowed", default=True)
+
+
+@dataclass
+class _ContentLineage:
+    denied: bool = False
+    spans: list[Span] = field(default_factory=list)
+
+
+_content_lineage: ContextVar[_ContentLineage | None] = ContextVar(
+    "langfuse_content_lineage", default=None
+)
+_CONTENT_FLAG = "agenticos.content.allowed"
+_CONTENT_LIMIT = 128_000
+_JSON_VALUE = TypeAdapter(JsonValue)
+_SECRET_FIELDS = (
+    "authorization",
+    "password",
+    "passwd",
+    "pwd",
+    "passphrase",
+    "secret",
+    "clientsecret",
+    "credential",
+    "cookie",
+    "setcookie",
+    "privatekey",
+    "apikey",
+    "accesstoken",
+    "refreshtoken",
+    "authtoken",
+    "idtoken",
+    "sessiontoken",
+    "token",
+    "smtppassword",
+)
+_SECRET_KEY = re.compile(r"(?:" + "|".join(_SECRET_FIELDS) + r")$", re.IGNORECASE)
+_LANGFUSE_KEY = re.compile(r"\b(?:sk|pk)-lf-[A-Za-z0-9-]+")
+_SIGNED_QUERY = re.compile(r"(?i)([?&](?:x-amz-signature|x-goog-signature|signature|sig)=)[^&#\s]+")
+_INLINE_SECRET = re.compile(
+    r"(?im)(\b(?:"
+    + "|".join("[_-]?".join(field) for field in _SECRET_FIELDS)
+    + r")\b[\"']?\s*[:=]\s*)"
+    r"(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|[^\r\n,;&}\]]+)"
+)
 _SAFE_ATTRIBUTES = frozenset(
     {
         "gen_ai.system",
@@ -56,6 +106,11 @@ _SAFE_ATTRIBUTES = frozenset(
         "langfuse.session.id",
         "agenticos.conversation_id",
         "agenticos.organization_id",
+        "langfuse.trace.metadata.agent_id",
+        "langfuse.observation.type",
+        "gen_ai.tool.call.id",
+        "gen_ai.response.id",
+        "gen_ai.usage.reasoning.output_tokens",
     }
 )
 
@@ -73,7 +128,13 @@ def export_scope(
     attempt_no: int | None = None,
 ) -> Generator[None]:
     """Authorize export for one server-resolved execution, never from input metadata."""
-    attributes = {"agenticos.organization_id": str(organization_id)}
+    inherited = _scope.get() or {}
+    attributes = (
+        dict(inherited)
+        if inherited.get("agenticos.organization_id") == str(organization_id)
+        else {}
+    )
+    attributes["agenticos.organization_id"] = str(organization_id)
     if session_id:
         attributes["langfuse.session.id"] = str(session_id)
         # Logfire scrubs keys containing 'session'. This is the same public
@@ -91,15 +152,255 @@ def export_scope(
         attributes["langfuse.observation.metadata.node_run_id"] = str(node_run_id)
     if attempt_no is not None:
         attributes["langfuse.observation.metadata.attempt"] = str(attempt_no)
+    lineage = _content_lineage.get()
+    lineage_token = _content_lineage.set(
+        lineage
+        if lineage is not None
+        and inherited.get("agenticos.organization_id") == str(organization_id)
+        else _ContentLineage()
+    )
     token = _scope.set(attributes)
     try:
         yield
     finally:
         _scope.reset(token)
+        _content_lineage.reset(lineage_token)
+
+
+@contextmanager
+def content_scope(allowed: bool) -> Generator[None]:
+    """A nested agent may restrict content, never widen its caller's decision."""
+    from opentelemetry import trace
+
+    effective = _content_allowed.get() and allowed
+    token = _content_allowed.set(effective)
+    if not effective:
+        # A workflow records its node's resolved input after its handler. Mark
+        # that enclosing node too when a catalog agent resolves to content=none.
+        trace.get_current_span().set_attribute(_CONTENT_FLAG, False)
+        lineage = _content_lineage.get()
+        if lineage is not None:
+            lineage.denied = True
+            # ContextVars copied into parallel tool tasks share this decision.
+            # A parent must not record the hidden child's answer after it returns.
+            for ancestor in lineage.spans:
+                if ancestor.is_recording():
+                    ancestor.set_attribute(_CONTENT_FLAG, False)
+    try:
+        yield
+    finally:
+        _content_allowed.reset(token)
+
+
+def _content_enabled() -> bool:
+    lineage = _content_lineage.get()
+    return (
+        settings.LANGFUSE_CAPTURE_CONTENT
+        and _content_allowed.get()
+        and (lineage is None or not lineage.denied)
+    )
+
+
+def _parse_content(value: JsonValue, *, serialized: bool = False) -> JsonValue:
+    if isinstance(value, str) and (serialized or value.lstrip().startswith(("{", "["))):
+        try:
+            return _JSON_VALUE.validate_json(value)
+        except ValidationError:
+            pass
+    return value
+
+
+def _scrub_content(value: JsonValue, *, depth: int = 0) -> JsonValue:
+    if depth >= 16:
+        return "[truncated: nesting limit]"
+    if isinstance(value, dict):
+        result: dict[str, JsonValue] = {}
+        for index, (key, child) in enumerate(value.items()):
+            if index >= 256:
+                result["_truncated"] = "item limit"
+                break
+            normalized = re.sub(r"[^a-zA-Z0-9]", "", key)
+            safe_key = _LANGFUSE_KEY.sub("[redacted]", scrubbed(key))
+            result[safe_key] = (
+                "[redacted]"
+                if _SECRET_KEY.search(normalized)
+                else _scrub_content(child, depth=depth + 1)
+            )
+        return result
+    if isinstance(value, list):
+        items = [_scrub_content(child, depth=depth + 1) for child in value[:256]]
+        if len(value) > 256:
+            items.append("[truncated: item limit]")
+        return items
+    if isinstance(value, str):
+        if value.lstrip().startswith("data:"):
+            return "[omitted: inline media]"
+        nested = _parse_content(value)
+        if isinstance(nested, dict | list):
+            return json.dumps(_scrub_content(nested, depth=depth + 1), ensure_ascii=False)
+        return _INLINE_SECRET.sub(
+            r'\1"[redacted]"',
+            _SIGNED_QUERY.sub(r"\1[redacted]", _LANGFUSE_KEY.sub("[redacted]", scrubbed(value))),
+        )
+    return value
+
+
+def _content_json(value: JsonValue | BaseModel) -> str:
+    parsed = (
+        value.model_dump(mode="json") if isinstance(value, BaseModel) else _parse_content(value)
+    )
+    encoded = json.dumps(_scrub_content(parsed), ensure_ascii=False, separators=(",", ":"))
+    if len(encoded) > _CONTENT_LIMIT:
+        return json.dumps(
+            {
+                "truncated": True,
+                "preview": encoded[:_CONTENT_LIMIT],
+                "original_chars": len(encoded),
+            },
+            ensure_ascii=False,
+        )
+    return encoded
+
+
+def set_observation_io(
+    span: Span,
+    *,
+    input_value: JsonValue | BaseModel | None = None,
+    output_value: JsonValue | BaseModel | None = None,
+) -> None:
+    """Record bounded, credential-scrubbed JSON. None leaves that field unchanged."""
+    if not _content_enabled() or (
+        isinstance(span, ReadableSpan) and (span.attributes or {}).get(_CONTENT_FLAG) is False
+    ):
+        return
+    if input_value is not None:
+        span.set_attribute("langfuse.observation.input", _content_json(input_value))
+    if output_value is not None:
+        span.set_attribute("langfuse.observation.output", _content_json(output_value))
+
+
+def set_observation_references(
+    span: Span,
+    *,
+    workflow_id: UUID | None = None,
+    run_id: UUID | None = None,
+    status: str | None = None,
+) -> None:
+    """Keep server-validated child-run references visible even when prose is forbidden."""
+    if workflow_id is not None:
+        span.set_attribute("agenticos.called_workflow_id", str(workflow_id))
+    if run_id is not None:
+        span.set_attribute("agenticos.called_run_id", str(run_id))
+    if status in _REFERENCE_STATUSES:
+        span.set_attribute("agenticos.called_run_status", status)
+
+
+_REFERENCE_STATUSES = frozenset(
+    {
+        "admitted",
+        "queued",
+        "running",
+        "waiting",
+        "waiting_approval",
+        "waiting_for_user",
+        "waiting_retry",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "timed_out",
+        "budget_exceeded",
+        "needs_attention",
+    }
+)
+
+
+def _reference_content(span: ReadableSpan) -> dict[str, str]:
+    attributes = span.attributes or {}
+    result: dict[str, str] = {}
+    for source, target, reference_key in (
+        ("agenticos.called_workflow_id", "langfuse.observation.input", "workflow_id"),
+        ("agenticos.called_run_id", "langfuse.observation.output", "run_id"),
+    ):
+        value = attributes.get(source)
+        if not isinstance(value, str):
+            continue
+        try:
+            parsed = str(UUID(value))
+        except ValueError:
+            continue
+        reference = {reference_key: parsed}
+        status = attributes.get("agenticos.called_run_status")
+        if reference_key == "run_id" and isinstance(status, str) and status in _REFERENCE_STATUSES:
+            reference["status"] = status
+        result[target] = json.dumps(reference)
+    status = attributes.get("agenticos.called_run_status")
+    if (
+        "langfuse.observation.output" not in result
+        and isinstance(status, str)
+        and status in _REFERENCE_STATUSES
+    ):
+        result["langfuse.observation.output"] = json.dumps({"status": status})
+    return result
+
+
+def _observation_content(span: ReadableSpan) -> dict[str, str]:
+    attributes = span.attributes or {}
+    result = _reference_content(span)
+    if not settings.LANGFUSE_CAPTURE_CONTENT or attributes.get(_CONTENT_FLAG) is not True:
+        return result
+    inputs = next(
+        (
+            (key, attributes[key])
+            for key in (
+                "langfuse.observation.input",
+                "gen_ai.input.messages",
+                "gen_ai.tool.call.arguments",
+                "tool_arguments",
+                "pydantic_ai.all_messages",
+            )
+            if key in attributes
+        ),
+        None,
+    )
+    outputs = next(
+        (
+            (key, attributes[key])
+            for key in (
+                "langfuse.observation.output",
+                "gen_ai.output.messages",
+                "gen_ai.tool.call.result",
+                "tool_response",
+                "final_result",
+            )
+            if key in attributes
+        ),
+        None,
+    )
+    if inputs is not None:
+        parsed = _parse_content(_JSON_VALUE.validate_python(inputs[1]), serialized=True)
+        if "gen_ai.input.messages" in attributes:
+            request: dict[str, JsonValue] = {"messages": _parse_content(parsed)}
+            for source, target in (
+                ("gen_ai.system_instructions", "system_instructions"),
+                ("gen_ai.tool.definitions", "tools"),
+            ):
+                if source in attributes:
+                    request[target] = _parse_content(
+                        _JSON_VALUE.validate_python(attributes[source])
+                    )
+            parsed = request
+        result["langfuse.observation.input"] = _content_json(parsed)
+    if outputs is not None:
+        result["langfuse.observation.output"] = _content_json(
+            _parse_content(
+                _JSON_VALUE.validate_python(outputs[1]), serialized=outputs[0] != "final_result"
+            )
+        )
+    return result
 
 
 class _FilteredExporter(SpanExporter):
-    """Only the configured tenant's timing and usage leave the application."""
+    """Export the configured tenant, respecting its content and credential policy."""
 
     def __init__(self, exporter: SpanExporter) -> None:
         self.exporter = exporter
@@ -119,6 +420,12 @@ class _FilteredExporter(SpanExporter):
             }
             if conversation_id := attributes.get("agenticos.conversation_id"):
                 safe_attributes["langfuse.session.id"] = conversation_id
+            safe_attributes.update(_observation_content(span))
+            safe_attributes["langfuse.observation.metadata.content_policy"] = (
+                "full_redacted"
+                if settings.LANGFUSE_CAPTURE_CONTENT and attributes.get(_CONTENT_FLAG) is True
+                else "none"
+            )
             selected.append(
                 ReadableSpan(
                     name=str(
@@ -129,7 +436,12 @@ class _FilteredExporter(SpanExporter):
                         or (
                             span.name
                             if span.name
-                            in {"workflow.admission", "workflow.ai_prompt", "evaluation.judge"}
+                            in {
+                                "workflow.admission",
+                                "workflow.ai_prompt",
+                                "evaluation.judge",
+                                "chat.turn",
+                            }
                             else "operation"
                         )
                     ),
@@ -153,9 +465,13 @@ class _FilteredExporter(SpanExporter):
 
 
 class _ScopedBatchProcessor(BatchSpanProcessor):
-    def on_start(self, span: Span, parent_context: Context | None = None) -> None:
+    def on_start(self, span: SDKSpan, parent_context: Context | None = None) -> None:
         span.set_attributes(_scope.get() or {})
         span.set_attributes(_prompt.get() or {})
+        span.set_attribute(_CONTENT_FLAG, _content_enabled())
+        lineage = _content_lineage.get()
+        if lineage is not None:
+            lineage.spans.append(span)
 
 
 @contextmanager

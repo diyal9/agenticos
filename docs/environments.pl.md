@@ -1,5 +1,5 @@
 ---
-source_sha: "8e25a10d09a5"
+source_sha: "dfafb11cdb18"
 ---
 
 # Środowiska { #environments }
@@ -345,9 +345,23 @@ sekrety serwera. `LANGFUSE_PUBLIC_KEY_FILE` i `LANGFUSE_SECRET_KEY_FILE` wskazuj
 pliki poza repozytorium.
 
 Eksporter przesyła czas, zużycie modeli i dozwolone identyfikatory wybranej
-organizacji. Pomija treść wiadomości i argumenty narzędzi. Sprawdź rzeczywiste
-uruchomienie z każdego wejścia przed udostępnieniem pracownikom. Historyczne
-uruchomienia bez potwierdzonego przeznaczenia eksportu zachowują poprzedni adres.
+organizacji. Zapis treści jest domyślnie wyłączony. Ustaw `LANGFUSE_CAPTURE_CONTENT=true`
+w API i workerze, aby dołączyć ograniczone rozmiarem żądania i odpowiedzi modeli,
+argumenty i wyniki narzędzi oraz rzeczywiste wejścia i wyjścia węzłów po usunięciu
+poświadczeń. Polityka agenta `content=none` nadal ma pierwszeństwo, także dla węzłów
+nadrzędnych i zależnych danych. Nieznane wyniki wywołanych przepływów nie trafiają
+do dalszych śladów.
+
+Każda tura rozmowy z agentem ma własny ślad, a identyfikator rozmowy łączy tury
+w jedną sesję Langfuse. Przepływ zachowuje przyjęty ślad pomiędzy zadaniami workera,
+modelami i narzędziami. Węzeł wywołujący pokazuje odwołania do uruchomienia
+podrzędnego, które zapisuje własne dozwolone wejścia i wyniki. Metadane polityki
+treści odróżniają treść pominiętą od zebranej. Duże wartości mają jawny znacznik
+skrócenia, a osadzone media są pomijane.
+
+Sprawdź rzeczywiste uruchomienie z każdego wejścia przed udostępnieniem pracownikom.
+Historyczne uruchomienia bez potwierdzonego przeznaczenia eksportu zachowują poprzedni
+adres. Włączenie treści dotyczy nowych wykonań, nie wcześniejszych rekordów.
 
 W kroku Ask a model pobierz tekstowy prompt według dokładnej wersji. Zwykły
 automatyczny zapis płótna utrwala treść i skrót, a publikacja zamraża tę kopię.

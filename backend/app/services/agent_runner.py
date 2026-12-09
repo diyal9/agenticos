@@ -329,7 +329,7 @@ from app.core.exceptions import (
     RunExecutionError,
     RunFailedError,
 )
-from app.core.langfuse_setup import active_export, langfuse_trace_url
+from app.core.langfuse_setup import active_export, content_scope, langfuse_trace_url
 from app.core.permissions import AuthContext, Perm, Scope
 from app.core.redaction import scrubbed
 from app.core.secret_kinds import ApiKeySecret, StorableSecret
@@ -2188,6 +2188,13 @@ class PreparedRun:
     held back, for :meth:`AgentRunnerService.finish` to write. `None` is every
     other run, whose tools act on the world."""
 
+    has_private_delegate: bool = False
+
+    @property
+    def trace_content_allowed(self) -> bool:
+        """A parent must not export a pinned delegate's protected answer through history."""
+        return self.spec.trace_content != "none" and not self.has_private_delegate
+
     @property
     def deps(self) -> AgentDeps:
         return self.built.deps
@@ -2244,6 +2251,7 @@ class PreparedRun:
         reason.
         """
         with (
+            content_scope(self.trace_content_allowed),
             checking_model_context(self.model_context_check),
             guarded_by(self.built.budget),
             metered_by(self.built.ledger),
@@ -2304,6 +2312,7 @@ class PreparedRun:
         outcome is taken from it there.
         """
         with (
+            content_scope(self.trace_content_allowed),
             checking_model_context(self.model_context_check),
             guarded_by(self.built.budget),
             metered_by(self.built.ledger),
@@ -3610,6 +3619,8 @@ class _Delegation:
     routine_check: RoutineCheck | None = None
     routine_action_check: RoutineToolCheck | None = None
     routine_sources: dict[UUID, McpSourceIdentity] | None = None
+
+    private_trace_versions: set[UUID] = field(default_factory=set)
 
     catalog: _ModelCatalog = field(default_factory=_ModelCatalog)
     """The organization's model catalog, read at most once and only if asked for.
@@ -6015,8 +6026,10 @@ class AgentRunnerService:
         # Who the run is about, for its deps and its delegates'. A run that is its agent
         # names nobody: a decider resuming it is a member, and `ctx` is theirs.
         audience_user_id = None if runs_as_agent else owner_user_id or ctx.user_id
+        private_trace_versions: set[UUID] = set()
         runtime = await self._delegation_runtime(
             ctx,
+            private_trace_versions=private_trace_versions,
             allow_mcp_apps=allow_mcp_apps,
             request_computer_access=request_computer_access,
             models_ctx=models_ctx,
@@ -6450,6 +6463,7 @@ class AgentRunnerService:
             spec=spec,
             built=built,
             approvals=channel,
+            has_private_delegate=bool(private_trace_versions),
             workspace=workspace,
             project_workspace=project_workspace,
             hand_off=hand_off,
@@ -6568,6 +6582,7 @@ class AgentRunnerService:
         routine_action_check: RoutineToolCheck | None = None,
         routine_sources: dict[UUID, McpSourceIdentity] | None = None,
         personal_mcp: _PersonalMcpDelegation | None = None,
+        private_trace_versions: set[UUID] | None = None,
     ) -> SubagentRuntime | None:
         """The delegation tree this run may reach, or `None` if it delegates to none.
 
@@ -6619,6 +6634,9 @@ class AgentRunnerService:
         attribution: dict[UUID, ModelRequestSpec] = {}
         delegation = _Delegation(
             ctx=ctx,
+            private_trace_versions=private_trace_versions
+            if private_trace_versions is not None
+            else set(),
             models_ctx=models_ctx,
             personal_models_blocked=personal_models_blocked,
             personal_model_root=spec,
@@ -6898,6 +6916,7 @@ class AgentRunnerService:
                 await self.registry.get(delegation.ctx, ref.agent_id, perm=Perm.AGENTS_RUN)
                 personal_mcp = delegation.personal_mcp
                 prior_required = personal_mcp.required if personal_mcp is not None else False
+                prior_private_versions = delegation.private_trace_versions.copy()
                 prior_discovered = (
                     personal_mcp.discovered_agents.copy() if personal_mcp is not None else set()
                 )
@@ -6916,6 +6935,8 @@ class AgentRunnerService:
                 except BadRequestError as exc:
                     if exc.code != "PERSONAL_MODEL_CONSENT":
                         raise
+                    # Soft discovery rejection removes this entire candidate tree.
+                    delegation.private_trace_versions.intersection_update(prior_private_versions)
                     if personal_mcp is not None:
                         personal_mcp.required = prior_required
                         personal_mcp.discovered_agents = prior_discovered
@@ -7205,6 +7226,8 @@ class AgentRunnerService:
             )
 
         published = AgentSpec.model_validate(version.spec)
+        if published.trace_content == "none":
+            delegation.private_trace_versions.add(ref.agent_version_id)
         pinned = _with_shared(published, shared)
         pinned = await self.registry.with_assistant_guidance(delegate, pinned)
         model = await self._delegated_model(delegation, pinned)

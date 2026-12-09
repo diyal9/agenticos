@@ -59,6 +59,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.exceptions import AuthenticationError, BadRequestError
+from app.core.langfuse_setup import set_observation_references
 from app.core.permissions import AuthContext, Perm
 from app.db.locks import LockScope, hold_subject
 from app.db.models.agent_run import RunStatus
@@ -76,6 +77,7 @@ from app.db.models.workflow_run import (
     WorkflowRunStatus,
     WorkflowRunTrigger,
 )
+from app.repositories import agent as agent_repo
 from app.repositories import agent_run as agent_run_repo
 from app.repositories import member as member_repo
 from app.repositories import user as user_repo
@@ -1218,6 +1220,7 @@ async def begin_attempt(
         project_id=run.project_id,
         node_label=node.label,
         node_definition=definition.id,
+        trace_content_allowed=await run_trace_content_allowed(db, run, call.graph, node_id=node.id),
         organization_id=run.organization_id,
         workflow_run_id=run.id,
         node_run_id=node_run.id,
@@ -1263,6 +1266,236 @@ async def begin_attempt(
     )
 
 
+def _spec_allows_trace_content(spec: dict[str, Any]) -> bool:
+    """Old specs without an observability block retain their declared full mode."""
+    observability = spec.get("observability")
+    return observability is None or (
+        isinstance(observability, dict) and observability.get("content", "full") == "full"
+    )
+
+
+async def trace_content_allowed(
+    db: AsyncSession, graph: WorkflowGraph, *, organization_id: UUID, node_id: UUID | None = None
+) -> bool:
+    """A hidden agent answer must not reappear in another step's resolved input.
+
+    Inspect the frozen graph and its pinned versions inside the dispatch's existing
+    transaction. A refusal disables content for the graph, not merely the model span.
+    Missing or malformed pins fail closed for telemetry without changing execution.
+    """
+    if not settings.LANGFUSE_CAPTURE_CONTENT:
+        return False
+    if node_id is None and _trace_has_unknown_agent_alias(graph):
+        # Admission ends before a dynamic alias can reveal its agent's policy.
+        return False
+    if node_id is not None and node_id in _trace_tainted_nodes(graph):
+        return False
+    pins: set[UUID] = set()
+    for config in _trace_agent_configs(graph):
+        inline = config.get("inline")
+        if inline is not None:
+            if not isinstance(inline, dict) or not _spec_allows_trace_content(inline):
+                return False
+            continue
+        pinned = config.get("agent")
+        if not isinstance(pinned, dict):
+            return False
+        try:
+            pins.add(UUID(str(pinned["version_id"])))
+        except KeyError, ValueError:
+            return False
+    if not pins:
+        return True
+    versions = await agent_repo.get_versions_by_ids(
+        db, tuple(pins), organization_id=organization_id
+    )
+    return len(versions) == len(pins) and all(
+        _spec_allows_trace_content(version.spec) for version in versions.values()
+    )
+
+
+async def run_trace_content_allowed(
+    db: AsyncSession, run: WorkflowRun, graph: WorkflowGraph, *, node_id: UUID | None = None
+) -> bool:
+    """Reconstruct content refusals through durable workflow calls after a worker hop.
+
+    A context variable only protects the child's immediate admission. Later dispatches
+    must re-read the frozen caller graph and exact caller node, under the same tenant.
+    Missing ancestry or a cycle hides telemetry content without changing node execution.
+    """
+    current, current_graph, current_node = run, graph, node_id
+    seen: set[UUID] = set()
+    for _ in range(32):
+        if current.id in seen or current.organization_id != run.organization_id:
+            return False
+        seen.add(current.id)
+        if not await trace_content_allowed(
+            db, current_graph, organization_id=run.organization_id, node_id=current_node
+        ):
+            return False
+        if current.parent_node_run_id is None and current.causation_run_id is None:
+            return True
+        if current.causation_run_id is None:
+            return False
+        caller = await workflow_run_repo.get_run(
+            db, current.causation_run_id, organization_id=run.organization_id
+        )
+        if caller is None or caller.organization_id != run.organization_id:
+            return False
+        caller_graph = await _graph_or_none(db, caller)
+        if caller_graph is None:
+            return False
+        if current.parent_node_run_id is not None:
+            nodes, count = await workflow_run_repo.list_node_runs_page(
+                db,
+                workflow_run_id=caller.id,
+                organization_id=run.organization_id,
+                node_run_id=current.parent_node_run_id,
+                skip=0,
+                limit=1,
+            )
+            if len(nodes) != 1 or count != 1 or nodes[0].organization_id != run.organization_id:
+                return False
+            current_node = nodes[0].node_instance_id
+            if current_node not in caller_graph.node_by_id:
+                return False
+        else:
+            # A causal trigger without a precise caller node cannot prove which
+            # branch supplied its values. Unknown child data remains hidden.
+            if _trace_tainted_nodes(caller_graph):
+                return False
+            current_node = None
+        current, current_graph = caller, caller_graph
+    return False
+
+
+def _trace_agent_configs(graph: WorkflowGraph) -> list[dict[str, Any]]:
+    """Read fixed agent policies from ordinary nodes and published Python aliases."""
+    configs = []
+    for node in graph.nodes:
+        if node.definition_id == "agent.run":
+            configs.append(node.config)
+        elif node.definition_id == "code.python.actions":
+            actions = node.config.get("actions", {})
+            if isinstance(actions, dict):
+                for action in actions.values():
+                    if (
+                        isinstance(action, dict)
+                        and action.get("type") == "agent.run"
+                        and not action.get("direct")
+                        and isinstance(action.get("config"), dict)
+                    ):
+                        configs.append(action["config"])
+    return configs
+
+
+def _trace_has_unknown_agent_alias(graph: WorkflowGraph) -> bool:
+    for node in graph.nodes:
+        if node.definition_id != "code.python.actions":
+            continue
+        actions = node.config.get("actions", {})
+        if not isinstance(actions, dict):
+            return True
+        for action in actions.values():
+            if not isinstance(action, dict):
+                return True
+            if action.get("type") == "agent.run" and (
+                action.get("direct") or not isinstance(action.get("config"), dict)
+            ):
+                return True
+    return False
+
+
+def _trace_tainted_nodes(graph: WorkflowGraph) -> set[UUID]:
+    """Unknown child policies do not become visible through later workflow values.
+
+    Bindings carry explicit data dependencies. Control edges also carry implicit
+    merge/loop values, so conservatively hide the connected descendant branch.
+    Independent branches and before-call transforms retain their content.
+    """
+    calls = {
+        node.id for node in graph.nodes if node.definition_id in {"workflow.run", "workflow.call"}
+    }
+    aliases: set[UUID] = set()
+    for node in graph.nodes:
+        if node.definition_id != "code.python.actions":
+            continue
+        actions = node.config.get("actions", {})
+        if not isinstance(actions, dict) or any(
+            not isinstance(action, dict)
+            or action.get("type") in {"agent.run", "workflow.run", "workflow.call"}
+            for action in actions.values()
+        ):
+            aliases.add(node.id)
+    pending = calls | aliases
+    tainted = aliases.copy()
+    visited: set[UUID] = set()
+    while pending:
+        previous = pending
+        visited |= previous
+        pending = {
+            edge.target_node_id for edge in graph.edges if edge.source_node_id in previous
+        } | {
+            binding.target_node_id
+            for binding in graph.bindings
+            if any(ref.node_id in previous for ref in output_refs(binding.source))
+        }
+        tainted |= pending
+        pending -= visited
+    return tainted
+
+
+def _record_trace_node_values(
+    scope: context.DispatchScope, begun: BegunAttempt, result: NodeResult
+) -> None:
+    """Keep arbitrary called-workflow answers behind that child's own content policy."""
+    is_workflow_call = begun.definition.id in {"workflow.run", "workflow.call"}
+    node_input: JsonValue | BaseModel | None = begun.handler_input
+    if is_workflow_call:
+        workflow_id = getattr(begun.handler_config, "workflow_id", None)
+        run_id = getattr(result.output, "run_id", None) if isinstance(result, Completed) else None
+        if isinstance(result, Completed):
+            status = getattr(result.output, "status", None)
+        elif isinstance(result, Waiting):
+            status = "waiting"
+        elif isinstance(result, Failed):
+            status = "failed"
+        else:
+            status = "needs_attention"
+        set_observation_references(
+            trace.get_current_span(),
+            workflow_id=workflow_id if isinstance(workflow_id, UUID) else None,
+            run_id=run_id if isinstance(run_id, UUID) else None,
+            status=status if isinstance(status, str) else None,
+        )
+        node_input = (
+            begun.handler_config.model_dump(mode="json", include={"workflow_id", "wait"})
+            if begun.handler_config is not None
+            else None
+        )
+    output: JsonValue | BaseModel
+    if isinstance(result, Completed):
+        output = (
+            result.output.model_dump(mode="json", include={"run_id", "status"})
+            if is_workflow_call
+            else result.output
+        )
+    elif isinstance(result, Waiting):
+        # resume_token is an opaque approval/event credential, not a trace attribute.
+        output = {"status": "waiting", "reason": result.reason}
+    elif isinstance(result, Failed):
+        output = (
+            {"status": "failed", "error_code": result.error.code}
+            if is_workflow_call
+            else {"status": "failed", "error": result.error.model_dump(mode="json")}
+        )
+    else:
+        output = {"status": "uncertain"}
+        if not is_workflow_call:
+            output["detail"] = result.detail
+    scope.record_io(node_input=node_input, node_output=output)
+
+
 async def call_handler(begun: BegunAttempt) -> HandlerOutcome:
     """Phase 3's non-transactional half: run the handler under `dispatching_as`.
 
@@ -1271,18 +1504,31 @@ async def call_handler(begun: BegunAttempt) -> HandlerOutcome:
     between them, so a slow or hung handler never holds a pooled connection.
     """
     scope = context.dispatching_as(begun.dispatch_context)
-    result: NodeResult
+    with scope:
+        result = await _invoke_handler(begun)
+        trace.get_current_span().set_attribute("workflow.result", type(result).__name__)
+        if isinstance(result, Failed | Uncertain):
+            trace.get_current_span().set_status(StatusCode.ERROR)
+        _record_trace_node_values(scope, begun, result)
+    return HandlerOutcome(
+        result=result,
+        waiting_agent_run_id=scope.waiting_agent_run_id,
+        cost=scope.cost,
+        cost_is_partial=scope.cost_is_partial,
+        run_output=scope.run_output,
+        webhook_response=scope.webhook_response,
+    )
+
+
+async def _invoke_handler(begun: BegunAttempt) -> NodeResult:
+    """Keep controlled failure mapping inside the node span, including timeout results."""
     try:
-        with scope:
-            async with asyncio.timeout(begun.timeout_seconds):
-                result = await begun.handler(begun.handler_config, begun.handler_input)
-                trace.get_current_span().set_attribute("workflow.result", type(result).__name__)
-                if isinstance(result, Failed | Uncertain):
-                    trace.get_current_span().set_status(StatusCode.ERROR)
+        async with asyncio.timeout(begun.timeout_seconds):
+            return await begun.handler(begun.handler_config, begun.handler_input)
     except TimeoutError:
-        result = _timed_out(begun)
+        return _timed_out(begun)
     except WorkflowFileQuotaError as exc:
-        result = Failed(
+        return Failed(
             error=WorkflowError(
                 code=exc.code, message=exc.message, details=exc.details or {}, retryable=False
             )
@@ -1298,21 +1544,13 @@ async def call_handler(begun: BegunAttempt) -> HandlerOutcome:
             "workflow_node_handler_raised",
             extra={"node_run_id": str(begun.node_run_id), "node_definition": begun.definition.id},
         )
-        result = Failed(
+        return Failed(
             error=WorkflowError(
                 code="HANDLER_ERROR",
                 message="The node's handler stopped with an unexpected error",
                 retryable=True,
             )
         )
-    return HandlerOutcome(
-        result=result,
-        waiting_agent_run_id=scope.waiting_agent_run_id,
-        cost=scope.cost,
-        cost_is_partial=scope.cost_is_partial,
-        run_output=scope.run_output,
-        webhook_response=scope.webhook_response,
-    )
 
 
 def _timed_out(begun: BegunAttempt) -> NodeResult:
