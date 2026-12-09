@@ -36,7 +36,8 @@ export function NodeDebugResult({
   const row = nodes.find(
     (entry) => entry.node_instance_id === nodeId && entry.scope_path.length === 0,
   );
-  const failure = row?.error ?? run?.error;
+  // This is a persisted workflow diagnostic; request failures are localized above.
+  const stepProblem = row?.error ?? run?.error;
   return (
     <section aria-label={t("stepTestAndOutput")} className="space-y-3">
       {changed && <p className="text-muted-foreground text-xs">{t("nodeDebug.previousDraft")}</p>}
@@ -82,9 +83,9 @@ export function NodeDebugResult({
           <dd>{money.runCost(run.spent_cost, run.cost_is_partial, locale)}</dd>
         </dl>
       )}
-      {failure && (
+      {stepProblem && (
         <p role="alert" className="text-destructive text-xs break-words">
-          {failure.code} · {failure.message}
+          {stepProblem.code} · {stepProblem.message}
         </p>
       )}
       {row?.output != null && (

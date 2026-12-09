@@ -328,3 +328,82 @@ def test_a_supported_step_inside_a_loop_cannot_be_run_without_its_iteration():
     with pytest.raises(StepNotTestableError) as exc:
         direct_step_graph(graph, inside.id, {})
     assert exc.value.details["reason"] == "direct_input_unsupported"
+
+
+def test_direct_and_legacy_step_request_shapes_are_accepted() -> None:
+    workflow_id, step_id = uuid4(), uuid4()
+    base = {"workflow_id": workflow_id, "mode": "test"}
+    assert WorkflowRunStart.model_validate(base).step is None
+    direct = WorkflowRunStart.model_validate(base | {"step": {"node_id": step_id, "input": {}}})
+    assert direct.step is not None and direct.step.input == {}
+    upstream_outputs = {uuid4(): {"message": "known"}}
+    for upstream in ({}, upstream_outputs):
+        legacy = WorkflowRunStart.model_validate(
+            base | {"step": {"node_id": step_id, "outputs": upstream}}
+        )
+        assert (
+            legacy.step is not None
+            and legacy.step.input is None
+            and legacy.step.outputs == upstream
+        )
+
+
+async def test_service_refuses_each_incompatible_direct_step_argument_before_admission(
+    engine: AsyncEngine,
+) -> None:
+    """Other service callers do not go through the HTTP request model."""
+    from app.db.models.workflow import Workflow
+    from app.schemas.workflow import WorkflowPublish
+    from app.services.workflow_execution.staged_files import StagedFile, Upload
+    from app.services.workflow_registry import WorkflowRegistryService
+
+    entry = _node("trigger.manual")
+    target = _node("core.output")
+    graph = WorkflowGraph(
+        entry_node_id=entry.id, nodes=(entry, target), edges=(_edge(entry, target),)
+    )
+    seeded = await seed_run(engine, graph)
+    async with seeded.factory.begin() as db:
+        workflow = await db.get(Workflow, seeded.run.workflow_id)
+        assert workflow is not None
+        await WorkflowRegistryService(db).publish(
+            seeded.ctx, workflow.id, WorkflowPublish(expected_revision=workflow.draft_revision)
+        )
+        service = WorkflowExecutionService(db)
+        sample = WorkflowStepTest(node_id=target.id, input={})
+        upload = Upload(field="notes", filename="test.txt", data=b"x")
+        staged = StagedFile(
+            file_id=uuid4(),
+            source_path="test.txt",
+            content_type="text/plain",
+            byte_size=1,
+            filename="test.txt",
+        )
+        expected_count = (
+            select(func.count())
+            .select_from(WorkflowRun)
+            .where(WorkflowRun.workflow_id == workflow.id)
+        )
+        before = await db.scalar(expected_count)
+        for mode, payload, entry_id, uploads, staged_files in (
+            (WorkflowRunMode.REAL, {}, None, (), ()),
+            (WorkflowRunMode.TEST, {"note": "trigger payload"}, None, (), ()),
+            (WorkflowRunMode.TEST, {}, entry.id, (), ()),
+            (WorkflowRunMode.TEST, {}, None, (upload,), ()),
+            (WorkflowRunMode.TEST, {}, None, (), (staged,)),
+        ):
+            with pytest.raises(WorkflowRunInputInvalidError) as error:
+                await service.start(
+                    seeded.ctx,
+                    workflow.id,
+                    mode=mode,
+                    step=sample,
+                    run_input=payload,
+                    entry_node_id=entry_id,
+                    uploads=uploads,
+                    staged_files=staged_files,
+                )
+            assert error.value.status_code == 422
+            assert error.value.details["problems"][0]["type"] == "invalid_step_input"
+            assert error.value.details["fields"][0]["field"] == "step.input"
+        assert await db.scalar(expected_count) == before
