@@ -33,7 +33,9 @@ function serve(routes: Record<string, unknown>) {
       .sort((a, b) => b.length - a.length)
       .find((prefix) => path.startsWith(prefix));
     if (match === undefined) throw new Error(`unexpected GET ${path}`);
-    return routes[match];
+    const response = routes[match];
+    if (response instanceof Error) throw response;
+    return response;
   });
 }
 
@@ -321,7 +323,7 @@ describe("a Project's Workflow runs", () => {
     runs: [appTaskRunFixture({ status: "failed", error_message: "The PDF could not be read" })],
   });
 
-  it("shows this project's native workflow results when it has no App tasks", async () => {
+  it("recovers this project's native results after retrying failed activity with no App tasks", async () => {
     const permissions = await vi.importActual<typeof workflowAccess>("@/hooks/use-permissions");
     const original = permissions.usePermissions;
     vi.spyOn(workflowAccess, "usePermissions").mockImplementation(() => {
@@ -340,18 +342,28 @@ describe("a Project's Workflow runs", () => {
       unscoped_active_run: null,
       unscoped_result: null,
     };
-    serve({
+    const routes: Record<string, unknown> = {
       "/projects/p1/tasks": { items: [], total: 0 },
       "/workflows": { items: [{ id: "w1", name: "Project acceptance" }], total: 1 },
-      "/workflows/launch-catalog": {
-        bindings: [
-          { ...base, project_id: "other", latest_result: { ...result, id: "other-result" } },
-          base,
-        ],
-      },
-    });
+      "/workflows/launch-catalog": new Error("Project activity unavailable"),
+    };
+    const read = serve(routes);
     wrapped(<ProjectWorkflowRuns project={project} />);
+    const failure = await screen.findByRole("alert");
+    expect(failure).toHaveTextContent("Project activity unavailable");
+    expect(screen.queryByRole("link", { name: "View result" })).toBeNull();
+    routes["/workflows/launch-catalog"] = {
+      bindings: [
+        { ...base, project_id: "other", latest_result: { ...result, id: "other-result" } },
+        base,
+      ],
+    };
+    await userEvent.click(within(failure).getByRole("button", { name: "Retry" }));
     const activity = await screen.findByRole("region", { name: "Project workflow activity" });
+    expect(read.mock.calls.filter(([path]) => path === "/workflows/launch-catalog")).toHaveLength(
+      2,
+    );
+    expect(screen.queryByText("Project activity unavailable")).toBeNull();
     expect(within(activity).getByText("Project acceptance")).toBeVisible();
     expect(within(activity).getByRole("link", { name: "View result" })).toHaveAttribute(
       "href",
