@@ -109,6 +109,12 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
         ],
       },
+      // The playtest handler supplies its own sandbox CSP after verifying the
+      // project, run and candidate bytes. Only relax framing on this exact path.
+      {
+        source: "/api/game-playtest/frame",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+      },
     ];
   },
 };

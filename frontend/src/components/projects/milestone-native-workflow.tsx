@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Button, Textarea } from "@/components/ui";
+import { LoadingState } from "@/components/states";
 import {
   DecidedWorkflowApproval,
   StepApprovalRow,
@@ -108,7 +109,13 @@ export function MilestoneNativeWorkflow({
   );
 }
 
-function MilestoneNativeRun({ runId, buildSigned }: { runId: string; buildSigned: boolean }) {
+export function MilestoneNativeRun({
+  runId,
+  buildSigned,
+}: {
+  runId: string;
+  buildSigned: boolean;
+}) {
   const t = useTranslations("projects.production.nativeWorkflow");
   const errors = useTranslations("errors");
   const { run, nodes, error, graph } = useWorkflowRun(runId);
@@ -154,10 +161,18 @@ function MilestoneNativeRun({ runId, buildSigned }: { runId: string; buildSigned
   );
 }
 
-export function MilestoneNativeResults({ runId, back }: { runId: string; back: () => void }) {
+export function MilestoneNativeResults({
+  runId,
+  back,
+  requireNote = false,
+}: {
+  runId: string;
+  back?: () => void;
+  requireNote?: boolean;
+}) {
   const t = useTranslations("projects.production.nativeWorkflow");
   const errors = useTranslations("errors");
-  const { run, files, nodes, graph } = useWorkflowRun(runId);
+  const { run, files, nodes, graph, error } = useWorkflowRun(runId);
   const { can } = usePermissions();
   const approvals = useQuery({
     queryKey: qk.workflows.runApprovals(runId),
@@ -166,11 +181,15 @@ export function MilestoneNativeResults({ runId, back }: { runId: string; back: (
     refetchInterval: 5000,
   });
   const decide = useDecideWorkflowApproval();
+  if (error) return <p role="alert">{getErrorMessage(error, errors)}</p>;
+  if (!run) return <LoadingState variant="skeleton-list" rows={2} />;
   return (
     <section className="space-y-3">
-      <Button variant="outline" size="sm" onClick={back}>
-        {t("backToMilestone")}
-      </Button>
+      {back && (
+        <Button variant="outline" size="sm" onClick={back}>
+          {t("backToMilestone")}
+        </Button>
+      )}
       <p className="text-muted-foreground text-xs break-all">{runId}</p>
       <h4 className="text-sm font-semibold">{t("output")}</h4>
       {run?.output ? (
@@ -197,6 +216,15 @@ export function MilestoneNativeResults({ runId, back }: { runId: string; back: (
               {graph?.nodes.find((item) => item.id === node.node_instance_id)?.label ??
                 node.node_instance_id}
             </summary>
+            {typeof node.output?.url === "string" &&
+              node.output.url.startsWith("/game-playtest?") && (
+                <Link
+                  className="text-primary inline-block text-sm underline"
+                  href={node.output.url}
+                >
+                  {t("playCandidate")}
+                </Link>
+              )}
             <pre className="max-h-64 overflow-auto text-xs break-words whitespace-pre-wrap">
               {JSON.stringify(node.output, null, 2)}
             </pre>
@@ -213,6 +241,7 @@ export function MilestoneNativeResults({ runId, back }: { runId: string; back: (
             key={approval.id}
             approval={approval}
             deciding={decide.isPending}
+            requireNote={requireNote}
             onDecide={(approved, final, choice, note) =>
               decide.mutate({ id: approval.id, approved, final, choice, note })
             }

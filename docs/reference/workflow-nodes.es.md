@@ -1,5 +1,5 @@
 ---
-source_sha: "7844a51a79d3"
+source_sha: "283ab2e12b96"
 ---
 
 # Nodos de workflow { #workflow-nodes }
@@ -1548,24 +1548,51 @@ ejecuta más arriba en la cadena falla con `WORKFLOW_CALL_LOOP`, y una llamada c
 de cinco niveles con `WORKFLOW_CALL_TOO_DEEP`. Una ejecución de prueba del borrador
 llama de verdad al workflow publicado.
 
+Usa `expected_version_id` para exigir la versión publicada que revisaste. Al
+publicar, se verifica que el flujo llamado siga apuntando a esa versión. Si
+cambia antes de admitir una llamada nueva, el paso se detiene con
+`CALLED_WORKFLOW_VERSION_CHANGED`. El error no puede omitirse. Un reintento
+reutiliza una llamada anterior exitosa. Una ejecución secundaria que falló
+conserva su versión registrada y puede reintentarse mientras la versión
+publicada siga coincidiendo con la fijada.
+
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
 
 ## workflow.verify_handoff { #workflow-verify-handoff }
 
-Asigna a `caller_workflow_id` el workflow que debe haber iniciado esta ejecución. El paso
-comprueba la ejecución principal registrada en la organización actual. Sin
-`predecessor_workflow_id`, compara todo el paquete de entrada `packet` con la entrada guardada
-del workflow que hizo la llamada. Si indicas un predecesor, exige que haya una única ejecución
-correcta de ese workflow bajo la misma ejecución principal y compara el paquete con
-`structured.packet` en la salida guardada de esa ejecución.
+**Verify a workflow handoff.** Añade este paso al flujo llamado. Vincula el
+objeto JSON entrante a `packet` y selecciona el flujo llamador esperado en
+`caller_workflow_id`. Si `predecessor_workflow_id` está vacío, el paquete debe
+coincidir con la entrada guardada del llamador. Si se indica un predecesor, debe
+coincidir con `output.structured.packet` de exactamente una llamada directa
+exitosa del mismo flujo padre al predecesor seleccionado. La comparación
+conserva los tipos de los valores JSON.
 
-Si coinciden, devuelve `packet`, `parent_run_id` y `parent_workflow_version_id`. Si se ha
-indicado un predecesor, también devuelve `predecessor_run_id` y
-`predecessor_workflow_version_id`. Las ejecuciones sin versión tienen identificadores de versión
-nulos. Si el workflow que hizo la llamada falta o es incorrecto, falta un predecesor inequívoco
-o cambia el contenido del paquete, el paso falla con `WORKFLOW_HANDOFF_UNVERIFIED`.
+El paso consulta el historial guardado de la organización actual y devuelve el
+paquete verificado y los ID de ejecución y versión del padre y, cuando
+corresponde, del predecesor. Si el historial falta o es ambiguo, el llamador no
+coincide o el paquete difiere, el paso se detiene con el error
+`WORKFLOW_HANDOFF_UNVERIFIED`, que no puede omitirse. El paso no escribe datos.
+
+Al reintentar la ejecución principal, una ejecución hija previa solo se acepta
+si el paso de llamada de la ejecución principal actual terminó bien y enlaza
+exactamente esa ejecución y su resultado.
+
+## workbench.prototype { #workbench-prototype }
+
+**Build a prototype in Workbench.** En una organización configurada, vincula
+`brief` con `项目 ID：<UUID>` en la primera línea y los requisitos aprobados a
+continuación. El paso crea o reutiliza la tarea correspondiente de Workbench y
+espera su candidato HTML. Comprueba la tarea y el SHA-256 del candidato con el
+comprobante de Workbench antes de ofrecerlo en el proyecto.
+
+Ambas versiones devuelven el ID del proyecto, la tarea, el SHA-256 y la URL de
+prueba. La versión 2 también devuelve un archivo HTML asociado a la ejecución
+para comprobaciones posteriores y enlaza a la página de prueba del proyecto
+para el candidato registrado. Al abrirla se aplican las reglas de acceso del
+proyecto y la ejecución.
 
 ## Añadir un nodo { #adding-a-node }
 

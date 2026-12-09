@@ -2,6 +2,9 @@ vi.mock("@/components/projects/project-tracking-control", () => ({
   ProjectTrackingControl: () => null,
 }));
 vi.mock("@/lib/project-flow-api", () => ({ projectFlowApi: { get: async () => null } }));
+vi.mock("@/components/projects/project-workflow-workspace", () => ({
+  ProjectWorkflowWorkspace: () => <div>Dedicated project workspace</div>,
+}));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
@@ -125,6 +128,28 @@ describe("project loading layout", () => {
       gridClasses,
     );
   });
+});
+
+it("lets only members with project use open the dedicated workflow tab", async () => {
+  tab = "workflow";
+  project = {
+    id: "p-1",
+    name: "Launch",
+    visibility: "private",
+    shared_groups: [],
+    can_use: false,
+    can_edit: false,
+  } as Project;
+  const params = Promise.resolve({ id: "p-1" });
+  const view = await mount(<ProjectPage params={params} />);
+  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Resources");
+  expect(screen.queryByRole("tab", { name: "Project workflow" })).not.toBeInTheDocument();
+  expect(screen.queryByText("Dedicated project workspace")).not.toBeInTheDocument();
+
+  project = { ...project, can_use: true };
+  view.rerender(<ProjectPage params={params} />);
+  expect(await screen.findByRole("tab", { selected: true })).toHaveTextContent("Project workflow");
+  expect(screen.getByText("Dedicated project workspace")).toBeVisible();
 });
 
 it("opens a project on Chats while keeping explicit Files links", async () => {

@@ -18,8 +18,10 @@ from app.db.models.conversation import Conversation
 from app.db.models.organization import Organization, OrganizationMember
 from app.db.models.resource_grant import Visibility
 from app.db.models.user import User
+from app.db.models.workflow_run import WorkflowRun
 from app.repositories import agent_workspace as workspace_repo
 from app.repositories import conversation_repo, project_repo, sandbox_connection_repo
+from tests.integration.test_workflow_run_repo import _run, _workflow
 
 pytestmark = pytest.mark.anyio
 
@@ -166,6 +168,39 @@ async def test_deleting_a_project_keeps_its_chats_and_takes_its_container(db) ->
     assert await db.scalar(select(Conversation.id).where(Conversation.id == orphan.id)) is None
     left = await db.scalar(select(AgentWorkspace.id).where(AgentWorkspace.id == container.id))
     assert left is None
+
+
+@pytest.mark.security
+async def test_deleting_project_keeps_legacy_workflow_runs_restricted(db: AsyncSession) -> None:
+    alice = await _user(db)
+    org = await _org(db, owner=alice)
+    project = await _project(db, org, alice, name="Launch", visibility=Visibility.PRIVATE.value)
+    other = await _project(db, org, alice, name="Other", visibility=Visibility.PRIVATE.value)
+    workflow = await _workflow(db, org, owner_user_id=alice.id)
+    legacy = await _run(db, org, workflow, project_id=project.id, for_app_task=False)
+    protected = await _run(db, org, workflow, project_id=project.id, for_app_task=True)
+    unrelated = await _run(db, org, workflow, project_id=other.id, for_app_task=False)
+    ordinary = await _run(db, org, workflow, for_app_task=False)
+    legacy_updated = legacy.updated_at
+
+    await project_repo.delete(db, project)
+
+    result = await db.execute(
+        select(
+            WorkflowRun.id,
+            WorkflowRun.project_id,
+            WorkflowRun.for_app_task,
+            WorkflowRun.updated_at,
+        ).where(WorkflowRun.organization_id == org.id)
+    )
+    by_id = {
+        run_id: (project_id, protected, updated)
+        for run_id, project_id, protected, updated in result
+    }
+    assert by_id[legacy.id] == (None, True, legacy_updated)
+    assert by_id[protected.id][:2] == (None, True)
+    assert by_id[unrelated.id][:2] == (other.id, False)
+    assert by_id[ordinary.id][:2] == (None, False)
 
 
 async def test_a_projects_chat_list_holds_only_the_chats_started_in_it(db) -> None:

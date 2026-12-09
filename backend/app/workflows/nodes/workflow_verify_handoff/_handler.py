@@ -71,12 +71,21 @@ async def handle(config: BaseModel | None, node_input: BaseModel | None) -> Node
         expected = parent.input
         previous = None
         if config.predecessor_workflow_id is not None:
-            previous = await run_repo.handoff_predecessor(
+            previous, ambiguous = await run_repo.handoff_predecessor(
                 db,
                 organization_id=current.organization_id,
                 parent_id=parent.id,
                 workflow_id=config.predecessor_workflow_id,
             )
+            if ambiguous:
+                return _unverified()
+            if previous is None:
+                previous = await run_repo.handoff_reused_predecessor(
+                    db,
+                    organization_id=current.organization_id,
+                    parent_id=parent.id,
+                    workflow_id=config.predecessor_workflow_id,
+                )
             if previous is None:
                 return _unverified()
             structured = (previous.output or {}).get("structured")

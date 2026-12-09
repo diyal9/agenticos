@@ -22,6 +22,7 @@ import { RunHistory } from "@/components/workflows/runs/run-history";
 import { StartRunDialog } from "@/components/workflows/runs/start-run-dialog";
 import { WorkflowStats } from "@/components/workflows/runs/workflow-stats";
 import { usePermissions, useWorkflow, useWorkflowRuns, useWorkflowVersion } from "@/hooks";
+import { useProjectWorkflow } from "@/hooks/use-project-workflow";
 import { useWorkflowLaunchCatalog } from "@/hooks/use-workflows";
 import { useUrlState } from "@/hooks/use-url-state";
 import { ROUTES } from "@/lib/constants";
@@ -63,11 +64,24 @@ export default function WorkflowRunsPage({ params }: PageProps) {
   const [projectId] = useUrlState("project");
   const [startIntent, setStartIntent] = useUrlState("start");
   const { can } = usePermissions();
-  const projectLinks = useWorkflowLaunchCatalog(Boolean(projectId) && can(Perm.workflowsView));
-  const projectLink = projectLinks.error
-    ? undefined
-    : projectLinks.data?.bindings.find((b) => b.project_id === projectId && b.workflow_id === id);
-  const mayStart = projectId ? projectLink?.can_start : can(Perm.workflowsRun);
+  const canViewCatalog = can(Perm.workflowsView);
+  const projectLinks = useWorkflowLaunchCatalog(Boolean(projectId) && canViewCatalog);
+  // The collection requires a role-level View permission. A direct project
+  // entry can be granted independently of that collection.
+  const useDedicatedAccess = Boolean(projectId) && startIntent === "published" && !canViewCatalog;
+  const dedicated = useProjectWorkflow(projectId ?? "", {
+    enabled: useDedicatedAccess,
+    watch: false,
+  });
+  const projectLink =
+    canViewCatalog && !projectLinks.error
+      ? projectLinks.data?.bindings.find((b) => b.project_id === projectId && b.workflow_id === id)
+      : undefined;
+  const projectAccess = useDedicatedAccess ? dedicated : projectLinks;
+  const projectCanStart = useDedicatedAccess
+    ? !dedicated.error && dedicated.data?.id === id && dedicated.data.can_start
+    : projectLink?.can_start;
+  const mayStart = projectId ? projectCanStart : can(Perm.workflowsRun);
   const canRunLive = Boolean(workflow && mayStart && hasPublishedManualEntry(workflow));
   const fromCatalog = startIntent === "published" && canRunLive;
   const startOpen = generalStartOpen || fromCatalog;
@@ -146,12 +160,12 @@ export default function WorkflowRunsPage({ params }: PageProps) {
       {projectId &&
         startIntent === "published" &&
         !mayStart &&
-        (projectLinks.isLoading ? (
+        (projectAccess.isLoading ? (
           <LoadingState variant="pending" />
-        ) : projectLinks.error ? (
+        ) : projectAccess.error ? (
           <ErrorState
             description={t("bindingError")}
-            cta={{ label: common("retry"), onClick: () => void projectLinks.refetch() }}
+            cta={{ label: common("retry"), onClick: () => void projectAccess.refetch() }}
           />
         ) : (
           <ErrorState description={errors("forbidden")} />

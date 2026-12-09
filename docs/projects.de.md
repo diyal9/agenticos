@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "5d6f37b7e6df"
+source_sha: "015148fd9569"
 ---
 
 # Projekte { #projects }
@@ -274,6 +274,26 @@ Die Desktop-Konsole leitet Datei-Drags an dieselben Ziele wie die Web-App weiter
 Drop auf eine Datei verwendet deren Ordner; freie Flächen beider Bereiche verwenden
 das Projektverzeichnis. Blobby und das Dock behalten ihre eigene Übergabe an den
 Chat.
+
+## Projektworkflow { #project-workflow }
+
+Verknüpfe unter **Ressourcen** einen veröffentlichten Workflow mit dem Trigger
+**By hand** und lege ihn als Hauptworkflow des Projekts fest. Gib unter
+**Project workflow** einen Auftrag und gegebenenfalls Hinweise zu Quellen ein.
+Wähle dann **Start workflow**. Der Durchlauf gehört zum geöffneten Projekt.
+Du brauchst die Berechtigung, das Projekt zu nutzen und den Workflow auszuführen.
+
+Wähle einen Projektdurchlauf, um seine verknüpften Phasen und die tatsächlich
+gestarteten untergeordneten Durchläufe zu verfolgen. Eine Phase zeigt ihre Schritte,
+Ausgabedateien und Freigabeanfragen. Die zuständigen Mitglieder können dort
+entscheiden und eine Begründung festhalten. **Project discussion** öffnet die
+Projektunterhaltungen. Der Link zum Workflow-Durchlauf zeigt die Details nach
+den Zugriffsregeln des Workflows.
+
+Wenn ein Workbench-Prototypschritt einen geprüften HTML-Kandidaten zurückgibt,
+öffnet **Play this candidate** in der Ausgabe des Schritts genau diesen
+Kandidaten. Die Spieltestseite zeigt seinen Fingerabdruck und verlinkt den
+Durchlauf, in dem du Feedback festhalten kannst.
 
 ## Workflow runs { #workflow-runs }
 

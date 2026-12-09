@@ -1,5 +1,5 @@
 ---
-source_sha: "7844a51a79d3"
+source_sha: "283ab2e12b96"
 ---
 
 # Workflow-Knoten { #workflow-nodes }
@@ -1594,24 +1594,54 @@ Aufruf eines Workflows, der weiter oben in der Kette schon läuft, scheitert mit
 `WORKFLOW_CALL_LOOP`, einer tiefer als fünf Aufrufe mit `WORKFLOW_CALL_TOO_DEEP`. Ein
 Testlauf des Entwurfs ruft den veröffentlichten Workflow wirklich auf.
 
+Mit `expected_version_id` legst du die veröffentlichte Version fest, die du
+geprüft hast. Beim Veröffentlichen wird geprüft, ob der aufgerufene Workflow
+noch auf diese Version zeigt. Ändert sich die Version vor dem Start eines
+neuen Aufrufs, stoppt der Schritt mit `CALLED_WORKFLOW_VERSION_CHANGED`. Der
+Fehler lässt sich nicht umgehen. Ein Wiederholungsversuch verwendet einen
+vorhandenen erfolgreichen Aufruf erneut. Ein fehlgeschlagener untergeordneter
+Durchlauf behält seine gespeicherte Version und kann wiederholt werden, solange
+die veröffentlichte Version der festgelegten Version entspricht.
+
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunConfig
 
 ::: app.workflows.nodes.workflow_run._handler.WorkflowRunOutput
 
 ## workflow.verify_handoff { #workflow-verify-handoff }
 
-Setze `caller_workflow_id` auf den Workflow, der diesen Lauf aufgerufen haben muss. Der Schritt
-ermittelt den aufgezeichneten Elternlauf innerhalb der aktuellen Organisation. Ohne
-`predecessor_workflow_id` vergleicht er das gesamte Eingabepaket `packet` mit der gespeicherten
-Eingabe des aufrufenden Workflows. Bei angegebenem Vorgänger muss genau ein erfolgreicher Lauf
-dieses Workflows zum selben Elternlauf gehören. Verglichen wird mit `structured.packet` in der
-gespeicherten Ausgabe dieses Laufs.
+**Verify a workflow handoff.** Füge diesen Schritt in den aufgerufenen Workflow
+ein. Binde das eingehende JSON-Objekt an `packet` und wähle den erwarteten
+Aufrufer in `caller_workflow_id`. Ohne `predecessor_workflow_id` muss das Paket
+der gespeicherten Eingabe des Aufrufers entsprechen. Andernfalls muss es mit
+`output.structured.packet` aus genau einem erfolgreichen direkten Aufruf des
+ausgewählten Vorgängers durch denselben übergeordneten Durchlauf übereinstimmen.
+Der Vergleich berücksichtigt die Typen der JSON-Werte.
 
-Bei Übereinstimmung gibt der Schritt `packet`, `parent_run_id` und `parent_workflow_version_id`
-zurück. Bei angegebenem Vorgänger kommen `predecessor_run_id` und
-`predecessor_workflow_version_id` hinzu. Bei Läufen ohne Version sind die Versions-IDs null.
-Fehlt der Aufrufer oder ist er falsch, fehlt ein eindeutiger Vorgänger oder weicht das Paket ab,
-schlägt der Schritt mit `WORKFLOW_HANDOFF_UNVERIFIED` fehl.
+Der Schritt liest den gespeicherten Verlauf der aktuellen Organisation. Er gibt
+das geprüfte Paket, die Durchlauf- und Versions-IDs des Aufrufers und, falls
+vorhanden, des Vorgängers zurück. Ein fehlender oder mehrdeutiger Verlauf, ein
+Durchlauf ohne den erwarteten Aufrufer oder ein abweichendes Paket stoppt den
+Schritt mit dem nicht umgehbaren Fehler `WORKFLOW_HANDOFF_UNVERIFIED`. Der
+Schritt schreibt keine Daten.
+
+Bei einem nativen Wiederholungsversuch des Hauptlaufs zählt ein früherer
+erfolgreicher Kindlauf nur, wenn der erfolgreiche Aufrufschritt des aktuellen
+Elternlaufs genau diesen Kindlauf und sein Ergebnis belegt.
+
+## workbench.prototype { #workbench-prototype }
+
+**Build a prototype in Workbench.** Binde in einer dafür konfigurierten
+Organisation `brief` so, dass `项目 ID：<UUID>` in der ersten Zeile und die
+freigegebenen Anforderungen darunter stehen. Der Schritt erstellt die passende
+Workbench-Aufgabe oder verwendet sie erneut und wartet auf ihren
+HTML-Kandidaten. Er gleicht die Aufgabe und den SHA-256-Wert des Kandidaten mit
+der Workbench-Quittung ab, bevor er ihn im Projekt bereitstellt.
+
+Beide Versionen geben Projekt-ID, Aufgabe, SHA-256 und die Spieltest-URL zurück.
+Version 2 gibt für nachgelagerte Prüfungen außerdem eine diesem Durchlauf
+zugeordnete HTML-Datei zurück. Ihre URL öffnet die Projektseite für den Spieltest
+des gespeicherten Kandidaten. Beim Öffnen gelten die Zugriffsregeln für den
+Durchlauf und das Projekt.
 
 ## Einen Knoten hinzufügen { #adding-a-node }
 

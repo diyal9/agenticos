@@ -21,8 +21,10 @@ from app.services.organization_secret import OrganizationSecretService
 from app.services.project import ProjectService
 from app.services.workflow_execution import context
 from app.services.workflow_execution.errors import workflow_error
+from app.workflows import files
 from app.workflows._registry import register
 from app.workflows.contracts.definition import NodeDefinition, Port
+from app.workflows.contracts.io import FileRef
 from app.workflows.contracts.results import Completed, Failed, NodeResult, Waiting, WorkflowError
 
 
@@ -44,6 +46,12 @@ class Playable(BaseModel):
     sha256: str
     url: str
     project_id: UUID
+
+
+class PlayableWithFile(Playable):
+    """The verified candidate and a run-scoped copy for downstream checks."""
+
+    file: FileRef
 
 
 class Receipt(BaseModel):
@@ -100,6 +108,14 @@ async def project(config: BaseModel | None, inp: BaseModel | None) -> NodeResult
 
 
 async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResult:
+    return await _prototype(inp, with_file=False)
+
+
+async def prototype_with_file(config: BaseModel | None, inp: BaseModel | None) -> NodeResult:
+    return await _prototype(inp, with_file=True)
+
+
+async def _prototype(inp: BaseModel | None, *, with_file: bool) -> NodeResult:
     if not admitted() or not isinstance(inp, TaskInput):
         return failure("无法在此组织派发原型。")
     current = context.current()
@@ -113,8 +129,14 @@ async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResu
         project_id = UUID(first.removeprefix("项目 ID："))
     except ValueError:
         return failure("启动时关联的项目 ID 无效。")
+    if current.project_id is not None and project_id != current.project_id:
+        return failure("原型任务的项目与当前工作流运行不一致。")
     digest = hashlib.sha256(brief.encode()).hexdigest()
-    slug = "agenticos-" + str(uuid5(NAMESPACE_URL, f"{project_id}:playable-v2:{digest}"))
+    # Published v1 runs may already be waiting on their original task. Their
+    # identity must not change when a newer node version is deployed.
+    version = "v3" if with_file else "v2"
+    intent = f"agenticos-playable-v3:{digest}" if with_file else brief[:160]
+    slug = "agenticos-" + str(uuid5(NAMESPACE_URL, f"{project_id}:playable-{version}:{digest}"))
     path = f"api/tasks/{slug}"
     try:
         async with get_worker_db_context() as db:
@@ -134,14 +156,14 @@ async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResu
             if res.status_code == 404:
                 created = await client.post(
                     "api/tasks",
-                    data={"slug": slug, "workflow": flow, "intent": brief[:160]},
+                    data={"slug": slug, "workflow": flow, "intent": intent},
                     files={"handoff": ("agenticos-handoff.md", brief.encode(), "text/markdown")},
                 )
                 if created.status_code != 409:
                     created.raise_for_status()
                 res = await client.get(path)
             detail = res.raise_for_status().json()
-            if detail["task"]["workflow"] != flow or detail["task"]["intent"] != brief[:160]:
+            if detail["task"]["workflow"] != flow or detail["task"]["intent"] != intent:
                 return failure("任务与已批准需求不匹配。")
             job = detail.get("job") or {}
             status = (detail.get("status") or {}).get("status")
@@ -192,11 +214,19 @@ async def prototype(config: BaseModel | None, inp: BaseModel | None) -> NodeResu
                 "workflow": current.workflow_id,
             }
         )
-        url = f"/game-playtest.html?{query}"
+        playtest_path = "/game-playtest" if with_file else "/game-playtest.html"
+        url = f"{playtest_path}?{query}"
         pointer = f"# 原型试玩\n\n[打开候选并填写试玩反馈](http://localhost:3000{url})\n\nWorkbench 候选 {receipt.sha256}\n"
         async with get_worker_db_context() as db:
             await ProjectService(db).add_file(
                 auth, project_id, path=f"试玩入口-{receipt.sha256[:12]}.md", data=pointer.encode()
+            )
+        if with_file:
+            file = await files.save(candidate, content_type="text/html", filename="candidate.html")
+            return Completed(
+                output=PlayableWithFile(
+                    project_id=project_id, task=slug, sha256=receipt.sha256, url=url, file=file
+                )
             )
         return Completed(
             output=Playable(project_id=project_id, task=slug, sha256=receipt.sha256, url=url)
@@ -243,5 +273,23 @@ for node_id, name, description, ins, outs, handler in (
         )
     )
 
+
+register(
+    NodeDefinition(
+        id="workbench.prototype",
+        version=2,
+        name="Build a prototype in Workbench with run evidence",
+        description="Return the verified candidate and a run-scoped file for downstream checks.",
+        category="workbench",
+        kind="action",
+        config_schema=None,
+        input_schema=TaskInput,
+        output_schema=PlayableWithFile,
+        ports=(Port("in", "In", "input"), Port("out", "Out", "output", PlayableWithFile)),
+        effect_kind="write",
+        retry_guarantee="at_least_once",
+        handler=prototype_with_file,
+    )
+)
 
 from app.workflows.nodes import candidate_rework as _candidate_rework  # noqa: F401 - registers nodes

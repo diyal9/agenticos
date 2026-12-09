@@ -8979,7 +8979,8 @@
       "surfaceWhatsapp": "WhatsApp",
       "undeliveredOther": "Dit antwoord is niet afgeleverd.",
       "undeliveredWindowNoTemplate": "Niet afgeleverd. Het 24-uursvenster van WhatsApp is gesloten en er is geen sjabloon voor late antwoorden ingesteld.",
-      "undeliveredWindowTemplateFailed": "Niet afgeleverd. Het 24-uursvenster van WhatsApp is gesloten en het bericht met het sjabloon voor late antwoorden kon niet worden verstuurd."
+      "undeliveredWindowTemplateFailed": "Niet afgeleverd. Het 24-uursvenster van WhatsApp is gesloten en het bericht met het sjabloon voor late antwoorden kon niet worden verstuurd.",
+      "stepApprovalDecisionNote": "Your decision in your own words (required)"
     },
     "sandboxes": {
       "noAccess": "Geen toegang tot sandboxkoppelingen",
@@ -16935,7 +16936,8 @@
       "kind": "Brontype",
       "addSelected": "Selectie toevoegen ({count})",
       "filterHint": "Kies een project om deze catalogus te filteren.",
-      "noMatches": "Geen overeenkomende resources."
+      "noMatches": "Geen overeenkomende resources.",
+      "openProjectWorkflow": "Open in this project"
     },
     "runs": {
       "title": "Workflow-runs",
@@ -17143,7 +17145,8 @@
         "output": "Uitvoer en bestanden van de uitvoering",
         "noOutput": "Nog geen definitieve uitvoer.",
         "approvals": "Workflowgoedkeuringen",
-        "noApprovals": "Er zijn nog geen goedkeuringen aangevraagd."
+        "noApprovals": "Er zijn nog geen goedkeuringen aangevraagd.",
+        "playCandidate": "Play this candidate"
       },
       "nextAction": "Volgende stap",
       "advanceMilestone": "Volgende milestone openen",
@@ -17261,6 +17264,24 @@
       "openResource": "Bron openen",
       "askResourceOwner": "Vraag de eigenaar van de bron om toegang. Beheer je de bron, gebruik dan Delen op de pagina ervan.",
       "checkAvailability": "Controleer of deze bron is gepubliceerd en ingeschakeld. Kun je deze niet beheren, vraag de eigenaar dit te controleren."
+    },
+    "workflow": {
+      "title": "Project workflow",
+      "stages": "Linked stages",
+      "execution": "Discuss and run",
+      "discussion": "Project discussion",
+      "deliverables": "This run's output and approvals",
+      "unbound": "Link a published workflow and set it as this project's entry point to start here.",
+      "openResources": "Set up workflow",
+      "runShort": "Run {id}",
+      "notStarted": "Not started",
+      "startTitle": "Start a new round",
+      "brief": "Game idea and requirements",
+      "reference": "References and source notes",
+      "start": "Start workflow",
+      "round": "Project run",
+      "noRun": "Start a round to see its steps, outputs and approvals.",
+      "reused": "Reused"
     }
   },
   "voiceGlow": {
@@ -30945,5 +30966,21 @@
     "reviewSources": "Kijk de bronnen van deze routine na voordat ze weer kan draaien. <link>Routine openen</link>",
     "resumed": "Weer aangezet",
     "deleted": "Verwijderd"
+  },
+  "prototypePlaytest": {
+    "title": "Playtest this prototype",
+    "hint": "Play this exact candidate, then record your feedback on its workflow approval card.",
+    "fingerprint": "Candidate SHA-256: {version}",
+    "project": "Back to project",
+    "feedback": "Record playtest feedback",
+    "feedbackHint": "After playing, open the workflow card to enter your original feedback and decide this version.",
+    "invalidLink": "This playtest link is missing its project, candidate, or workflow run.",
+    "wrongOrganization": "Switch to the project's organization to open this candidate.",
+    "loading": "Loading the verified candidate…",
+    "checkingRun": "Checking the candidate against this workflow run…",
+    "runMismatch": "This candidate does not belong to the linked workflow run or project.",
+    "loadFailed": "The candidate could not be loaded or its fingerprint has changed.",
+    "retry": "Try again",
+    "frameTitle": "Isolated game prototype"
   }
 }

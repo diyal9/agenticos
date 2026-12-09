@@ -31,6 +31,141 @@ async def test_a_resource_check_handed_another_nodes_config_has_nothing_to_say()
     assert await _handler.check_resources(MagicMock(), ctx, _Other()) == []
 
 
+@pytest.mark.security
+async def test_pinned_version_is_checked_at_publish_and_before_a_new_child_is_admitted():
+    org = uuid.uuid4()
+    ctx = AuthContext(user_id=uuid.uuid4(), organization_id=org, role="owner")
+    workflow_id = uuid.uuid4()
+    expected = uuid.uuid4()
+    changed = uuid.uuid4()
+    workflow = SimpleNamespace(
+        id=workflow_id,
+        status="published",
+        live_triggers=["trigger.workflow_call"],
+        current_version_id=changed,
+    )
+    config = _handler.WorkflowRunConfig(workflow_id=workflow_id, expected_version_id=expected)
+    dispatch = context.DispatchContext(
+        organization_id=org,
+        workflow_run_id=uuid.uuid4(),
+        node_run_id=uuid.uuid4(),
+        node_instance_id=uuid.uuid4(),
+        attempt_no=1,
+        auth=ctx,
+        resumed_agent_run_id=None,
+    )
+    caller = _caller()
+    caller.budget_limit = None
+    with (
+        context.dispatching_as(dispatch),
+        patch.object(_handler.workflow_repo, "get", new=AsyncMock(return_value=workflow)),
+        patch.object(_handler.workflow_run_repo, "get_run", new=AsyncMock(return_value=caller)),
+        patch.object(_handler, "resolve_access", new=AsyncMock(return_value=True)),
+        patch.object(_handler, "_previous_call", new=AsyncMock(return_value=None)),
+        patch.object(_handler.workflow_repo, "get_version", new=AsyncMock()) as version,
+        patch.object(_handler, "_admit", new=AsyncMock()) as admit,
+    ):
+        assert await _handler.check_resources(MagicMock(), ctx, config) == [
+            ("expected_version_id", "The workflow's published version has changed")
+        ]
+        refused = await _handler._call(MagicMock(), config, {})
+        assert isinstance(refused, Failed)
+        assert refused.error.code == "CALLED_WORKFLOW_VERSION_CHANGED"
+        assert refused.error.bypassable is False
+        version.assert_not_awaited()
+        admit.assert_not_awaited()
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+async def test_call_uses_live_version_when_unpinned_or_matching(pinned: bool):
+    org = uuid.uuid4()
+    ctx = AuthContext(user_id=uuid.uuid4(), organization_id=org, role="owner")
+    workflow_id = uuid.uuid4()
+    version_id = uuid.uuid4()
+    workflow = SimpleNamespace(
+        id=workflow_id,
+        status="published",
+        live_triggers=["trigger.workflow_call"],
+        current_version_id=version_id,
+    )
+    config = _handler.WorkflowRunConfig(
+        workflow_id=workflow_id, expected_version_id=version_id if pinned else None
+    )
+    dispatch = context.DispatchContext(
+        organization_id=org,
+        workflow_run_id=uuid.uuid4(),
+        node_run_id=uuid.uuid4(),
+        node_instance_id=uuid.uuid4(),
+        attempt_no=1,
+        auth=ctx,
+        resumed_agent_run_id=None,
+    )
+    caller = _caller()
+    caller.budget_limit = None
+    admitted = object()
+    with (
+        context.dispatching_as(dispatch),
+        patch.object(_handler.workflow_repo, "get", new=AsyncMock(return_value=workflow)),
+        patch.object(_handler.workflow_run_repo, "get_run", new=AsyncMock(return_value=caller)),
+        patch.object(_handler, "resolve_access", new=AsyncMock(return_value=True)),
+        patch.object(_handler, "_previous_call", new=AsyncMock(return_value=None)),
+        patch.object(
+            _handler.workflow_repo, "get_version", new=AsyncMock(return_value=object())
+        ) as get_version,
+        patch.object(_handler, "_admit", new=AsyncMock(return_value=admitted)) as admit,
+    ):
+        assert await _handler._call(MagicMock(), config, {}) is admitted
+        get_version.assert_awaited_once()
+        assert get_version.await_args.args[1] == version_id
+        admit.assert_awaited_once()
+
+
+@pytest.mark.security
+async def test_failed_child_retry_does_not_bypass_the_pinned_live_version():
+    org = uuid.uuid4()
+    ctx = AuthContext(user_id=uuid.uuid4(), organization_id=org, role="owner")
+    workflow_id = uuid.uuid4()
+    expected = uuid.uuid4()
+    workflow = SimpleNamespace(
+        id=workflow_id,
+        status="published",
+        live_triggers=["trigger.workflow_call"],
+        current_version_id=uuid.uuid4(),
+    )
+    config = _handler.WorkflowRunConfig(workflow_id=workflow_id, expected_version_id=expected)
+    dispatch = context.DispatchContext(
+        organization_id=org,
+        workflow_run_id=uuid.uuid4(),
+        node_run_id=uuid.uuid4(),
+        node_instance_id=uuid.uuid4(),
+        attempt_no=1,
+        auth=ctx,
+        resumed_agent_run_id=None,
+    )
+    caller = _caller()
+    caller.budget_limit = None
+    previous = SimpleNamespace(
+        id=uuid.uuid4(),
+        status="failed",
+        workflow_version_id=expected,
+        input={"old": "frozen"},
+    )
+    with (
+        context.dispatching_as(dispatch),
+        patch.object(_handler.workflow_repo, "get", new=AsyncMock(return_value=workflow)),
+        patch.object(_handler.workflow_run_repo, "get_run", new=AsyncMock(return_value=caller)),
+        patch.object(_handler, "resolve_access", new=AsyncMock(return_value=True)),
+        patch.object(_handler, "_previous_call", new=AsyncMock(return_value=previous)),
+        patch.object(_handler.workflow_repo, "get_version", new=AsyncMock()) as get_version,
+        patch.object(_handler, "_admit", new=AsyncMock()) as admit,
+    ):
+        result = await _handler._call(MagicMock(), config, {"new": "input"})
+        assert isinstance(result, Failed)
+        assert result.error.code == "CALLED_WORKFLOW_VERSION_CHANGED"
+        get_version.assert_not_awaited()
+        admit.assert_not_awaited()
+
+
 def _caller() -> SimpleNamespace:
     return SimpleNamespace(
         id=uuid.uuid4(),

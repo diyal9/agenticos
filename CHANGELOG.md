@@ -31,15 +31,19 @@ Two things are versioned separately from this file and worth knowing about:
   a handoff against persisted caller and predecessor runs. These read-only steps
   preserve file access boundaries and reject unverified workflow history.
 
+- Start a published project workflow from its project, follow linked stages,
+  play verified Workbench prototypes, and decide assigned approvals. Workflow
+  calls can require a reviewed published version.
+
 - Workflow runs can link to tenant-scoped Langfuse traces across API and worker
   execution. AI steps can pin managed prompt versions, and durable jobs project
   rule, LLM judge and human scores. Deployment bindings can read replaceable
   credentials from the existing Vault.
 
-- Shared, project and ordinary chat history now share the application sidebar,
-  retaining conversation avatars, agents, times, run states, search and filters;
-  eight rows show at first, with eight more added in place. Organization switching
-  remains in the account menu. Simplified Chinese navigation calls routines
+- Recent project chats appear beneath their projects in the sidebar, four at
+  a time. The Chat section keeps ordinary and shared conversations outside
+  projects. The Chat menu opens search, filters and complete history. Organization
+  switching stays in the account menu. Simplified Chinese navigation calls routines
   **自动任务** and external channels **消息渠道**; in-platform rooms remain **频道**.
 
 - Organization invitations can include a project grant. A project's default agent

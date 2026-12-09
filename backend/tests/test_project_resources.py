@@ -1,5 +1,7 @@
 """Linking resources never widens their audience or copies their definition."""
 
+from datetime import UTC, datetime
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
@@ -11,9 +13,11 @@ from app.db.models.agent import Agent
 from app.db.models.artifact import Artifact
 from app.db.models.project_resource import ProjectResource
 from app.db.models.project_resource import ProjectResourceKind as Kind
-from app.schemas.project_resource import ProjectResourceRef
+from app.db.models.workflow import Workflow, WorkflowStatus
+from app.schemas.project_resource import ProjectResourceRef, ProjectWorkflowStart
 from app.services import project_resources as module
 from app.services.project_resources import ProjectResourceService
+from app.workflows.graph.model import NodeInstance, NodePosition, WorkflowGraph
 
 pytestmark = [pytest.mark.anyio, pytest.mark.security]
 
@@ -133,6 +137,240 @@ async def test_entrypoint_requires_a_visible_linked_workflow(setup, monkeypatch)
     assert await service.set_entrypoint(ctx, project_id, workflow_id) == listing
     await service.set_entrypoint(ctx, project_id, None)
     assert repo.set_entrypoint.await_args.kwargs["workflow_id"] is None
+
+
+async def test_project_entrypoint_runs_include_waiting_children_and_start_with_route_project(
+    setup, monkeypatch
+):
+    service, ctx, project_id, repo = setup
+    workflow = Workflow(
+        id=uuid4(),
+        name="01 Product intake",
+        status=WorkflowStatus.PUBLISHED.value,
+        current_version_id=uuid4(),
+        live_triggers=["trigger.manual"],
+    )
+    repo.list_resources.return_value = [(ProjectResource(is_entrypoint=True), workflow)]
+    root_id, child_id = uuid4(), uuid4()
+    now = datetime.now(UTC)
+    root = SimpleNamespace(
+        id=root_id,
+        workflow_id=workflow.id,
+        workflow_version_id=workflow.current_version_id,
+        root_run_id=root_id,
+        causation_run_id=None,
+        depth=0,
+        status="running",
+        triggered_by="api",
+        created_at=now,
+    )
+    child = SimpleNamespace(
+        id=child_id,
+        workflow_id=uuid4(),
+        workflow_version_id=uuid4(),
+        root_run_id=root_id,
+        causation_run_id=root_id,
+        depth=1,
+        status="waiting_approval",
+        triggered_by="workflow",
+        created_at=now,
+    )
+    listing = AsyncMock(return_value=([root], [root, child], False))
+    monkeypatch.setattr(
+        module,
+        "workflow_run_repo",
+        SimpleNamespace(
+            list_project_entrypoint_runs=listing,
+            workflows_for_runs=AsyncMock(return_value={root_id: workflow, child_id: workflow}),
+        ),
+    )
+    monkeypatch.setattr(module, "accessible_ids", AsyncMock(return_value={workflow.id}))
+    monkeypatch.setattr(module, "can_read_workflow_task", AsyncMock(return_value=True))
+    entry = NodeInstance(
+        id=uuid4(),
+        definition_id="trigger.manual",
+        definition_version=1,
+        config={},
+        layout=NodePosition(x=0, y=0),
+    )
+    api_entry = NodeInstance(
+        id=uuid4(),
+        definition_id="core.input",
+        definition_version=1,
+        config={},
+        layout=NodePosition(x=0, y=0),
+    )
+    graph = WorkflowGraph(entry_node_id=api_entry.id, nodes=(api_entry, entry))
+    monkeypatch.setattr(
+        module,
+        "workflow_repo",
+        SimpleNamespace(
+            get_version=AsyncMock(return_value=SimpleNamespace(graph=graph.model_dump(mode="json")))
+        ),
+    )
+    started = object()
+    native = SimpleNamespace(start=AsyncMock(return_value=started))
+    monkeypatch.setattr(module, "WorkflowExecutionService", lambda _db: native)
+
+    view = await service.project_workflow(ctx, project_id)
+    assert view is not None
+    assert view.id == workflow.id and view.run_ids == [root_id]
+    assert view.can_start and view.supports_brief_form
+    assert [run.id for run in view.runs] == [root_id, child_id]
+    assert view.runs[1].status.value == "waiting_approval"
+    listing.assert_awaited_once_with(
+        service.db,
+        organization_id=ctx.organization_id,
+        project_id=project_id,
+        workflow_id=workflow.id,
+    )
+    assert (
+        await service.start_project_workflow(
+            ctx, project_id, ProjectWorkflowStart(brief="Original game idea")
+        )
+        is started
+    )
+    assert native.start.await_args.kwargs["run_input"] == {
+        "project_id": str(project_id),
+        "brief": "Original game idea",
+        "reference": "",
+    }
+    assert native.start.await_args.kwargs["project_id"] == project_id
+    assert native.start.await_args.kwargs["entry_node_id"] == entry.id
+    service.projects.get.assert_any_await(ctx, project_id, perm=module.Perm.PROJECTS_USE)
+    assert repo.list_resources.await_args.kwargs["organization_id"] == ctx.organization_id
+
+
+@pytest.mark.parametrize(
+    ("config", "allowed", "can_start", "supports_brief"),
+    [
+        (
+            {
+                "input_schema": {
+                    "type": "object",
+                    "properties": {"brief": {"type": "string"}, "reference": {}},
+                    "required": ["brief"],
+                }
+            },
+            True,
+            True,
+            True,
+        ),
+        ({"fields": [{"name": "idea"}]}, True, True, True),
+        ({"fields": [{"name": "project"}, {"name": "idea"}]}, True, True, False),
+        ({"fields": [{"name": "count", "type": "integer"}]}, True, True, False),
+        ({"fields": [{"name": "brief"}]}, False, False, True),
+        (None, True, False, False),
+    ],
+)
+async def test_project_workflow_reports_authority_separately_from_brief_support(
+    setup, monkeypatch, config, allowed, can_start, supports_brief
+):
+    service, ctx, project_id, repo = setup
+    workflow = Workflow(
+        id=uuid4(),
+        name="01 Product intake",
+        status=WorkflowStatus.PUBLISHED.value,
+        current_version_id=uuid4(),
+        live_triggers=["trigger.manual"],
+    )
+    repo.list_resources.return_value = [(ProjectResource(is_entrypoint=True), workflow)]
+    version = None
+    if config is not None:
+        entry = NodeInstance(
+            id=uuid4(),
+            definition_id="trigger.manual",
+            definition_version=1,
+            config=config,
+            layout=NodePosition(x=0, y=0),
+        )
+        graph = WorkflowGraph(entry_node_id=entry.id, nodes=(entry,))
+        version = SimpleNamespace(graph=graph.model_dump(mode="json"))
+    monkeypatch.setattr(module.workflow_repo, "get_version", AsyncMock(return_value=version))
+    monkeypatch.setattr(
+        module.workflow_run_repo,
+        "list_project_entrypoint_runs",
+        AsyncMock(return_value=([], [], False)),
+    )
+    permission = AsyncMock(
+        side_effect=lambda _db, _ctx, _row, perm, **_kw: (
+            allowed if perm == module.Perm.WORKFLOWS_RUN else True
+        )
+    )
+    monkeypatch.setattr(module, "resolve_access", permission)
+
+    result = await service.project_workflow(ctx, project_id)
+    assert result is not None
+    assert result.can_start is can_start
+    assert result.supports_brief_form is supports_brief
+
+
+async def test_hidden_or_missing_entrypoint_cannot_be_run_from_project(setup, monkeypatch):
+    service, ctx, project_id, repo = setup
+    native = SimpleNamespace(start=AsyncMock())
+    monkeypatch.setattr(module, "WorkflowExecutionService", lambda _db: native)
+    assert await service.project_workflow(ctx, project_id) is None
+    with pytest.raises(NotFoundError):
+        await service.start_project_workflow(ctx, project_id, ProjectWorkflowStart(brief="Idea"))
+    native.start.assert_not_awaited()
+    api_only = Workflow(
+        id=uuid4(),
+        name="API only",
+        status=WorkflowStatus.PUBLISHED.value,
+        current_version_id=uuid4(),
+        live_triggers=["core.input"],
+    )
+    repo.list_resources.return_value = [(ProjectResource(is_entrypoint=True), api_only)]
+    assert await service.project_workflow(ctx, project_id) is None
+    with pytest.raises(NotFoundError):
+        await service.start_project_workflow(ctx, project_id, ProjectWorkflowStart(brief="Idea"))
+    workflow = Workflow(
+        id=uuid4(),
+        name="Private",
+        status=WorkflowStatus.PUBLISHED.value,
+        current_version_id=uuid4(),
+        live_triggers=["trigger.manual"],
+    )
+    repo.list_resources.return_value = [(ProjectResource(is_entrypoint=True), workflow)]
+    monkeypatch.setattr(module, "resolve_access", AsyncMock(return_value=False))
+    assert await service.project_workflow(ctx, project_id) is None
+    with pytest.raises(NotFoundError):
+        await service.start_project_workflow(ctx, project_id, ProjectWorkflowStart(brief="Idea"))
+    native.start.assert_not_awaited()
+
+
+def test_project_start_adapts_declared_manual_fields_without_injecting_extras():
+    from app.workflows.nodes.core_input._handler import TriggerInputConfig
+
+    project_id = uuid4()
+    data = ProjectWorkflowStart(brief="Game idea", reference="Notes")
+    for fields, expected in [
+        ([{"name": "prompt"}], {"prompt": "Game idea"}),
+        ([{"name": "brief"}], {"brief": "Game idea"}),
+        (
+            [{"name": "project_id"}, {"name": "brief"}],
+            {"project_id": str(project_id), "brief": "Game idea"},
+        ),
+    ]:
+        config = TriggerInputConfig.model_validate({"fields": fields})
+        assert ProjectResourceService._project_start_input(config, project_id, data) == expected
+    config = TriggerInputConfig.model_validate({"fields": [{"name": "count", "type": "integer"}]})
+    with pytest.raises(BadRequestError, match="cannot supply"):
+        ProjectResourceService._project_start_input(config, project_id, data)
+    schema = TriggerInputConfig.model_validate(
+        {
+            "input_schema": {
+                "type": "object",
+                "properties": {"brief": {"type": "string"}, "reference": {}},
+                "required": ["brief"],
+                "additionalProperties": False,
+            }
+        }
+    )
+    assert ProjectResourceService._project_start_input(schema, project_id, data) == {
+        "brief": "Game idea",
+        "reference": "Notes",
+    }
 
 
 def test_model_representation():

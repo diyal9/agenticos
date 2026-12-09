@@ -37,11 +37,17 @@ import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 /** How often a live run is read again - its steps move on their own. */
 const LIVE_POLL_MS = 2000;
 
-function refreshRunLists(client: QueryClient, workflowId: string) {
-  void client.invalidateQueries({ queryKey: qk.workflows.runs(workflowId) });
-  void client.invalidateQueries({ queryKey: qk.workflows.allRuns() });
-  void client.invalidateQueries({ queryKey: qk.workflows.launchCatalog() });
-  void client.invalidateQueries({ queryKey: qk.workflows.list() });
+/** Refresh the shared run surfaces and, when known, the owning project's workspace. */
+export function refreshRunLists(client: QueryClient, workflowId: string, projectId?: string) {
+  const refreshes = [
+    client.invalidateQueries({ queryKey: qk.workflows.runs(workflowId) }),
+    client.invalidateQueries({ queryKey: qk.workflows.allRuns() }),
+    client.invalidateQueries({ queryKey: qk.workflows.launchCatalog() }),
+    client.invalidateQueries({ queryKey: qk.workflows.list() }),
+  ];
+  if (projectId)
+    refreshes.push(client.invalidateQueries({ queryKey: qk.projects.workflow(projectId) }));
+  return Promise.all(refreshes);
 }
 
 /** A workflow's runs and admission; a visible input form owns field refusals. */
@@ -62,8 +68,8 @@ export function useWorkflowRuns(
   });
   const start = useMutation({
     mutationFn: startWorkflowRun,
-    onSuccess: () => {
-      refreshRunLists(queryClient, workflowId);
+    onSuccess: (_, startInput) => {
+      void refreshRunLists(queryClient, workflowId, startInput.project_id);
       if (options.startFeedback !== "inline") toastDone(t("runStarted"));
     },
     onError: (error) => {
@@ -179,7 +185,7 @@ export function useWorkflowRun(runId: string) {
     mutationFn: () => cancelWorkflowRun(runId),
     onSuccess: (cancelled) => {
       queryClient.setQueryData(qk.workflows.run(runId), cancelled);
-      refreshRunLists(queryClient, cancelled.workflow_id);
+      void refreshRunLists(queryClient, cancelled.workflow_id);
       void queryClient.invalidateQueries({ queryKey: qk.workflows.runNodes(runId) });
       toastDone(t("runCancelled"));
     },
@@ -188,7 +194,7 @@ export function useWorkflowRun(runId: string) {
   const retry = useMutation({
     mutationFn: () => retryWorkflowRun(runId),
     onSuccess: (started) => {
-      refreshRunLists(queryClient, started.workflow_id);
+      void refreshRunLists(queryClient, started.workflow_id);
       toastDone(t("runRetried"));
     },
     onError: (error) => toast.error(getErrorMessage(error, tErrors)),

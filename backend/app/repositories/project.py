@@ -16,6 +16,7 @@ from app.db.models.conversation import Conversation, Message
 from app.db.models.conversation_last_read import ConversationLastRead
 from app.db.models.project import Project
 from app.db.models.resource_grant import Visibility
+from app.db.models.workflow_run import WorkflowRun
 from app.repositories._search import contains_ci
 
 
@@ -241,6 +242,23 @@ async def names_on_connection(
 
 
 async def delete(db: AsyncSession, project: Project) -> None:
+    # Workflow runs outlive the project. Protect legacy runs before the database
+    # clears their project ID so they cannot fall into ordinary workflow history.
+    # Lock the project before updating those runs to serialize with FK inserts.
+    await db.scalar(
+        select(Project.id)
+        .where(Project.id == project.id, Project.organization_id == project.organization_id)
+        .with_for_update()
+    )
+    await db.execute(
+        update_rows(WorkflowRun)
+        .where(
+            WorkflowRun.organization_id == project.organization_id,
+            WorkflowRun.project_id == project.id,
+            WorkflowRun.for_app_task.is_(False),
+        )
+        .values(for_app_task=True, updated_at=WorkflowRun.updated_at)
+    )
     await db.delete(project)
     await db.flush()
 

@@ -12,7 +12,11 @@ import WorkflowRunsPage from "./page";
 const state = vi.hoisted(() => ({
   canTest: false,
   canRun: true,
+  canViewCatalog: true,
   canStart: true,
+  readDedicated: vi.fn(),
+  dedicatedEntry: null as { id: string; can_start: boolean } | null,
+  dedicatedError: null as Error | null,
   linkError: null as Error | null,
   draftGraph: null as WorkflowGraph | null,
   version: undefined as { graph: WorkflowGraph } | undefined,
@@ -50,6 +54,12 @@ vi.mock("@/hooks/use-workflows", () => ({
     refetch: state.refetch,
   }),
 }));
+vi.mock("@/hooks/use-project-workflow", () => ({
+  useProjectWorkflow: (projectId: string, options: { enabled: boolean; watch: boolean }) => {
+    state.readDedicated(projectId, options);
+    return { data: state.dedicatedEntry, error: state.dedicatedError, refetch: state.refetch };
+  },
+}));
 vi.mock("@/hooks", () => ({
   useWorkflow: () => ({
     workflow: {
@@ -63,7 +73,7 @@ vi.mock("@/hooks", () => ({
   }),
   usePermissions: () => ({
     can: (permission: string) =>
-      permission === Perm.workflowsView ||
+      (state.canViewCatalog && permission === Perm.workflowsView) ||
       (state.canRun && permission === Perm.workflowsRun) ||
       (state.canTest && permission === Perm.workflowsEdit),
   }),
@@ -111,7 +121,11 @@ const GRAPH: WorkflowGraph = {
 beforeEach(() => {
   state.canTest = false;
   state.canRun = true;
+  state.canViewCatalog = true;
   state.canStart = true;
+  state.dedicatedEntry = null;
+  state.dedicatedError = null;
+  state.readDedicated.mockReset();
   state.linkError = null;
   state.draftGraph = null;
   state.version = undefined;
@@ -166,11 +180,49 @@ describe("Workflow runs input contract", () => {
     },
   );
 
+  it("uses the matching dedicated entry grant for a typed project start without catalog permission", async () => {
+    state.canViewCatalog = false;
+    state.canRun = false;
+    state.search = "start=published&project=project-A";
+    state.dedicatedEntry = { id: "wf", can_start: true };
+    state.version = { graph: GRAPH };
+    await mount();
+    expect(state.readDedicated).toHaveBeenCalledWith("project-A", { enabled: true, watch: false });
+    const dialog = within(screen.getByRole("dialog"));
+    fireEvent.change(dialog.getByLabelText("Input (JSON)"), { target: { value: '{"items":[]}' } });
+    await userEvent.click(dialog.getByRole("button", { name: "Start a run" }));
+    expect(state.mutate).toHaveBeenCalledWith(
+      {
+        workflow_id: "wf",
+        project_id: "project-A",
+        mode: "real",
+        input: { items: [] },
+        entry_node_id: "live-entry",
+      },
+      expect.anything(),
+    );
+  });
+
+  it.each([{ id: "different-workflow", can_start: true }, { id: "wf", can_start: false }, null])(
+    "rejects missing, mismatched or non-runnable dedicated access: %j",
+    async (entry) => {
+      state.canViewCatalog = false;
+      state.search = "start=published&project=project-A";
+      state.dedicatedEntry = entry;
+      state.version = { graph: GRAPH };
+      await mount();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(state.mutate).not.toHaveBeenCalled();
+    },
+  );
+
   it("withholds the form when the project's current authorization cannot be verified", async () => {
     state.search = "start=published&project=project-A";
     state.canTest = true;
     state.linkError = new Error("offline");
+    state.dedicatedEntry = { id: "wf", can_start: true };
     await mount();
+    expect(state.readDedicated).toHaveBeenCalledWith("project-A", { enabled: false, watch: false });
     expect(screen.getByText("Project links could not be loaded.")).toBeVisible();
     expect(screen.queryByRole("dialog")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));

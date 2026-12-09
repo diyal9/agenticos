@@ -10,6 +10,8 @@ import { qk } from "@/lib/query-keys";
 import * as logsApi from "@/lib/workflows/logs-api";
 import { ApiError } from "@/lib/api-error";
 import * as api from "@/lib/workflows/runs-api";
+import * as projectApi from "@/lib/project-workflow-api";
+import { useProjectWorkflow } from "./use-project-workflow";
 import type { WorkflowRunRead } from "@/lib/workflows/types";
 
 import {
@@ -34,6 +36,10 @@ vi.mock("@/lib/workflows/runs-api", () => ({
   editReplyExpectation: vi.fn(),
 }));
 vi.mock("@/lib/workflows/logs-api", () => ({ listRunLogs: vi.fn() }));
+vi.mock("@/lib/project-workflow-api", () => ({
+  getProjectWorkflow: vi.fn(),
+  startProjectWorkflow: vi.fn(),
+}));
 /** The options a routine confirmation goes out with (`toastDone`). */
 const routine = expect.objectContaining({ position: "bottom-center" });
 
@@ -222,6 +228,49 @@ describe("useWorkflowRuns", () => {
     }
   });
 
+  it.each(["project workspace", "typed run form"])(
+    "refreshes both project and workflow views after starting from the %s",
+    async (entry) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const wrap = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      );
+      const started = { ...run("queued"), workflow_id: "wf" };
+      vi.mocked(api.listWorkflowRuns).mockResolvedValue({ items: [], total: 0 });
+      vi.mocked(api.startWorkflowRun).mockResolvedValue(started);
+      vi.mocked(projectApi.getProjectWorkflow).mockResolvedValue(null);
+      vi.mocked(projectApi.startProjectWorkflow).mockResolvedValue(started);
+      const { result } = renderHook(
+        () => ({
+          workflow: useWorkflowRuns("wf"),
+          project: useProjectWorkflow("p", { enabled: true, watch: entry === "project workspace" }),
+        }),
+        { wrapper: wrap },
+      );
+      await waitFor(() => expect(result.current.project.isSuccess).toBe(true));
+      const keys = [
+        qk.workflows.launchCatalog(),
+        qk.workflows.runHistory({ page: 0, mine: true }),
+        qk.workflows.runHistory({ page: 0, workflowId: "wf" }),
+        [...qk.workflows.list(), { projectId: "p" }],
+      ];
+      for (const key of keys) client.setQueryData(key, []);
+      client.setQueryData(qk.projects.workflow("other"), null);
+
+      await act(async () => {
+        if (entry === "project workspace") {
+          await result.current.project.start.mutateAsync({ brief: "idea", reference: "" });
+        } else {
+          await result.current.workflow.start.mutateAsync({ workflow_id: "wf", project_id: "p" });
+        }
+      });
+
+      await waitFor(() => expect(projectApi.getProjectWorkflow).toHaveBeenCalledTimes(2));
+      for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+      expect(client.getQueryState(qk.projects.workflow("other"))?.isInvalidated).toBe(false);
+    },
+  );
+
   it("lists a workflow's runs and starts one", async () => {
     vi.mocked(api.listWorkflowRuns).mockResolvedValue({ items: [run("running")], total: 1 });
     vi.mocked(api.startWorkflowRun).mockResolvedValue(run("queued"));
@@ -405,6 +454,12 @@ describe("useWorkflowRun", () => {
     await waitFor(() => expect(result.current.files).toHaveLength(1));
     await waitFor(() => expect(result.current.logs).toHaveLength(1));
     expect(result.current.run?.status).toBe("running");
+    const detailReads = vi.mocked(api.getWorkflowRun).mock.calls.length;
+    await act(async () => {
+      await result.current.refetch();
+    });
+    expect(api.getWorkflowRun).toHaveBeenCalledTimes(detailReads + 1);
+    expect(api.getWorkflowRunGraph).toHaveBeenCalledTimes(2);
     await act(() => result.current.cancel.mutateAsync());
     await waitFor(() => expect(result.current.run?.status).toBe("cancelled"));
     expect(toast.success).toHaveBeenCalledWith("Run cancelled", routine);

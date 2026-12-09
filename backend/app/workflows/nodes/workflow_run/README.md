@@ -16,6 +16,14 @@ dispatch finds the run it started rather than starting a second.
 
 ## Limits
 
+A step may set `expected_version_id` to the published version it was reviewed
+against. Publishing then checks that the callee is still on that version, and a
+new call fails with non-bypassable `CALLED_WORKFLOW_VERSION_CHANGED` if the live
+version changes before admission. Existing successful calls are reused; retries
+of failed children keep their frozen version and are refused if the pinned live
+version has since changed. Leaving the field empty preserves the original
+behavior.
+
 A call into a workflow already running further up the chain is refused with
 `WORKFLOW_CALL_LOOP`, and a chain deeper than five calls with
 `WORKFLOW_CALL_TOO_DEEP`. An input the called workflow's fields refuse fails the

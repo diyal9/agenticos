@@ -256,6 +256,23 @@ The desktop console passes file drags to the same drop targets as the web app. D
 onto a file to use its containing folder, or onto empty space in either pane to use
 the project root. Blobby and the Dock keep their separate drop-to-chat behavior.
 
+## Project workflow { #project-workflow }
+
+In **Resources**, link a published workflow with a **By hand** trigger and set it
+as the project's main workflow. In **Project workflow**, enter a brief and any
+source notes, then select **Start workflow**. The run belongs to the open
+project. You need permission to use the project and run the workflow.
+
+Choose a project run to follow its linked stages and their actual child runs.
+Select a stage to see its steps, output files and approval requests. Members
+assigned to an approval can decide it there and record the reason. **Project
+discussion** opens the project's conversations. Run details remain available
+through the workflow run link and follow the workflow's access rules.
+
+When a Workbench prototype step returns a verified HTML candidate, **Play this
+candidate** in the step's output opens that exact candidate. The playtest page
+shows its fingerprint and links to the run where you can record feedback.
+
 ## Workflow runs { #workflow-runs }
 
 Work done through an App in a task kept in the project - an

@@ -95,7 +95,7 @@ const flow = {
   tags: ["project-continuation"],
   last_run: { id: "test", mode: "test", status: "succeeded" },
 } as WorkflowRead;
-const project = { id: "p", can_edit: true } as Project;
+const project = { id: "p", can_use: true, can_edit: true } as Project;
 it("uses this project's authorized pending run and result, even when the workflow last ran a test", () => {
   workflowCatalog.workflows = [flow];
   const result = {
@@ -121,6 +121,10 @@ it("uses this project's authorized pending run and result, even when the workflo
     binding,
   ];
   const view = render(<ProjectResources project={project} />);
+  expect(screen.getByRole("link", { name: "Open in this project" })).toHaveAttribute(
+    "href",
+    "/projects/p?tab=workflow",
+  );
   expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
     "href",
     "/workflows/w1/runs/pending",
@@ -128,6 +132,12 @@ it("uses this project's authorized pending run and result, even when the workflo
   expect(screen.getByRole("link", { name: "View result" })).toHaveAttribute(
     "href",
     "/workflows/w1/runs/r1?tab=output",
+  );
+  view.rerender(<ProjectResources project={{ ...project, can_use: false }} />);
+  expect(screen.queryByRole("link", { name: "Open in this project" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+    "href",
+    "/workflows/w1/runs/pending",
   );
   catalogLinks.data.bindings = [
     { ...binding, active_run: null, latest_result: null, unscoped_result: result },

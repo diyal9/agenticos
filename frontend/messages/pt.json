@@ -8979,7 +8979,8 @@
       "surfaceWhatsapp": "WhatsApp",
       "undeliveredOther": "Esta resposta não foi entregue.",
       "undeliveredWindowNoTemplate": "Resposta não entregue. A janela de 24 horas do WhatsApp encerrou e não há um modelo de resposta tardia configurado.",
-      "undeliveredWindowTemplateFailed": "Resposta não entregue. A janela de 24 horas do WhatsApp encerrou e não foi possível enviar a mensagem com o modelo de resposta tardia."
+      "undeliveredWindowTemplateFailed": "Resposta não entregue. A janela de 24 horas do WhatsApp encerrou e não foi possível enviar a mensagem com o modelo de resposta tardia.",
+      "stepApprovalDecisionNote": "Your decision in your own words (required)"
     },
     "sandboxes": {
       "noAccess": "Sem acesso às conexões de sandbox",
@@ -16935,7 +16936,8 @@
       "kind": "Tipo de recurso",
       "addSelected": "Adicionar seleção ({count})",
       "filterHint": "Escolha um projeto para filtrar este catálogo.",
-      "noMatches": "Nenhum recurso correspondente."
+      "noMatches": "Nenhum recurso correspondente.",
+      "openProjectWorkflow": "Open in this project"
     },
     "runs": {
       "title": "Execuções de workflows",
@@ -17143,7 +17145,8 @@
         "output": "Saída e arquivos da execução",
         "noOutput": "Ainda não há saída final.",
         "approvals": "Aprovações do fluxo de trabalho",
-        "noApprovals": "Nenhuma aprovação foi solicitada."
+        "noApprovals": "Nenhuma aprovação foi solicitada.",
+        "playCandidate": "Play this candidate"
       },
       "nextAction": "Próxima etapa",
       "advanceMilestone": "Abrir próximo marco",
@@ -17261,6 +17264,24 @@
       "openResource": "Abrir recurso",
       "askResourceOwner": "Peça acesso ao responsável pelo recurso. Se o gerir, utilize Partilhar na página do recurso.",
       "checkAvailability": "Verifique se este recurso está publicado e ativado. Se não o puder gerir, peça ao responsável que verifique."
+    },
+    "workflow": {
+      "title": "Project workflow",
+      "stages": "Linked stages",
+      "execution": "Discuss and run",
+      "discussion": "Project discussion",
+      "deliverables": "This run's output and approvals",
+      "unbound": "Link a published workflow and set it as this project's entry point to start here.",
+      "openResources": "Set up workflow",
+      "runShort": "Run {id}",
+      "notStarted": "Not started",
+      "startTitle": "Start a new round",
+      "brief": "Game idea and requirements",
+      "reference": "References and source notes",
+      "start": "Start workflow",
+      "round": "Project run",
+      "noRun": "Start a round to see its steps, outputs and approvals.",
+      "reused": "Reused"
     }
   },
   "voiceGlow": {
@@ -30945,5 +30966,21 @@
     "reviewSources": "Revise as fontes desta rotina antes que ela possa rodar novamente. <link>Abrir a rotina</link>",
     "resumed": "Reativado",
     "deleted": "Excluído"
+  },
+  "prototypePlaytest": {
+    "title": "Playtest this prototype",
+    "hint": "Play this exact candidate, then record your feedback on its workflow approval card.",
+    "fingerprint": "Candidate SHA-256: {version}",
+    "project": "Back to project",
+    "feedback": "Record playtest feedback",
+    "feedbackHint": "After playing, open the workflow card to enter your original feedback and decide this version.",
+    "invalidLink": "This playtest link is missing its project, candidate, or workflow run.",
+    "wrongOrganization": "Switch to the project's organization to open this candidate.",
+    "loading": "Loading the verified candidate…",
+    "checkingRun": "Checking the candidate against this workflow run…",
+    "runMismatch": "This candidate does not belong to the linked workflow run or project.",
+    "loadFailed": "The candidate could not be loaded or its fingerprint has changed.",
+    "retry": "Try again",
+    "frameTitle": "Isolated game prototype"
   }
 }

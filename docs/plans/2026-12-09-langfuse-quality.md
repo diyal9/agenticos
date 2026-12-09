@@ -11,7 +11,7 @@ acceptance remains open for remote trace completeness.
 
 | ID | Owner | Dependencies | Acceptance | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| LF1 | backend | Vault and network | Chat/project runs expose the complete actual remote model/tool graph | Partially verified, blocked | Chat v4 readback 14 unique observations and 2 generations. Project/tool readbacks contain only 3 observations each. Standard SDK controls reproduce incomplete incremental reads. |
+| LF1 | backend | Vault and network | Chat/project runs expose the complete actual remote model/tool graph | Open, read consistency failed | New real run sends 8 spans in 3 acknowledged batches; 10 identical reads return 0/8/8/8/8/0/0/8/8/8, no cursor. Historical project/tool reads expose complementary subsets. See forensic report. |
 | LF2 | quality | LF1 link | Pinned prompts and historical run versions are retained | Passed | Langfuse Prompt 1–4, matching published snapshots and historical version checks. |
 | LF3 | quality | LF2 | Annotate an actual omission, revise, replay the same sample, compare rule/human/judge results | Passed for one frozen sample | Missing owner state and inaccurate evidence repaired. Final score ed7b4e07-fc7a-4622-8142-01e518544b89 passes rule, four judge criteria and human review. |
 | LF4 | console | LF1, LF2 | Existing detail/design pages expose a trace link and prompt/eval controls | Passed | A's ordinary chat and project UI journeys, refreshed same runs, existing milestones. |
@@ -82,8 +82,15 @@ browser scenarios. Local credential-free evidence is under
 
 ## Remaining dependency
 
-Only the Langfuse URL and project key are available. Standard persistent OTLP and
-host-direct protobuf controls receive queued acknowledgements while readback can
-omit or duplicate observations. The unverified boundary is ingestion processing,
-persistence and query completeness. Server worker/job/storage evidence is needed
-to locate that failure. The complete remote graph criterion stays open.
+Only the Langfuse URL and project key are available. Follow-up captures a real
+run after the application filter: all eight spans, including two actual models
+and read_plan, match complete remote responses. Three batches receive HTTP 200
+with queued job IDs, not processing-completion receipts. Ten identical reads
+alternate between eight records and none, without continuation cursors.
+
+This proves read inconsistency for that sample, not permanent span loss or a
+specific server-side cause. Historical project and tool traces still return
+complementary subsets. Server job, storage and query evidence is needed to locate
+the boundary. The complete remote graph criterion stays open. See the
+[per-span forensic report](2026-12-09-langfuse-trace-forensics.md) for the exact
+model/tool IDs, queue jobs and service-owner questions.

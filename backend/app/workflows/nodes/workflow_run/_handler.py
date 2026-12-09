@@ -58,6 +58,11 @@ class WorkflowRunConfig(BaseModel):
         title="Workflow",
         description="A published workflow that starts from Called by a workflow",
     )
+    expected_version_id: UUID | None = Field(
+        default=None,
+        title="Expected published version",
+        description="Refuse a new call if the workflow's live version has changed.",
+    )
     wait: bool = Field(
         default=True,
         title="Wait for it to finish",
@@ -105,6 +110,11 @@ async def check_resources(
         return [("workflow_id", "No workflow you can run has that id")]
     if _callable_version(workflow) is None:
         return [("workflow_id", "Publish that workflow starting from Called by a workflow first")]
+    if (
+        config.expected_version_id is not None
+        and _callable_version(workflow) != config.expected_version_id
+    ):
+        return [("expected_version_id", "The workflow's published version has changed")]
     return []
 
 
@@ -144,7 +154,11 @@ def _refused(code: str, message: str, **details: object) -> Failed:
             message=message,
             details=dict(details),
             bypassable=code
-            not in {"CALLED_WORKFLOW_HISTORY_UNAVAILABLE", "CALLED_WORKFLOW_STILL_RUNNING"},
+            not in {
+                "CALLED_WORKFLOW_HISTORY_UNAVAILABLE",
+                "CALLED_WORKFLOW_STILL_RUNNING",
+                "CALLED_WORKFLOW_VERSION_CHANGED",
+            },
         )
     )
 
@@ -196,6 +210,16 @@ async def _call(
         version_id = _callable_version(workflow)
     if version_id is None:
         return _unavailable()
+    if (
+        config.expected_version_id is not None
+        and _callable_version(workflow) != config.expected_version_id
+    ):
+        return _refused(
+            "CALLED_WORKFLOW_VERSION_CHANGED",
+            "The workflow's published version changed before this call",
+            workflow_id=str(workflow.id),
+            expected_version_id=str(config.expected_version_id),
+        )
     visited = f"workflow:{workflow.id}"
     if workflow.id == caller.workflow_id or visited in caller.visited_trigger_ids:
         return _refused(

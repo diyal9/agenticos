@@ -17,10 +17,21 @@ from app.core.exceptions import NotFoundError
 from app.core.permissions import AuthContext, Perm
 from app.core.secret_kinds import ApiKeySecret
 from app.services.workflow_execution import context
+from app.workflows._registry import get
+from app.workflows.contracts.io import FileRef
 from app.workflows.contracts.results import Completed, Failed, Waiting
 from app.workflows.nodes import workbench_nodes as nodes
 
 pytestmark = pytest.mark.anyio
+
+
+def test_prototype_versions_keep_old_output_and_expose_run_file() -> None:
+    old = get("workbench.prototype", 1)
+    current = get("workbench.prototype", 2)
+    assert old.output_schema is nodes.Playable
+    assert current.output_schema is nodes.PlayableWithFile
+    assert current.retry_guarantee == "at_least_once"
+    assert get("workbench.project", 1).output_schema is nodes.ProjectOutput
 
 
 @dataclass
@@ -193,6 +204,27 @@ async def test_prototype_checks_project_and_secret_before_dispatch(workbench: Wo
     workbench.projects.add_file.assert_not_awaited()
 
 
+@pytest.mark.security
+@pytest.mark.parametrize("with_file", [False, True])
+async def test_prototype_rejects_other_project_before_credential_or_network(
+    workbench: Workbench, monkeypatch: pytest.MonkeyPatch, with_file: bool
+) -> None:
+    monkeypatch.setattr(
+        nodes.context,
+        "current",
+        lambda: replace(workbench.dispatch, project_id=workbench.project_id),
+    )
+    other = uuid4()
+    handler = nodes.prototype_with_file if with_file else nodes.prototype
+    result = await handler(
+        None, nodes.TaskInput(brief=f"项目 ID\N{FULLWIDTH COLON}{other}\nBuild arcade")
+    )
+    assert isinstance(result, Failed)
+    workbench.projects.get.assert_not_awaited()
+    workbench.secrets.open_for_address.assert_not_awaited()
+    workbench.projects.add_file.assert_not_awaited()
+
+
 @pytest.mark.parametrize(
     "scenario",
     [
@@ -219,12 +251,17 @@ async def test_prototype_checks_project_and_secret_before_dispatch(workbench: Wo
         "network-error",
     ],
 )
+@pytest.mark.parametrize("with_file", [False, True])
+@pytest.mark.parametrize("brief", ["Build arcade", "制作双人原型"])
 async def test_prototype_only_persists_verified_completed_candidates(
-    workbench: Workbench, scenario: str
+    workbench: Workbench, scenario: str, with_file: bool, brief: str
 ) -> None:
-    brief = "Build arcade"
     digest = hashlib.sha256(brief.encode()).hexdigest()
-    slug = "agenticos-" + str(uuid5(NAMESPACE_URL, f"{workbench.project_id}:playable-v2:{digest}"))
+    intent = f"agenticos-playable-v3:{digest}" if with_file else brief[:160]
+    version = "v3" if with_file else "v2"
+    slug = "agenticos-" + str(
+        uuid5(NAMESPACE_URL, f"{workbench.project_id}:playable-{version}:{digest}")
+    )
     candidate = b"<html>playable</html>" if scenario != "oversize" else b"x" * 2_000_001
     candidate_digest = hashlib.sha256(candidate).hexdigest()
     calls: list[httpx.Request] = []
@@ -236,6 +273,9 @@ async def test_prototype_only_persists_verified_completed_candidates(
         if scenario == "network-error":
             raise httpx.ConnectError("offline", request=request)
         if request.method == "POST":
+            if request.url.path == "/api/tasks":
+                assert intent.encode() in request.content
+                assert brief.encode() in request.content
             return httpx.Response(409 if scenario == "conflict" else 201, json={})
         if request.url.path.endswith("candidate.html"):
             return httpx.Response(200, content=candidate)
@@ -269,7 +309,7 @@ async def test_prototype_only_persists_verified_completed_candidates(
         detail: dict[str, JsonValue] = {
             "task": {
                 "workflow": "wrong" if scenario == "wrong-flow" else "agenticos-playable-prototype",
-                "intent": "wrong" if scenario == "wrong-intent" else brief,
+                "intent": "wrong" if scenario == "wrong-intent" else intent,
             },
             "status": {"status": status},
             "job": job,
@@ -290,8 +330,13 @@ async def test_prototype_only_persists_verified_completed_candidates(
             transport=httpx.MockTransport(respond),
         )
 
-    with patch.object(nodes.httpx, "AsyncClient", side_effect=outbound):
-        result = await nodes.prototype(
+    file = FileRef(file_id=uuid4(), content_type="text/html", byte_size=len(candidate))
+    with (
+        patch.object(nodes.httpx, "AsyncClient", side_effect=outbound),
+        patch.object(nodes.files, "save", new_callable=AsyncMock, return_value=file) as save_file,
+    ):
+        handler = nodes.prototype_with_file if with_file else nodes.prototype
+        result = await handler(
             None,
             nodes.TaskInput(brief=f"项目 ID\N{FULLWIDTH COLON}{workbench.project_id}\n{brief}"),
         )
@@ -300,6 +345,15 @@ async def test_prototype_only_persists_verified_completed_candidates(
         assert result.output.sha256 == candidate_digest
         assert result.output.task == slug
         assert f"version={candidate_digest}" in result.output.url
+        if with_file:
+            assert result.output.url.startswith("/game-playtest?")
+            assert result.output.file == file
+            save_file.assert_awaited_once_with(
+                candidate, content_type="text/html", filename="candidate.html"
+            )
+        else:
+            assert result.output.url.startswith("/game-playtest.html?")
+            save_file.assert_not_awaited()
         saved = workbench.projects.add_file.await_args_list
         assert len(saved) == 3
         assert saved[0].kwargs["data"] == candidate
@@ -317,6 +371,8 @@ async def test_prototype_only_persists_verified_completed_candidates(
         assert result.resume_at is not None
         assert sum(r.method == "POST" for r in calls) == (scenario != "running")
         workbench.projects.add_file.assert_not_awaited()
+        save_file.assert_not_awaited()
     else:
         assert isinstance(result, Failed)
         workbench.projects.add_file.assert_not_awaited()
+        save_file.assert_not_awaited()

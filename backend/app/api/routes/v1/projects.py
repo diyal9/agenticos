@@ -19,6 +19,7 @@ from app.api.deps import (
     ProjectSvc,
     ProjectTrackingSvc,
     ProjectTransferSvc,
+    limit_workflow_run,
     require,
 )
 from app.api.public_api import PUBLIC
@@ -47,12 +48,15 @@ from app.schemas.project_resource import (
     ProjectResourceReadinessList,
     ProjectResourceRef,
     ProjectResourcesAdd,
+    ProjectWorkflowRead,
+    ProjectWorkflowStart,
 )
 from app.schemas.project_tracking import (
     ProjectTrackingCreate,
     ProjectTrackingRead,
     ProjectTrackingReview,
 )
+from app.schemas.workflow_run import WorkflowRunRead
 from app.schemas.workspace import WorkspaceFileRead, WorkspaceListing
 from app.services.sandbox_workspace import owner_label, stored_ceiling
 
@@ -377,3 +381,22 @@ async def set_project_entrypoint(
 ) -> Any:
     """Mark one linked workflow as the entry point; this does not execute it."""
     return await service.set_entrypoint(ctx, project_id, data.workflow_id)
+
+
+@router.get("/{project_id}/workflow", response_model=ProjectWorkflowRead | None)
+async def read_project_workflow(project_id: UUID, service: ProjectResourceSvc, ctx: Auth) -> Any:
+    """The linked manual entrypoint and its project-scoped run chains, if available."""
+    return await service.project_workflow(ctx, project_id)
+
+
+@router.post(
+    "/{project_id}/workflow",
+    response_model=WorkflowRunRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_workflow_run)],
+)
+async def start_project_workflow(
+    project_id: UUID, data: ProjectWorkflowStart, service: ProjectResourceSvc, ctx: Auth
+) -> Any:
+    """Start only this project's linked published manual workflow."""
+    return await service.start_project_workflow(ctx, project_id, data)

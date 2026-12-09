@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "5d6f37b7e6df"
+source_sha: "015148fd9569"
 ---
 
 # Projekty { #projects }
@@ -258,6 +258,24 @@ Desktop przekazuje przeciągane pliki do tych samych celów co aplikacja webowa.
 Upuszczenie na plik wybiera folder, w którym się on znajduje, a upuszczenie na pusty
 obszar dowolnego panelu wybiera główny katalog projektu. Blobby i Dock zachowują
 osobne dodawanie plików do czatu.
+
+## Przepływ pracy projektu { #project-workflow }
+
+W **Zasoby** połącz opublikowany przepływ pracy z wyzwalaczem **By hand** i
+ustaw go jako główny przepływ projektu. W **Project workflow** podaj opis
+zadania i ewentualne notatki o źródłach, a potem wybierz **Start workflow**.
+Wykonanie należy do otwartego projektu. Potrzebujesz uprawnień do użycia
+projektu i uruchomienia przepływu pracy.
+
+Wybierz wykonanie projektu, aby śledzić powiązane etapy i faktycznie uruchomione
+wykonania podrzędne. Na danym etapie zobaczysz jego kroki, pliki wynikowe i
+wnioski o zatwierdzenie. Wyznaczone osoby mogą tam podjąć decyzję i zapisać
+uzasadnienie. **Project discussion** otwiera rozmowy projektu. Link do
+szczegółów wykonania stosuje reguły dostępu przepływu pracy.
+
+Gdy krok prototypu Workbench zwraca zweryfikowany wariant HTML, **Play this
+candidate** w wyniku kroku otwiera dokładnie ten wariant. Na stronie testu gry
+widać jego odcisk oraz link do wykonania, w którym można zapisać uwagi.
 
 ## Workflow runs { #workflow-runs }
 

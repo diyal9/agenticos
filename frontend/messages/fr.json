@@ -8575,7 +8575,8 @@
       "inputTokenHint": "Totaux sur les requêtes au modèle consignées. Les tokens de cache sont inclus dans l’entrée, pas ajoutés en plus.",
       "systemRoleChannelDecision": "Décision de participation au canal (système)",
       "approveNeedsItsAdminPerson": "Seule la personne pour laquelle ce run agit, connectée en tant qu’administrateur du déploiement, peut approuver. Vous pouvez refuser.",
-      "spendOverTimeHint": "Ce qu’a coûté chaque jour de la période, en jours UTC."
+      "spendOverTimeHint": "Ce qu’a coûté chaque jour de la période, en jours UTC.",
+      "stepApprovalDecisionNote": "Your decision in your own words (required)"
     },
     "sandboxes": {
       "noAccess": "Aucun accès aux connexions sandbox",
@@ -15529,7 +15530,8 @@
       "kind": "Type de ressource",
       "addSelected": "Ajouter la sélection ({count})",
       "filterHint": "Choisissez un projet pour filtrer ce catalogue.",
-      "noMatches": "Aucune ressource correspondante."
+      "noMatches": "Aucune ressource correspondante.",
+      "openProjectWorkflow": "Open in this project"
     },
     "runs": {
       "title": "Exécutions de workflows",
@@ -15562,6 +15564,29 @@
       "inputCleaned": "nettoyé",
       "answers": "{count, plural, =0 {Aucune réponse enregistrée.} one {# réponse enregistrée.} other {# réponses enregistrées.}}",
       "results": "Résultats"
+    },
+    "workflow": {
+      "title": "Project workflow",
+      "stages": "Linked stages",
+      "execution": "Discuss and run",
+      "discussion": "Project discussion",
+      "deliverables": "This run's output and approvals",
+      "unbound": "Link a published workflow and set it as this project's entry point to start here.",
+      "openResources": "Set up workflow",
+      "runShort": "Run {id}",
+      "notStarted": "Not started",
+      "startTitle": "Start a new round",
+      "brief": "Game idea and requirements",
+      "reference": "References and source notes",
+      "start": "Start workflow",
+      "round": "Project run",
+      "noRun": "Start a round to see its steps, outputs and approvals.",
+      "reused": "Reused"
+    },
+    "production": {
+      "nativeWorkflow": {
+        "playCandidate": "Play this candidate"
+      }
     }
   },
   "voiceGlow": {
@@ -28772,5 +28797,21 @@
     "reviewSources": "Examinez les sources de cette routine avant qu’elle puisse s’exécuter de nouveau. <link>Ouvrir la routine</link>",
     "resumed": "Réactivé",
     "deleted": "Supprimé"
+  },
+  "prototypePlaytest": {
+    "title": "Playtest this prototype",
+    "hint": "Play this exact candidate, then record your feedback on its workflow approval card.",
+    "fingerprint": "Candidate SHA-256: {version}",
+    "project": "Back to project",
+    "feedback": "Record playtest feedback",
+    "feedbackHint": "After playing, open the workflow card to enter your original feedback and decide this version.",
+    "invalidLink": "This playtest link is missing its project, candidate, or workflow run.",
+    "wrongOrganization": "Switch to the project's organization to open this candidate.",
+    "loading": "Loading the verified candidate…",
+    "checkingRun": "Checking the candidate against this workflow run…",
+    "runMismatch": "This candidate does not belong to the linked workflow run or project.",
+    "loadFailed": "The candidate could not be loaded or its fingerprint has changed.",
+    "retry": "Try again",
+    "frameTitle": "Isolated game prototype"
   }
 }

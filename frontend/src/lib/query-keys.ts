@@ -1040,7 +1040,10 @@ export const qk = {
       ["projects", "list", query] as const,
     detail: (id: string) => ["projects", id] as const,
     files: (id: string) => ["projects", id, "files"] as const,
+    workflow: (id: string) => ["projects", id, "workflow"] as const,
     file: (id: string, path: string) => ["projects", id, "file", path] as const,
+    prototype: (id: string, version: string) => ["projects", id, "prototype", version] as const,
+    prototypeEvidence: (runId: string) => ["projects", "prototype-evidence", runId] as const,
     // The same file's bytes, keyed apart from its text: two bodies for one path.
     bytes: (id: string, path: string) => ["projects", id, "bytes", path] as const,
   },

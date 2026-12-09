@@ -15,6 +15,7 @@ import { ProjectInviteButton } from "@/components/projects/project-invite-button
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
 import { ProductionWorkbench } from "@/components/projects/production-workbench";
+import { ProjectWorkflowWorkspace } from "@/components/projects/project-workflow-workspace";
 import { ProjectWorkflowRuns } from "@/components/projects/project-workflow-runs";
 import { FileExplorer } from "@/components/sandboxes/workspace-explorer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,6 +37,7 @@ import { ROUTES } from "@/lib/constants";
 const TABS = [
   "chats",
   "production",
+  "workflow",
   "tasks",
   "resources",
   "files",
@@ -62,7 +64,11 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const [tabParam, setTabParam] = useUrlState("tab");
   const requestedTab = TABS.find((entry) => entry === tabParam);
   const defaultFlow = useProjectFlowDetails(id, !requestedTab && project !== null);
-  const tab: Tab = requestedTab ?? (defaultFlow.data ? "production" : "chats");
+  const canUseProjectWorkflow = project?.can_use === true;
+  const tab: Tab =
+    requestedTab === "workflow" && !canUseProjectWorkflow
+      ? "resources"
+      : (requestedTab ?? (defaultFlow.data ? "production" : "chats"));
 
   // A missing or private project is a way back to the list, not "Something went
   // wrong" with nowhere to go.
@@ -187,6 +193,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             <Network className="size-4 shrink-0" aria-hidden />
             {t("production.title")}
           </TabsTrigger>
+          {canUseProjectWorkflow && (
+            <TabsTrigger value="workflow">
+              <Network className="size-4 shrink-0" aria-hidden />
+              {t("workflow.title")}
+            </TabsTrigger>
+          )}
           <TabsTrigger disabled={isLoading} value="tasks">
             <ListTodo className="size-4 shrink-0" aria-hidden />
             {tTasks("tasks")}
@@ -219,6 +231,11 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             <LoadingState variant="skeleton-list" rows={3} />
           )}
         </TabsContent>
+        {canUseProjectWorkflow && (
+          <TabsContent value="workflow" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <ProjectWorkflowWorkspace project={project} />
+          </TabsContent>
+        )}
         <TabsContent value="tasks" className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {project ? (
             <ProjectTasks project={project} />
