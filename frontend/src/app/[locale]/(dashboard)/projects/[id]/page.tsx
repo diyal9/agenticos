@@ -133,7 +133,11 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                 project.can_use &&
                 !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
                   <Button asChild>
-                    <Link href={ROUTES.PROJECT_CHAT(project.id)} data-tour="project-new-chat">
+                    <Link
+                      href={ROUTES.PROJECT_CHAT(project.id)}
+                      title={t("newChatIn", { name: project.name })}
+                      data-tour="project-new-chat"
+                    >
                       <Plus className="h-4 w-4" />
                       {t("newChat")}
                     </Link>

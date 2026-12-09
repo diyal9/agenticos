@@ -23,12 +23,20 @@ import { useMenuSidebarToggle } from "@/hooks/use-menu-sidebar-toggle";
  */
 
 import { useConsolePresentation } from "@/components/settings/console-experience-provider";
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { scrollWithin } from "@/lib/scroll-within";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Ellipsis, Loader2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  ChevronRight,
+  Ellipsis,
+  FolderOpen,
+  Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+} from "lucide-react";
 
 import { ProjectRows } from "@/components/layout/project-rows";
 import { SidebarRecentConversations } from "@/components/layout/sidebar-recent-conversations";
@@ -36,7 +44,17 @@ import { SidebarMore } from "@/components/layout/sidebar-more";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { stripLocale } from "@/lib/active-route";
-import { SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import { SIDEBAR_ICON_ACTION, SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
+import { useRouter } from "@/lib/locale-navigation";
+import { ROUTES } from "@/lib/constants";
+import { Perm } from "@/types/permissions";
 import { SidebarSearch } from "@/components/layout/sidebar-search";
 import { SidebarShell } from "@/components/layout/sidebar-shell";
 import { useResponsiveChatShell } from "./responsive-chat-shell";
@@ -130,6 +148,111 @@ function NavIcon({ icon: Icon }: { icon: NavItem["icon"] }) {
     <Loader2 className="size-[18px] shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
   ) : (
     <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+  );
+}
+
+function ProjectNavigation({
+  item,
+  onNavigate,
+  collapsed,
+}: {
+  item: NavItem;
+  onNavigate?: () => void;
+  collapsed: boolean;
+}) {
+  const t = useTranslations("nav");
+  const mounted = useMounted();
+  const listId = useId();
+  const project = useTranslations("projects");
+  const router = useRouter();
+  const { can } = usePermissions();
+  const [createOpen, setCreateOpen] = useState(false);
+  const closed = useSidebarStore((state) => state.closedGroups.includes(item.labelKey));
+  const toggle = useSidebarStore((state) => state.toggleGroup);
+  const open = !mounted || !closed;
+  const Icon = open ? FolderOpen : item.icon;
+
+  if (collapsed) {
+    return (
+      <>
+        <NavLink item={item} onNavigate={onNavigate} collapsed />
+        {open && <ProjectRows onNavigate={onNavigate} collapsed />}
+      </>
+    );
+  }
+
+  return (
+    <div className="min-w-0" role="group" aria-label={t("projects")}>
+      <div className="group/project-nav hover:bg-foreground/5 flex min-w-0 items-center rounded-lg">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          data-tour={item.dataTour}
+          onClick={() => toggle(item.labelKey)}
+          className={cn(
+            SIDEBAR_NAV_LINK,
+            "min-w-0 flex-1 gap-2.5 px-2.5 text-start hover:bg-transparent",
+          )}
+        >
+          <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="min-w-0 truncate">{t("projects")}</span>
+          <ChevronRight
+            className={cn(
+              "text-muted-foreground size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
+              open && "rotate-90",
+            )}
+            aria-hidden
+          />
+        </button>
+        <div className="touch:pointer-events-auto touch:opacity-100 pointer-events-none flex shrink-0 items-center gap-0.5 pe-1 opacity-0 transition-opacity group-focus-within/project-nav:pointer-events-auto group-focus-within/project-nav:opacity-100 group-hover/project-nav:pointer-events-auto group-hover/project-nav:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("more")}
+                title={t("more")}
+                className={SIDEBAR_ICON_ACTION}
+              >
+                <Ellipsis aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="bottom" align="end">
+              <DropdownMenuItem asChild>
+                <Link href={item.href} onClick={onNavigate}>
+                  <item.icon className="size-4" aria-hidden />
+                  {t("allProjects")}
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {can(Perm.projectsEdit) && (
+            <CreateProjectDialog
+              open={createOpen}
+              onOpenChange={setCreateOpen}
+              onCreated={(created) => {
+                setCreateOpen(false);
+                onNavigate?.();
+                router.push(ROUTES.PROJECT_DETAIL(created.id));
+              }}
+              trigger={
+                <button
+                  type="button"
+                  aria-label={project("newProject")}
+                  title={project("newProject")}
+                  className={SIDEBAR_ICON_ACTION}
+                >
+                  <Plus aria-hidden />
+                </button>
+              }
+            />
+          )}
+        </div>
+      </div>
+      <div id={listId} hidden={!open} className="ms-3 min-w-0 space-y-0.5">
+        {open && <ProjectRows onNavigate={onNavigate} collapsed={false} />}
+      </div>
+    </div>
   );
 }
 
@@ -299,13 +422,15 @@ function NavGroupBlock({
               >
                 {collapsed && <NavLink item={item} onNavigate={onNavigate} collapsed />}
               </SidebarRecentConversations>
+            ) : item.labelKey === "allProjects" ? (
+              <ProjectNavigation
+                key={item.href}
+                item={item}
+                onNavigate={onNavigate}
+                collapsed={collapsed}
+              />
             ) : (
-              <Fragment key={item.href}>
-                <NavLink item={item} onNavigate={onNavigate} collapsed={collapsed} />
-                {item.labelKey === "allProjects" && (
-                  <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />
-                )}
-              </Fragment>
+              <NavLink key={item.href} item={item} onNavigate={onNavigate} collapsed={collapsed} />
             ),
           )}
         </div>

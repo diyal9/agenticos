@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsolePresentationContext } from "@/components/settings/console-experience-provider";
@@ -9,6 +9,39 @@ import { Perm } from "@/types/permissions";
 import { NAV_GROUPS, SidebarNav, isActive } from "./app-sidebar";
 
 vi.mock("@/lib/scroll-within", () => ({ scrollWithin: vi.fn() }));
+
+const push = vi.fn();
+vi.mock("@/lib/locale-navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/locale-navigation")>()),
+  useRouter: () => ({ push }),
+}));
+vi.mock("@/components/projects/create-project-dialog", async () => {
+  const { Dialog, DialogContent, DialogTitle, DialogTrigger } =
+    await import("@/components/ui/dialog");
+  return {
+    CreateProjectDialog: ({
+      open,
+      onOpenChange,
+      onCreated,
+      trigger,
+    }: {
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      onCreated: (project: { id: string }) => void;
+      trigger: ReactElement;
+    }) => (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>New project</DialogTitle>
+          <button type="button" onClick={() => onCreated({ id: "new-project" })}>
+            Create
+          </button>
+        </DialogContent>
+      </Dialog>
+    ),
+  };
+});
 
 const can = vi.fn<(permission: string) => boolean>();
 const currentPath = vi.fn<() => string>(() => "/dashboard");
@@ -65,6 +98,7 @@ vi.mock("@/stores", () => ({
 
 beforeEach(() => {
   sidebar.closedGroups = [];
+  push.mockClear();
   approvals.mockReturnValue(0);
   questions.mockReturnValue(0);
 });
@@ -278,7 +312,7 @@ describe("SidebarNav", () => {
     expect(screen.queryByRole("button", { name: "organization" })).not.toBeInTheDocument();
   });
 
-  it("lists the reader's recent projects above all of them, lighting the one open", () => {
+  it("lists the reader's recent projects and lights the one open", () => {
     can.mockReturnValue(true);
     currentPath.mockReturnValue("/projects/p-2");
     recentProjects.mockReturnValue([
@@ -293,8 +327,7 @@ describe("SidebarNav", () => {
       "/projects/p-1",
     );
     expect(screen.getByRole("link", { name: /treasury/ })).toHaveAttribute("aria-current", "page");
-    // The list entry lights on its own page only, not under every project.
-    expect(screen.getByRole("link", { name: "projects" })).not.toHaveAttribute("aria-current");
+    expect(screen.queryByRole("link", { name: "allProjects" })).not.toBeInTheDocument();
     expect(screen.getByText("T")).toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
@@ -327,11 +360,31 @@ describe("SidebarNav", () => {
     expect(screen.getByRole("link", { name: /Newest/ })).toBeInTheDocument();
     expect(screen.queryByText("Older")).toBeNull();
     expect(screen.getByRole("img", { name: "unread" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "projects" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "allProjects" })).not.toBeInTheDocument();
     unmount();
     render(<SidebarNav collapsed />);
     expect(screen.getByRole("link", { name: "Newest · unread" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "unread" })).toBeInTheDocument();
+    recentProjects.mockReturnValue([]);
+  });
+
+  it("folds recent projects even on a project page and keeps navigation on the rail", () => {
+    can.mockReturnValue(true);
+    currentPath.mockReturnValue("/projects/p-1");
+    recentProjects.mockReturnValue([{ id: "p-1", name: "Q3 launch" }]);
+    const view = renderNav();
+    const root = screen.getByRole("button", { name: "projects" });
+    expect(root).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(root);
+    expect(sidebar.toggleGroup).toHaveBeenCalledWith("allProjects");
+    sidebar.closedGroups = ["allProjects"];
+    view.rerender(<SidebarNav />);
+    expect(root).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Q3 launch" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "allProjects" })).not.toBeInTheDocument();
+    view.rerender(<SidebarNav collapsed />);
+    expect(screen.getByRole("link", { name: "projects" })).toHaveAttribute("href", "/projects");
+    expect(screen.queryByRole("link", { name: "Q3 launch" })).not.toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
 
@@ -369,14 +422,50 @@ describe("SidebarNav", () => {
     expect(screen.queryByRole("link", { name: "agents" })).toBeNull();
   });
 
-  it("runs the caller's callback on navigation, so the drawer can close", () => {
+  it("opens the full project directory from More when projects are folded", async () => {
     can.mockReturnValue(true);
+    sidebar.closedGroups = ["allProjects"];
     const onNavigate = vi.fn();
-
+    const user = userEvent.setup();
     render(<SidebarNav onNavigate={onNavigate} />);
-    screen.getByRole("link", { name: "projects" }).click();
+    const group = within(screen.getByRole("group", { name: "projects" }));
+    const disclosure = group.getByRole("button", { name: "projects" });
+    await user.click(group.getByRole("button", { name: "more" }));
+    const directory = screen.getByRole("menuitem", { name: "allProjects" });
+    expect(directory).toHaveAttribute("href", "/projects");
+    expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await user.click(directory);
+    expect(onNavigate).toHaveBeenCalledOnce();
+  });
 
-    expect(onNavigate).toHaveBeenCalled();
+  it("opens the project creation dialog and navigates directly to the created project", async () => {
+    can.mockReturnValue(true);
+    sidebar.closedGroups = ["allProjects"];
+    const onNavigate = vi.fn();
+    const user = userEvent.setup();
+    render(<SidebarNav onNavigate={onNavigate} />);
+    const group = within(screen.getByRole("group", { name: "projects" }));
+    const create = group.getByRole("button", { name: "newProject" });
+    await user.click(create);
+    expect(screen.getByRole("dialog", { name: "New project" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(create).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await user.click(
+      within(screen.getByRole("dialog", { name: "New project" })).getByRole("button", {
+        name: "Create",
+      }),
+    );
+    expect(onNavigate).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledWith("/projects/new-project");
+  });
+
+  it("offers the project directory but not creation to a project reader", () => {
+    can.mockImplementation((permission) => permission === Perm.projectsView);
+    renderNav();
+    const group = within(screen.getByRole("group", { name: "projects" }));
+    expect(group.getByRole("button", { name: "more" })).toBeInTheDocument();
+    expect(group.queryByRole("button", { name: "newProject" })).not.toBeInTheDocument();
   });
 });
 
@@ -478,7 +567,8 @@ describe("daily-work navigation", () => {
     sidebar.openGroups = [];
     renderNav();
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/dashboard", "/inbox", "/projects", "/workflows"]);
+    expect(hrefs).toEqual(["/dashboard", "/inbox", "/workflows"]);
+    expect(screen.getByRole("button", { name: "projects" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "chat" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "backgroundWork" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "monitoring" })).toHaveAttribute(

@@ -379,21 +379,24 @@ describe("useChatBandsStore", () => {
   });
 });
 
-it("remembers an explicit knowledge closure across reloads and lets it reopen", async () => {
-  useSidebarStore.setState({ openGroups: ["connections"], closedGroups: [] });
-  useSidebarStore.getState().toggleGroup("knowledge");
-  expect(useSidebarStore.getState().closedGroups).toEqual(["knowledge"]);
-  const saved = window.localStorage.getItem("agenticos.sidebar");
-  if (saved === null) throw new Error("Sidebar preferences were not persisted");
-  useSidebarStore.setState({ closedGroups: [] });
-  window.localStorage.setItem("agenticos.sidebar", saved);
-  await useSidebarStore.persist.rehydrate();
-  expect(useSidebarStore.getState().closedGroups).toEqual(["knowledge"]);
-  expect(useSidebarStore.getState().openGroups).toEqual(["connections"]);
-  useSidebarStore.getState().toggleGroup("knowledge");
-  expect(useSidebarStore.getState().closedGroups).toEqual([]);
-  expect(useSidebarStore.getState().openGroups).toEqual(["connections", "knowledge"]);
-});
+it.each(["knowledge", "allProjects"])(
+  "remembers a closed %s group and lets it reopen",
+  async (group) => {
+    useSidebarStore.setState({ openGroups: ["connections"], closedGroups: [] });
+    useSidebarStore.getState().toggleGroup(group);
+    expect(useSidebarStore.getState().closedGroups).toEqual([group]);
+    const saved = window.localStorage.getItem("agenticos.sidebar");
+    if (saved === null) throw new Error("Sidebar preferences were not persisted");
+    useSidebarStore.setState({ closedGroups: [] });
+    window.localStorage.setItem("agenticos.sidebar", saved);
+    await useSidebarStore.persist.rehydrate();
+    expect(useSidebarStore.getState().closedGroups).toEqual([group]);
+    expect(useSidebarStore.getState().openGroups).toEqual(["connections"]);
+    useSidebarStore.getState().toggleGroup(group);
+    expect(useSidebarStore.getState().closedGroups).toEqual([]);
+    expect(useSidebarStore.getState().openGroups).toEqual(["connections", group]);
+  },
+);
 
 it("retains older connection preferences when explicit closures are not stored yet", async () => {
   useSidebarStore.setState({ closedGroups: [] });

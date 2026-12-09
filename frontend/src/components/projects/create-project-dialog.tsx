@@ -2,7 +2,7 @@
 
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
-import { useId, useState } from "react";
+import { useId, useState, type ReactElement } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -19,6 +19,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
   FormField,
   Input,
   Label,
@@ -51,16 +52,18 @@ export function CreateProjectDialog({
   open,
   onOpenChange,
   onCreated,
+  trigger,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (project: Project) => void;
+  trigger?: ReactElement;
 }) {
   const t = useTranslations("projects");
   const tErrors = useTranslations("errors");
   const teams = useTranslations("teams");
   const { activeOrg } = useOrganizations();
-  const { create } = useProjects();
+  const { create } = useProjects({ enabled: false });
   const shell = useShell();
   const folder = useProjectFolder(null);
   const [localFolder, setLocalFolder] = useState<LocalTarget | null>(null);
@@ -108,7 +111,6 @@ export function CreateProjectDialog({
       onOpenChange(false);
     },
   });
-  // This dialog has no trigger: only dismissal asks to change its open state.
   function close() {
     if (!create.isPending)
       useUnsavedChangesStore.getState().leave(() => onOpenChange(false), [source]);
@@ -159,7 +161,8 @@ export function CreateProjectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={close}>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent dismissible={!create.isPending} className={cn(DIALOG_COLUMN, DIALOG_FORM)}>
         <DialogHeader>
           <DialogTitle>{t("newProject")}</DialogTitle>

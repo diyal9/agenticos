@@ -1197,7 +1197,12 @@ export function ConversationList({
               </p>
             )}
             {bands.map(({ key, heading, icon, rows }) => (
-              <div key={key} className="space-y-0.5">
+              <div
+                key={key}
+                role={embedded && icon === "project" ? "group" : undefined}
+                aria-label={embedded && icon === "project" ? (heading ?? undefined) : undefined}
+                className="space-y-0.5"
+              >
                 {heading !== null && (
                   // A heading that folds its band away and opens it again; folded,
                   // it says how many it holds, so nothing hidden goes unmentioned.
@@ -1208,6 +1213,7 @@ export function ConversationList({
                     className={cn(
                       "group/band text-muted-foreground hover:text-foreground hover:bg-muted/60 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-start text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
                       embedded && "touch:min-h-11 gap-2.5 rounded-lg px-2.5",
+                      embedded && icon === "project" && "text-foreground",
                     )}
                   >
                     {icon === "star" && <Star className="h-3.5 w-3.5" aria-hidden />}
@@ -1229,53 +1235,63 @@ export function ConversationList({
                     <ChevronDown
                       className={cn(
                         "ms-auto size-3.5 shrink-0 opacity-0 transition-[transform,opacity] group-hover/band:opacity-100 group-focus-visible/band:opacity-100",
+                        embedded && icon === "project" && "opacity-100",
                         isFolded(key) && "-rotate-90 opacity-100",
                       )}
                       aria-hidden
                     />
                   </button>
                 )}
-                {!(heading !== null && isFolded(key)) &&
-                  rows.map((conversation) => (
-                    <ConversationItem
-                      ambiguous={ambiguousTitles.has(
-                        (conversation.title ?? "").trim().slice(0, 14),
-                      )}
-                      layout={layout}
-                      embedded={embedded}
-                      projectName={
-                        embedded && conversation.project_id
-                          ? projects.find((project) => project.id === conversation.project_id)?.name
-                          : undefined
-                      }
-                      key={conversation.id}
-                      conversation={conversation}
-                      isActive={conversation.id === currentConversationId}
-                      onSelect={() => handleSelect(conversation.id)}
-                      onDelete={() => onDelete(conversation.id)}
-                      onArchive={() => onArchive(conversation.id)}
-                      onUnarchive={() => onUnarchive(conversation.id)}
-                      onFavourite={(favourite) => onFavourite(conversation.id, favourite)}
-                      onRename={(title) => onRename(conversation.id, title)}
-                      onShare={() => {
-                        sharedFrom.current = conversation.id;
-                        setShareConversationId(conversation.id);
-                      }}
-                      shared={shared?.some((entry) => entry.id === conversation.id) === true}
-                      canManage={
-                        conversation.origin !== "routine" &&
-                        conversation.origin !== "workflow" &&
-                        (conversation.project_id
-                          ? conversation.user_id
-                            ? conversation.user_id === userId
-                            : editableProjects.has(conversation.project_id)
-                          : !conversation.user_id ||
-                            conversation.user_id === userId ||
-                            conversation.share_permission === "edit")
-                      }
-                      onLeave={() => onLeaveShared?.(conversation.id)}
-                    />
-                  ))}
+                {!(heading !== null && isFolded(key)) && (
+                  <div
+                    className={cn(
+                      "space-y-0.5",
+                      embedded && icon === "project" && "border-border ms-4 border-s ps-1.5",
+                    )}
+                  >
+                    {rows.map((conversation) => (
+                      <ConversationItem
+                        ambiguous={ambiguousTitles.has(
+                          (conversation.title ?? "").trim().slice(0, 14),
+                        )}
+                        layout={layout}
+                        embedded={embedded}
+                        projectName={
+                          embedded && conversation.project_id
+                            ? projects.find((project) => project.id === conversation.project_id)
+                                ?.name
+                            : undefined
+                        }
+                        key={conversation.id}
+                        conversation={conversation}
+                        isActive={conversation.id === currentConversationId}
+                        onSelect={() => handleSelect(conversation.id)}
+                        onDelete={() => onDelete(conversation.id)}
+                        onArchive={() => onArchive(conversation.id)}
+                        onUnarchive={() => onUnarchive(conversation.id)}
+                        onFavourite={(favourite) => onFavourite(conversation.id, favourite)}
+                        onRename={(title) => onRename(conversation.id, title)}
+                        onShare={() => {
+                          sharedFrom.current = conversation.id;
+                          setShareConversationId(conversation.id);
+                        }}
+                        shared={shared?.some((entry) => entry.id === conversation.id) === true}
+                        canManage={
+                          conversation.origin !== "routine" &&
+                          conversation.origin !== "workflow" &&
+                          (conversation.project_id
+                            ? conversation.user_id
+                              ? conversation.user_id === userId
+                              : editableProjects.has(conversation.project_id)
+                            : !conversation.user_id ||
+                              conversation.user_id === userId ||
+                              conversation.share_permission === "edit")
+                        }
+                        onLeave={() => onLeaveShared?.(conversation.id)}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

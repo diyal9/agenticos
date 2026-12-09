@@ -123,11 +123,11 @@ test.describe("Onboarding", () => {
     const reachedPage = () =>
       page.evaluate(() => (window as Window & { reached?: string[] }).reached);
 
-    const projects = page.getByRole("navigation", { name: "Primary" }).getByRole("link", {
+    const projects = page.getByRole("navigation", { name: "Primary" }).getByRole("button", {
       name: "Projects",
     });
     const link = await projects.boundingBox();
-    expect(link, "the sidebar's Projects link is on screen").not.toBeNull();
+    expect(link, "the sidebar's Projects control is on screen").not.toBeNull();
     await page.mouse.click(link!.x + link!.width / 2, link!.y + link!.height / 2);
     expect(await reachedPage(), "a click on the sidebar reached the page").toEqual([]);
 

@@ -1,5 +1,5 @@
 ---
-source_sha: "47e9ce667d25"
+source_sha: "b9ee567d3d5d"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -14,13 +14,17 @@ Los títulos, los controles de listas y los encabezados de tablas comparten una 
 
 # La consola { #the-console }
 
-Debajo de la marca, la barra lateral empieza con **Nuevo chat**. La sección
-**Proyectos** abre proyectos recientes o la página completa con búsqueda.
-Los chats de proyectos y los normales comparten esta barra; los del proyecto
-aparecen bajo su nombre. La página o el chat del proyecto muestra su contexto,
-mientras que un chat normal no tiene proyecto. Si perteneces a varias
-organizaciones, cambia desde el menú de la cuenta. Ambas acciones usan la misma
-cuenta y sesión.
+**Nuevo chat**, debajo de la marca, inicia un chat sin proyecto. Para iniciar
+un chat de proyecto, abre el proyecto y selecciona **Nuevo chat** en su
+encabezado. La fila **Proyectos** despliega o pliega los proyectos recientes.
+El navegador recuerda esa elección. Coloca el puntero sobre la fila o
+enfócala con el teclado para ver las acciones. En pantallas táctiles son
+visibles. **+** abre **Nuevo proyecto** si tienes permiso para crearlo.
+**Más** abre el menú con **Todos los proyectos**. En el historial de
+**Chat**, las conversaciones de proyecto aparecen con
+sangría bajo su nombre, junto a las demás conversaciones recientes a las que
+tienes acceso. Si perteneces a varias organizaciones, cambia desde el menú de
+la cuenta.
 
 Las nuevas propuestas generadas de Inbox incluyen una solicitud de acción lista para enviar, en lugar de una pregunta con el ID del elemento. El trabajo repetido conserva las solicitudes originales y sus fechas locales, días de la semana y zona horaria para basar el horario sugerido en pruebas. Seleccionar una propuesta prepara un borrador editable y nunca lo envía automáticamente. El chat del teléfono muestra dos mensajes iniciales; las pantallas más anchas conservan cuatro.
 
