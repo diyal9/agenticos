@@ -27,7 +27,11 @@ const state = vi.hoisted(() => ({
   remove: { mutate: vi.fn(), error: null, isPending: false },
   entrypoint: { mutate: vi.fn(), error: null, isPending: false },
 }));
-const workflowCatalog = vi.hoisted(() => ({ workflows: [] as WorkflowRead[], error: null }));
+const workflowCatalog = vi.hoisted(() => ({
+  workflows: [] as WorkflowRead[],
+  error: null as Error | null,
+  refetch: vi.fn(),
+}));
 const catalogLinks = vi.hoisted(() => ({
   data: { bindings: [] as WorkflowProjectBinding[] },
   error: null as Error | null,
@@ -58,6 +62,7 @@ const candidates = vi.hoisted(() => ({
 beforeEach(() => {
   vi.clearAllMocks();
   workflowCatalog.workflows = [];
+  workflowCatalog.error = null;
   catalogLinks.data.bindings = [];
   catalogLinks.error = null;
   access.allowed = true;
@@ -82,16 +87,16 @@ beforeEach(() => {
     total: 1,
   };
 });
+const flow = {
+  id: "w1",
+  status: "published",
+  current_version_id: "v1",
+  live_trigger: "trigger.manual",
+  tags: ["project-continuation"],
+  last_run: { id: "test", mode: "test", status: "succeeded" },
+} as WorkflowRead;
 const project = { id: "p", can_edit: true } as Project;
 it("uses this project's authorized pending run and result, even when the workflow last ran a test", () => {
-  const flow = {
-    id: "w1",
-    status: "published",
-    current_version_id: "v1",
-    live_trigger: "trigger.manual",
-    tags: ["project-continuation"],
-    last_run: { id: "test", mode: "test", status: "succeeded" },
-  } as WorkflowRead;
   workflowCatalog.workflows = [flow];
   const result = {
     id: "r1",
@@ -155,6 +160,20 @@ it("uses this project's authorized pending run and result, even when the workflo
   expect(screen.getByText("Could not verify project runs")).toBeVisible();
   expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Workflow history result" })).toBeNull();
+});
+it("retries the failed workflow lookup before checking project activity again", async () => {
+  workflowCatalog.error = new Error("Workflow list unavailable");
+  const view = render(<ProjectResources project={project} />);
+  await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Retry" }));
+  expect(workflowCatalog.refetch).toHaveBeenCalledOnce();
+  expect(catalogLinks.refetch).not.toHaveBeenCalled();
+  workflowCatalog.error = null;
+  workflowCatalog.workflows = [flow];
+  catalogLinks.error = new Error("Project activity unavailable");
+  view.rerender(<ProjectResources project={project} />);
+  await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Retry" }));
+  expect(catalogLinks.refetch).toHaveBeenCalledOnce();
+  expect(workflowCatalog.refetch).toHaveBeenCalledOnce();
 });
 it("uses the existing workflow route and lets editors remove only its link", async () => {
   render(<ProjectResources project={project} />);
