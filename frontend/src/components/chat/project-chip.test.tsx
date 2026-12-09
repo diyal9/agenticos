@@ -80,6 +80,23 @@ beforeEach(() => {
 });
 
 describe("ProjectChip", () => {
+  it("opens project selection from the new chat scope", async () => {
+    const onPickerOpenChange = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectChip
+          showScope
+          conversationId={null}
+          pickerOpen={false}
+          onPickerOpenChange={onPickerOpenChange}
+        />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Work in a project" }));
+    expect(onPickerOpenChange).toHaveBeenCalledWith(true);
+  });
+
   it("names an unbound chat and returns a project discussion to shared history", async () => {
     const view = chip(null, false, true);
     expect(screen.getByText("General chat")).toBeVisible();

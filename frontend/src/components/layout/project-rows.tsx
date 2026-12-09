@@ -5,10 +5,10 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronRight, MessageCircle } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useId } from "react";
 
-import { useProjects } from "@/hooks/use-projects";
+import { useProjectOfConversation, useProjects } from "@/hooks/use-projects";
 import { usePermissions } from "@/hooks/use-permissions";
 import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
@@ -37,6 +37,10 @@ export function ProjectRows({
 }) {
   const { can } = usePermissions();
   const pathname = stripLocale(usePathname());
+  const conversationId = useSearchParams().get("id");
+  const { data: conversationProjectId } = useProjectOfConversation(
+    pathname === ROUTES.CHAT ? conversationId : null,
+  );
   const { projects } = useProjects({ limit: SHOWN, enabled: can(Perm.projectsView) });
 
   return projects
@@ -46,6 +50,7 @@ export function ProjectRows({
         key={project.id}
         project={project}
         pathname={pathname}
+        conversationProjectId={conversationProjectId ?? null}
         collapsed={collapsed}
         onNavigate={onNavigate}
       />
@@ -55,11 +60,13 @@ export function ProjectRows({
 function ProjectRow({
   project,
   pathname,
+  conversationProjectId,
   collapsed,
   onNavigate,
 }: {
   project: Project;
   pathname: string;
+  conversationProjectId: string | null;
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
@@ -69,7 +76,8 @@ function ProjectRow({
   const open = useSidebarStore((state) => state.openGroups.includes(groupKey));
   const toggleGroup = useSidebarStore((state) => state.toggleGroup);
   const href = ROUTES.PROJECT_DETAIL(project.id);
-  const active = pathname === href || pathname.startsWith(`${href}/`);
+  const active =
+    pathname === href || pathname.startsWith(`${href}/`) || conversationProjectId === project.id;
   const link = (
     <Link
       href={href}

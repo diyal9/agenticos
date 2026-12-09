@@ -2,9 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { ProjectRows } from "./project-rows";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/chat" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/chat",
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/hooks/use-permissions", () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock("@/hooks/use-projects", () => ({
+  useProjectOfConversation: () => ({ data: null }),
   useProjects: () => ({
     projects: [
       {

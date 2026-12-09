@@ -4,7 +4,7 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
@@ -73,11 +73,25 @@ export function ProjectChip({
 
   return (
     <>
-      {showScope && projectId === null && (conversationId === null || started === null) && (
-        <span data-chat-scope-label className="text-muted-foreground text-xs">
-          {t("standaloneDiscussion")}
-        </span>
-      )}
+      {showScope &&
+        projectId === null &&
+        (conversationId === null || started === null) &&
+        (conversationId === null ? (
+          <button
+            type="button"
+            data-chat-scope-label
+            aria-label={t("pickTitle")}
+            onClick={() => onPickerOpenChange(true)}
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-md px-1 py-1 text-xs focus-visible:outline-2"
+          >
+            {t("standaloneDiscussion")}
+            <ChevronDown className="size-3" aria-hidden />
+          </button>
+        ) : (
+          <span data-chat-scope-label className="text-muted-foreground text-xs">
+            {t("standaloneDiscussion")}
+          </span>
+        ))}
       {showScope && projectId !== null && project && (
         <span className="text-muted-foreground me-2 shrink-0 text-xs">
           {t("projectDiscussion")}
