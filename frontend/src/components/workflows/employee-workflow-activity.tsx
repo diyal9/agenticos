@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { Button, Skeleton } from "@/components/ui";
 import { ErrorState } from "@/components/states";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
+import { RunHandoff } from "@/components/workflows/runs/run-handoff";
 import { usePermissions, useWorkflows } from "@/hooks";
 import { useRunHistory } from "@/hooks/use-workflow-runs";
+import { useProjectWorkflow } from "@/hooks/use-project-workflow";
 import { ROUTES } from "@/lib/constants";
-import { qk } from "@/lib/query-keys";
+import { currentProjectStage, projectWorkflowHref } from "@/lib/project-workflow-navigation";
 import { formatDateTime } from "@/lib/utils";
-import { getWorkflowRunGraph, listWorkflowRunNodes } from "@/lib/workflows/runs-api";
-import { pythonCallOf, stepsTaken } from "@/lib/workflows/step-data";
 import { useWorkflowLaunchCatalog } from "@/hooks/use-workflows";
 import {
   canLaunch,
@@ -32,48 +31,72 @@ import {
 import { hasPublishedManualEntry } from "@/lib/workflows/triggers";
 import { Perm } from "@/types/permissions";
 
-function RunProgress({ run }: { run: WorkflowRunRead }) {
+function ActiveExecution({
+  run,
+  name,
+  project,
+  stageNames,
+}: {
+  run: WorkflowRunRead;
+  name: string;
+  project?: { id: string; name: string };
+  stageNames: Map<string, string>;
+}) {
+  const t = useTranslations("pages.workflows");
   const locale = useLocale();
-  const nodes = useQuery({
-    queryKey: qk.workflows.runNodes(run.id),
-    queryFn: () => listWorkflowRunNodes(run.id),
-    refetchInterval: isRunTerminal(run.status) ? false : 3000,
-    refetchOnMount: "always",
+  const binding = useProjectWorkflow(project?.id ?? "", {
+    enabled: Boolean(project),
   });
-  const graph = useQuery({
-    queryKey: qk.workflows.runGraph(run.id),
-    queryFn: () => getWorkflowRunGraph(run.id),
-  });
-  const steps = stepsTaken(nodes.data?.items ?? []).filter((row) => !pythonCallOf(row));
-  const step =
-    steps.find((row) => ["waiting", "needs_attention", "running"].includes(row.status)) ??
-    steps.at(-1);
-  const label = graph.data?.nodes.find((node) => node.id === step?.node_instance_id)?.label;
+  const chain = binding.data?.runs.filter((stage) => stage.root_run_id === run.id) ?? [];
+  const stage = currentProjectStage(chain);
+  const current = stage ?? run;
+  const workspace = project && stage ? projectWorkflowHref(project.id, stage.id) : null;
   return (
-    <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-      <WorkflowRunStatusBadge status={run.status} />
-      {label && <span>{label}</span>}
-      {run.started_at && (
-        <time dateTime={run.started_at}>{formatDateTime(run.started_at, locale)}</time>
-      )}
-    </div>
+    <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+      <div className="min-w-0 space-y-1">
+        <p className="font-medium break-words">{project?.name ?? name}</p>
+        {project && (
+          <p className="text-muted-foreground text-xs">
+            {stageNames.get(current.workflow_id) ?? name}
+          </p>
+        )}
+        <WorkflowRunStatusBadge status={current.status} />
+        <RunHandoff runId={current.id} status={current.status} projectRun />
+        {run.started_at && (
+          <time className="text-muted-foreground block text-xs" dateTime={run.started_at}>
+            {formatDateTime(run.started_at, locale)}
+          </time>
+        )}
+      </div>
+      <Button asChild size="sm" variant="outline">
+        <Link href={workspace ?? ROUTES.WORKFLOW_RUN_DETAIL(current.workflow_id, current.id)}>
+          {t(workspace && current.status === "waiting_approval" ? "viewApproval" : "viewExecution")}
+          <ArrowRight aria-hidden />
+        </Link>
+      </Button>
+    </li>
   );
 }
 
 export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
   const t = useTranslations("pages.workflows");
   const tc = useTranslations("common");
+  const inbox = useTranslations("inbox");
   const { can } = usePermissions();
   const catalog = useWorkflows();
   const personal = { page: 0, limit: 1, mode: "real", stepTest: false, mine: true } as const;
   const history = useRunHistory(personal);
-  const pending = useRunHistory({ ...personal, status: ACTIVE_WORKFLOW_RUN_STATUSES });
+  const pending = useRunHistory({
+    ...personal,
+    limit: home ? 1 : 5,
+    status: ACTIVE_WORKFLOW_RUN_STATUSES,
+  });
   const canRun = can(Perm.workflowsRun);
   const visible = catalog.workflows.filter(canLaunch);
   const available = canRun ? visible : [];
   const main = home ? [] : available.filter((w) => w.tags.includes("main-entry"));
   const hasContinuations = !home && visible.some(isProjectContinuation);
-  const bindings = useWorkflowLaunchCatalog(hasContinuations);
+  const bindings = useWorkflowLaunchCatalog(hasContinuations || (!home && pending.runs.length > 0));
   const { projects, ordinary } = groupLaunchEntries(
     visible,
     bindings.error ? [] : (bindings.data?.bindings ?? []),
@@ -94,38 +117,68 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
       !projects.length &&
       (!hasContinuations || (!bindings.isLoading && !bindings.error)));
   const latest = history.runs[0];
-  const active = pending.runs[0];
-  const highlighted = active ?? (latest?.status !== "succeeded" ? latest : undefined);
-  const highlightedName = catalog.workflows.find((w) => w.id === highlighted?.workflow_id)?.name;
-  const highlightedHeading = t(active ? "activeExecution" : "latestExecution");
+  const stageNames = new Map(catalog.workflows.map((workflow) => [workflow.id, workflow.name]));
+  const projectByRun = new Map(
+    (bindings.error ? [] : (bindings.data?.bindings ?? [])).flatMap((binding) =>
+      binding.active_run
+        ? [[binding.active_run.id, { id: binding.project_id, name: binding.project_name }] as const]
+        : [],
+    ),
+  );
   const latestName = catalog.workflows.find((w) => w.id === latest?.workflow_id)?.name;
   const locale = useLocale();
   return (
     <div className="flex flex-col gap-6">
-      {main.length > 0 && <MainEntries workflows={main} />}
-      {pending.error && (
-        <ErrorState
-          title={t("activeExecution")}
-          cta={{ label: tc("retry"), onClick: () => void pending.refetch() }}
-        />
-      )}
-      {highlighted && !pending.error && (
-        <section aria-label={highlightedHeading} className="bg-card rounded-xl border p-4 sm:px-5">
-          <h2 className="text-muted-foreground text-sm font-medium">{highlightedHeading}</h2>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-1">
-              <p className="font-semibold">{highlightedName ?? t("title")}</p>
-              <RunProgress key={highlighted.id} run={highlighted} />
-            </div>
-            <Button asChild size="sm" variant="secondary">
-              <Link href={ROUTES.WORKFLOW_RUN_DETAIL(highlighted.workflow_id, highlighted.id)}>
-                {t("viewExecution")}
-                <ArrowUpRight aria-hidden className="size-4" />
-              </Link>
-            </Button>
+      <div
+        className={
+          main.length > 0
+            ? "grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]"
+            : undefined
+        }
+      >
+        <section aria-labelledby="workflow-active-title" className="min-w-0 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="workflow-active-title" className="text-lg font-semibold">
+              {t("activeExecution")}
+            </h2>
+            {!home && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Link href={ROUTES.INBOX} className="text-muted-foreground text-sm hover:underline">
+                  {inbox("title")}
+                </Link>
+                <Link
+                  href={ROUTES.WORKFLOW_ALL_RUNS}
+                  className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
+                >
+                  {t("allRuns")} <ChevronRight aria-hidden className="size-4" />
+                </Link>
+              </div>
+            )}
           </div>
+          {pending.error ? (
+            <ErrorState cta={{ label: tc("retry"), onClick: () => void pending.refetch() }} />
+          ) : pending.isLoading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : pending.runs.length ? (
+            <ul className="bg-card divide-y rounded-xl border">
+              {pending.runs.map((run) => (
+                <ActiveExecution
+                  key={run.id}
+                  run={run}
+                  name={stageNames.get(run.workflow_id) ?? t("title")}
+                  project={projectByRun.get(run.id)}
+                  stageNames={stageNames}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground bg-card rounded-xl border px-4 py-5 text-sm">
+              {t("noActiveExecution")}
+            </p>
+          )}
         </section>
-      )}
+        {main.length > 0 && <MainEntries workflows={main} />}
+      </div>
       {hasContinuations && bindings.isLoading && <Skeleton className="h-16 w-full" />}
       {hasContinuations && bindings.error && (
         <ErrorState
@@ -158,14 +211,14 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
           )}
         </section>
       )}
-      {(!latest || latest.status === "succeeded" || history.error) && (
+      {(!latest || isRunTerminal(latest.status) || history.error) && (
         <section
           aria-label={t("latestExecution")}
           className="bg-card rounded-xl border px-4 py-3 sm:px-5"
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h2 className="text-muted-foreground text-sm font-medium">{t("latestExecution")}</h2>
-            {latest?.status === "succeeded" && !history.error && (
+            {latest && isRunTerminal(latest.status) && !history.error && (
               <>
                 <span className="min-w-0 truncate text-sm font-medium">
                   {latestName ?? t("title")}
@@ -178,19 +231,14 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
                 )}
                 <Link
                   className="text-sm underline-offset-4 hover:underline"
-                  href={ROUTES.WORKFLOW_RUN_DETAIL(latest.workflow_id, latest.id) + "?tab=output"}
+                  href={
+                    ROUTES.WORKFLOW_RUN_DETAIL(latest.workflow_id, latest.id) +
+                    (latest.status === "succeeded" ? "?tab=output" : "")
+                  }
                 >
-                  {t("runResult")}
+                  {t(latest.status === "succeeded" ? "runResult" : "viewExecution")}
                 </Link>
               </>
-            )}
-            {!home && (
-              <Link
-                href={ROUTES.WORKFLOW_ALL_RUNS}
-                className="text-muted-foreground ms-auto text-xs hover:underline"
-              >
-                {t("allRuns")}
-              </Link>
             )}
           </div>
           {history.isLoading ? (
@@ -201,14 +249,6 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
             <p className="text-muted-foreground mt-2 text-sm">{t("noLiveRuns")}</p>
           ) : null}
         </section>
-      )}
-      {highlighted && latest?.status !== "succeeded" && !history.error && !home && (
-        <Link
-          className="text-muted-foreground w-fit text-xs hover:underline"
-          href={ROUTES.WORKFLOW_ALL_RUNS}
-        >
-          {t("allRuns")}
-        </Link>
       )}
     </div>
   );

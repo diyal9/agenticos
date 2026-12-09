@@ -1,10 +1,10 @@
 ---
-source_sha: "e77bafbb24a4"
+source_sha: "7370505a835b"
 ---
 
 # Workflows { #workflows }
 
-Die Workflow-Startseite zeigt Einträge mit dem Tag `main-entry` zuerst. Fortsetzungen mit `project-continuation` stehen unter den Projekten, die den Workflow ausdrücklich als Ressource verknüpfen. Andere ausführbare Workflows bleiben verfügbar. Ein abgeschlossener letzter Lauf erscheint als kompakte Zeile; ein laufender zeigt weiterhin seinen Fortschritt.
+Die Workflow-Startseite zeigt laufende Ausführungen neben Startoptionen mit dem Tag `main-entry`. Wartet ein verknüpfter Projektlauf an einer Phase, kann die aktuelle Zeile diese Phase anzeigen und im Projektarbeitsbereich öffnen. Öffnen Sie **Projektworkflows und Verlauf** für ausdrücklich verknüpfte Workflows mit `project-continuation` und ihre Ergebnisse. Andere ausführbare Workflows bleiben verfügbar.
 
 Projektfortsetzungen öffnen zuerst einen zugänglichen, noch nicht abgeschlossenen Produktionslauf. Tests verdrängen diesen Lauf nicht. Ergebnisse haben einen eigenen Link zur Ausgabe-Registerkarte, auch bei reiner Textausgabe. Ältere Läufe ohne Projekt bleiben als Workflow-Verlauf gekennzeichnet. Ein Start aus einem Projekt speichert dessen Identität und erfordert die Nutzungsberechtigung für Projekt und Workflow.
 

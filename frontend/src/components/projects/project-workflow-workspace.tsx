@@ -12,6 +12,7 @@ import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import { formatDateTime } from "@/lib/utils";
 import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
+import { currentProjectStage } from "@/lib/project-workflow-navigation";
 import { isRunTerminal } from "@/lib/workflows/types";
 import type { Project } from "@/types/projects";
 import { MilestoneNativeResults, MilestoneNativeRun } from "./milestone-native-workflow";
@@ -21,15 +22,20 @@ function activeRun(runs: ProjectWorkflowRun[], selectedId: string | null) {
     right.depth - left.depth || right.created_at.localeCompare(left.created_at);
   return (
     runs.find((run) => run.id === selectedId) ??
-    runs.filter((run) => run.status === "waiting_approval").sort(byDepthThenTime)[0] ??
-    runs.filter((run) => !isRunTerminal(run.status)).sort(byDepthThenTime)[0] ??
+    currentProjectStage(runs) ??
     [...runs].sort(byDepthThenTime)[0] ??
     null
   );
 }
 
 /** The project's native flow: one root and its real child runs, approvals and files. */
-export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
+export function ProjectWorkflowWorkspace({
+  project,
+  linkedRunId,
+}: {
+  project: Project;
+  linkedRunId?: string | null;
+}) {
   const t = useTranslations("projects.workflow");
   const runLabels = useTranslations("pages.runs");
   const workspace = useTranslations("projects.workspaceV2");
@@ -60,13 +66,14 @@ export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
     );
 
   const roots = workflow.runs.filter((run) => run.id === run.root_run_id);
+  const linkedRoot = workflow.runs.find((run) => run.id === linkedRunId)?.root_run_id;
   const root =
-    roots.find((run) => run.id === rootId) ??
+    roots.find((run) => run.id === (rootId ?? linkedRoot)) ??
     roots.find((run) => !isRunTerminal(run.status)) ??
     roots[0] ??
     null;
   const chain = workflow.runs.filter((run) => run.root_run_id === root?.id);
-  const selected = activeRun(chain, runId);
+  const selected = activeRun(chain, runId ?? (rootId === null ? (linkedRunId ?? null) : null));
   const priorRoots: ProjectWorkflowRun[] = [];
   const seen = new Set<string>();
   let priorId = root?.retry_of_run_id;

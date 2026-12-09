@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
 import { useProjectFlowDetails } from "@/hooks/use-project-flow";
+import { useProjectWorkflow } from "@/hooks/use-project-workflow";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Perm } from "@/types/permissions";
 import type { Project } from "@/types/projects";
@@ -10,6 +11,8 @@ import { ProjectProgressOverview } from "./project-progress-overview";
 
 vi.mock("@/hooks/use-project-workflow-entries", () => ({ useProjectWorkflowEntries: vi.fn() }));
 vi.mock("@/hooks/use-project-flow", () => ({ useProjectFlowDetails: vi.fn() }));
+vi.mock("@/hooks/use-project-workflow", () => ({ useProjectWorkflow: vi.fn() }));
+vi.mock("@/components/workflows/runs/run-handoff", () => ({ RunHandoff: () => null }));
 vi.mock("@/hooks/use-permissions", () => ({ usePermissions: vi.fn() }));
 vi.mock("@/components/workflows/workflow-launch-catalog", () => ({
   ContinuationActions: ({
@@ -105,6 +108,45 @@ beforeEach(() => {
   can.mockImplementation((permission: string) => permission === Perm.workflowsView);
   entries();
   flow();
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: null,
+    isLoading: false,
+    error: null,
+  } as ReturnType<typeof useProjectWorkflow>);
+});
+
+it("opens the waiting child in this project's workspace and suppresses its parent row", () => {
+  const root = {
+    id: "root",
+    root_run_id: "root",
+    workflow_id: "entry",
+    depth: 0,
+    status: "running",
+  };
+  const child = {
+    id: "qa",
+    root_run_id: "root",
+    workflow_id: "prototype",
+    depth: 1,
+    status: "waiting_approval",
+  };
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: { name: "Game workflow", runs: [root, child] },
+    isLoading: false,
+    error: null,
+  } as ReturnType<typeof useProjectWorkflow>);
+  entries([
+    { workflow: { id: "entry", name: "Game workflow" }, binding: { active_run: root } },
+    { workflow: { id: "prototype", name: "02 Prototype" }, binding: { active_run: child } },
+  ]);
+  render(<ProjectProgressOverview project={{ ...project, can_use: true }} />);
+  const work = within(screen.getByRole("region", { name: "Project work in progress" }));
+  expect(work.getAllByRole("listitem")).toHaveLength(1);
+  expect(work.getByRole("link", { name: "View approval" })).toHaveAttribute(
+    "href",
+    "/projects/project-1?tab=workflow&workflowView=current&workflowRun=qa",
+  );
+  expect(work.getByText("02 Prototype")).toBeVisible();
 });
 it("keeps ordinary project actions usable without inventing workflow data", () => {
   render(<ProjectProgressOverview project={project} />);

@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
+import { ArrowRight } from "lucide-react";
 import { ErrorState, LoadingState } from "@/components/states";
 import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
+import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
+import { RunHandoff } from "@/components/workflows/runs/run-handoff";
+import { useProjectWorkflow } from "@/hooks/use-project-workflow";
 import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
 import { useProjectFlowDetails } from "@/hooks/use-project-flow";
 import { nextMilestone, signed, milestoneHref, signoffFor } from "@/lib/project-flow-items";
@@ -12,6 +16,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { Perm } from "@/types/permissions";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
+import { currentProjectStage, projectWorkflowHref } from "@/lib/project-workflow-navigation";
 import type { Project } from "@/types/projects";
 import type { DeliverableVersion } from "@/lib/project-flow-api";
 
@@ -30,6 +35,7 @@ function latestSignoff(item: DeliverableVersion) {
 /** Project-scoped status never implies the viewer is an approval's assignee. */
 export function ProjectProgressOverview({ project }: { project: Project }) {
   const t = useTranslations("projects.workspaceV2");
+  const tw = useTranslations("pages.workflows");
   const prod = useTranslations("projects.production");
   const flow = useProjectFlowDetails(project.id);
   const milestone = flow.data ? nextMilestone(flow.data.nodes) : undefined;
@@ -39,15 +45,25 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
   const errors = useTranslations("errors");
   const { can } = usePermissions();
   const entries = useProjectWorkflowEntries(project.id, can(Perm.workflowsView));
+  const journey = useProjectWorkflow(project.id, {
+    enabled: project.can_use && can(Perm.workflowsView),
+  });
   const rows = [...entries.entries.values()];
+  const journeyRuns = journey.data?.runs ?? [];
+  const stage = currentProjectStage(journeyRuns);
+  const currentChain = new Set(
+    journeyRuns.filter((run) => run.root_run_id === stage?.root_run_id).map((run) => run.id),
+  );
   const active = rows
-    .filter(({ binding }) => binding.active_run)
+    .filter(({ binding }) => binding.active_run && !currentChain.has(binding.active_run.id))
     .sort(
       (a, b) =>
         Number(b.binding.active_run?.status === "waiting_approval") -
         Number(a.binding.active_run?.status === "waiting_approval"),
     );
   const results = rows.filter(({ binding }) => binding.latest_result);
+  const stageName = rows.find(({ workflow }) => workflow.id === stage?.workflow_id)?.workflow.name;
+  const hasActive = Boolean(stage || active.length > 0);
   if (entries.isLoading) return <LoadingState variant="skeleton-list" rows={3} />;
   if (entries.error)
     return (
@@ -60,8 +76,29 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
     <div className="space-y-6">
       <section aria-label={t("attention")} className="space-y-3">
         <h2 className="text-lg font-semibold">{t("attention")}</h2>
-        {active.length ? (
+        {journey.error && (
+          <ErrorState
+            description={getErrorMessage(journey.error, errors)}
+            cta={{ label: t("retry"), onClick: () => void journey.refetch() }}
+          />
+        )}
+        {hasActive ? (
           <ul className="bg-card divide-y rounded-xl border">
+            {stage && (
+              <li className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div className="space-y-1">
+                  <p className="font-medium">{stageName ?? journey.data?.name}</p>
+                  <WorkflowRunStatusBadge status={stage.status} />
+                  <RunHandoff runId={stage.id} status={stage.status} projectRun />
+                </div>
+                <Button asChild size="sm">
+                  <Link href={projectWorkflowHref(project.id, stage.id)}>
+                    {tw(stage.status === "waiting_approval" ? "viewApproval" : "viewExecution")}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              </li>
+            )}
             {active.map(({ workflow, binding }) => (
               <li
                 key={workflow.id}
@@ -82,8 +119,22 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
               </li>
             ))}
           </ul>
+        ) : journey.isLoading ? (
+          <LoadingState variant="skeleton-list" rows={1} />
         ) : (
-          <p className="text-muted-foreground rounded-xl border p-5 text-sm">{t("noPending")}</p>
+          !journey.error && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+              <p className="text-muted-foreground text-sm">{t("noPending")}</p>
+              {journey.data && (
+                <Button asChild size="sm" variant={journey.data.can_start ? "default" : "outline"}>
+                  <Link href={projectWorkflowHref(project.id)}>
+                    {journey.data.can_start ? tw("launchManually") : t("currentExecution")}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          )
         )}
       </section>
       {flow.isLoading ? (
@@ -95,20 +146,22 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
         />
       ) : (
         milestone &&
-        active.length === 0 && (
-          <section className="bg-card space-y-3 rounded-xl border p-5">
-            <h2 className="text-lg font-semibold">{t("currentMilestone")}</h2>
-            <Link
-              className="font-medium underline underline-offset-4"
-              href={milestoneHref(project.id, milestone.key)}
-            >
-              {prod(`stages.${milestone.key}`)}
-            </Link>
-            {milestone.owner_name && (
-              <p className="text-muted-foreground text-sm">
-                {t("owner", { name: milestone.owner_name })}
-              </p>
-            )}
+        !hasActive && (
+          <section className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+            <div className="space-y-1">
+              <h2 className="text-muted-foreground text-sm font-medium">{t("currentMilestone")}</h2>
+              {milestone.owner_name && (
+                <p className="text-muted-foreground text-sm">
+                  {t("owner", { name: milestone.owner_name })}
+                </p>
+              )}
+            </div>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={milestoneHref(project.id, milestone.key)}>
+                {prod(`stages.${milestone.key}`)}
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
             {accepted && (
               <p className="text-sm">
                 <Link
@@ -138,9 +191,17 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
           <Link href={ROUTES.PROJECT_DETAIL(project.id) + "?tab=tasks"}>{t("tasks")}</Link>
         </Button>
       </div>
-      <section aria-label={t("recentResults")} className="space-y-3">
-        <h2 className="text-lg font-semibold">{t("recentResults")}</h2>
-        {results.length ? (
+      {results.length > 0 && (
+        <section aria-label={t("recentResults")} className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{t("recentResults")}</h2>
+            <Link
+              href={ROUTES.PROJECT_DETAIL(project.id) + "?tab=runs"}
+              className="text-muted-foreground text-sm hover:underline"
+            >
+              {t("history")}
+            </Link>
+          </div>
           <ul className="bg-card divide-y rounded-xl border">
             {results.map(({ workflow, binding }) => (
               <li
@@ -162,10 +223,8 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-muted-foreground rounded-xl border p-5 text-sm">{t("noResults")}</p>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

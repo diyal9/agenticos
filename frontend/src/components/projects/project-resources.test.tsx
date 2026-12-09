@@ -125,7 +125,7 @@ it("uses this project's authorized pending run and result, even when the workflo
     "href",
     "/projects/p?tab=workflow",
   );
-  expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "View this run" })).toHaveAttribute(
     "href",
     "/workflows/w1/runs/pending",
   );
@@ -135,7 +135,7 @@ it("uses this project's authorized pending run and result, even when the workflo
   );
   view.rerender(<ProjectResources project={{ ...project, can_use: false }} />);
   expect(screen.queryByRole("link", { name: "Open in this project" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "View this run" })).toHaveAttribute(
     "href",
     "/workflows/w1/runs/pending",
   );
@@ -143,7 +143,8 @@ it("uses this project's authorized pending run and result, even when the workflo
     { ...binding, active_run: null, latest_result: null, unscoped_result: result },
   ];
   view.rerender(<ProjectResources project={project} />);
-  expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+  expect(screen.queryByRole("link", { name: "View this run" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Start run" })).toHaveAttribute(
     "href",
     "/workflows/w1/runs?start=published&project=p",
   );
@@ -162,13 +163,13 @@ it("uses this project's authorized pending run and result, even when the workflo
   );
   workflowCatalog.workflows = [{ ...flow, live_trigger: "trigger.chat" }];
   view.rerender(<ProjectResources project={project} />);
-  expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "View this run" })).toBeNull();
   workflowCatalog.workflows = [flow];
   catalogLinks.data.bindings = [binding];
   catalogLinks.error = new Error("Could not verify project runs");
   view.rerender(<ProjectResources project={project} />);
   expect(screen.getByText("Could not verify project runs")).toBeVisible();
-  expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "View this run" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Workflow history result" })).toBeNull();
 });
 it("retries the failed workflow lookup before checking project activity again", async () => {

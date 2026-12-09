@@ -181,6 +181,11 @@ export function MilestoneNativeResults({
     refetchInterval: 5000,
   });
   const decide = useDecideWorkflowApproval();
+  const pending = approvals.data?.items.filter((approval) => approval.status === "pending") ?? [];
+  const decided = approvals.data?.items.filter((approval) => approval.status !== "pending") ?? [];
+  const playtest = nodes.find(
+    (node) => typeof node.output?.url === "string" && node.output.url.startsWith("/game-playtest?"),
+  )?.output?.url;
   return (
     <section className="space-y-3">
       {back && (
@@ -194,6 +199,27 @@ export function MilestoneNativeResults({
         <LoadingState variant="skeleton-list" rows={2} />
       ) : (
         <>
+          {typeof playtest === "string" && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={playtest}>{t("playCandidate")}</Link>
+            </Button>
+          )}
+          {pending.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold">{t("approvals")}</h4>
+              {pending.map((approval) => (
+                <StepApprovalRow
+                  key={approval.id}
+                  approval={approval}
+                  deciding={decide.isPending}
+                  requireNote={requireNote}
+                  onDecide={(approved, final, choice, note) =>
+                    decide.mutate({ id: approval.id, approved, final, choice, note })
+                  }
+                />
+              ))}
+            </div>
+          )}
           <p className="text-muted-foreground text-xs break-all">{runId}</p>
           <h4 className="text-sm font-semibold">{t("output")}</h4>
           {run.output ? (
@@ -220,40 +246,18 @@ export function MilestoneNativeResults({
                   {graph?.nodes.find((item) => item.id === node.node_instance_id)?.label ??
                     node.node_instance_id}
                 </summary>
-                {typeof node.output?.url === "string" &&
-                  node.output.url.startsWith("/game-playtest?") && (
-                    <Link
-                      className="text-primary inline-block text-sm underline"
-                      href={node.output.url}
-                    >
-                      {t("playCandidate")}
-                    </Link>
-                  )}
                 <pre className="max-h-64 overflow-auto text-xs break-words whitespace-pre-wrap">
                   {JSON.stringify(node.output, null, 2)}
                 </pre>
               </details>
             ))}
-          <h4 className="text-sm font-semibold">{t("approvals")}</h4>
           {approvals.error && <p role="alert">{getErrorMessage(approvals.error, errors)}</p>}
           {approvals.data?.items.length === 0 && (
             <p className="text-muted-foreground text-sm">{t("noApprovals")}</p>
           )}
-          {approvals.data?.items.map((approval) =>
-            approval.status === "pending" ? (
-              <StepApprovalRow
-                key={approval.id}
-                approval={approval}
-                deciding={decide.isPending}
-                requireNote={requireNote}
-                onDecide={(approved, final, choice, note) =>
-                  decide.mutate({ id: approval.id, approved, final, choice, note })
-                }
-              />
-            ) : (
-              <DecidedWorkflowApproval key={approval.id} approval={approval} />
-            ),
-          )}
+          {decided.map((approval) => (
+            <DecidedWorkflowApproval key={approval.id} approval={approval} />
+          ))}
         </>
       )}
     </section>

@@ -1,6 +1,6 @@
 # Workflows
 
-The workflow home puts entries tagged `main-entry` first. Continuations tagged `project-continuation` appear under projects that explicitly link the workflow as a resource. Other runnable workflows remain available. A completed recent run uses a compact row; an unfinished run keeps its progress visible.
+The workflow home shows current runs alongside launch entries tagged `main-entry`. When a linked project run is waiting on a stage, the current row can show that stage and open it in the project workspace. Expand **Project workflows and history** for explicitly linked `project-continuation` workflows and their results. Other runnable workflows remain available.
 
 Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, FolderOpen, Workflow } from "lucide-react";
+import { ArrowRight, ChevronRight, FolderOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
@@ -37,7 +37,7 @@ export function ContinuationActions({
   const active = binding.active_run ?? binding.unscoped_active_run;
   const result = binding.latest_result ?? binding.unscoped_result;
   const status = active ?? result;
-  const canStart = showStart && binding.can_start && hasPublishedManualEntry(workflow);
+  const canStart = showStart && canRun && binding.can_start && hasPublishedManualEntry(workflow);
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {status && (
@@ -61,13 +61,7 @@ export function ContinuationActions({
                   encodeURIComponent(binding.project_id)
             }
           >
-            {t(
-              active && !canRun
-                ? "viewExecution"
-                : !active && workflow.tags.includes("main-entry")
-                  ? "launchManually"
-                  : "continueWorkflow",
-            )}
+            {t(active ? "viewExecution" : "launchManually")}
           </Link>
         </Button>
       )}
@@ -89,12 +83,8 @@ export function MainEntries({ workflows }: { workflows: WorkflowRead[] }) {
     <section aria-label={t("mainEntries")} className="space-y-3">
       <h2 className="text-lg font-semibold">{t("mainEntries")}</h2>
       {workflows.map((workflow) => (
-        <article
-          key={workflow.id}
-          className="border-primary/25 bg-card flex flex-wrap items-center gap-4 rounded-xl border p-4 sm:p-5"
-        >
-          <Workflow aria-hidden className="bg-muted size-10 shrink-0 rounded-xl p-2.5" />
-          <div className="min-w-48 flex-1 space-y-1">
+        <article key={workflow.id} className="bg-card space-y-3 rounded-xl border p-4 sm:p-5">
+          <div className="space-y-1">
             <h3 className="font-semibold">{workflow.name}</h3>
             {workflow.description && (
               <p className="text-muted-foreground text-sm">{workflow.description}</p>
@@ -162,34 +152,39 @@ export function ProjectEntries({
 }) {
   const t = useTranslations("pages.workflows");
   return (
-    <section aria-label={t("projectContinuations")} className="space-y-3">
-      <h2 className="text-lg font-semibold">{t("projectContinuations")}</h2>
-      {projects.map((project) => (
-        <article key={project.id} className="bg-card overflow-hidden rounded-xl border">
-          <h3 className="bg-muted/40 border-b px-4 py-2.5 text-sm font-semibold sm:px-5">
-            <Link
-              href={ROUTES.PROJECT_DETAIL(project.id) + "?tab=resources"}
-              className="inline-flex items-center gap-2 hover:underline"
-            >
-              <FolderOpen aria-hidden className="size-4" />
-              {project.name}
-              <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
-          </h3>
-          <ul className="divide-y">
-            {project.workflows.map(({ workflow: w, binding }) => (
-              <li
-                key={w.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
+    <details className="bg-card group rounded-xl border">
+      <summary className="flex cursor-pointer list-none items-center gap-2 p-4 font-semibold [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+        {t("projectContinuations")}
+      </summary>
+      <div className="space-y-3 border-t p-3 sm:p-4">
+        {projects.map((project) => (
+          <article key={project.id} className="bg-card overflow-hidden rounded-xl border">
+            <h3 className="bg-muted/40 border-b px-4 py-2.5 text-sm font-semibold sm:px-5">
+              <Link
+                href={ROUTES.PROJECT_DETAIL(project.id)}
+                className="inline-flex items-center gap-2 hover:underline"
               >
-                <span className="font-medium">{w.name}</span>
-                <ContinuationActions workflow={w} binding={binding} canRun={canRun} />
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
-    </section>
+                <FolderOpen aria-hidden className="size-4" />
+                {project.name}
+                <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+            </h3>
+            <ul className="divide-y">
+              {project.workflows.map(({ workflow: w, binding }) => (
+                <li
+                  key={w.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
+                >
+                  <span className="font-medium">{w.name}</span>
+                  <ContinuationActions workflow={w} binding={binding} canRun={canRun} />
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </details>
   );
 }
 

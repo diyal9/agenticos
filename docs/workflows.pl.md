@@ -1,10 +1,10 @@
 ---
-source_sha: "e77bafbb24a4"
+source_sha: "7370505a835b"
 ---
 
 # Workflows { #workflows }
 
-Strona główna workflow pokazuje najpierw pozycje z tagiem `main-entry`. Kontynuacje z tagiem `project-continuation` znajdują się pod projektami, które jawnie łączą workflow jako zasób. Pozostałe dostępne workflow nadal można uruchomić. Ostatni zakończony przebieg zajmuje zwarty wiersz; niezakończony nadal pokazuje postęp.
+Strona główna workflow wyświetla bieżące uruchomienia obok pozycji z tagiem `main-entry`. Gdy powiązane uruchomienie projektu czeka na etapie, bieżący wiersz może wskazać ten etap i otworzyć go w obszarze roboczym projektu. Rozwiń **Przepływy projektu i historia**, aby zobaczyć jawnie powiązane workflow z tagiem `project-continuation` i ich wyniki. Inne dostępne workflow nadal można uruchomić.
 
 Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
 

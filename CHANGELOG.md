@@ -25,11 +25,11 @@ Two things are versioned separately from this file and worth knowing about:
   and materials into four primary views. Project approvals open the actual waiting
   stage, while starting another round is an explicit action.
 
-- Workflow home highlights designated main entries and groups continuations by
-  explicit project resource links. Project launches retain their project scope;
-  continuation and result links respect run visibility and ignore draft tests.
-  Recent completed runs are compact, and workflow management hides archived
-  definitions by default while keeping them available through filters.
+- Workflow home shows current work beside designated launch entries. It can open
+  the waiting stage and its approval inside the project workspace. Linked
+  workflows and past results open in a separate section, with an explicit action
+  to start a new run. Workflow management keeps archived definitions available
+  through filters.
 
 - Workflows can compute a stored file's SHA-256 from its actual bytes and verify
   a handoff against persisted caller and predecessor runs. These read-only steps

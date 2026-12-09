@@ -91,6 +91,12 @@ beforeEach(() => {
   } as unknown as ReturnType<typeof useProjectResources>);
 });
 
+it("opens the requested child and its own outputs even when a newer child is waiting", () => {
+  render(<ProjectWorkflowWorkspace project={project} linkedRunId="child-waiting-earlier" />);
+  expect(screen.getByText("Execution child-waiting-earlier")).toBeVisible();
+  expect(screen.getByText("Results child-waiting-earlier note true")).toBeVisible();
+});
+
 it("starts the bound main from project brief and keeps execution and approvals on the selected child", async () => {
   const user = userEvent.setup();
   render(<ProjectWorkflowWorkspace project={project} />);

@@ -18,6 +18,7 @@ export function ProjectWorkflowPanel({
 }) {
   const t = useTranslations("projects.workspaceV2");
   const [viewParam, setView] = useUrlState("workflowView");
+  const [linkedRun] = useUrlState("workflowRun");
   const view = viewParam === "history" || viewParam === "current" ? viewParam : initialView;
   return (
     <Tabs value={view} onValueChange={setView} className="flex min-h-0 flex-1 flex-col gap-3">
@@ -27,7 +28,7 @@ export function ProjectWorkflowPanel({
       </TabsList>
       <TabsContent value="current" className="flex min-h-0 flex-1 flex-col overflow-auto">
         {project.can_use ? (
-          <ProjectWorkflowWorkspace project={project} />
+          <ProjectWorkflowWorkspace key={linkedRun} project={project} linkedRunId={linkedRun} />
         ) : (
           <ProjectWorkflowRuns project={project} />
         )}
