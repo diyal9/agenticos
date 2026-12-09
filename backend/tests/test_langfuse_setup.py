@@ -46,6 +46,7 @@ def test_mounted_credentials_and_links(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert langfuse_trace_url("not-a-trace", organization_id=organization_id) is None
 
 
+@pytest.mark.security
 def test_export_drops_other_tenants_and_content(monkeypatch: pytest.MonkeyPatch) -> None:
     organization_id = uuid4()
     monkeypatch.setattr(settings, "LANGFUSE_ORGANIZATION_ID", organization_id)
@@ -143,6 +144,7 @@ def test_durable_step_restores_admission_parent_and_tool_children() -> None:
     provider.shutdown()
 
 
+@pytest.mark.security
 def test_credential_refusal_and_environment_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "LANGFUSE_PUBLIC_KEY_FILE", None)
     monkeypatch.setattr(settings, "LANGFUSE_SECRET_KEY_FILE", None)
@@ -276,6 +278,7 @@ def test_exporter_skips_pending_logs_and_uses_rotated_proxy_auth(
         exporter.return_value.shutdown.assert_called_once()
 
 
+@pytest.mark.security
 def test_unconfigured_exporter_and_secret_only_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "LANGFUSE_CREDENTIAL_SECRET_ID", None)
     monkeypatch.setattr(settings, "LANGFUSE_BASE_URL", "https://tracing.example.test")
@@ -289,6 +292,7 @@ def test_unconfigured_exporter_and_secret_only_refused(monkeypatch: pytest.Monke
         credentials()
 
 
+@pytest.mark.security
 def test_vault_bootstrap_attaches_export_before_secret_resolution(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

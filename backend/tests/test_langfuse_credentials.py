@@ -79,6 +79,7 @@ async def test_trusted_vault_reader_enforces_sealed_destination(origin: str) -> 
     assert (result is not None) == (origin == "https://tracing.example.test")
 
 
+@pytest.mark.security
 async def test_other_tenant_and_deleted_reference_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     organization_id = uuid4()
     monkeypatch.setattr(settings, "LANGFUSE_ORGANIZATION_ID", organization_id)
