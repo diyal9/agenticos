@@ -8,7 +8,6 @@ import {
   PYTHON_EDITOR_CODE,
   PYTHON_EDITOR_STEP,
   PYTHON_EDITOR_WORKFLOW,
-  json,
 } from "./helpers";
 
 test.use({
@@ -19,21 +18,43 @@ test.use({
 
 async function openStep(page: Page): Promise<Locator> {
   const path = "/api/workflows";
-  const workflows = await json<WorkflowList>(page.request, path);
+  // Let the browser's API client refresh an expired shared session. A direct
+  // page.request GET bypasses that refresh and can replay the seed's old cookie.
+  await page.goto("/workflows");
+  const listing = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === path &&
+      response.request().method() === "GET" &&
+      response.status() !== 401,
+  );
+  await page.getByRole("link", { name: "Manage workflows", exact: true }).click();
+  const listed = await listing;
+  expect(listed.ok(), `${path} answered ${listed.status()}`).toBe(true);
+  const workflows: WorkflowList = await listed.json();
   const workflow = workflows.items.find((item) => item.name === PYTHON_EDITOR_WORKFLOW);
   expect(workflow, "the seeded Python editor workflow").toBeDefined();
-  const detail = await json<WorkflowDetail>(page.request, `${path}/${workflow!.id}`);
+  const detailPath = `${path}/${workflow!.id}`;
+  const reading = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === detailPath &&
+      response.request().method() === "GET" &&
+      response.status() !== 401,
+  );
+  await page.goto(`/workflows/${workflow!.id}`);
+  const read = await reading;
+  expect(read.ok(), `${detailPath} answered ${read.status()}`).toBe(true);
+  const detail: WorkflowDetail = await read.json();
   const step = detail.draft_graph?.nodes.find((node) => node.label === PYTHON_EDITOR_STEP);
   expect(step, "the seeded script step").toBeDefined();
-  await page.goto(`/workflows/${detail.id}`);
   await page.locator(`[data-node-id="${step!.id}"] [data-slot="node-header"]`).tap();
   const quickEdit = page.getByRole("complementary", { name: "Quick edit" });
   await quickEdit.getByRole("button", { name: "Open full editor" }).tap();
-  const dialog = page.getByRole("dialog", { name: PYTHON_EDITOR_STEP, exact: true });
-  await expect(dialog.getByRole("textbox", { name: "Code", exact: true })).toHaveValue(
+  await expect(quickEdit).toHaveAttribute("data-expanded", "true");
+  await quickEdit.getByRole("tab", { name: "Configuration", exact: true }).tap();
+  await expect(quickEdit.getByRole("textbox", { name: "Code", exact: true })).toHaveValue(
     PYTHON_EDITOR_CODE,
   );
-  return dialog;
+  return quickEdit;
 }
 
 function caretPoint(highlight: Locator, offset: number) {

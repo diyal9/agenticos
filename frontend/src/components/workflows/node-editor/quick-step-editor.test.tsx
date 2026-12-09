@@ -1,6 +1,7 @@
 import { act, fireEvent, render as renderView, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
+import type { NodeForm } from "../property-panel/node-form";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
@@ -21,6 +22,28 @@ vi.mock("../property-panel/code-editor", () => ({
     <textarea aria-label="Python" value={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
+vi.mock("../property-panel/node-form", () => ({
+  NodeForm: ({ node, compact, updateNodeConfig }: ComponentProps<typeof NodeForm>) => (
+    <div data-testid="full-node-form" data-compact={compact}>
+      <button
+        onClick={() =>
+          updateNodeConfig(node.id, { ...node.config, instructions: "Changed instructions" })
+        }
+      >
+        Change instructions
+      </button>
+      <button onClick={() => updateNodeConfig(node.id, { ...node.config })}>
+        Keep instructions
+      </button>
+      <button onClick={() => updateNodeConfig(node.id, { temperature: 0.5 })}>
+        Change another setting
+      </button>
+    </div>
+  ),
+}));
+vi.mock("./email-account-setup", () => ({ EmailAccountSetup: () => <p>Email account setup</p> }));
+vi.mock("./langfuse-prompt", () => ({ LangfusePrompt: () => <p>Linked prompt settings</p> }));
+vi.mock("../use-app-connections", () => ({ useMcpAppStep: () => null }));
 afterEach(() => useWorkflowEditorStore.getState().teardown());
 
 it("shows sources and consumers, updates Python, and shows the selected step contract", async () => {
@@ -123,3 +146,70 @@ it("keeps the debug tab mounted while expanding and offers advanced settings in 
   expect(screen.getByRole("button", { name: "Set test data" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Test step" })).toBeNull();
 });
+
+it("resizes by keyboard and expands the complete form with source bindings", () => {
+  const saved = node("bound", "debug.echo");
+  const draft = graph({
+    entry: "source",
+    nodes: [node("source", "debug.echo"), saved],
+    bindings: [nodeOutputBinding(saved.id, "value", "source", "out", ["value"])],
+  });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  render(
+    <QuickStepEditor
+      node={saved}
+      graph={draft}
+      catalog={[DEBUG_ECHO]}
+      problems={[]}
+      onExpand={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+  const handle = screen.getByRole("separator", { name: "Editor width" });
+  const before = Number(handle.getAttribute("aria-valuenow"));
+  fireEvent.keyDown(handle, { key: "Enter" });
+  expect(handle).toHaveAttribute("aria-valuenow", String(before));
+  fireEvent.keyDown(handle, { key: "ArrowLeft" });
+  expect(handle).toHaveAttribute("aria-valuenow", String(before + 40));
+  fireEvent.keyDown(handle, { key: "ArrowRight" });
+  expect(handle).toHaveAttribute("aria-valuenow", String(before));
+  act(() => useWorkflowEditorStore.getState().editNode(saved.id));
+  expect(screen.getByTestId("full-node-form")).toHaveAttribute("data-compact", "false");
+  expect(screen.getByRole("heading", { name: "Input" })).toBeVisible();
+});
+
+it.each(["ai.prompt", "email.send", "mcp.call"])(
+  "retains specialized configuration and updates %s through the complete form",
+  (id) => {
+    const saved = node("special", id, {
+      instructions: "Original instructions",
+      langfuse_prompt: { name: "linked" },
+    });
+    const draft = graph({ entry: saved.id, nodes: [saved] });
+    useWorkflowEditorStore.getState().seedGraph(draft);
+    useWorkflowEditorStore.setState({ workflowId: "wf-special" });
+    render(
+      <QuickStepEditor
+        node={saved}
+        graph={draft}
+        catalog={[{ ...DEBUG_ECHO, id }]}
+        problems={[]}
+        onExpand={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    if (id === "ai.prompt") expect(screen.getByText("Linked prompt settings")).toBeVisible();
+    if (id === "email.send") expect(screen.getByText("Email account setup")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Keep instructions" }));
+    expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config.langfuse_prompt).toEqual({
+      name: "linked",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Change instructions" }));
+    expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config).toEqual({
+      instructions: "Changed instructions",
+      langfuse_prompt: undefined,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Change another setting" }));
+    expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config).toEqual({ temperature: 0.5 });
+  },
+);

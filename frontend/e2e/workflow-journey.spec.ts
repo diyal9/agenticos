@@ -37,9 +37,11 @@ test("a workflow publishes, returns output and keeps run controls reachable on a
   await page.getByRole("button", { name: "Add a step after Manual (Out)", exact: true }).click();
   await page.getByRole("option", { name: /^Finish/ }).click();
   await page.getByRole("option", { name: /^Output/ }).click();
-  const step = page.getByRole("dialog", { name: "Output", exact: true });
+  const step = page.getByRole("complementary", { name: "Quick edit", exact: true });
+  await step.getByRole("tab", { name: "Configuration", exact: true }).click();
   await step.getByLabel("Text", { exact: true }).fill(answer);
-  await step.getByRole("button", { name: "Done", exact: true }).click();
+  await step.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(step).toBeHidden();
   const outputNode = page.locator(".react-flow__node").filter({ hasText: "Output" });
   await outputNode.click();
   await page.keyboard.press("Delete");

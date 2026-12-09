@@ -6,6 +6,7 @@ import {
   forgetNodeDebugSessions,
   nodeDebugSessionKey,
   writeNodeDebugSession,
+  readNodeDebugSession,
 } from "@/lib/workflows/debug-session";
 import { ApiError } from "@/lib/api-error";
 import type { Binding, BindingSource, NodeOutputRef, WorkflowRunRead } from "@/lib/workflows/types";
@@ -21,6 +22,7 @@ const requests = vi.hoisted(() => ({
   cancel: vi.fn(),
   sampleRefused: false,
   sampleRuns: [] as WorkflowRunRead[],
+  selectedSampleId: null as string | null,
 }));
 vi.mock("@/hooks/use-workflow-runs", () => ({
   useWorkflowRuns: () => ({ start: { mutateAsync: requests.start } }),
@@ -39,7 +41,7 @@ vi.mock("@/hooks/use-node-debug-session", async (original) => {
     useNodeDebugSamples: () => ({
       runs: requests.sampleRuns,
       run: null,
-      selectedRunId: null,
+      selectedRunId: requests.selectedSampleId,
       data: useWorkflowEditorStore((state) => state.stepData),
       isLoading: false,
       error: requests.sampleRefused ? new ApiError(403, "denied", null) : null,
@@ -53,6 +55,11 @@ vi.mock("@/hooks/use-node-debug-session", async (original) => {
 });
 vi.mock("@/components/chat/markdown-content", () => ({
   MarkdownContent: ({ content }: { content: string }) => <div>{content}</div>,
+}));
+vi.mock("./node-debug-sources", () => ({
+  NodeDebugSources: ({ onSource }: { onSource: (id: string) => void }) => (
+    <button onClick={() => onSource("chosen-source")}>Choose recorded source</button>
+  ),
 }));
 const script = node("python", "code.python.simple");
 const definition = makeDefinition({
@@ -116,6 +123,7 @@ beforeEach(() => {
   requests.read.mockReturnValue(result("succeeded"));
   requests.sampleRefused = false;
   requests.sampleRuns = [];
+  requests.selectedSampleId = null;
 });
 afterEach(() => {
   vi.clearAllMocks();
@@ -123,6 +131,94 @@ afterEach(() => {
 });
 
 describe("isolated node debugger", () => {
+  it("uses the authenticated user identity when owner metadata is absent and keeps sensitive-shaped inputs in memory", async () => {
+    act(() =>
+      useAuthStore.setState({
+        sessionOwnerId: null,
+        user: {
+          id: "debug-tester",
+          email: "test@example.com",
+          is_active: true,
+          created_at: "2026-12-01T00:00:00Z",
+        },
+      }),
+    );
+    const key = nodeDebugSessionKey({
+      userId: "debug-tester",
+      orgId: "debug-org",
+      workflowId: "wf",
+      nodeId: "python",
+    });
+    writeNodeDebugSession(key, {
+      inputMode: "json",
+      inputText: '{"args":{"api_key":"sample-only"}}',
+    });
+    requests.start.mockRejectedValue("lost response");
+    render(<NodeDebugPanel {...base} />);
+    expect(screen.getByText(/cannot save this input locally/)).toBeVisible();
+    fireEvent.click(button());
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("lost response"));
+    expect(screen.getByRole("link", { name: "Check run history" })).toBeVisible();
+  });
+  it("discards a rejected POST after sign-out and disables admission without an authenticated scope", async () => {
+    let reject!: (cause: Error) => void;
+    requests.start.mockImplementation(
+      () =>
+        new Promise((_, fail) => {
+          reject = fail;
+        }),
+    );
+    render(<NodeDebugPanel {...base} />);
+    fireEvent.click(button());
+    act(() => useAuthStore.setState({ isAuthenticated: false, sessionOwnerId: null, user: null }));
+    await act(async () => reject(new Error("old-scope failure")));
+    expect(button()).toBeDisabled();
+    expect(screen.queryByText("old-scope failure")).toBeNull();
+    expect(useWorkflowEditorStore.getState().directTests.python).toBeUndefined();
+  });
+  it.each([403, 503])(
+    "distinguishes a definite admission refusal from an uncertain server failure (%s)",
+    async (status) => {
+      requests.start.mockRejectedValue(new ApiError(status, "Admission problem"));
+      render(<NodeDebugPanel {...base} />);
+      fireEvent.click(button());
+      await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Admission problem"));
+      if (status === 403) expect(button()).toBeEnabled();
+      else expect(screen.getByRole("link", { name: "Check run history" })).toBeVisible();
+    },
+  );
+  it("persists the initial complete sample run, switches source explicitly and fills only absent manual fields", () => {
+    requests.selectedSampleId = "initial-source";
+    const key = nodeDebugSessionKey({
+      userId: "debug-tester",
+      orgId: "debug-org",
+      workflowId: "wf",
+      nodeId: "python",
+    });
+    writeNodeDebugSession(key, { inputMode: "json", inputText: '{"args":{"count":0}}' });
+    useWorkflowEditorStore.setState({
+      stepData: {
+        source: { runId: "initial-source", output: { notes: "sample notes" }, error: null },
+      },
+    });
+    render(
+      <NodeDebugPanel
+        {...base}
+        graph={{
+          ...draft,
+          bindings: [nodeOutputBinding("python", "args/notes", "source", "out", ["notes"])],
+        }}
+      />,
+    );
+    expect(readNodeDebugSession(key).session.sourceRunId).toBe("initial-source");
+    fireEvent.click(screen.getByRole("button", { name: "Choose recorded source" }));
+    expect(readNodeDebugSession(key).session.sourceRunId).toBe("chosen-source");
+    expect(screen.getByRole("textbox")).toHaveValue('{"args":{"count":0}}');
+    fireEvent.click(screen.getByRole("button", { name: "Fill missing fields only" }));
+    expect(screen.getByRole("textbox")).toHaveValue(
+      JSON.stringify({ args: { count: 0, notes: "sample notes" } }, null, 2),
+    );
+  });
   it("edits nullable Output text as plain Markdown without samples, restores it, and does not coerce an untouched null", async () => {
     const output = node("output", "core.output");
     const outputDefinition = makeDefinition({
@@ -505,6 +601,8 @@ describe("isolated node debugger", () => {
     render(<NodeDebugPanel {...base} />);
     expect(button()).toBeDisabled();
     expect(requests.start).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "I checked the runs; continue editing" }));
+    expect(button()).toBeEnabled();
   });
   it("preserves a pending submission and its actual result across a switch, without running either neighbour", async () => {
     useWorkflowEditorStore.getState().load({ workflowId: "wf", expectedRevision: 9 });

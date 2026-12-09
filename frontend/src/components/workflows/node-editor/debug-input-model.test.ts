@@ -49,6 +49,22 @@ describe("debug input editing", () => {
       ["args.optionalChild", false],
       ["args.notes", undefined],
     ]);
+    expect(
+      debugInputControls(
+        nodeInputFields(
+          {
+            ...definition,
+            input_schema: {
+              type: "object",
+              properties: { args: { type: "object", properties: { notes: { type: "string" } } } },
+            },
+          },
+          step,
+          draft,
+          {},
+        ),
+      ).map((control) => control.path),
+    ).toEqual([["args", "notes"]]);
   });
   it("expands authored object children without inventing properties from script text", () => {
     const step = node("python", "code.python.simple");
