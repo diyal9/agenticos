@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api-error";
 import type { Binding, BindingSource, NodeOutputRef } from "@/lib/workflows/types";
@@ -367,5 +367,32 @@ describe("isolated node debugger", () => {
     await act(async () => settle({ id: "from-old-workflow" }));
     expect(useWorkflowEditorStore.getState().directTests).toEqual({});
     expect(useWorkflowEditorStore.getState().watchedRunId).toBeNull();
+  });
+  it("labels Python's unconstrained result as any even when it has a title and the observed value is text", () => {
+    const schema = {
+      type: "object",
+      properties: {
+        result: { title: "Result", description: "The value of the script's last expression" },
+        details: { title: "Details", type: "object", properties: { count: { type: "integer" } } },
+      },
+    };
+    useWorkflowEditorStore.setState({
+      stepData: { python: { runId: "old", output: { result: "1. Short feedback" }, error: null } },
+    });
+    render(
+      <NodeDataContract
+        {...base}
+        names={new Map()}
+        definition={{
+          ...definition,
+          output_schema: schema,
+          ports: [port("out", "output", schema)],
+        }}
+      />,
+    );
+    const declared = screen.getAllByRole("listitem");
+    expect(declared.find((row) => within(row).queryByText("result"))).toHaveTextContent("any");
+    expect(declared.find((row) => within(row).queryByText("details"))).toHaveTextContent("object");
+    expect(screen.getByText("1. Short feedback")).toBeVisible();
   });
 });

@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 
 import { JsonView } from "@/components/ui/json-view";
 import { outputFieldPaths } from "@/components/workflows/property-panel/bindings";
-import { resolveFieldType, schemaTypeToken } from "@/components/workflows/validation/schema";
+import { isAny, resolveFieldType, schemaTypeToken } from "@/components/workflows/validation/schema";
 import { type DraggedField, startFieldDrag } from "@/lib/workflows/field-drag";
 import { type PlainType, plainType } from "@/lib/workflows/plain-types";
 import { SHOWN_ROWS, cellText, schemaOf, tableOf, typeOf } from "@/lib/workflows/step-data";
@@ -271,7 +271,12 @@ export function DeclaredOutput({
       <ul className="space-y-px">
         {ports.flatMap(({ port, paths }) =>
           paths.map((path) => {
-            const type = schemaTypeToken(resolveFieldType(definition, port.id, path));
+            const schema = resolveFieldType(definition, port.id, path);
+            // A Pydantic Any field still has a title. Its display name does not constrain the value.
+            const type =
+              schema !== null && typeof schema === "object" && isAny(schema)
+                ? "unknown"
+                : schemaTypeToken(schema);
             const name = path.join(".");
             return (
               <FieldRow
