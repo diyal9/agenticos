@@ -1,5 +1,5 @@
 ---
-source_sha: "eb5e185be4f1"
+source_sha: "02a62775b4f0"
 ---
 
 # Ochrona danych { #data-protection }
@@ -49,7 +49,7 @@ tak i oprogramowanie współpracuje:
 | Model czatowy | Profil `ollama` albo `litellm` — bezkluczowy, wskazujący endpoint, który hostujesz. Każdy z 28 providerów z `base_url` przyjmie też Twój gateway |
 | Parsowanie dokumentów | `pymupdf`, wartość domyślna, działa w workerze. OCR LiteParse też działa w workerze albo na serwerze OCR zarejestrowanym jako połączenie usługi. LlamaParse to wybór per kolekcja, wymagający klucza w vault; bez niego nic nie jest parsowane poza wdrożeniem. Docling to wybór per kolekcja, który wysyła dokumenty do Docling Serve zarejestrowanego jako połączenie usługi, w Twojej własnej sieci |
 | Embeddingi | Ollama, którą hostujesz, albo gateway zgodny z OpenAI, który wybierasz, zarejestrowane jako połączenie usługi w Knowledge → Integrations i wybrane per kolekcja jako provider `ollama` albo `openai_compatible`. Ollama jest bezkluczowa i to jedyny provider, którego może użyć kolekcja app-scoped; gateway może leżeć poza wdrożeniem |
-| Trace'y | Zostaw `LOGFIRE_TOKEN` nieustawiony i nie wiąż żadnego tokenu `observability` ze specem ani ze środowiskiem. Runy dalej zapisują id trace'u lokalnie |
+| Trace'y | Zostaw `LOGFIRE_TOKEN` i `LANGFUSE_BASE_URL` nieustawione i nie wiąż żadnego tokenu `observability` ze specem ani ze środowiskiem. Runy dalej zapisują id trace'u lokalnie |
 | Wyszukiwanie, przeglądanie, pamięć, narzędzia | Nie wiąż sekretu `search`, żadnej capability `web_fetch` ani `browser_use`, żadnego połączenia MCP. Przeglądarka może zostać, gdy każda strona, którą może otworzyć, jest na `allowed_domains`, a jej kroki idą do modelu, który sam hostujesz |
 | Poczta | Twój własny relay SMTP |
 | Mowa, obrazy i wideo | Dla zamiany mowy na tekst żaden provider: zostaw dyktowanie na `off` albo `browser` i wyłączone boty kanałów, bo własnego serwera zamiany mowy na tekst nie da się jeszcze wskazać (planowany kolejny krok). Dla syntezy mowy i wideo brak capability `text_to_speech` ani `video_generation`. Dla obrazów profil u providera, którego hostujesz, albo brak takich profili |
@@ -215,6 +215,7 @@ wiersza.
 | [Źródła zdarzeń wielokrotnego użytku](triggers.md#reusable-event-sources) | PostgreSQL przechowuje pełną uwierzytelnioną treść JSON, identyfikator dostawy i metadane routingu, nawet bez aktywnych subskrybentów. Osoba z prawem używania źródła może sprawdzić zapisane dane żądania lub zapisać jedną próbkę w Redis. | Próbka wygasa po dziesięciu minutach. Po upływie `BACKGROUND_JOB_RETENTION_DAYS` mechanizm retencji usuwa treść i nagłówki routingu, gdy żadne zadanie wysyłki już nie oczekuje. Identyfikatory dostaw i rekordy wysyłki pozostają do usunięcia źródła |
 | `background_jobs` w PostgreSQL | Payload każdego zadania w tle, jego ostatni błąd - typ wyjątku i miejsce, w którym go zgłoszono, z komunikatem tylko wtedy, gdy napisała go platforma - i odpowiedź asynchronicznego runu przez API | Sweep retencji usuwa zakończone zadanie po `BACKGROUND_JOB_RETENTION_DAYS` (14). Payloady to id i ścieżki, z trzema wyjątkami: **zadanie wycofania zgody Dropbox** trzyma zastąpiony lub usunięty refresh token Dropbox, zapieczętowany przez vault, do końca zadania, a potem go czyści, **`event_context` odpalenia wyzwolonego zdarzeniem** — nadawca, temat i treść wiadomości Gmail albo Outlook wraz z id wiadomości i wątku, zgłoszenia GitHub, ładunku webhooka — oraz **prompt i odpowiedź asynchronicznego runu przez API** zostają w zadaniu do tego czasu. Logi workera przechodzą przez ten sam filtr redakcji co logi API |
 | Logfire, jeśli skonfigurowany | Trace'y każdego runu | Retencja providera. Dziś trace niesie pełny prompt, wyjście i argumenty narzędzi — zobacz [Trace'y](#traces) |
+| Langfuse, jeśli skonfigurowany | Metadane runów wskazanej organizacji oraz, po jawnym włączeniu treści, ograniczone wejścia i wyjścia modeli, narzędzi i przepływów | Retencja skonfigurowanej usługi Langfuse; zobacz [Śledzenie Langfuse](environments.md#langfuse-tracing) |
 | Twój relay SMTP | Zaproszenia, magic linki, prośby o zatwierdzenie, alerty budżetowe, raporty użycia oraz własny mail [skrzynki powiadomień](governance.md#alerts) - nienadzorowane zakończenie albo błąd runa, zakończenie albo błąd ingestii dokumentu, zdarzenie bezpieczeństwa albo zmiana konfiguracji, własne ogłoszenie administratora - oraz temat i treść kroku [`email.send`](reference/workflow-nodes.md#email-send) workflow, na adresy, które dostał | Cokolwiek relay zachowa. Mail o zatwierdzeniu nazywa agenta oraz, dla maksymalnie trzech zaparkowanych wywołań, co każde robi, jego narzędzie i konto, jako które działa. Odbiorcy, który może o nim zdecydować - `approvals:decide` albo osobie, dla której działa run, przy jej własnym wywołaniu platformy - dodaje link, informację, czyj to run, i fragmenty argumentów: dokąd idzie wywołanie i ten, który mówi, czego dotyczy, każdy ucięty do 140 znaków, z poświadczeniami wykrytymi przez redaktor zastąpionymi i bez cytowania argumentu nazwanego jak poświadczenie, pola oznaczonego przez capability jako prywatne ani samego identyfikatora. Każdy inny nie dostaje argumentów ani nazwiska. Przy wywołaniu zadanym przez niepowiązane konto czatu podaje też jego nazwę wyświetlaną albo uchwyt oraz bota |
 | Kopie zapasowe | `pg_dump` to cała baza; wolumen mediów to pliki | Twoje wygaśnięcie kopii. Usunięcie nigdy nie sięga kopii już zrobionej — zobacz [Kopie zapasowe](deploy.md#backups) |
 
@@ -251,6 +252,7 @@ włączona. To jest pełna lista celów, wraz z konfiguracją, która o każdym 
 | Model klasyfikatora luk w wiedzy | Ostatnie odpowiedzi bazy wiedzy (do 100 na sprawdzenie) albo złe odpowiedzi sesji ulepszania: o co pytała każda osoba, jaką dostała odpowiedź i komentarze do ocen negatywnych, a także te instrukcje i pliki kontekstowe agenta, który odpowiedział, które może czytać osoba sprawdzająca | Ktoś, kto prosi o sprawdzenie odpowiedzi bazy wiedzy; klasyfikator to agent systemowy z własnym profilem modelu, odrzucany, gdy organizacja wyłączyła asystenta AI. Zobacz [Luki w wiedzy](knowledge-gaps.md#answers-and-comments) | Dostawcy tego modelu |
 | Usługi wirtualnego terminala | Polecenia, które agent uruchamia na każdym zamontowanym folderze, i to, co tam zapisuje; to, co czyta, wraca do modelu agenta | Foldery capability `mirage` w specu: usługa, jej opcje i sekret z vaulta albo [podłączone konto](secrets.md#connected-accounts). Wpisany host musi być w `MIRAGE_ALLOWED_HOSTS` | Każdej zamontowanej usługi - Google, GitHub, Notion, Twojej własnej bazy albo serwera |
 | Logfire | Spany każdego żądania i runu | `LOGFIRE_TOKEN` na poziomie wdrożenia; token `observability` w specu albo `logfire_token_secret_id` na środowisku przekierowuje te runy do innego projektu. `LOGFIRE_BASE_URL` wybiera wdrożenie w USA albo w UE. Nieustawione wszędzie — nic nie jest wysyłane | Pydantic, USA albo UE |
+| Langfuse | Spany filtrowane według organizacji, sesja i kontekst biznesowy; treść tylko po włączeniu i przy odpowiedniej polityce | Osobne `LANGFUSE_BASE_URL` i powiązanie poświadczeń. `LANGFUSE_CAPTURE_CONTENT` jest domyślnie false i nigdy nie rozszerza polityki `none` agenta | Wdrożenie Langfuse wybrane przez operatora |
 | Mowa na tekst, generowanie obrazów | Notatka głosowa z kanału, nagranie podyktowane w `/chat` albo nagranie anonimowego odwiedzającego na hostowanej stronie lub w widgecie; prompt | Provider, do którego rozwiązuje się nagranie - własna para bota, nadpisanie agenta albo domyślny provider organizacji, który bot dziedziczy, chyba że ma to wyłączone - wysyłane z kluczem z vaultu wskazanym obok tej pary - kluczem API dla `groq`, `mistral` albo `openai`, widocznym dla organizacji na poziomie organizacji i bota; przy dyktowaniu w `/chat` także silnik organizacji ustawiony na `server`, a dla strony albo widgetu jego własne `dictation: server`. Profil dla `google` albo `openai` przy obrazach. Dźwięk dyktowania nie jest tu przechowywany. Przy `browser` na stronie albo w widgecie przeglądarka odwiedzającego wysyła dźwięk do swojego dostawcy i nic z niego nie przechodzi przez ten deployment | Providera albo, przy obrazach, twój własny host; przy `browser` dostawcy przeglądarki |
 | Provider głosu realtime | W trakcie [rozmowy głosowej](voice.md): dźwięk rozmówcy, instrukcje agenta i definicje narzędzi, wyniki narzędzi oraz wcześniejsze tury rozmowy jako tekst, gdy rozmowa się zaczyna albo łączy ponownie | Sekcja Głos agenta: `provider`, `model` (albo wdrożenie Azure) i klucz z vaultu `secret_id`, opublikowana; bez sekcji Głos agent nie odbiera rozmów. Przez WebRTC (OpenAI) dźwięk płynie bezpośrednio między przeglądarką a providerem; przez relay (Azure, Gemini, xAI) przechodzi przez to wdrożenie, nie będąc przechowywanym. Dźwięk nie jest tu zatrzymywany, a sesja zachowuje tylko transkrypcje | Providera |
 | Zamiana tekstu na mowę | Tekst do wypowiedzenia i ewentualna wskazówka, jak go wypowiedzieć | `provider` capability `text_to_speech`: `openai`, `elevenlabs` albo `google`, z kluczem bindingu | Providera |
@@ -381,13 +383,22 @@ jest luką — i tak jest nazwany.
 trzyma wiadomość użytkownika, odpowiedź modelu oraz każdy argument i wynik
 narzędzia. Z nieustawionym `LOGFIRE_TOKEN`, bez tokenu `observability` w żadnym
 specu i bez `logfire_token_secret_id` na żadnym środowisku nic nie jest
-wysyłane, a id trace'u i tak jest zapisywane lokalnie. Wdrożenie, które
+wysyłane do Logfire, a id trace'u i tak jest zapisywane lokalnie. Wdrożenie, które
 potrzebuje trace'ów bez treści, ustawia agentowi `observability.content` na
 `none`: zapisywane są czas, tokeny, koszt i nazwy narzędzi, a żaden tekst
 wiadomości nie wychodzi — i tryb ten dziedziczy specjalista tego agenta, czy to
 napisany inline przez autora, czy wymyślony przez model w trakcie runu.
 
-Trzeciego trybu pomiędzy nie ma. Eksport wyczyszczony filtrem PII to gwarancja,
+Eksport do Langfuse jest niezależny od Logfire. Skonfigurowane powiązanie Langfuse
+wysyła metadane wybranej organizacji nawet przy wyłączonym przechwytywaniu treści.
+Obejmują one identyfikatory sesji i użytkownika oraz identyfikatory i nazwy projektów
+i przepływów. Treść wymaga `LANGFUSE_CAPTURE_CONTENT=true` w API i workerze; nadal
+obowiązują polityka `none` agenta i odziedziczone odmowy przepływu. Usuwanie
+poświadczeń, limity danych i pomijanie mediów inline nie gwarantują anonimizacji
+danych osobowych. Pozostaw `LANGFUSE_BASE_URL` nieustawione, aby wyłączyć ten
+eksporter. Zobacz [Śledzenie Langfuse](environments.md#langfuse-tracing).
+
+Trzeciego trybu treści agenta pomiędzy nie ma. Eksport wyczyszczony filtrem PII to gwarancja,
 której nikt nie zaudytuje — jeden identyfikator, który filtr przepuści, już
 wyszedł, a operator sądzi, że nie — więc wybór jest świadomie między całą treścią
 a żadną ([#1616](https://github.com/vstorm-co/agenticos/issues/1616)).
