@@ -108,7 +108,8 @@ async def handle(config: BaseModel | None, node_input: BaseModel | None) -> Node
             config.langfuse_prompt.version,
             config.langfuse_prompt.sha256,
         )
-    with managed_scope, logfire.span("workflow.ai_prompt", **prompt_attributes):
+    with managed_scope, logfire.span("workflow.ai_prompt") as span:
+        span.set_attributes(prompt_attributes)
         answer = await _model_step.ask(config, _spec(config), node_input.prompt)
     if isinstance(answer, Failed):
         return answer
