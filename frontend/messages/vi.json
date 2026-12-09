@@ -6786,6 +6786,10 @@
         "title": "Trả lời agent",
         "body": "Một agent trong quy trình này có thể hỏi để làm rõ. Trả lời tại đây để tiếp tục cuộc hội thoại đã lưu của nó và cho quy trình chạy tiếp."
       },
+      "workflow-node-inspect": {
+        "title": "Xem và thử một bước",
+        "body": "Chọn một bước để xem các liên kết và đầu ra, rồi thử bước được hỗ trợ với đầu vào của bạn."
+      },
       "workflow-input-contract": {
         "title": "Xác định đầu vào mong đợi",
         "body": "Trình kích hoạt Thủ công, API hoặc Được quy trình gọi có thể dùng các trường đơn giản hoặc hợp đồng JSON Schema Draft 2020-12. Schema hỗ trợ giá trị lồng nhau và được kiểm tra trước khi run bắt đầu."
@@ -12646,6 +12650,36 @@
     "repeated": "Lặp lại {count} lần"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Còn thiếu một số mẫu. Hãy nhập dữ liệu cho bước bên dưới.",
+      "previousDraft": "Bản nháp đã thay đổi kể từ khi gửi lần thử này.",
+      "permission": "Cần quyền chỉnh sửa và chạy quy trình này để thử bước.",
+      "config": "Cấu hình",
+      "contract": "Đầu vào và đầu ra",
+      "debug": "Thử bước",
+      "literal": "Giá trị cố định",
+      "file": "Tham chiếu tệp",
+      "table": "Tham chiếu bảng",
+      "noInputs": "Bước này không khai báo trường đầu vào.",
+      "required": "Bắt buộc",
+      "optional": "Không bắt buộc",
+      "unbound": "Chưa liên kết",
+      "noSample": "Chưa có mẫu",
+      "sample": "Mẫu từ liên kết",
+      "observed": "Đầu ra gần nhất",
+      "disabled": "Bật bước này trước khi thử.",
+      "control": "Trình kích hoạt, bước điều khiển, bước chờ và vòng lặp cần ngữ cảnh quy trình.",
+      "write": "Bước này ghi vào hệ thống bên ngoài nên không thể chạy riêng.",
+      "unsupported": "Có thể chạy riêng lời nhắc mô hình, Python đơn giản và đầu ra của quy trình.",
+      "boundConfig": "Cấu hình phụ thuộc vào bước khác nên không thể xác định khi chạy riêng.",
+      "isolated": "Chỉ bước này chạy với bản nháp đã lưu và đối tượng JSON bên dưới. Các bước khác không chạy.",
+      "modelEffect": "Mô hình đã cấu hình sẽ nhận đầu vào này. Nhà cung cấp có thể tính phí.",
+      "codeEffect": "Mã Python đã cấu hình sẽ chạy trong môi trường cách ly với các đối số này.",
+      "handlerInput": "Đầu vào của bước (JSON)",
+      "useMapped": "Dùng mẫu từ liên kết",
+      "execute": "Chỉ chạy bước này",
+      "again": "Sửa đầu vào và thử lại"
+    },
     "created": "Đã tạo quy trình",
     "duplicated": "Đã nhân bản quy trình",
     "publishedVersion": "Đã xuất bản phiên bản {version}",

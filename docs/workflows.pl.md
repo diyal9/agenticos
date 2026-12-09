@@ -1,5 +1,5 @@
 ---
-source_sha: "e77bafbb24a4"
+source_sha: "57408407cb2c"
 ---
 
 # Workflows { #workflows }
@@ -457,6 +457,27 @@ raz na element, więc testuj pętlę. W trakcie testu kwadrat obok **Test step**
 zatrzymuje. Gdy test skończy się bez uruchomienia kroku - bo go zatrzymano, run poszedł
 inną gałęzią albo skończył się wcześniej - znak ostrzeżenia w tym miejscu mówi, co się
 stało. Przez API to samo robi `step` w `POST /api/v1/workflow-runs`.
+
+Szybki edytor rozdziela **Konfigurację**, **Wejście i wyjście** oraz
+**Debugowanie pojedynczego kroku**. Pola wejściowe pokazują zadeklarowany typ,
+wymagalność i źródło powiązania. Zmapowany przykład powstaje z dostępnych wyjść
+wcześniejszych kroków; nie jest zapisem dokładnego wejścia otrzymanego przez
+poprzedni run. Brakujące przykłady pozostają oznaczone jako brakujące, a jawne
+JSON `null` jest wartością. Deklaracje wyjścia i rzeczywiste wyniki są oznaczone
+osobno.
+
+Debugowanie przyjmuje wejście wybranego kroku jako obiekt JSON, wpisany ręcznie
+lub wypełniony z dostępnych przykładów powiązań. Wykonuje tylko ten krok: nie
+uruchamia wcześniejszego modelu w celu uzupełnienia danych ani późniejszych kroków.
+Pierwsza wersja obsługuje Prompt, Simple Python i Output. Triggery, kroki sterujące,
+pętle i inne typy wyjaśniają, dlaczego nie są dostępne. Wywołania modelu są
+rzeczywiste i mogą generować koszt. Wynik zawiera status, wyjście lub błąd i czas
+wykonania. Test nie publikuje szkicu.
+
+W API ten ścisły tryb testowy otrzymuje `step.input`: wejście kroku, inne niż
+wejście workflow `input` na najwyższym poziomie. Nie łącz go z wcześniejszymi
+`step.outputs`. Starsza ścieżka **Test step** opisana powyżej zachowuje dotychczasowe
+uruchamianie wcześniejszych kroków.
 
 ### Wybór zasobów { #resource-pickers }
 

@@ -21,6 +21,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflow quick editing separates configuration, field-level input/output and
+  single-node debugging. Prompt, Simple Python and Output steps accept explicit
+  sample input without executing upstream or downstream steps; results show
+  status, errors, elapsed time and actual output.
+
 - Projects open on progress and group conversations, workflow execution and history,
   and materials into four primary views. Project approvals open the actual waiting
   stage, while starting another round is an explicit action.

@@ -330,13 +330,14 @@ def _without_pins(graph: WorkflowGraph) -> WorkflowGraph:
 
 
 def _detail(
-    workflow: Workflow, *, can_edit: bool, trigger_active: bool | None = None
+    workflow: Workflow, *, can_edit: bool, can_debug: bool, trigger_active: bool | None = None
 ) -> WorkflowDetail:
     return WorkflowDetail(
         **_read(workflow, trigger_active=trigger_active).model_dump(),
         draft_graph=_parse_draft_graph(workflow),
         settings=StoredWorkflowSettings.model_validate(workflow.settings),
         can_edit=can_edit,
+        can_debug=can_debug,
     )
 
 
@@ -1088,7 +1089,7 @@ class WorkflowRegistryService:
         can_edit = workflow.status != WorkflowStatus.ARCHIVED.value and await resolve_access(
             self.db, ctx, workflow, Perm.WORKFLOWS_EDIT, resource_type=WORKFLOW
         )
-        return await self._detail(workflow, can_edit=can_edit)
+        return await self._detail(ctx, workflow, can_edit=can_edit)
 
     async def update(
         self, ctx: AuthContext, workflow_id: UUID, data: WorkflowUpdate
@@ -1106,7 +1107,7 @@ class WorkflowRegistryService:
             # In the order given, each once: `Sales` and `sales` are one tag.
             changes["tags"] = list(dict.fromkeys(data.tags))
         if not changes:
-            return await self._detail(workflow, can_edit=True)
+            return await self._detail(ctx, workflow, can_edit=True)
         updated = await workflow_repo.update(self.db, workflow=workflow, update_data=changes)
         await record_audit(
             self.db,
@@ -1117,7 +1118,7 @@ class WorkflowRegistryService:
             target_id=str(workflow.id),
             details={"fields": sorted(changes)},
         )
-        return await self._detail(updated, can_edit=True)
+        return await self._detail(ctx, updated, can_edit=True)
 
     async def update_settings(
         self,
@@ -1197,7 +1198,7 @@ class WorkflowRegistryService:
                 )
             },
         )
-        return await self._detail(updated, can_edit=True)
+        return await self._detail(ctx, updated, can_edit=True)
 
     async def _check_error_workflow(
         self, ctx: AuthContext, workflow: Workflow, error_workflow_id: UUID
@@ -1242,7 +1243,7 @@ class WorkflowRegistryService:
                 details={"workflow_id": str(workflow.id)},
             )
         await WorkflowTriggerSync(self.db).set_active(ctx, workflow, active)
-        return await self._detail(workflow, can_edit=True)
+        return await self._detail(ctx, workflow, can_edit=True)
 
     async def archive(self, ctx: AuthContext, workflow_id: UUID) -> WorkflowDetail:
         """Retire a workflow, keeping its versions and runs, and pause its trigger.
@@ -1254,13 +1255,13 @@ class WorkflowRegistryService:
         """
         workflow = await self._load(ctx, workflow_id, Perm.WORKFLOWS_EDIT, lock=True)
         if workflow.status == WorkflowStatus.ARCHIVED.value:
-            return await self._detail(workflow, can_edit=False)
+            return await self._detail(ctx, workflow, can_edit=False)
         await WorkflowTriggerSync(self.db).pause(ctx, workflow)
         updated = await workflow_repo.update(
             self.db, workflow=workflow, update_data={"status": WorkflowStatus.ARCHIVED.value}
         )
         await self._audit(ctx, workflow, "workflow.archived")
-        return await self._detail(updated, can_edit=False)
+        return await self._detail(ctx, updated, can_edit=False)
 
     async def unarchive(self, ctx: AuthContext, workflow_id: UUID) -> WorkflowDetail:
         """Bring a retired workflow back: published if it has a version, else a draft.
@@ -1283,7 +1284,7 @@ class WorkflowRegistryService:
             self.db, workflow=workflow, update_data={"status": restored}
         )
         await self._audit(ctx, workflow, "workflow.unarchived")
-        return await self._detail(updated, can_edit=True)
+        return await self._detail(ctx, updated, can_edit=True)
 
     async def delete(self, ctx: AuthContext, workflow_id: UUID) -> None:
         """Permanently remove a workflow, its versions, its runs and its shares.
@@ -1364,10 +1365,17 @@ class WorkflowRegistryService:
             target_id=str(workflow.id),
         )
 
-    async def _detail(self, workflow: Workflow, *, can_edit: bool) -> WorkflowDetail:
+    async def _detail(
+        self, ctx: AuthContext, workflow: Workflow, *, can_edit: bool
+    ) -> WorkflowDetail:
         """The workflow as the editor reads it, with whether its trigger is on."""
         states = await WorkflowTriggerSync(self.db).states(workflow.organization_id, [workflow.id])
-        return _detail(workflow, can_edit=can_edit, trigger_active=states.get(workflow.id))
+        can_debug = can_edit and await resolve_access(
+            self.db, ctx, workflow, Perm.WORKFLOWS_RUN, resource_type=WORKFLOW
+        )
+        return _detail(
+            workflow, can_edit=can_edit, can_debug=can_debug, trigger_active=states.get(workflow.id)
+        )
 
     async def list_versions(
         self, ctx: AuthContext, workflow_id: UUID, *, before: int | None = None, limit: int = 50
@@ -1523,7 +1531,7 @@ class WorkflowRegistryService:
                 "draft_revision": workflow.draft_revision + 1,
             },
         )
-        return await self._detail(updated, can_edit=True)
+        return await self._detail(ctx, updated, can_edit=True)
 
     async def _monetary_graph(
         self,
@@ -1642,7 +1650,7 @@ class WorkflowRegistryService:
             target_id=str(workflow.id),
             details={"version": version.version},
         )
-        return await self._detail(updated, can_edit=True)
+        return await self._detail(ctx, updated, can_edit=True)
 
     async def publish(
         self, ctx: AuthContext, workflow_id: UUID, data: WorkflowPublish

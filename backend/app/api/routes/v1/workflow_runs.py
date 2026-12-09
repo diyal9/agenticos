@@ -96,6 +96,10 @@ async def start_workflow_run(
     and the known outputs it names stand in for those steps; a step inside a
     loop, or one the draft does not have, answers 409 `STEP_NOT_TESTABLE`.
 
+    With `step.input`, the selected model prompt, Python script or output handler
+    runs directly on the supplied fields. No other step runs. Invalid fields answer
+    422 and an ineligible step answers 409 `STEP_NOT_TESTABLE`.
+
     The selected trigger's input contract is checked before admission. Invalid
     input or a validation resource limit answers 422 `WORKFLOW_RUN_INPUT_INVALID`
     with field paths. Busy schema validators answer 429; an unavailable validator

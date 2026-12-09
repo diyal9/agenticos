@@ -8688,6 +8688,10 @@
         "title": "Odpowiedz agentowi",
         "body": "Agent w tym workflow może poprosić o wyjaśnienie. Odpowiedz tutaj, aby wznowić zapisaną rozmowę i kontynuować workflow."
       },
+      "workflow-node-inspect": {
+        "title": "Sprawdź i przetestuj krok",
+        "body": "Wybierz krok, aby sprawdzić powiązania pól i wyjście, a następnie przetestuj obsługiwany krok z własnymi danymi."
+      },
       "workflow-input-contract": {
         "title": "Określ oczekiwane dane wejściowe",
         "body": "Wyzwalacze Ręcznie, API i Wywołany przez workflow obsługują proste pola lub kontrakt JSON Schema 2020-12. Schemat obsługuje zagnieżdżone wartości i jest sprawdzany przed rozpoczęciem runu."
@@ -13464,6 +13468,36 @@
     "repeated": "Powtórzone {count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Brakuje części przykładów. Wprowadź dane kroku poniżej.",
+      "previousDraft": "Od momentu zlecenia testu wersja robocza się zmieniła.",
+      "permission": "Test wymaga uprawnień do edycji i uruchamiania tego przepływu.",
+      "config": "Konfiguracja",
+      "contract": "Wejścia i wyjścia",
+      "debug": "Test kroku",
+      "literal": "Stała wartość",
+      "file": "Odwołanie do pliku",
+      "table": "Odwołanie do tabeli",
+      "noInputs": "Ten krok nie deklaruje pól wejściowych.",
+      "required": "Wymagane",
+      "optional": "Opcjonalne",
+      "unbound": "Brak powiązania",
+      "noSample": "Brak przykładu",
+      "sample": "Przykład z powiązań",
+      "observed": "Ostatnio zaobserwowane wyjście",
+      "disabled": "Włącz krok przed rozpoczęciem testu.",
+      "control": "Wyzwalacze, kroki sterujące, oczekiwanie i pętle wymagają kontekstu przepływu.",
+      "write": "Ten krok zapisuje dane w zewnętrznym systemie. Test izolowany jest niedostępny.",
+      "unsupported": "Test izolowany obsługuje polecenia modelu, prosty kod Python i wyjścia przepływu.",
+      "boundConfig": "Konfiguracja zależy od innego kroku. Nie można jej ustalić w izolacji.",
+      "isolated": "Uruchomiony zostanie tylko ten krok z zapisanej wersji roboczej, z poniższym obiektem JSON. Inne kroki pozostaną nieaktywne.",
+      "modelEffect": "Skonfigurowany model otrzyma te dane. Dostawca może naliczyć opłatę.",
+      "codeEffect": "Kod Python zostanie rzeczywiście wykonany w piaskownicy z podanymi argumentami.",
+      "handlerInput": "Wejście kroku (JSON)",
+      "useMapped": "Wstaw powiązane przykłady",
+      "execute": "Uruchom tylko ten krok",
+      "again": "Zmień dane i przetestuj ponownie"
+    },
     "pickerWebhookCredentials": "Dane logowania webhooka",
     "autosaveConflict": "Wersję roboczą zmieniono gdzie indziej",
     "autosaveError": "Nie udało się zapisać - spróbujemy ponownie",

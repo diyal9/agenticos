@@ -1,5 +1,5 @@
 ---
-source_sha: "e77bafbb24a4"
+source_sha: "57408407cb2c"
 ---
 
 # Workflows { #workflows }
@@ -491,6 +491,29 @@ testen Sie die Schleife. Während der Test läuft, stoppt ihn das Quadrat neben 
 Endet er, ohne den Schritt auszuführen - gestoppt, in einen anderen Zweig
 geleitet oder schon davor beendet -, sagt ein Warnzeichen dort, was geschehen ist. Über
 die API tut `step` auf `POST /api/v1/workflow-runs` dasselbe.
+
+Der Schnelleditor trennt **Konfiguration**, **Eingabe und Ausgabe** und
+**Einzelnen Schritt debuggen**. Eingabefelder zeigen den deklarierten Typ, den
+Pflichtstatus und die Quelle ihrer Bindung. Ein zugeordnetes Beispiel wird aus
+verfügbaren früheren Ausgaben rekonstruiert; es ist keine Aufzeichnung der genauen
+Eingabe eines früheren Runs. Fehlende Beispiele bleiben als fehlend markiert,
+während ein ausdrückliches JSON-`null` als Wert erscheint. Deklarierte und
+tatsächliche Ausgaben sind getrennt gekennzeichnet.
+
+Beim Debuggen eines einzelnen Schritts wird dessen Eingabe als JSON-Objekt manuell
+eingegeben oder aus verfügbaren Bindungsbeispielen übernommen. Nur dieser Schritt
+wird ausgeführt: Ein vorgelagerter Modellaufruf beschafft keine fehlenden Daten,
+und nachgelagerte Schritte starten nicht. Die erste Version unterstützt Prompt,
+Simple Python und Output. Bei Triggern, Steuerungs- oder Schleifenschritten sowie
+anderen Typen wird erklärt, weshalb sie nicht verfügbar sind. Modellaufrufe sind
+echt und können Kosten verursachen. Das Ergebnis zeigt Status, Ausgabe oder Fehler
+und Laufzeit. Ein Test veröffentlicht den Entwurf nicht.
+
+Für diesen strikten Modus erhält ein Test-Run über die API `step.input`: die
+Eingabe des Schritts, im Unterschied zur Workflow-Eingabe `input` auf oberster
+Ebene. Sie darf nicht mit vorgelagerten `step.outputs` kombiniert werden. Der oben
+beschriebene ältere Pfad **Test step** behält seine bisherige Ausführung
+vorgelagerter Schritte bei.
 
 ### Ressourcen-Auswahlfelder { #resource-pickers }
 

@@ -6725,6 +6725,10 @@
         "title": "Responda ao agente",
         "body": "Um agente neste workflow pode pedir esclarecimentos. Responda aqui para continuar a conversa salva dele e deixar o workflow avançar."
       },
+      "workflow-node-inspect": {
+        "title": "Inspecionar e testar uma etapa",
+        "body": "Selecione uma etapa para ver os vínculos e a saída. Teste uma etapa compatível com seus próprios dados."
+      },
       "workflow-input-contract": {
         "title": "Defina a entrada esperada",
         "body": "Um gatilho Manual, API ou Chamado por um workflow pode usar campos simples ou um contrato JSON Schema Draft 2020-12. O schema aceita valores aninhados e é verificado antes de a execução começar."
@@ -12569,6 +12573,36 @@
     "repeated": "Repetido {count} vezes"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Faltam algumas amostras. Informe a entrada da etapa abaixo.",
+      "previousDraft": "O rascunho foi alterado desde o envio deste teste.",
+      "permission": "O teste exige permissão para editar e executar este fluxo.",
+      "config": "Configuração",
+      "contract": "Entradas e saídas",
+      "debug": "Testar etapa",
+      "literal": "Valor fixo",
+      "file": "Referência de arquivo",
+      "table": "Referência de tabela",
+      "noInputs": "Esta etapa não declara campos de entrada.",
+      "required": "Obrigatório",
+      "optional": "Opcional",
+      "unbound": "Sem vínculo",
+      "noSample": "Nenhuma amostra disponível",
+      "sample": "Amostra mapeada",
+      "observed": "Última saída observada",
+      "disabled": "Ative a etapa antes de testá-la.",
+      "control": "Gatilhos, etapas de controle, esperas e laços exigem o contexto do fluxo.",
+      "write": "Esta etapa grava em um sistema externo e não pode ser testada isoladamente.",
+      "unsupported": "O teste isolado está disponível para prompts de modelo, Python simples e saídas de fluxo.",
+      "boundConfig": "A configuração depende de outra etapa e não pode ser resolvida no teste isolado.",
+      "isolated": "Somente esta etapa será executada usando o rascunho salvo e o objeto JSON abaixo. As demais ficarão inativas.",
+      "modelEffect": "O modelo configurado recebe esta entrada. O provedor pode cobrar pela chamada.",
+      "codeEffect": "O código Python configurado será executado no ambiente isolado com esses argumentos.",
+      "handlerInput": "Entrada da etapa (JSON)",
+      "useMapped": "Usar amostras mapeadas",
+      "execute": "Executar só esta etapa",
+      "again": "Editar entrada e testar novamente"
+    },
     "pickerWebhookCredentials": "Credenciais de webhook",
     "created": "Workflow criado",
     "duplicated": "Workflow duplicado",

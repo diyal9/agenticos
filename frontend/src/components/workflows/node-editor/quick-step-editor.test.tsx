@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { DEBUG_ECHO, graph, node, nodeOutputBinding } from "../validation/fixtures";
@@ -9,13 +10,9 @@ vi.mock("../property-panel/code-editor", () => ({
     <textarea aria-label="Python" value={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
-vi.mock("./step-panes", () => ({
-  OutputPane: ({ workflowId }: { workflowId: string }) => <output>{workflowId}</output>,
-}));
-
 afterEach(() => useWorkflowEditorStore.getState().teardown());
 
-it("shows sources and consumers, updates Python, and opens the selected step output", () => {
+it("shows sources and consumers, updates Python, and shows the selected step contract", async () => {
   const script = node("script", "code.python.simple", { code: "2", max_memory_mb: 32 });
   const draft = graph({
     entry: "input",
@@ -48,10 +45,13 @@ it("shows sources and consumers, updates Python, and opens the selected step out
     code: "3",
     max_memory_mb: 32,
   });
-  fireEvent.click(screen.getByRole("button", { name: "Test and output" }));
-  expect(screen.getByText("wf-quick")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Test and output" }));
-  expect(screen.queryByText("wf-quick")).toBeNull();
+  await userEvent.click(screen.getByRole("tab", { name: "Inputs & outputs" }));
+  expect(screen.getByRole("heading", { name: "Input" })).toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Debug step" }));
+  expect(
+    screen.getByText("Debugging requires edit and run access to this workflow."),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Run this step only" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Open full editor" }));
   expect(props.onExpand).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
@@ -71,5 +71,5 @@ it("explains when a saved step has no matching catalog version", () => {
     />,
   );
   expect(screen.getByText("This node's type is not in the catalog.")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Test and output" })).toBeNull();
+  expect(screen.queryByRole("tab", { name: "Debug step" })).toBeNull();
 });

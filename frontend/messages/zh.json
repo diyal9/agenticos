@@ -6745,6 +6745,10 @@
         "title": "回答智能体",
         "body": "此工作流中的人工智能助理可以要求澄清。在此处回答以继续保存的对话并让工作流继续进行。"
       },
+      "workflow-node-inspect": {
+        "title": "查看和调试节点",
+        "body": "选择节点可查看字段绑定和输出。对于支持单独执行的节点，可以手动填写入参并查看调试结果。"
+      },
       "workflow-input-contract": {
         "title": "定义预期输入",
         "body": "手动、API 或由工作流触发器调用可使用简单字段或 JSON Schema Draft 2020-12 合同。该模式支持嵌套值，并在运行开始前进行验证。"
@@ -12570,6 +12574,36 @@
     "repeated": "重复 {count} 次"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "部分字段缺少样例，请手动补齐下方节点入参。",
+      "previousDraft": "当前草稿已更改。下方结果来自提交调试时的草稿。",
+      "permission": "需要此工作流的编辑和运行权限才能调试。",
+      "config": "配置",
+      "contract": "输入输出",
+      "debug": "单步调试",
+      "literal": "固定值",
+      "file": "文件引用",
+      "table": "数据表引用",
+      "noInputs": "此节点未声明输入字段。",
+      "required": "必填",
+      "optional": "选填",
+      "unbound": "未绑定",
+      "noSample": "暂无可用样例",
+      "sample": "映射样例",
+      "observed": "最近测试的实际输出",
+      "disabled": "启用此节点后可进行单步调试。",
+      "control": "触发器、控制节点、等待节点和循环体需要工作流上下文。",
+      "write": "此节点会写入外部系统，无法单独调试。",
+      "unsupported": "当前支持单独调试模型提示、简单 Python 脚本和工作流输出。",
+      "boundConfig": "此节点的配置引用了其他节点，单步调试无法解析该配置。",
+      "isolated": "使用已保存的草稿和下方 JSON，仅执行当前节点，上下游节点不会运行。",
+      "modelEffect": "将使用配置的模型真实调用服务商，可能产生费用。",
+      "codeEffect": "将在沙盒中使用这些参数实际执行此节点的 Python 代码。",
+      "handlerInput": "节点入参（JSON）",
+      "useMapped": "填入映射样例",
+      "execute": "仅运行此节点",
+      "again": "修改入参并重新调试"
+    },
     "pickerWebhookCredentials": "Webhook 凭据",
     "created": "已创建工作流",
     "duplicated": "工作流重复",

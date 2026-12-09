@@ -6725,6 +6725,10 @@
         "title": "Antwoord de agent",
         "body": "Een agent in deze workflow kan om verduidelijking vragen. Antwoord hier om zijn opgeslagen gesprek voort te zetten en de workflow verder te laten gaan."
       },
+      "workflow-node-inspect": {
+        "title": "Een stap bekijken en testen",
+        "body": "Selecteer een stap om koppelingen en uitvoer te bekijken en test een ondersteunde stap met eigen invoer."
+      },
       "workflow-input-contract": {
         "title": "De verwachte invoer vastleggen",
         "body": "Een trigger Handmatig, API of Aangeroepen door een workflow kan eenvoudige velden of een contract in JSON Schema Draft 2020-12 gebruiken. Het schema ondersteunt geneste waarden en wordt gecontroleerd voordat een run start."
@@ -12569,6 +12573,36 @@
     "repeated": "{count} keer herhaald"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Sommige voorbeelden ontbreken. Voer hieronder de stapinvoer in.",
+      "previousDraft": "Het concept is gewijzigd sinds deze test is gestart.",
+      "permission": "Testen vereist bewerk- en uitvoerrechten voor deze workflow.",
+      "config": "Configuratie",
+      "contract": "Invoer en uitvoer",
+      "debug": "Stap testen",
+      "literal": "Vaste waarde",
+      "file": "Bestandsverwijzing",
+      "table": "Tabelverwijzing",
+      "noInputs": "Deze stap heeft geen invoervelden.",
+      "required": "Verplicht",
+      "optional": "Optioneel",
+      "unbound": "Geen koppeling",
+      "noSample": "Geen voorbeeld beschikbaar",
+      "sample": "Gekoppeld voorbeeld",
+      "observed": "Laatst waargenomen uitvoer",
+      "disabled": "Schakel deze stap in om hem te testen.",
+      "control": "Triggers, besturingsstappen, wachttaken en lussen hebben de workflowcontext nodig.",
+      "write": "Deze stap schrijft naar een extern systeem en kan niet afzonderlijk worden getest.",
+      "unsupported": "Afzonderlijk testen is beschikbaar voor modelprompts, eenvoudige Python en workflowuitvoer.",
+      "boundConfig": "De configuratie hangt af van een andere stap en kan niet afzonderlijk worden bepaald.",
+      "isolated": "Alleen deze stap wordt uitgevoerd met het opgeslagen concept en het JSON-object hieronder. Andere stappen blijven inactief.",
+      "modelEffect": "Het ingestelde model ontvangt deze invoer. De aanbieder kan kosten in rekening brengen.",
+      "codeEffect": "De ingestelde Python-code wordt met deze argumenten in de sandbox uitgevoerd.",
+      "handlerInput": "Stapinvoer (JSON)",
+      "useMapped": "Gekoppelde voorbeelden gebruiken",
+      "execute": "Alleen deze stap uitvoeren",
+      "again": "Invoer wijzigen en opnieuw testen"
+    },
     "pickerWebhookCredentials": "Webhook-inloggegevens",
     "created": "Workflow aangemaakt",
     "duplicated": "Workflow gedupliceerd",

@@ -174,6 +174,9 @@ class WorkflowDetail(WorkflowRead):
 
     draft_graph: WorkflowGraph | None
     settings: StoredWorkflowSettings = Field(default_factory=StoredWorkflowSettings)
+    can_debug: bool = Field(
+        default=False, description="Whether this caller may run this workflow's editable draft."
+    )
     can_edit: bool = Field(
         default=False,
         description="Whether this caller may edit this workflow: role scope or an explicit "

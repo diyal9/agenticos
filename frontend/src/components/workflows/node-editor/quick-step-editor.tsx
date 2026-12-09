@@ -4,7 +4,7 @@ import { Maximize2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button } from "@/components/ui";
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { NodeTile } from "../node-tile";
 import { NodeForm } from "../property-panel/node-form";
 import { fieldErrors, nodeNames } from "../property-panel/problems";
@@ -14,9 +14,11 @@ import type { NodeDefinition, NodeInstance, WorkflowGraph } from "@/lib/workflow
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { StepName } from "./step-details";
 import { CodeEditor } from "../property-panel/code-editor";
-import { OutputPane } from "./step-panes";
+import { NodeDataContract } from "./node-data-contract";
+import { NodeDebugPanel } from "./node-debug-panel";
 
 interface QuickStepEditorProps {
+  canDebug?: boolean;
   node: NodeInstance;
   graph: WorkflowGraph;
   catalog: NodeDefinition[];
@@ -26,6 +28,7 @@ interface QuickStepEditorProps {
 }
 
 export function QuickStepEditor({
+  canDebug = false,
   node,
   graph,
   catalog,
@@ -35,7 +38,8 @@ export function QuickStepEditor({
 }: QuickStepEditorProps) {
   const t = useTranslations("workflows");
   const common = useTranslations("common");
-  const [showOutput, setShowOutput] = useState(false);
+  const [tab, setTab] = useState("config");
+  const [debugOpened, setDebugOpened] = useState(false);
   const workflowId = useWorkflowEditorStore((state) => state.workflowId);
   const expanded = useWorkflowEditorStore((state) => state.editingNodeId !== null);
   const { updateNodeConfig, upsertBinding, removeBinding } = useWorkflowEditorStore.getState();
@@ -99,75 +103,98 @@ export function QuickStepEditor({
               <X />
             </Button>
           </header>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" data-workflow-fields>
-            {(sources.size > 0 || consumers.size > 0) && (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                {sources.size > 0 && (
-                  <>
-                    <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
-                    <dd>{Array.from(sources, (id) => names.get(id)).join(", ")}</dd>
-                  </>
-                )}
-                {consumers.size > 0 && (
-                  <>
-                    <dt className="text-muted-foreground">{t("quickOutputConsumers")}</dt>
-                    <dd>{Array.from(consumers, (id) => names.get(id)).join(", ")}</dd>
-                  </>
-                )}
-              </dl>
+          <Tabs
+            value={tab}
+            onValueChange={(value) => {
+              setTab(value);
+              if (value === "debug") setDebugOpened(true);
+            }}
+            className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2"
+          >
+            {definition && (
+              <TabsList
+                data-tour="workflow-node-inspect"
+                className="flex w-full shrink-0 gap-0 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5"
+              >
+                <TabsTrigger value="config">{t("nodeDebug.config")}</TabsTrigger>
+                <TabsTrigger value="io">{t("nodeDebug.contract")}</TabsTrigger>
+                <TabsTrigger value="debug" disabled={!workflowId}>
+                  {t("nodeDebug.debug")}
+                </TabsTrigger>
+              </TabsList>
             )}
-            {code !== null ? (
-              <div className="space-y-2">
-                <CodeEditor
-                  id={`quick-code-${node.id}`}
-                  language="python"
-                  label={definition?.name ?? name}
-                  value={code}
-                  compact
-                  argKeys={[]}
-                  onChange={(value) => updateNodeConfig(node.id, { ...node.config, code: value })}
-                />
-              </div>
-            ) : definition ? (
-              <NodeForm
-                compact
-                definition={definition}
-                node={node}
-                graph={graph}
-                catalog={index}
-                bindings={graph.bindings}
-                errors={fieldErrors(problems, node.id)}
-                updateNodeConfig={updateNodeConfig}
-                upsertBinding={upsertBinding}
-                removeBinding={removeBinding}
-              />
-            ) : (
-              <p className="text-muted-foreground text-sm">{t("panelUnknownDefinition")}</p>
-            )}
-            {definition && workflowId && (
-              <div className="border-t pt-3">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  aria-expanded={showOutput}
-                  onClick={() => setShowOutput(!showOutput)}
-                >
-                  {t("stepTestAndOutput")}
-                </Button>
-                {showOutput && (
-                  <div className="mt-3">
-                    <OutputPane
-                      workflowId={workflowId}
-                      catalog={catalog}
-                      graph={graph}
-                      node={node}
-                      definition={definition}
+            <div className="min-h-0 flex-1 overflow-y-auto py-2" data-workflow-fields>
+              <TabsContent value="config" className="space-y-4">
+                {(sources.size > 0 || consumers.size > 0) && (
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+                    {sources.size > 0 && (
+                      <>
+                        <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
+                        <dd>{Array.from(sources, (id) => names.get(id)).join(", ")}</dd>
+                      </>
+                    )}
+                    {consumers.size > 0 && (
+                      <>
+                        <dt className="text-muted-foreground">{t("quickOutputConsumers")}</dt>
+                        <dd>{Array.from(consumers, (id) => names.get(id)).join(", ")}</dd>
+                      </>
+                    )}
+                  </dl>
+                )}
+                {code !== null ? (
+                  <div className="space-y-2">
+                    <CodeEditor
+                      id={`quick-code-${node.id}`}
+                      language="python"
+                      label={definition?.name ?? name}
+                      value={code}
+                      compact
+                      argKeys={[]}
+                      onChange={(value) =>
+                        updateNodeConfig(node.id, { ...node.config, code: value })
+                      }
                     />
                   </div>
+                ) : definition ? (
+                  <NodeForm
+                    compact
+                    definition={definition}
+                    node={node}
+                    graph={graph}
+                    catalog={index}
+                    bindings={graph.bindings}
+                    errors={fieldErrors(problems, node.id)}
+                    updateNodeConfig={updateNodeConfig}
+                    upsertBinding={upsertBinding}
+                    removeBinding={removeBinding}
+                  />
+                ) : (
+                  <p className="text-muted-foreground text-sm">{t("panelUnknownDefinition")}</p>
                 )}
-              </div>
-            )}
-          </div>
+              </TabsContent>
+              {definition && (
+                <TabsContent value="io">
+                  <NodeDataContract
+                    node={node}
+                    definition={definition}
+                    graph={graph}
+                    names={names}
+                  />
+                </TabsContent>
+              )}
+              {debugOpened && workflowId && definition && (
+                <TabsContent forceMount value="debug" className="data-[state=inactive]:hidden">
+                  <NodeDebugPanel
+                    canDebug={canDebug}
+                    workflowId={workflowId}
+                    node={node}
+                    graph={graph}
+                    definition={definition}
+                  />
+                </TabsContent>
+              )}
+            </div>
+          </Tabs>
         </>
       )}
     </aside>

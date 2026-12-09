@@ -6639,6 +6639,10 @@
         "title": "Dem Agent antworten",
         "body": "Ein Agent in diesem Workflow kann Rückfragen stellen. Antworte hier, um die gespeicherte Unterhaltung und den Workflow fortzusetzen."
       },
+      "workflow-node-inspect": {
+        "title": "Schritt prüfen und testen",
+        "body": "Wählen Sie einen Schritt, prüfen Sie seine Bindungen und Ausgaben und testen Sie ihn mit eigenen Eingaben."
+      },
       "workflow-input-contract": {
         "title": "Erwartete Eingabe festlegen",
         "body": "Die Trigger Manuell, API und Von einem Workflow aufgerufen unterstützen einfache Felder oder einen Vertrag nach JSON Schema 2020-12. Das Schema unterstützt verschachtelte Werte und wird vor dem Start eines Runs geprüft."
@@ -12234,6 +12238,36 @@
     "repeated": "{count} Mal wiederholt"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Einige Beispiele fehlen. Geben Sie die Schritteingabe unten ein.",
+      "previousDraft": "Der Entwurf hat sich seit diesem Test geändert.",
+      "permission": "Zum Testen sind Bearbeitungs- und Ausführungsrechte für diesen Workflow erforderlich.",
+      "config": "Konfiguration",
+      "contract": "Ein- und Ausgabe",
+      "debug": "Schritt testen",
+      "literal": "Fester Wert",
+      "file": "Dateiverweis",
+      "table": "Tabellenverweis",
+      "noInputs": "Dieser Schritt deklariert keine Eingabefelder.",
+      "required": "Erforderlich",
+      "optional": "Optional",
+      "unbound": "Keine Bindung",
+      "noSample": "Kein Beispiel vorhanden",
+      "sample": "Zugeordnetes Beispiel",
+      "observed": "Zuletzt beobachtete Ausgabe",
+      "disabled": "Aktivieren Sie den Schritt vor dem Testen.",
+      "control": "Auslöser, Steuerungsschritte, Wartezustände und Schleifen benötigen den Workflow-Kontext.",
+      "write": "Dieser Schritt schreibt in ein externes System und kann nicht einzeln getestet werden.",
+      "unsupported": "Einzeltests sind für Modellprompts, einfaches Python und Workflow-Ausgaben verfügbar.",
+      "boundConfig": "Die Konfiguration hängt von einem anderen Schritt ab und kann beim Einzeltest nicht aufgelöst werden.",
+      "isolated": "Nur dieser Schritt läuft mit dem gespeicherten Entwurf und der JSON-Eingabe. Andere Schritte bleiben inaktiv.",
+      "modelEffect": "Das konfigurierte Modell erhält diese Eingabe. Der Anbieter kann den Aufruf berechnen.",
+      "codeEffect": "Der Python-Code wird mit diesen Argumenten in seiner Sandbox ausgeführt.",
+      "handlerInput": "Schritteingabe (JSON)",
+      "useMapped": "Beispiele übernehmen",
+      "execute": "Nur diesen Schritt ausführen",
+      "again": "Eingabe ändern und erneut testen"
+    },
     "pickerWebhookCredentials": "Webhook-Zugangsdaten",
     "autosaveConflict": "Entwurf wurde anderswo geändert",
     "autosaveError": "Speichern fehlgeschlagen - wird wiederholt",

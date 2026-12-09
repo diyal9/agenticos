@@ -973,6 +973,36 @@
     }
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Bazı örnekler eksik. Adım girdisini aşağıya yazın.",
+      "previousDraft": "Bu test gönderildikten sonra taslak değişti.",
+      "permission": "Sınama için bu iş akışını düzenleme ve çalıştırma izni gerekir.",
+      "config": "Yapılandırma",
+      "contract": "Girdiler ve çıktılar",
+      "debug": "Adımı sına",
+      "literal": "Sabit değer",
+      "file": "Dosya başvurusu",
+      "table": "Tablo başvurusu",
+      "noInputs": "Bu adımın tanımlı girdi alanı yok.",
+      "required": "Zorunlu",
+      "optional": "İsteğe bağlı",
+      "unbound": "Bağlantı yok",
+      "noSample": "Örnek bulunamadı",
+      "sample": "Eşlenen örnek",
+      "observed": "Son gözlenen çıktı",
+      "disabled": "Sınamadan önce bu adımı etkinleştirin.",
+      "control": "Tetikleyiciler, denetim adımları, beklemeler ve döngüler iş akışı bağlamı gerektirir.",
+      "write": "Bu adım dış sisteme veri yazar ve tek başına sınanamaz.",
+      "unsupported": "Model istemleri, basit Python ve iş akışı çıktıları tek başına sınanabilir.",
+      "boundConfig": "Yapılandırma başka bir adıma bağlı olduğundan tek adımda çözümlenemez.",
+      "isolated": "Kayıtlı taslak ve aşağıdaki JSON nesnesiyle yalnızca bu adım çalışır. Diğer adımlar bekler.",
+      "modelEffect": "Yapılandırılan model bu girdiyi alır. Sağlayıcı çağrıyı ücretlendirebilir.",
+      "codeEffect": "Yapılandırılan Python kodu bu bağımsız değişkenlerle yalıtılmış ortamda çalışır.",
+      "handlerInput": "Adım girdisi (JSON)",
+      "useMapped": "Eşlenen örnekleri kullan",
+      "execute": "Yalnız bu adımı çalıştır",
+      "again": "Girdiyi değiştir ve yine sına"
+    },
     "pickerWebhookCredentials": "Webhook kimlik bilgileri",
     "conditionOps": {
       "eq": "eşittir",
@@ -10347,6 +10377,10 @@
       "chat-coding-accounts": {
         "title": "Kodlama hesapların",
         "body": "Sohbetten ayrılmadan Codex veya Claude Code bağla. Bunlar özel bulut hesaplarındır; yerel masaüstü araçları kendi oturumlarını kullanır."
+      },
+      "workflow-node-inspect": {
+        "title": "Adımı incele ve sına",
+        "body": "Alan bağlantılarını ve çıktısını görmek için bir adım seçin. Desteklenen adımları kendi girdinizle sınayabilirsiniz."
       },
       "workflow-input-contract": {
         "title": "Beklenen girdiyi tanımlayın",

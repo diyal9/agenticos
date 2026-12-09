@@ -53,6 +53,7 @@ export function WorkflowCanvas({ workflow, catalog, readOnly = false }: Workflow
       </div>
       <ReactFlowProvider>
         <WorkflowGraphView
+          canDebug={workflow.can_debug === true}
           catalog={catalog}
           readOnly={readOnly}
           triggerActive={workflow.current_version_id === null ? null : workflow.trigger_active}

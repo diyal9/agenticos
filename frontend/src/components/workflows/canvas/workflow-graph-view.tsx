@@ -69,6 +69,7 @@ import { type CanvasNoteNode, NOTE_HEIGHT, NOTE_WIDTH } from "./canvas-note";
 import type { WorkflowFlowNode } from "./graph-adapter";
 
 interface WorkflowGraphViewProps {
+  canDebug?: boolean;
   /** The node catalog, for resolving each instance's definition and connection rules. */
   catalog: NodeDefinition[];
   /**
@@ -114,6 +115,7 @@ const EMPTY_GRAPH: WorkflowGraph = {
  * Must render inside a `<ReactFlowProvider>` (the canvas shell supplies it).
  */
 export function WorkflowGraphView({
+  canDebug = false,
   catalog,
   readOnly,
   triggerActive = null,
@@ -656,6 +658,7 @@ export function WorkflowGraphView({
       )}
       {quickNode && graph && (
         <QuickStepEditor
+          canDebug={canDebug}
           key={quickNode.id}
           node={quickNode}
           graph={graph}

@@ -1,5 +1,5 @@
 ---
-source_sha: "e77bafbb24a4"
+source_sha: "57408407cb2c"
 ---
 
 # Workflows { #workflows }
@@ -474,6 +474,28 @@ puede probar solo, porque se ejecuta una vez por elemento, así que prueba el bu
 Mientras la prueba se ejecuta, el cuadrado junto a **Test step** la detiene. Cuando termina sin
 ejecutar el paso - detenida, enviada por otra rama o terminada antes de llegar a él -,
 una señal de advertencia ahí indica el motivo. Por la API, `step` en `POST /api/v1/workflow-runs` hace lo mismo.
+
+El editor rápido separa **Configuración**, **Entrada y salida** y **Depuración de
+un solo paso**. Los campos de entrada muestran el tipo declarado, si son
+obligatorios y el origen de su enlace. Un ejemplo mapeado se reconstruye a partir
+de salidas anteriores disponibles; no es un registro de la entrada exacta de un
+run anterior. Los ejemplos ausentes se indican como tales, mientras que un JSON
+`null` explícito se muestra como valor. Las declaraciones de salida y los datos
+reales se identifican por separado.
+
+La depuración acepta la entrada del paso seleccionado como objeto JSON, escrito
+manualmente o rellenado con ejemplos disponibles de los enlaces. Ejecuta solo ese
+paso: no llama a un modelo anterior para obtener datos ausentes ni inicia pasos
+posteriores. La primera versión admite Prompt, Simple Python y Output. Los
+triggers, pasos de control o de bucle y otros tipos explican por qué no están
+disponibles. Las llamadas al modelo son reales y pueden generar costes. El
+resultado incluye estado, salida o error y duración. La prueba no publica el
+borrador.
+
+En la API, usa `step.input` en un run de prueba para este modo estricto: es la
+entrada del paso, distinta de la entrada `input` del workflow en el nivel superior.
+No la mezcles con `step.outputs` anteriores. La vía antigua **Test step** descrita
+arriba conserva su comportamiento de ejecución de pasos anteriores.
 
 ### Selectores de recursos { #resource-pickers }
 

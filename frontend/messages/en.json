@@ -6861,6 +6861,10 @@
         "title": "Answer the agent",
         "body": "An agent in this workflow can ask for clarification. Answer here to continue its saved conversation and let the workflow proceed."
       },
+      "workflow-node-inspect": {
+        "title": "Inspect and test a step",
+        "body": "Select a step to inspect its field bindings and output, then test a supported step with your own input."
+      },
       "workflow-input-contract": {
         "title": "Define the expected input",
         "body": "A Manual, API or Called by a workflow trigger can use simple fields or a JSON Schema Draft 2020-12 contract. The schema supports nested values and is checked before a run starts."
@@ -12685,6 +12689,36 @@
     "repeated": "Repeated {count} times"
   },
   "workflows": {
+    "nodeDebug": {
+      "incomplete": "Some input samples are missing. Enter the step input below.",
+      "previousDraft": "The draft has changed since this test was submitted.",
+      "permission": "Debugging requires edit and run access to this workflow.",
+      "config": "Configuration",
+      "contract": "Inputs & outputs",
+      "debug": "Debug step",
+      "literal": "Fixed value",
+      "file": "File reference",
+      "table": "Table reference",
+      "noInputs": "This step declares no input fields.",
+      "required": "Required",
+      "optional": "Optional",
+      "unbound": "No binding",
+      "noSample": "No sample available",
+      "sample": "Mapped sample",
+      "observed": "Last observed output",
+      "disabled": "Enable this step before debugging it.",
+      "control": "Triggers, control steps, waits and loop bodies need workflow context.",
+      "write": "This step writes to an external system. Isolated execution is unavailable.",
+      "unsupported": "Isolated execution is available for model prompts, simple Python and workflow outputs.",
+      "boundConfig": "This step reads configuration from another step. Isolated execution cannot resolve that configuration.",
+      "isolated": "Only this step runs, using the saved draft and the JSON object below. Upstream and downstream steps stay idle.",
+      "modelEffect": "The configured model receives this input. Its provider may charge for the call.",
+      "codeEffect": "The configured Python code executes in its sandbox with these arguments.",
+      "handlerInput": "Step input (JSON)",
+      "useMapped": "Use mapped samples",
+      "execute": "Run this step only",
+      "again": "Edit input and test again"
+    },
     "pickerWebhookCredentials": "Webhook credentials",
     "created": "Workflow created",
     "duplicated": "Workflow duplicated",

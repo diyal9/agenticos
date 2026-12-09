@@ -449,6 +449,26 @@ beside **Test step** stops it. When it ends without running the step - stopped, 
 down another branch, or ended before it - a warning sign there says which. Over the
 API, `step` on `POST /api/v1/workflow-runs` does the same.
 
+The quick editor separates **Configuration**, **Input and output** and **Single-node
+debugging**. Input fields show their declared type, required status and binding
+source. A mapped sample is an example reconstructed from available earlier output,
+not a recording of the exact input a past run received. Missing samples stay
+missing, and an explicit JSON `null` is shown as a value. Output declarations and
+actual run output are labelled separately.
+
+Single-node debugging accepts the selected node's input as a JSON object, entered
+manually or filled from available binding samples. It runs only that node: it
+does not execute an upstream model to obtain missing data, and it never starts a
+downstream step. The first version supports Prompt, Simple Python and Output;
+triggers, control or loop steps and other node kinds explain why they are not
+available. Model calls are real and may incur cost. The result includes the run's
+status, output or error and elapsed time. Testing does not publish the draft.
+
+Over the API, supply `step.input` on a test run for this strict single-node mode.
+This is the node's input, unlike the top-level workflow entry `input`. Do not mix
+it with upstream `step.outputs`. The older **Test step** path described above keeps
+its existing upstream replay behaviour.
+
 ### Resource pickers { #resource-pickers }
 
 A setting that pins a resource opens a picker rather than a free-text field, so a
