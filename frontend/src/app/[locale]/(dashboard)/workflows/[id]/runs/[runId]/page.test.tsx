@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -23,6 +23,7 @@ const RUN_ID = "12345678-1234-4321-afed-123456789abc";
 
 const state = vi.hoisted(() => ({
   status: "running" as string,
+  search: "",
   mode: "test" as string,
   step: "running" as string,
   logs: [] as unknown[],
@@ -43,6 +44,7 @@ const state = vi.hoisted(() => ({
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
   useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(state.search),
   usePathname: () => `/workflows/w1/runs/${RUN_ID}`,
 }));
 
@@ -126,6 +128,7 @@ vi.mock("@/components/workflows/canvas", async (original) => {
 vi.mock("@/components/workflows/node-editor", () => ({ NodeEditorDialog: () => null }));
 
 afterEach(() => {
+  state.search = "";
   useWorkflowEditorStore.getState().teardown();
   state.mode = "test";
   state.status = "running";
@@ -161,6 +164,32 @@ async function renderPage() {
 }
 
 describe("a run's page", () => {
+  it("opens a result link directly on its text answer even when there are no files", async () => {
+    state.search = "tab=output";
+    state.status = "succeeded";
+    state.runSource = { output: { text: "Playtest feedback receipt" } };
+    await renderPage();
+    expect(screen.getByRole("tab", { name: "Output" })).toHaveAttribute("aria-selected", "true");
+    expect(
+      within(screen.getByRole("tabpanel", { name: "Output" })).getByText(
+        "Playtest feedback receipt",
+        { selector: "p" },
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole("tab", { name: "Files" })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Steps" }));
+    expect(screen.getByRole("tab", { name: "Steps" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it.each(["", "tab=steps", "tab=unknown"])(
+    "opens the steps for a plain or unrecognized run link %s",
+    async (search) => {
+      state.search = search;
+      await renderPage();
+      expect(screen.getByRole("tab", { name: "Steps" })).toHaveAttribute("aria-selected", "true");
+    },
+  );
+
   it("links to the server-resolved trace of this execution", async () => {
     state.runSource = { trace_url: "https://langfuse.example/project/game/traces/abc" };
     await renderPage();

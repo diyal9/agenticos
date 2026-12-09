@@ -37,17 +37,23 @@ export const RUN_HISTORY_PAGE = 25;
 
 /** One page of a run history, newest first, filtered on the server. */
 export async function listRunHistory(query: RunHistoryQuery): Promise<WorkflowRunList> {
+  const limit = query.limit ?? RUN_HISTORY_PAGE;
   const params: Record<string, string> = {
-    skip: String(query.page * RUN_HISTORY_PAGE),
-    limit: String(RUN_HISTORY_PAGE),
+    skip: String(query.page * limit),
+    limit: String(limit),
   };
   if (query.mine) params["mine"] = "true";
   if (query.workflowId !== undefined) params["workflow_id"] = query.workflowId;
-  if (query.status !== undefined) params["status"] = query.status;
+  if (typeof query.status === "string") params["status"] = query.status;
   if (query.mode !== undefined) params["mode"] = query.mode;
   if (query.stepTest !== undefined) params["step_test"] = String(query.stepTest);
   if (query.triggeredBy !== undefined) params["triggered_by"] = query.triggeredBy;
   if (query.createdAfter !== undefined) params["created_after"] = query.createdAfter;
+  if (query.status && typeof query.status !== "string") {
+    const pairs = Object.entries(params);
+    for (const status of query.status) pairs.push(["status", status]);
+    return apiClient.get<WorkflowRunList>(ROOT, { params: pairs });
+  }
   return apiClient.get<WorkflowRunList>(ROOT, { params });
 }
 

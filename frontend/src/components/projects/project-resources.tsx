@@ -27,6 +27,12 @@ import { ResourceIcon } from "@/components/ui/resource-icon";
 import { ErrorState, LoadingState } from "@/components/states";
 import { useProjectResources, useProjectResourceCandidates } from "@/hooks/use-project-resources";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
+import {
+  canLaunch,
+  ContinuationActions,
+  isProjectContinuation,
+} from "@/components/workflows/workflow-launch-catalog";
 import { getErrorMessage } from "@/lib/api-error";
 import { DIALOG_FILL, DIALOG_BROAD } from "@/lib/dialog-sizes";
 import { cn } from "@/lib/utils";
@@ -58,9 +64,15 @@ const href = (item: ProjectResource) =>
 export function ProjectResources({ project }: { project: Project }) {
   const t = useTranslations("projects.resources");
   const errors = useTranslations("errors");
+  const tCommon = useTranslations("common");
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const resources = useProjectResources(project.id, search);
+  const { can } = usePermissions();
+  const hasWorkflow =
+    can(Perm.workflowsView) &&
+    resources.data?.items.some((item) => item.kind === "workflow") === true;
+  const launches = useProjectWorkflowEntries(project.id, hasWorkflow);
   const failure = resources.error ?? resources.remove.error ?? resources.entrypoint.error;
   const searching = search.trim() !== "";
   const nothingLinked = !resources.isLoading && !searching && resources.data?.items.length === 0;
@@ -94,6 +106,13 @@ export function ProjectResources({ project }: { project: Project }) {
       }
     >
       {failure && <ErrorState className="m-5" description={getErrorMessage(failure, errors)} />}
+      {hasWorkflow && launches.error && (
+        <ErrorState
+          className="m-5"
+          description={getErrorMessage(launches.error, errors)}
+          cta={{ label: tCommon("retry"), onClick: () => void launches.retry() }}
+        />
+      )}
       {resources.isLoading ? (
         <LoadingState variant="skeleton-list" rows={3} className="p-5" />
       ) : resources.data?.items.length === 0 ? (
@@ -106,6 +125,12 @@ export function ProjectResources({ project }: { project: Project }) {
       ) : (
         <ul className="divide-border min-h-0 flex-1 divide-y overflow-y-auto">
           {resources.data?.items.map((item) => {
+            const entry = item.kind === "workflow" && launches.entries.get(item.resource_id);
+            const actionable =
+              entry &&
+              canLaunch(entry.workflow) &&
+              (isProjectContinuation(entry.workflow) ||
+                (entry.binding.is_entrypoint && entry.workflow.tags.includes("main-entry")));
             return (
               <li
                 key={`${item.kind}:${item.resource_id}`}
@@ -126,6 +151,13 @@ export function ProjectResources({ project }: { project: Project }) {
                     </p>
                   )}
                 </div>
+                {actionable && (
+                  <ContinuationActions
+                    workflow={entry.workflow}
+                    binding={entry.binding}
+                    canRun={can(Perm.workflowsRun)}
+                  />
+                )}
                 {project.can_edit && (
                   <div className="flex gap-1">
                     {item.kind === "workflow" && (

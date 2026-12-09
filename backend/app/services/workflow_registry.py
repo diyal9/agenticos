@@ -72,7 +72,12 @@ from app.schemas.workflow import (
     WorkflowVersionRead,
     WorkflowVersionRestore,
 )
-from app.services.access import TABLE, WORKFLOW, resolve_access, visible_resource_ids
+from app.services.access import (
+    TABLE,
+    WORKFLOW,
+    resolve_access,
+    visible_resource_ids,
+)
 from app.services.file_storage import delete_files_best_effort
 from app.services.mcp_connection import McpConnectionService
 from app.services.monetary import MonetaryService
@@ -1058,10 +1063,16 @@ class WorkflowRegistryService:
             skip=skip,
             limit=limit,
         )
+        from app.services.workflow_execution.facade import workflow_task_reader
+
         ids = [item.id for item in items]
         states = await WorkflowTriggerSync(self.db).states(ctx.organization_id, ids)
         last_runs = await workflow_run_repo.last_run_of_each(
-            self.db, organization_id=ctx.organization_id, workflow_ids=ids
+            self.db,
+            organization_id=ctx.organization_id,
+            workflow_ids=ids,
+            task_reader=await workflow_task_reader(self.db, ctx),
+            public_only=ctx.api_key_id is not None,
         )
         return WorkflowList(
             items=[

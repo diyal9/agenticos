@@ -181,6 +181,47 @@ describe("useWorkflowRuns", () => {
     expect(useWorkflowEditorStore.getState().tablesStale).toBe(before);
   });
 
+  it("refreshes project catalogs and personal history when starting, cancelling or retrying", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrap = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const workflow = { ...run("queued"), workflow_id: "wf" };
+    vi.mocked(api.listWorkflowRuns).mockResolvedValue({ items: [], total: 0 });
+    vi.mocked(api.getWorkflowRun).mockResolvedValue(workflow);
+    vi.mocked(api.listWorkflowRunNodes).mockResolvedValue({ items: [], total: 0 });
+    vi.mocked(api.listWorkflowRunFiles).mockResolvedValue({ items: [] });
+    vi.mocked(api.getWorkflowRunGraph).mockResolvedValue({
+      entry_node_id: "start",
+      nodes: [],
+      edges: [],
+      bindings: [],
+      scopes: [],
+    });
+    vi.mocked(api.startWorkflowRun).mockResolvedValue(workflow);
+    vi.mocked(api.cancelWorkflowRun).mockResolvedValue({ ...workflow, status: "cancelled" });
+    vi.mocked(api.retryWorkflowRun).mockResolvedValue(workflow);
+    const { result } = renderHook(
+      () => ({ list: useWorkflowRuns("wf"), one: useWorkflowRun("r") }),
+      { wrapper: wrap },
+    );
+    const keys = [
+      [...qk.workflows.list(), { projectId: "p" }],
+      qk.workflows.launchCatalog(),
+      [...qk.workflows.runHistory({ page: 0, mine: true }), "org", "user"],
+      qk.workflows.runHistory({ page: 0, workflowId: "wf" }),
+    ];
+    for (const mutate of [
+      () => result.current.list.start.mutateAsync({ workflow_id: "wf" }),
+      () => result.current.one.cancel.mutateAsync(),
+      () => result.current.one.retry.mutateAsync(),
+    ]) {
+      for (const key of keys) client.setQueryData(key, []);
+      await act(mutate);
+      for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    }
+  });
+
   it("lists a workflow's runs and starts one", async () => {
     vi.mocked(api.listWorkflowRuns).mockResolvedValue({ items: [run("running")], total: 1 });
     vi.mocked(api.startWorkflowRun).mockResolvedValue(run("queued"));

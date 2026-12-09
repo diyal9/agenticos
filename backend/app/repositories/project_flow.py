@@ -25,6 +25,24 @@ async def get_flow(
     return result.scalar_one_or_none()
 
 
+async def native_run_milestone(
+    db: AsyncSession, *, organization_id: UUID, project_id: UUID, workflow_id: UUID, run_id: UUID
+) -> str | None:
+    """Find the node holding this exact server-written launch receipt in this project."""
+    return await db.scalar(
+        select(FlowNode.key)
+        .join(ProjectFlow, ProjectFlow.id == FlowNode.flow_id)
+        .where(
+            FlowNode.organization_id == organization_id,
+            ProjectFlow.organization_id == organization_id,
+            ProjectFlow.project_id == project_id,
+            FlowNode.executions.contains(
+                [{"native_workflow_id": str(workflow_id), "native_run_id": str(run_id)}]
+            ),
+        )
+    )
+
+
 async def create_flow(db: AsyncSession, *, organization_id: UUID, project_id: UUID) -> ProjectFlow:
     row = ProjectFlow(
         organization_id=organization_id,

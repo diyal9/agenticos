@@ -16,6 +16,7 @@ import type {
   WorkflowCreate,
   WorkflowDetail,
   WorkflowDraftUpdate,
+  WorkflowLastRun,
   WorkflowList,
   WorkflowPublish,
   WorkflowPublished,
@@ -30,6 +31,22 @@ import type {
 } from "@/lib/workflows/types";
 
 const ROOT = "/workflows";
+
+export interface WorkflowProjectBinding {
+  workflow_id: string;
+  project_id: string;
+  project_name: string;
+  is_entrypoint: boolean;
+  can_start: boolean;
+  active_run: WorkflowLastRun | null;
+  latest_result: WorkflowLastRun | null;
+  unscoped_active_run: WorkflowLastRun | null;
+  unscoped_result: WorkflowLastRun | null;
+}
+
+export function getWorkflowLaunchCatalog() {
+  return apiClient.get<{ bindings: WorkflowProjectBinding[] }>(`${ROOT}/launch-catalog`);
+}
 
 /** What the workflow's real runs did over the last `days` days. */
 export async function getWorkflowStats(workflowId: string, days: number): Promise<WorkflowStats> {

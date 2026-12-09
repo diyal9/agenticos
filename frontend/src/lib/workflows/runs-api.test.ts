@@ -90,6 +90,7 @@ describe("starting a run with files", () => {
     await startWorkflowRun({
       workflow_id: "wf",
       mode: "real",
+      project_id: "project-A",
       input: { note: "urgent" },
       files: { contract: [pdf], annexes: notes, empty: [] },
     });
@@ -99,6 +100,7 @@ describe("starting a run with files", () => {
     expect(JSON.parse(String(form.get("start")))).toEqual({
       workflow_id: "wf",
       mode: "real",
+      project_id: "project-A",
       input: { note: "urgent" },
     });
     expect(form.getAll("fields")).toEqual(["contract", "annexes", "annexes"]);
@@ -119,6 +121,22 @@ describe("starting a run with files", () => {
 describe("a run history", () => {
   it("asks for one page, narrowed only by the filters that are set", async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ items: [], total: 0 });
+    await listRunHistory({
+      page: 0,
+      limit: 1,
+      mine: true,
+      mode: "real",
+      stepTest: false,
+      status: ["queued", "waiting_approval"],
+    });
+    const [, options] = vi.mocked(apiClient.get).mock.lastCall ?? [];
+    const request = new URLSearchParams(options?.params);
+    expect(request.getAll("status")).toEqual(["queued", "waiting_approval"]);
+    expect(request.get("limit")).toBe("1");
+    expect(request.get("skip")).toBe("0");
+    expect(request.get("mine")).toBe("true");
+    expect(request.get("mode")).toBe("real");
+    expect(request.get("step_test")).toBe("false");
     await listRunHistory({ page: 0 });
     expect(apiClient.get).toHaveBeenLastCalledWith("/workflow-runs", {
       params: { skip: "0", limit: "25" },

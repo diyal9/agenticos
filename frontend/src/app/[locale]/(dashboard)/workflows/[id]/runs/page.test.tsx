@@ -11,6 +11,9 @@ import WorkflowRunsPage from "./page";
 
 const state = vi.hoisted(() => ({
   canTest: false,
+  canRun: true,
+  canStart: true,
+  linkError: null as Error | null,
   draftGraph: null as WorkflowGraph | null,
   version: undefined as { graph: WorkflowGraph } | undefined,
   error: null as Error | null,
@@ -31,6 +34,22 @@ vi.mock("@/components/dashboard/page-header", () => ({
 }));
 vi.mock("@/components/workflows/runs/run-history", () => ({ RunHistory: () => null }));
 vi.mock("@/components/workflows/runs/workflow-stats", () => ({ WorkflowStats: () => null }));
+vi.mock("@/hooks/use-workflows", () => ({
+  useWorkflowLaunchCatalog: () => ({
+    data: {
+      bindings: [
+        {
+          workflow_id: "wf",
+          project_id: "project-A",
+          project_name: "Acceptance project",
+          can_start: state.canStart,
+        },
+      ],
+    },
+    error: state.linkError,
+    refetch: state.refetch,
+  }),
+}));
 vi.mock("@/hooks", () => ({
   useWorkflow: () => ({
     workflow: {
@@ -44,7 +63,9 @@ vi.mock("@/hooks", () => ({
   }),
   usePermissions: () => ({
     can: (permission: string) =>
-      permission === Perm.workflowsRun || (state.canTest && permission === Perm.workflowsEdit),
+      permission === Perm.workflowsView ||
+      (state.canRun && permission === Perm.workflowsRun) ||
+      (state.canTest && permission === Perm.workflowsEdit),
   }),
   useWorkflowRuns: (_id: string, inForm: boolean) => {
     state.inputErrorsInForm = inForm;
@@ -89,6 +110,9 @@ const GRAPH: WorkflowGraph = {
 
 beforeEach(() => {
   state.canTest = false;
+  state.canRun = true;
+  state.canStart = true;
+  state.linkError = null;
   state.draftGraph = null;
   state.version = undefined;
   state.error = null;
@@ -115,21 +139,43 @@ async function mount() {
 }
 
 describe("Workflow runs input contract", () => {
-  it("opens the published input form from the catalog even for an editor", async () => {
+  it.each([undefined, "project-A"])(
+    "starts from the catalog with the exact project context %s",
+    async (project) => {
+      state.canTest = true;
+      state.canRun = !project;
+      state.search = project ? "start=published&project=" + project : "start=published";
+      state.version = { graph: GRAPH };
+      await mount();
+      const dialog = within(screen.getByRole("dialog"));
+      expect(state.mutate).not.toHaveBeenCalled();
+      fireEvent.change(dialog.getByLabelText("Input (JSON)"), {
+        target: { value: '{"items":[]}' },
+      });
+      await userEvent.click(dialog.getByRole("button", { name: "Start a run" }));
+      expect(state.mutate).toHaveBeenCalledWith(
+        {
+          workflow_id: "wf",
+          mode: "real",
+          input: { items: [] },
+          entry_node_id: "live-entry",
+          ...(project ? { project_id: project } : {}),
+        },
+        expect.anything(),
+      );
+    },
+  );
+
+  it("withholds the form when the project's current authorization cannot be verified", async () => {
+    state.search = "start=published&project=project-A";
     state.canTest = true;
-    state.search = "start=published";
-    state.version = { graph: GRAPH };
+    state.linkError = new Error("offline");
     await mount();
-    const dialog = within(screen.getByRole("dialog"));
+    expect(screen.getByText("Project links could not be loaded.")).toBeVisible();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(state.refetch).toHaveBeenCalled();
     expect(state.mutate).not.toHaveBeenCalled();
-    fireEvent.change(dialog.getByLabelText("Input (JSON)"), {
-      target: { value: '{"items":[]}' },
-    });
-    await userEvent.click(dialog.getByRole("button", { name: "Start a run" }));
-    expect(state.mutate).toHaveBeenCalledWith(
-      { workflow_id: "wf", mode: "real", input: { items: [] }, entry_node_id: "live-entry" },
-      expect.anything(),
-    );
   });
 
   it("waits for the published contract before showing an executable input form", async () => {

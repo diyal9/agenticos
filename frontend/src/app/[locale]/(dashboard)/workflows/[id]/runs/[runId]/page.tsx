@@ -11,6 +11,7 @@ import {
 
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import {
   AlertTriangle,
@@ -109,6 +110,7 @@ interface PageProps {
  */
 export default function WorkflowRunPage({ params }: PageProps) {
   const { id, runId } = use(params);
+  const initialTab = useSearchParams().get("tab") === "output" ? "output" : "steps";
   const t = useTranslations("pages.workflows");
   const runLabels = useTranslations("pages.runs");
   const locale = useLocale();
@@ -457,7 +459,8 @@ export default function WorkflowRunPage({ params }: PageProps) {
         {/* On a phone the whole flow fits the canvas as small chips, so the steps,
             their times and states come first and the graph is the overview below. */}
         <Tabs
-          defaultValue="steps"
+          key={runId + initialTab}
+          defaultValue={initialTab}
           className="bg-card flex min-h-0 flex-col overflow-hidden rounded-xl border max-sm:order-first lg:[contain:size]"
         >
           <div className="shrink-0 border-b px-3 pt-3">

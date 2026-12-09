@@ -31,6 +31,7 @@ from sqlalchemy import (
     or_,
     select,
     true,
+    tuple_,
 )
 from sqlalchemy import delete as sql_delete
 from sqlalchemy import update as sql_update
@@ -56,6 +57,7 @@ from app.db.models.workflow_run import (
     WorkflowNodeSpend,
     WorkflowRetainedSpend,
     WorkflowRun,
+    WorkflowRunMode,
     WorkflowRunStatus,
     WorkflowRunTrigger,
 )
@@ -195,6 +197,50 @@ async def get_run(db: AsyncSession, run_id: UUID, *, organization_id: UUID) -> W
         )
     )
     return result.scalar_one_or_none()
+
+
+async def project_launch_origin(
+    db: AsyncSession, *, run_id: UUID, organization_id: UUID
+) -> WorkflowRun | None:
+    """Follow a call to its root and each retry to its source, ending at the original launch.
+
+    A retry starts a new execution tree. UNION deduplicates visited rows so
+    missing, cross-tenant or cyclic history yields no authority to start work.
+    """
+    rows = select(
+        WorkflowRun.id,
+        WorkflowRun.triggered_by,
+        WorkflowRun.root_run_id,
+        WorkflowRun.retry_of_run_id,
+    ).where(WorkflowRun.organization_id == organization_id)
+    chain = rows.where(WorkflowRun.id == run_id).cte("launch_origin", recursive=True)
+    next_id = case(
+        (
+            and_(
+                chain.c.triggered_by == WorkflowRunTrigger.WORKFLOW_CALL,
+                chain.c.id != chain.c.root_run_id,
+            ),
+            chain.c.root_run_id,
+        ),
+        else_=chain.c.retry_of_run_id,
+    )
+    chain = chain.union(rows.join(chain, WorkflowRun.id == next_id))
+    return await db.scalar(
+        select(WorkflowRun)
+        .join(chain, WorkflowRun.id == chain.c.id)
+        .options(
+            load_only(
+                WorkflowRun.id,
+                WorkflowRun.workflow_id,
+                WorkflowRun.project_id,
+                WorkflowRun.triggered_by,
+            )
+        )
+        .where(
+            chain.c.triggered_by != WorkflowRunTrigger.WORKFLOW_CALL,
+            chain.c.retry_of_run_id.is_(None),
+        )
+    )
 
 
 async def handoff_parent(
@@ -343,12 +389,18 @@ class TaskWorkReader:
     project_ids: Sequence[UUID] = ()
     every: bool = False
 
+    def conditions(self, *, public_only: bool) -> list[ColumnElement[bool]]:
+        conditions = [self.readable()]
+        if public_only:
+            conditions.append(WorkflowRun.public_origin.is_(True))
+        return conditions
+
     def readable(self) -> ColumnElement[bool]:
         """True for a `WorkflowRun` row this reader may read; never null."""
         if self.every:
             return true()
         return or_(
-            WorkflowRun.for_app_task.is_(False),
+            and_(WorkflowRun.for_app_task.is_(False), WorkflowRun.project_id.is_(None)),
             # Null-safe throughout, so a caller may negate it: a lone `==` or `IN`
             # against a null column is null, and `NOT null` hides nothing.
             and_(
@@ -389,9 +441,10 @@ async def list_runs(
 
     A run done for an App task is listed only as `task_reader` reads it.
     """
-    where = [WorkflowRun.organization_id == organization_id, task_reader.readable()]
-    if public_only:
-        where.append(WorkflowRun.public_origin.is_(True))
+    where = [
+        WorkflowRun.organization_id == organization_id,
+        *task_reader.conditions(public_only=public_only),
+    ]
     if filters is not None:
         if filters.employee_id is not None:
             where.extend(
@@ -2256,7 +2309,12 @@ async def take_expired_runs(
 
 
 async def last_run_of_each(
-    db: AsyncSession, *, organization_id: UUID, workflow_ids: Sequence[UUID]
+    db: AsyncSession,
+    *,
+    organization_id: UUID,
+    workflow_ids: Sequence[UUID],
+    task_reader: TaskWorkReader,
+    public_only: bool,
 ) -> dict[UUID, WorkflowRun]:
     """Each workflow's most recent run, by workflow; one with none is absent.
 
@@ -2270,11 +2328,59 @@ async def last_run_of_each(
         .where(
             WorkflowRun.organization_id == organization_id,
             WorkflowRun.workflow_id.in_(workflow_ids),
+            *task_reader.conditions(public_only=public_only),
         )
         .order_by(WorkflowRun.workflow_id, WorkflowRun.created_at.desc(), WorkflowRun.id.desc())
         .distinct(WorkflowRun.workflow_id)
     )
     return {run.workflow_id: run for run in result.scalars().all()}
+
+
+async def launch_activity(
+    db: AsyncSession,
+    *,
+    organization_id: UUID,
+    bindings: list[tuple[UUID, UUID]],
+    task_reader: TaskWorkReader,
+    public_only: bool,
+) -> list[WorkflowRun]:
+    """Newest live run and newest result per visible workflow/project pair, plus unscoped history."""
+    terminal = WorkflowRun.status.in_(
+        [state.value for state in WorkflowRunStatus if state.is_terminal]
+    )
+    latest = case(
+        (terminal, func.coalesce(WorkflowRun.ended_at, WorkflowRun.created_at)),
+        else_=WorkflowRun.created_at,
+    )
+    groups = (WorkflowRun.workflow_id, WorkflowRun.project_id, terminal)
+    query = (
+        select(WorkflowRun)
+        .options(
+            load_only(
+                WorkflowRun.id,
+                WorkflowRun.project_id,
+                WorkflowRun.workflow_id,
+                WorkflowRun.status,
+                WorkflowRun.mode,
+                WorkflowRun.created_at,
+            )
+        )
+        .where(
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.mode == WorkflowRunMode.REAL.value,
+            or_(
+                tuple_(WorkflowRun.workflow_id, WorkflowRun.project_id).in_(bindings),
+                and_(
+                    WorkflowRun.project_id.is_(None),
+                    WorkflowRun.workflow_id.in_({wid for wid, _ in bindings}),
+                ),
+            ),
+            *task_reader.conditions(public_only=public_only),
+        )
+        .distinct(*groups)
+        .order_by(*groups, latest.desc(), WorkflowRun.id.desc())
+    )
+    return list((await db.scalars(query)).all())
 
 
 async def get_run_called_by(db: AsyncSession, *, node_run_id: UUID) -> WorkflowRun | None:

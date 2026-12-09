@@ -3,6 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ProjectResources } from "./project-resources";
 import type { ProjectResources as Resources, ResourceCandidate } from "@/lib/project-resources-api";
+import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
+import type { WorkflowRead } from "@/lib/workflows/types";
 import type { Project } from "@/types/projects";
 
 const access = vi.hoisted(() => ({ allowed: true, requested: vi.fn() }));
@@ -25,6 +27,20 @@ const state = vi.hoisted(() => ({
   remove: { mutate: vi.fn(), error: null, isPending: false },
   entrypoint: { mutate: vi.fn(), error: null, isPending: false },
 }));
+const workflowCatalog = vi.hoisted(() => ({
+  workflows: [] as WorkflowRead[],
+  error: null as Error | null,
+  refetch: vi.fn(),
+}));
+const catalogLinks = vi.hoisted(() => ({
+  data: { bindings: [] as WorkflowProjectBinding[] },
+  error: null as Error | null,
+  refetch: vi.fn(),
+}));
+vi.mock("@/hooks/use-workflows", () => ({
+  useWorkflows: () => workflowCatalog,
+  useWorkflowLaunchCatalog: () => catalogLinks,
+}));
 vi.mock("@/hooks/use-project-resources", () => ({
   useProjectResources: () => state,
   useProjectResourceCandidates: (kind: string, enabled: boolean) => {
@@ -45,6 +61,10 @@ const candidates = vi.hoisted(() => ({
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  workflowCatalog.workflows = [];
+  workflowCatalog.error = null;
+  catalogLinks.data.bindings = [];
+  catalogLinks.error = null;
   access.allowed = true;
   state.isLoading = false;
   state.error = null;
@@ -67,7 +87,94 @@ beforeEach(() => {
     total: 1,
   };
 });
+const flow = {
+  id: "w1",
+  status: "published",
+  current_version_id: "v1",
+  live_trigger: "trigger.manual",
+  tags: ["project-continuation"],
+  last_run: { id: "test", mode: "test", status: "succeeded" },
+} as WorkflowRead;
 const project = { id: "p", can_edit: true } as Project;
+it("uses this project's authorized pending run and result, even when the workflow last ran a test", () => {
+  workflowCatalog.workflows = [flow];
+  const result = {
+    id: "r1",
+    mode: "real" as const,
+    status: "succeeded" as const,
+    created_at: null,
+  };
+  const active = { ...result, id: "pending", status: "waiting_for_user" as const };
+  const binding = {
+    workflow_id: "w1",
+    project_id: "p",
+    project_name: "Project",
+    is_entrypoint: false,
+    can_start: true,
+    active_run: active,
+    latest_result: result,
+    unscoped_active_run: null,
+    unscoped_result: null,
+  };
+  catalogLinks.data.bindings = [
+    { ...binding, project_id: "other", active_run: { ...active, id: "other-pending" } },
+    binding,
+  ];
+  const view = render(<ProjectResources project={project} />);
+  expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+    "href",
+    "/workflows/w1/runs/pending",
+  );
+  expect(screen.getByRole("link", { name: "View result" })).toHaveAttribute(
+    "href",
+    "/workflows/w1/runs/r1?tab=output",
+  );
+  catalogLinks.data.bindings = [
+    { ...binding, active_run: null, latest_result: null, unscoped_result: result },
+  ];
+  view.rerender(<ProjectResources project={project} />);
+  expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+    "href",
+    "/workflows/w1/runs?start=published&project=p",
+  );
+  expect(screen.getByRole("link", { name: "Workflow history result" })).toHaveAttribute(
+    "href",
+    "/workflows/w1/runs/r1?tab=output",
+  );
+  workflowCatalog.workflows = [{ ...flow, tags: ["main-entry"] }];
+  catalogLinks.data.bindings = [
+    { ...binding, is_entrypoint: true, active_run: null, latest_result: null },
+  ];
+  view.rerender(<ProjectResources project={project} />);
+  expect(screen.getByRole("link", { name: "Start run" })).toHaveAttribute(
+    "href",
+    "/workflows/w1/runs?start=published&project=p",
+  );
+  workflowCatalog.workflows = [{ ...flow, live_trigger: "trigger.chat" }];
+  view.rerender(<ProjectResources project={project} />);
+  expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
+  workflowCatalog.workflows = [flow];
+  catalogLinks.data.bindings = [binding];
+  catalogLinks.error = new Error("Could not verify project runs");
+  view.rerender(<ProjectResources project={project} />);
+  expect(screen.getByText("Could not verify project runs")).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Continue" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Workflow history result" })).toBeNull();
+});
+it("retries the failed workflow lookup before checking project activity again", async () => {
+  workflowCatalog.error = new Error("Workflow list unavailable");
+  const view = render(<ProjectResources project={project} />);
+  await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Retry" }));
+  expect(workflowCatalog.refetch).toHaveBeenCalledOnce();
+  expect(catalogLinks.refetch).not.toHaveBeenCalled();
+  workflowCatalog.error = null;
+  workflowCatalog.workflows = [flow];
+  catalogLinks.error = new Error("Project activity unavailable");
+  view.rerender(<ProjectResources project={project} />);
+  await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Retry" }));
+  expect(catalogLinks.refetch).toHaveBeenCalledOnce();
+  expect(workflowCatalog.refetch).toHaveBeenCalledOnce();
+});
 it("uses the existing workflow route and lets editors remove only its link", async () => {
   render(<ProjectResources project={project} />);
   expect(screen.getByRole("link", { name: "Main flow" })).toHaveAttribute("href", "/workflows/w1");

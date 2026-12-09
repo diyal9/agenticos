@@ -23,6 +23,7 @@ import {
   importWorkflow,
   getWorkflow,
   getWorkflowVersion,
+  getWorkflowLaunchCatalog,
   listWorkflowVersions,
   listWorkflows,
   publishWorkflow,
@@ -54,6 +55,20 @@ async function seedGraph(
     });
   }
   return workflow;
+}
+
+export function useWorkflowLaunchCatalog(enabled: boolean) {
+  return useQuery({
+    queryKey: qk.workflows.launchCatalog(),
+    queryFn: getWorkflowLaunchCatalog,
+    refetchInterval: (query) =>
+      query.state.data?.bindings.some(
+        (binding) => binding.active_run || binding.unscoped_active_run,
+      )
+        ? 5_000
+        : false,
+    enabled,
+  });
 }
 
 /** The largest page the list route will answer (`limit: le=100`). */

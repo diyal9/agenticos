@@ -9,6 +9,8 @@ import { canonicalFacet } from "@/lib/agent-facets";
 import type { LogQuery, RunHistoryQuery } from "@/lib/workflows/types";
 import type { SharingResourceType } from "@/types/sharing";
 
+const allWorkflowRuns = () => ["workflows", "all-runs"] as const;
+
 export const qk = {
   currencies: {
     all: () => ["currencies"] as const,
@@ -242,6 +244,7 @@ export const qk = {
     promptVariables: () => ["agents", "prompt-variables"] as const,
   },
   workflows: {
+    launchCatalog: () => ["workflows", "launch-catalog"] as const,
     runApprovals: (id: string) => ["workflows", "run-approvals", id] as const,
     all: () => ["workflows"] as const,
     // Called with nothing it is the prefix over every page, which is what a
@@ -273,11 +276,12 @@ export const qk = {
     // A workflow's runs, and one run's state, steps and graph. Under the workflow
     // so starting a run from its page refreshes the list beside it.
     runs: (id: string) => ["workflows", id, "runs"] as const,
+    allRuns: allWorkflowRuns,
     // A filtered page of runs: one workflow's, under it, or every workflow's.
     runHistory: (query: RunHistoryQuery) =>
       [
         ...(query.workflowId === undefined
-          ? ["workflows", "all-runs"]
+          ? allWorkflowRuns()
           : ["workflows", query.workflowId, "runs"]),
         "history",
         query,

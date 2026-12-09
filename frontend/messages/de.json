@@ -9110,7 +9110,8 @@
         "all": "Jeder Status",
         "draft": "Entwürfe",
         "published": "Live",
-        "archived": "Archiviert"
+        "archived": "Archiviert",
+        "active": "Aktiv (Entwurf und veröffentlicht)"
       },
       "status": {
         "archived": "Archiviert",
@@ -9543,7 +9544,22 @@
       "startRunSchema": "Erwartetes Eingabeschema",
       "nameRequired": "Geben Sie einen Namen für diesen Workflow ein.",
       "startRunFileField": "Dateien kommen aus einer App-Aufgabe: Öffne die App, aus der dieser Workflow läuft, und füge sie dort hinzu.",
-      "startRunFileUpload": "Dokumente, Tabellen, Text und Bilder. Der Lauf behält eine eigene Kopie."
+      "startRunFileUpload": "Dokumente, Tabellen, Text und Bilder. Der Lauf behält eine eigene Kopie.",
+      "mainEntries": "Hauptworkflows",
+      "prototypeStages": "Anfrage → Spieltest → Konzeptfreigabe → PRD und Projektstart",
+      "projectContinuations": "Projekt fortsetzen",
+      "continueWorkflow": "Fortsetzen",
+      "runResult": "Ergebnis ansehen",
+      "projectPending": "Ausstehender Projektlauf",
+      "unscopedPending": "Ausstehender Lauf ohne Projekt",
+      "projectResult": "Neuestes Projektergebnis",
+      "unscopedResult": "Ergebnis aus dem Workflow-Verlauf",
+      "activeExecution": "Lauf in Bearbeitung",
+      "nativeProjectRuns": "Workflow-Aktivität des Projekts",
+      "appTaskRuns": "App-Aufgaben",
+      "noAppTaskRuns": "Noch keine App-Aufgaben",
+      "bindingError": "Projektverknüpfungen konnten nicht geladen werden.",
+      "designLibrary": "Workflows verwalten"
     },
     "adminApns": {
       "title": "iPhone-Benachrichtigungen",

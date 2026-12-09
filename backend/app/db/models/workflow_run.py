@@ -397,8 +397,7 @@ class WorkflowRun(Base, TimestampMixin):
         index=True,
     )
     source_version_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    # The Project a run was submitted for, named when it was started (an App task in
-    # it) - never inferred from its workflow or its member - and the task it is part of.
+    # Explicit project of a launch or App task, and the task when it has one.
     project_id: Mapped[uuid.UUID | None] = mapped_column(
         PG_UUID(as_uuid=True),
         ForeignKey("projects.id", ondelete="SET NULL"),
@@ -411,11 +410,11 @@ class WorkflowRun(Base, TimestampMixin):
         nullable=True,
         index=True,
     )
-    # Work done for an App task - the task's own runs, their retries and the workflows
-    # they call - is read as the task is: by whoever may view `project_id`, or for a
-    # personal task by its principal alone. Kept apart from the two links above, which
-    # deleting the task or the Project clears, so a run never falls back to its
-    # workflow's audience with the task's files staged on it.
+    # Historical column name: this is the durable audience restriction for an
+    # explicit project launch as well as App task work. Actual tasks use app_task_id.
+    # Project work, task work, retries and called workflows keep this bit when
+    # deletion clears either FK, so their files stay restricted to the former
+    # principal and run-monitoring roles.
     for_app_task: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=false()
     )

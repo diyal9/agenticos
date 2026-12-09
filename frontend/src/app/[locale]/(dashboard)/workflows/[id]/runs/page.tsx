@@ -22,6 +22,7 @@ import { RunHistory } from "@/components/workflows/runs/run-history";
 import { StartRunDialog } from "@/components/workflows/runs/start-run-dialog";
 import { WorkflowStats } from "@/components/workflows/runs/workflow-stats";
 import { usePermissions, useWorkflow, useWorkflowRuns, useWorkflowVersion } from "@/hooks";
+import { useWorkflowLaunchCatalog } from "@/hooks/use-workflows";
 import { useUrlState } from "@/hooks/use-url-state";
 import { ROUTES } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/api-error";
@@ -59,11 +60,15 @@ export default function WorkflowRunsPage({ params }: PageProps) {
   const ts = useTranslations("pages.workflows.stats");
   const { workflow } = useWorkflow(id);
   const [generalStartOpen, setGeneralStartOpen] = useState(false);
+  const [projectId] = useUrlState("project");
   const [startIntent, setStartIntent] = useUrlState("start");
   const { can } = usePermissions();
-  const canRunLive = Boolean(
-    workflow && can(Perm.workflowsRun) && hasPublishedManualEntry(workflow),
-  );
+  const projectLinks = useWorkflowLaunchCatalog(Boolean(projectId) && can(Perm.workflowsView));
+  const projectLink = projectLinks.error
+    ? undefined
+    : projectLinks.data?.bindings.find((b) => b.project_id === projectId && b.workflow_id === id);
+  const mayStart = projectId ? projectLink?.can_start : can(Perm.workflowsRun);
+  const canRunLive = Boolean(workflow && mayStart && hasPublishedManualEntry(workflow));
   const fromCatalog = startIntent === "published" && canRunLive;
   const startOpen = generalStartOpen || fromCatalog;
   const setStartOpen = (open: boolean) => {
@@ -77,7 +82,8 @@ export default function WorkflowRunsPage({ params }: PageProps) {
     error: liveError,
     refetch: refetchLive,
   } = useWorkflowVersion(id, startOpen ? (workflow?.current_version_id ?? null) : null);
-  const canTest = !fromCatalog && can(Perm.workflowsEdit) && workflow?.status !== "archived";
+  const canTest =
+    startIntent !== "published" && can(Perm.workflowsEdit) && workflow?.status !== "archived";
   const awaitingContract = canRunLive && (live === undefined || Boolean(liveError));
   const contractBlocksStart = awaitingContract && !canTest;
   const { start } = useWorkflowRuns(id, startOpen && !contractBlocksStart);
@@ -137,6 +143,19 @@ export default function WorkflowRunsPage({ params }: PageProps) {
           ) : undefined
         }
       />
+      {projectId &&
+        startIntent === "published" &&
+        !mayStart &&
+        (projectLinks.isLoading ? (
+          <LoadingState variant="pending" />
+        ) : projectLinks.error ? (
+          <ErrorState
+            description={t("bindingError")}
+            cta={{ label: common("retry"), onClick: () => void projectLinks.refetch() }}
+          />
+        ) : (
+          <ErrorState description={errors("forbidden")} />
+        ))}
       <RunHistory workflowId={id} />
       {/* The card is the fold: a disclosure inside a card drew a rule under nothing. */}
       <NativeDisclosure className="bg-card rounded-xl border px-4 py-1">
@@ -167,7 +186,16 @@ export default function WorkflowRunsPage({ params }: PageProps) {
           onOpenChange={setStartOpen}
           canRunLive={canRunLive && !awaitingContract}
           canTest={canTest}
-          liveNotice={contractNotice}
+          liveNotice={
+            projectLink ? (
+              <>
+                <p className="text-muted-foreground text-sm">{projectLink.project_name}</p>
+                {contractNotice}
+              </>
+            ) : (
+              contractNotice
+            )
+          }
           busy={start.isPending}
           error={start.error}
           onInputChange={start.reset}
@@ -181,7 +209,14 @@ export default function WorkflowRunsPage({ params }: PageProps) {
           uploads
           onStart={({ mode, input, entry_node_id, files }) =>
             start.mutate(
-              { workflow_id: id, mode, input, files, ...(entry_node_id ? { entry_node_id } : {}) },
+              {
+                workflow_id: id,
+                mode,
+                input,
+                files,
+                ...(projectId && mode === "real" ? { project_id: projectId } : {}),
+                ...(entry_node_id ? { entry_node_id } : {}),
+              },
               {
                 onSuccess: (run) => {
                   setStartOpen(false);

@@ -1,5 +1,11 @@
 # Workflows
 
+The workflow home puts entries tagged `main-entry` first. Continuations tagged `project-continuation` appear under projects that explicitly link the workflow as a resource. Other runnable workflows remain available. A completed recent run uses a compact row; an unfinished run keeps its progress visible.
+
+Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
+
+**Manage workflows** opens the design catalog. It initially shows drafts and published workflows. Choose **Archived** or **All** to inspect archived definitions; clearing filters restores the default that hides archived workflows. Archiving keeps existing records.
+
 Choose a workflow’s icon beside its name in the editor. The same neutral tile appears in the catalog. A selected mark survives reload; **Use default icon** resets it. This changes presentation metadata, not the draft revision or published graph.
 
 A **workflow** chains steps into an automation your agents carry out: read a
@@ -35,7 +41,7 @@ of a published version.
 
     **No workflows yet** and **Nothing matches** are different states: the first
     is an organization with none, the second a status filter with no rows under
-    it. **Clear filter** returns the full list. A workflow shared with you shows
+    it. **Clear filter** returns drafts and published workflows. A workflow shared with you shows
     under the same list once you have `workflows:view`.
 
 ### Templates, exporting and importing { #templates-exporting-and-importing }

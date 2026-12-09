@@ -1,8 +1,14 @@
 ---
-source_sha: "9207e31b5690"
+source_sha: "e77bafbb24a4"
 ---
 
 # Workflows { #workflows }
+
+Strona główna workflow pokazuje najpierw pozycje z tagiem `main-entry`. Kontynuacje z tagiem `project-continuation` znajdują się pod projektami, które jawnie łączą workflow jako zasób. Pozostałe dostępne workflow nadal można uruchomić. Ostatni zakończony przebieg zajmuje zwarty wiersz; niezakończony nadal pokazuje postęp.
+
+Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
+
+**Zarządzaj workflow** otwiera katalog projektowania, domyślnie z draftami i opublikowanymi workflow. Wybierz **Zarchiwizowane** lub **Wszystkie**, aby zobaczyć archiwum. Wyczyszczenie filtrów przywraca domyślne ukrywanie archiwum. Archiwizacja zachowuje istniejące rekordy.
 
 Ikonę workflow wybierasz obok jego nazwy w edytorze. Ten sam neutralny kafelek pojawia się w katalogu. Wybór pozostaje po odświeżeniu; **Użyj domyślnej ikony** go resetuje. Zmieniają się metadane wyglądu, a nie rewizja draftu ani opublikowany graf.
 
@@ -38,7 +44,7 @@ Duplikat to nowy workflow z własnym draftem, nigdy kopia opublikowanej wersji.
 
     **No workflows yet** i **Nothing matches** to różne stany: pierwszy to
     organizacja bez żadnego workflow, drugi to filtr statusu, pod który nie
-    wpada żaden wiersz. **Clear filter** przywraca pełną listę. Workflow
+    wpada żaden wiersz. **Clear filter** przywraca drafty i opublikowane workflow. Workflow
     udostępniony Tobie pojawia się na tej samej liście, gdy masz `workflows:view`.
 
 ### Szablony, eksport i import { #templates-exporting-and-importing }

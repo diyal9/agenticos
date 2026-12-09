@@ -7,6 +7,7 @@ from pydantic import Field
 
 from app.db.models.project_resource import ProjectResourceKind
 from app.schemas.base import BaseSchema
+from app.schemas.workflow import WorkflowLastRun
 
 
 class ProjectResourceRef(BaseSchema):
@@ -26,6 +27,22 @@ class ProjectResourceRead(ProjectResourceRef):
 class ProjectResourceList(BaseSchema):
     items: list[ProjectResourceRead]
     total: int
+
+
+class WorkflowProjectLink(BaseSchema):
+    workflow_id: UUID
+    project_id: UUID
+    project_name: str
+    is_entrypoint: bool
+    active_run: WorkflowLastRun | None = None
+    can_start: bool
+    latest_result: WorkflowLastRun | None = None
+    unscoped_active_run: WorkflowLastRun | None = None
+    unscoped_result: WorkflowLastRun | None = None
+
+
+class WorkflowLaunchCatalog(BaseSchema):
+    bindings: list[WorkflowProjectLink]
 
 
 class ProjectResourcesAdd(BaseSchema):

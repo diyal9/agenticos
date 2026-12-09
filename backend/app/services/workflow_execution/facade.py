@@ -320,11 +320,76 @@ _DOOR_TRIGGERS: dict[WorkflowRunTrigger, frozenset[str | None]] = {
 }
 
 
+async def workflow_task_reader(db: AsyncSession, ctx: AuthContext) -> TaskWorkReader:
+    """Which App tasks' runs `ctx` reads, as `can_read_workflow_task` decides one run."""
+    if ctx.has(Perm.RUNS_VIEW):
+        return TaskWorkReader(every=True)
+    if ctx.user_id is None or ctx.api_key_id is not None:
+        return TaskWorkReader()
+    shared = await visible_resource_ids(db, ctx, resource_type=PROJECT, perm=Perm.PROJECTS_VIEW)
+    return TaskWorkReader(
+        user_id=ctx.user_id,
+        project_ids=await project_repo.visible_ids(
+            db,
+            organization_id=ctx.organization_id,
+            user_id=ctx.user_id,
+            see_all=shared is None,
+            shared_ids=[] if shared is None else shared,
+        ),
+    )
+
+
 class WorkflowExecutionService:
     """Start, cancel, read and tail runs of a workflow."""
 
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
+
+    async def _require_project_launch(
+        self,
+        ctx: AuthContext,
+        workflow_id: UUID,
+        project_id: UUID | None,
+        *,
+        origin_run_id: UUID | None = None,
+    ) -> None:
+        """Lock the project and verify the current link before admitting manual project work."""
+        if project_id is None:
+            raise NotFoundError(message="Launch project no longer exists", details={})
+        from app.db.models.project_resource import ProjectResourceKind
+        from app.repositories import project_resource as project_resource_repo
+        from app.services.project import ProjectService
+
+        await ProjectService(self.db).get(ctx, project_id, perm=Perm.PROJECTS_USE)
+        if origin_run_id is not None:
+            from app.repositories import project_flow as flow_repo
+            from app.services.project_flow import ProjectFlowService
+
+            key = await flow_repo.native_run_milestone(
+                self.db,
+                organization_id=ctx.organization_id,
+                project_id=project_id,
+                workflow_id=workflow_id,
+                run_id=origin_run_id,
+            )
+            if key is not None:
+                binding = await ProjectFlowService(self.db).milestone_workflow(ctx, project_id, key)
+                if binding is None or binding.id != workflow_id:
+                    raise NotFoundError(
+                        message="Milestone workflow no longer linked", details={"node_key": key}
+                    )
+                return
+        linked = await project_resource_repo.member_ids(
+            self.db,
+            organization_id=ctx.organization_id,
+            project_id=project_id,
+            kind=ProjectResourceKind.WORKFLOW,
+        )
+        if workflow_id not in linked:
+            raise NotFoundError(
+                message="Workflow not linked to this project",
+                details={"workflow_id": workflow_id},
+            )
 
     async def start(
         self,
@@ -422,6 +487,12 @@ class WorkflowExecutionService:
         """
         payload = _checked_input(run_input)
         workflow = await self._authorize(ctx, workflow_id, Perm.WORKFLOWS_RUN)
+        if (
+            project_id is not None
+            and triggered_by is WorkflowRunTrigger.API
+            and not from_project_milestone
+        ):
+            await self._require_project_launch(ctx, workflow_id, project_id)
         if workflow.status == WorkflowStatus.ARCHIVED.value:
             raise WorkflowArchivedError(
                 workflow_id=workflow.id, message="This workflow is archived and cannot be run"
@@ -766,7 +837,7 @@ class WorkflowExecutionService:
             source_version_number=source_version_number,
             project_id=project_id,
             app_task_id=app_task_id,
-            for_app_task=for_app_task or app_task_id is not None,
+            for_app_task=for_app_task or app_task_id is not None or project_id is not None,
             public_origin=(
                 public_origin
                 or ctx.api_key_id is not None
@@ -869,18 +940,7 @@ class WorkflowExecutionService:
         # Authorized on an unlocked, scoped read before any row is locked: a
         # caller who may not see the run must not wait on - or hold - its
         # lock, which would tell a busy run from a missing one by timing.
-        run = await workflow_run_repo.get_run(self.db, run_id, organization_id=ctx.organization_id)
-        workflow = (
-            await self._reachable(ctx, run.workflow_id, Perm.WORKFLOWS_VIEW)
-            if run is not None
-            else None
-        )
-        if (
-            run is None
-            or workflow is None
-            or (ctx.api_key_id is not None and not run.public_origin)
-        ):
-            raise WorkflowRunNotFoundError(run_id=run_id)
+        run, workflow = await self._load_with_workflow(ctx, run_id, Perm.WORKFLOWS_VIEW)
         if not await self._may_cancel(ctx, run, workflow):
             raise AuthorizationError(
                 message="Only the person who started this run, or an editor of its "
@@ -1016,18 +1076,7 @@ class WorkflowExecutionService:
                 result.
         """
         # Authorized on an unlocked, scoped read, as `cancel` does, before any lock.
-        run = await workflow_run_repo.get_run(self.db, run_id, organization_id=ctx.organization_id)
-        workflow = (
-            await self._reachable(ctx, run.workflow_id, Perm.WORKFLOWS_VIEW)
-            if run is not None
-            else None
-        )
-        if (
-            run is None
-            or workflow is None
-            or (ctx.api_key_id is not None and not run.public_origin)
-        ):
-            raise WorkflowRunNotFoundError(run_id=run_id)
+        run, workflow = await self._load_with_workflow(ctx, run_id, Perm.WORKFLOWS_VIEW)
         if not await self._may_resolve(ctx, run, workflow):
             raise AuthorizationError(
                 message="Only the person who started this run, or an editor of its "
@@ -1196,33 +1245,13 @@ class WorkflowExecutionService:
             shared_workflow_ids=shared,
             filters=filters,
             public_only=ctx.api_key_id is not None,
-            task_reader=await self._task_reader(ctx),
+            task_reader=await workflow_task_reader(self.db, ctx),
             skip=skip,
             limit=limit,
         )
         causes = await self._causing_runs(ctx, items)
         return WorkflowRunList(
             items=[_read(item, causing_run=causes.get(item.id)) for item in items], total=total
-        )
-
-    async def _task_reader(self, ctx: AuthContext) -> TaskWorkReader:
-        """Which App tasks' runs `ctx` reads, as `can_read_workflow_task` decides one run."""
-        if ctx.has(Perm.RUNS_VIEW):
-            return TaskWorkReader(every=True)
-        if ctx.user_id is None or ctx.api_key_id is not None:
-            return TaskWorkReader()
-        shared = await visible_resource_ids(
-            self.db, ctx, resource_type=PROJECT, perm=Perm.PROJECTS_VIEW
-        )
-        return TaskWorkReader(
-            user_id=ctx.user_id,
-            project_ids=await project_repo.visible_ids(
-                self.db,
-                organization_id=ctx.organization_id,
-                user_id=ctx.user_id,
-                see_all=shared is None,
-                shared_ids=[] if shared is None else shared,
-            ),
         )
 
     async def retry(self, ctx: AuthContext, run_id: UUID) -> WorkflowRunRead:
@@ -1251,6 +1280,21 @@ class WorkflowExecutionService:
 
             # Submitting a task locks the task before taking the file-byte lock.
             await AppTaskService(self.db).require_continuation(ctx, original.app_task_id)
+        elif original.project_id is not None or original.for_app_task:
+            origin = original
+            if (
+                original.triggered_by == WorkflowRunTrigger.WORKFLOW_CALL
+                or original.retry_of_run_id is not None
+            ):
+                origin = await workflow_run_repo.project_launch_origin(
+                    self.db, run_id=run_id, organization_id=ctx.organization_id
+                )
+                if origin is None or origin.project_id != original.project_id:
+                    raise NotFoundError(message="Launch project could not be verified", details={})
+            if origin.triggered_by in (WorkflowRunTrigger.API, WorkflowRunTrigger.CHAT):
+                await self._require_project_launch(
+                    ctx, origin.workflow_id, origin.project_id, origin_run_id=origin.id
+                )
         await hold_subject(self.db, LockScope.WORKFLOW_FILE_BYTES, ctx.organization_id)
         original = await self._load(ctx, run_id, Perm.WORKFLOWS_VIEW)
         if original.status not in _RETRYABLE:
@@ -1438,7 +1482,7 @@ class WorkflowExecutionService:
             organization_id=ctx.organization_id,
             workflow_id=workflow_id,
             filters=filters,
-            task_reader=await self._task_reader(ctx),
+            task_reader=await workflow_task_reader(self.db, ctx),
             public_only=ctx.api_key_id is not None,
             skip=skip,
             limit=limit,
@@ -1505,7 +1549,7 @@ class WorkflowExecutionService:
             organization_id=ctx.organization_id,
             visible_to_user_id=visible_to_user_id,
             shared_workflow_ids=shared,
-            task_reader=await self._task_reader(ctx),
+            task_reader=await workflow_task_reader(self.db, ctx),
             public_only=ctx.api_key_id is not None,
             skip=skip,
             limit=limit,
