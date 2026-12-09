@@ -1485,6 +1485,14 @@ def get_workflow_eval_service(db: DBSession) -> WorkflowEvalService:
 
 WorkflowEvalSvc = Annotated[WorkflowEvalService, Depends(get_workflow_eval_service)]
 
+from app.services.langfuse_quality import LangfuseQualityService
+
+
+def get_langfuse_quality_service(db: DBSession) -> LangfuseQualityService:
+    """Create the organization-bound Langfuse quality service."""
+    return LangfuseQualityService(db)
+
+
 from app.services.workflow_log_alerts import WorkflowLogAlertService
 
 

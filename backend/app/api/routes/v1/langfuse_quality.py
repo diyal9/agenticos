@@ -5,15 +5,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import Auth, DBSession
+from app.api.deps import Auth, get_langfuse_quality_service
 from app.schemas.langfuse_quality import LangfusePromptPin, LangfusePromptSnapshot
 from app.services.langfuse_quality import LangfuseQualityService
 
 router = APIRouter()
-
-
-def get_langfuse_quality_service(db: DBSession) -> LangfuseQualityService:
-    return LangfuseQualityService(db)
 
 
 @router.post(
