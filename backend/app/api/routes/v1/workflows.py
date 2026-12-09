@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from app.api.deps import (
     Auth,
     PortabilitySvc,
+    ProjectResourceSvc,
     WorkflowPortableSvc,
     WorkflowRegistrySvc,
     WorkflowStatsSvc,
@@ -26,6 +27,7 @@ from app.api.public_api import PUBLIC
 from app.core.exceptions import BadRequestError
 from app.core.permissions import Perm
 from app.schemas.mcp_connection import McpConnectionUsable, McpConnectionUsableList
+from app.schemas.project_resource import WorkflowLaunchCatalog
 from app.schemas.resource_bundle import (
     BundleDocumentCreate,
     BundleDownloadCreate,
@@ -135,6 +137,16 @@ async def list_workflows(
         limit=limit,
         **({"project_id": project_id} if project_id is not None else {}),
     )
+
+
+@router.get(
+    "/launch-catalog",
+    response_model=WorkflowLaunchCatalog,
+    dependencies=[Depends(require(Perm.WORKFLOWS_VIEW))],
+)
+async def workflow_launch_catalog(service: ProjectResourceSvc, ctx: Auth) -> Any:
+    """All project links whose project and workflow are both visible to the caller."""
+    return await service.workflow_launch_catalog(ctx)
 
 
 @router.post(

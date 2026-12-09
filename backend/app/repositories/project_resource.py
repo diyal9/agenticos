@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.orm import InstrumentedAttribute, load_only
 
 from app.db.models.agent import Agent
 from app.db.models.artifact import Artifact
@@ -73,6 +73,35 @@ async def member_ids(
         )
     )
     return [value for value in result.scalars().all() if value is not None]
+
+
+async def workflow_project_links(
+    db: AsyncSession, *, organization_id: UUID
+) -> list[tuple[Project, Workflow, bool]]:
+    """Read the two access-control subjects without loading versioned workflow graphs."""
+    result = await db.execute(
+        select(Project, Workflow, ProjectResource.is_entrypoint)
+        .select_from(ProjectResource)
+        .join(Project, Project.id == ProjectResource.project_id)
+        .join(Workflow, Workflow.id == ProjectResource.workflow_id)
+        .where(
+            Project.organization_id == organization_id, Workflow.organization_id == organization_id
+        )
+        .options(
+            load_only(
+                Project.id,
+                Project.name,
+                Project.organization_id,
+                Project.owner_user_id,
+                Project.visibility,
+            ),
+            load_only(
+                Workflow.id, Workflow.organization_id, Workflow.owner_user_id, Workflow.visibility
+            ),
+        )
+        .order_by(Project.name, Project.id, Workflow.id)
+    )
+    return [(project, workflow, entrypoint) for project, workflow, entrypoint in result.tuples()]
 
 
 async def add(

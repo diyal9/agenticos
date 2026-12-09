@@ -28,6 +28,17 @@ class ProjectResourceList(BaseSchema):
     total: int
 
 
+class WorkflowProjectLink(BaseSchema):
+    workflow_id: UUID
+    project_id: UUID
+    project_name: str
+    is_entrypoint: bool
+
+
+class WorkflowLaunchCatalog(BaseSchema):
+    bindings: list[WorkflowProjectLink]
+
+
 class ProjectResourcesAdd(BaseSchema):
     resources: list[ProjectResourceRef] = Field(min_length=1, max_length=100)
 

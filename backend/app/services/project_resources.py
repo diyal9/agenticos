@@ -21,6 +21,8 @@ from app.schemas.project_resource import (
     ProjectResourceReadiness,
     ProjectResourceReadinessList,
     ProjectResourceRef,
+    WorkflowLaunchCatalog,
+    WorkflowProjectLink,
 )
 from app.services.access import (
     AGENT,
@@ -48,6 +50,37 @@ class ProjectResourceService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    async def workflow_launch_catalog(self, ctx: AuthContext) -> WorkflowLaunchCatalog:
+        rows = await resource_repo.workflow_project_links(
+            self.db, organization_id=ctx.organization_id
+        )
+        projects = await accessible_ids(
+            self.db,
+            ctx,
+            (project for project, _, _ in rows),
+            Perm.PROJECTS_VIEW,
+            resource_type=PROJECT,
+        )
+        workflows = await accessible_ids(
+            self.db,
+            ctx,
+            (workflow for _, workflow, _ in rows),
+            Perm.WORKFLOWS_VIEW,
+            resource_type=WORKFLOW,
+        )
+        return WorkflowLaunchCatalog(
+            bindings=[
+                WorkflowProjectLink(
+                    workflow_id=workflow.id,
+                    project_id=project.id,
+                    project_name=project.name,
+                    is_entrypoint=entrypoint,
+                )
+                for project, workflow, entrypoint in rows
+                if project.id in projects and workflow.id in workflows
+            ]
+        )
 
     async def readiness(
         self, ctx: AuthContext, project_id: UUID, *, user_ids: list[UUID]
