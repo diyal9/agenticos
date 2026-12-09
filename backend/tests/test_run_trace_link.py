@@ -84,7 +84,8 @@ class TestTheIdIsWrittenHoweverTheRunEnded:
         [RunStatus.COMPLETED, RunStatus.FAILED, RunStatus.CANCELLED, RunStatus.BUDGET_EXCEEDED],
         ids=lambda status: status.value,
     )
-    async def test_every_ending_records_the_trace(self, status):
+    @pytest.mark.parametrize("exporting", [True, False])
+    async def test_every_ending_records_the_trace(self, status: RunStatus, exporting: bool) -> None:
         """`finish` is reached from a `finally` on every surface, which is exactly
         why the id is read here rather than passed in by each caller. A run that
         ended `failed` is the one somebody opens Logfire for."""
@@ -93,6 +94,7 @@ class TestTheIdIsWrittenHoweverTheRunEnded:
 
         with (
             patch(f"{MODULE}.current_trace_id", return_value="a" * 32),
+            patch(f"{MODULE}.active_export", return_value=exporting),
             patch(f"{MODULE}.agent_run_repo.finish_run", new=AsyncMock()) as finish,
             patch.object(service, "_collect_outbound", new=AsyncMock()),
             patch.object(service, "_propose_skill_changes", new=AsyncMock()),
@@ -104,12 +106,13 @@ class TestTheIdIsWrittenHoweverTheRunEnded:
             await service.finish(prepared, status=status)
 
         assert finish.await_args.kwargs["logfire_trace_id"] == "a" * 32
+        assert finish.await_args.kwargs["trace_provider"] == ("langfuse" if exporting else None)
 
 
 class TestWhereTheTraceCanBeRead:
     @staticmethod
     def _run(**overrides) -> SimpleNamespace:
-        row = {"logfire_trace_id": "b" * 32, "agent_version_id": None}
+        row = {"logfire_trace_id": "b" * 32, "agent_version_id": None, "trace_provider": None}
         row.update(overrides)
         return SimpleNamespace(**row)
 
@@ -119,6 +122,21 @@ class TestWhereTheTraceCanBeRead:
         the constructor's own keyword, so it would configure the mock rather than
         set an attribute."""
         return SimpleNamespace(spec=stored)
+
+    @pytest.mark.parametrize("provider", [None, "langfuse"])
+    async def test_only_exported_runs_link_to_langfuse(self, provider: str | None) -> None:
+        service = AgentRunnerService(MagicMock())
+        with (
+            patch(
+                f"{MODULE}.langfuse_trace_url",
+                return_value="https://tracing.example.test/project/test/traces/" + "b" * 32,
+            ),
+            patch(f"{MODULE}.settings") as configured,
+        ):
+            configured.LOGFIRE_ORGANIZATION = None
+            configured.LOGFIRE_PROJECT = None
+            url = await service.trace_url(_ctx(), self._run(trace_provider=provider))
+        assert (url is not None) == (provider == "langfuse")
 
     async def test_the_deployments_slugs_build_the_link(self):
         service = AgentRunnerService(MagicMock())

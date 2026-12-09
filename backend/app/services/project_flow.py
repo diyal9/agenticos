@@ -243,6 +243,7 @@ class ProjectFlowService:
                 "reference": reference,
             },
             from_project_milestone=True,
+            project_id=project.id,
             triggered_by=WorkflowRunTrigger.CHAT if conversation_id else WorkflowRunTrigger.API,
             reply_conversation_id=conversation_id,
             source_message_id=message_id,

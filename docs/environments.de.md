@@ -1,5 +1,5 @@
 ---
-source_sha: "58eec76b2613"
+source_sha: "8e25a10d09a5"
 ---
 
 # Umgebungen { #environments }
@@ -353,3 +353,25 @@ Kunde einer Version begegnet, die niemand ausgeliefert hat.
   schreibendes Tool ohne Testverbindung **aufgezeichnet, nicht ausgeführt**.
 - Die Standardumgebung wird vom Veröffentlichen verwaltet und ist hier bewusst
   nicht bearbeitbar.
+
+## Langfuse-Tracing { #langfuse-tracing }
+
+Erstellen Sie im vorhandenen Vault eine HTTP-Zugangsdatenressource mit dem öffentlichen Schlüssel als Benutzername, dem privaten Schlüssel als Token und dem HTTPS-Ursprung von Langfuse als erlaubtem Ziel. Setzen Sie `LANGFUSE_CREDENTIAL_SECRET_ID` auf deren ID. API und Worker lesen den aktuellen Wert bei jedem Vorgang. Ein Austausch im Vault wirkt ab dem nächsten Vorgang. Die explizite Bereitstellungsbindung autorisiert die Nutzung durch den Dienst innerhalb der konfigurierten Organisation. Private Sichtbarkeit begrenzt die Verwaltung. Optional verweist `LANGFUSE_PROXY_URL` auf einen CONNECT-Proxy für interne Netze, die nur der Host erreicht. Die TLS-Prüfung bleibt aktiv.
+
+Eine Bereitstellung kann Workflow-Traces an ein eigenes Langfuse-v4-Projekt
+senden. Setzen Sie `LANGFUSE_BASE_URL`, `LANGFUSE_PROJECT_ID` und
+`LANGFUSE_ORGANIZATION_ID` für API und Worker. Binden Sie neue Projektzugangsdaten
+als Server-Secrets ein. `LANGFUSE_PUBLIC_KEY_FILE` und
+`LANGFUSE_SECRET_KEY_FILE` verweisen auf Dateien außerhalb des Repositorys.
+
+Der Export überträgt Laufzeiten, Modellverbrauch und erlaubte Kennungen der
+ausgewählten Organisation. Nachrichten und Werkzeugargumente sind ausgeschlossen.
+Prüfen Sie einen echten Lauf je Einstieg vor der Freigabe. Historische Läufe
+ohne Exportzuordnung behalten ihr bisheriges Trace-Ziel.
+
+Im Schritt Ask a model wird ein Text-Prompt anhand seiner genauen Version
+aufgelöst. Das normale automatische Speichern hält Inhalt und Prüfsumme fest.
+Die Veröffentlichung fixiert diese Kopie. Bearbeitete Anweisungen lösen die
+Verknüpfung. Dauerhafte Jobs können Regelergebnisse, LLM-Bewertungen und
+menschliche Urteile an den zugehörigen Trace senden. Exportfehler erscheinen
+in der vorhandenen Job-Oberfläche.

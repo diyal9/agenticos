@@ -25,12 +25,17 @@ Two directions, both scoped to one dispatch call by `dispatching_as`:
   carries none of them, so they travel beside the return value rather than in it.
 """
 
+from contextlib import ExitStack
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
 from decimal import Decimal
+from types import TracebackType
 from typing import Any
 from uuid import UUID
 
+from opentelemetry import propagate, trace
+
+from app.core.langfuse_setup import export_scope
 from app.core.permissions import AuthContext
 from app.services.workflow_execution import budget
 from app.workflows.contracts.script import ScriptResume
@@ -74,6 +79,11 @@ class DispatchContext:
     `AgentRunnerService` reads this to choose `resume` over `run`: calling
     `run` again on a wake would silently drop an approved call by re-sending
     the original prompt to a fresh agent."""
+    tracing_context: str | None = None
+    workflow_version_id: UUID | None = None
+    project_id: UUID | None = None
+    node_label: str | None = None
+    node_definition: str | None = None
     script_resume: ScriptResume | None = None
     """Saved state and result for the workflow interpreter after a child action finishes."""
     claim: ClaimState = field(default_factory=ClaimState)
@@ -146,20 +156,56 @@ class DispatchScope:
     nothing left to read from once it has resumed past its `yield`.
     """
 
-    __slots__ = ("_context", "_context_token", "_outbox", "_outbox_token")
+    __slots__ = ("_context", "_context_token", "_outbox", "_outbox_token", "_trace_stack")
 
     def __init__(self, context: DispatchContext) -> None:
+        self._trace_stack = ExitStack()
         self._context = context
         self._outbox = _Outbox()
         self._context_token: Token[DispatchContext | None] | None = None
         self._outbox_token: Token[_Outbox | None] | None = None
 
     def __enter__(self) -> DispatchScope:
+        self._trace_stack.enter_context(
+            export_scope(
+                self._context.organization_id,
+                session_id=self._context.source_conversation_id,
+                workflow_run_id=self._context.workflow_run_id,
+                workflow_version_id=self._context.workflow_version_id,
+                user_id=self._context.auth.user_id,
+                project_id=self._context.project_id,
+                node_run_id=self._context.node_run_id,
+                attempt_no=self._context.attempt_no,
+            )
+        )
+        self._trace_stack.enter_context(
+            trace.get_tracer(__name__).start_as_current_span(
+                self._context.node_label or self._context.node_definition or "workflow.step",
+                context=propagate.extract({"traceparent": self._context.tracing_context})
+                if isinstance(self._context.tracing_context, str)
+                else None,
+                attributes={
+                    "workflow.run_id": str(self._context.workflow_run_id),
+                    "workflow.node_id": str(self._context.node_instance_id),
+                    "workflow.attempt": self._context.attempt_no,
+                    "workflow.definition": self._context.node_definition or "",
+                    "workflow.label": self._context.node_label
+                    or self._context.node_definition
+                    or "workflow.step",
+                },
+            )
+        )
         self._context_token = _current.set(self._context)
         self._outbox_token = _outbox.set(self._outbox)
         return self
 
-    def __exit__(self, *_exc_info: object) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self._trace_stack.__exit__(exc_type, exc, traceback)
         if self._context_token is not None:
             _current.reset(self._context_token)
         if self._outbox_token is not None:

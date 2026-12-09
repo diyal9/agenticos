@@ -329,6 +329,7 @@ from app.core.exceptions import (
     RunExecutionError,
     RunFailedError,
 )
+from app.core.langfuse_setup import active_export, langfuse_trace_url
 from app.core.permissions import AuthContext, Perm, Scope
 from app.core.redaction import scrubbed
 from app.core.secret_kinds import ApiKeySecret, StorableSecret
@@ -8270,6 +8271,7 @@ class AgentRunnerService:
             error=error,
             partial_reason=partial_reason if status == RunStatus.COMPLETED else None,
             logfire_trace_id=current_trace_id(),
+            trace_provider="langfuse" if active_export() else None,
             paused_state=None if parked is None else parked.model_dump(mode="json"),
             # Added to what the run's earlier segments counted: a resumed run is
             # the same row, built again with a fresh tally.
@@ -11010,6 +11012,9 @@ class AgentRunnerService:
         """
         if run.logfire_trace_id is None:
             return None
+        langfuse_url = langfuse_trace_url(run.logfire_trace_id, organization_id=ctx.organization_id)
+        if run.trace_provider == "langfuse" and langfuse_url:
+            return langfuse_url
         organization, project = settings.LOGFIRE_ORGANIZATION, settings.LOGFIRE_PROJECT
         if run.agent_version_id is not None:
             version = await agent_repo.get_version(
