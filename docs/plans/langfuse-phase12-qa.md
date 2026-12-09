@@ -258,3 +258,21 @@ each. Real tool execution is supported by the actual model request manifest.
 Remote tool-child visibility remains open. The report and six screenshots were
 verified in the user-provided Feishu document at revision 136, and the requested
 notification was acknowledged. Overall acceptance remains open for LF1.
+
+## Follow-up transport forensics
+
+A new real run in an isolated full database clone captured the actual filtered
+OTLP wire batches without restarting the daily deployment. Eight unique spans
+include two qwen-plus calls and the real read_plan tool. Three HTTP 200 responses
+contain queued jobs 825/826/827, not OTLP partial-success reports.
+
+Ten identical queries return 0/8/8/8/8/0/0/8/8/8 with empty meta and no cursor.
+All seven complete responses match the sent span IDs, trace IDs, parents, names,
+models and token usage. An independent read-only review confirmed these counts
+and found no unredacted credential patterns. This establishes a read-consistency
+failure for this sample, without establishing permanent loss or a specific
+server-side cause. Historical queries still expose complementary subsets.
+
+The [forensic report](2026-12-09-langfuse-trace-forensics.md) lists missing
+model/tool IDs, per-batch acknowledgements and specific service-owner questions.
+LF1 remains open.

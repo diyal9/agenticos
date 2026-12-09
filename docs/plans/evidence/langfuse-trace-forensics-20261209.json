@@ -1,0 +1,4487 @@
+{
+  "schema": "agenticos.langfuse.forensics.v1",
+  "recorded_at": "2026-12-09T04:54:57.511527+00:00",
+  "acceptance": "OPEN: remote graph read consistency has not passed",
+  "source_revision": "8f51026b177297b1ec9baefacd61fa5a778f38e1",
+  "runtime_image": "sha256:10721404f4bbe790ed299f851bb66dcccfb7ddf670e1bac894d42145c149836a",
+  "scope": "isolated full database clone; new real run only; no worker pool started",
+  "workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+  "workflow_version_id": "8554cd33-d0f3-4acf-a4ed-8c2975c8d26f",
+  "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+  "run_status": "succeeded",
+  "agent_requests": [
+    {
+      "agent_run_id": "d5259169-bd9d-4df2-acfe-18e520117e61",
+      "status": "completed",
+      "cost_usd": "0.000000",
+      "requests": [
+        {
+          "index": 0,
+          "started_at": "2026-12-09T04:48:54.638809+00:00",
+          "duration_ms": 1000,
+          "model": "qwen-plus",
+          "input_tokens": 4476,
+          "output_tokens": 15,
+          "tool_calls": [
+            "read_plan"
+          ],
+          "failed": null
+        },
+        {
+          "index": 1,
+          "started_at": "2026-12-09T04:48:55.698201+00:00",
+          "duration_ms": 836,
+          "model": "qwen-plus",
+          "input_tokens": 4515,
+          "output_tokens": 14,
+          "tool_calls": [],
+          "failed": null
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "sequence": 1,
+      "sent_at": "2026-12-09T04:48:51.520336+00:00",
+      "received_at": "2026-12-09T04:48:51.731618+00:00",
+      "elapsed_ms": 195,
+      "request_body_sha256": "d4c14709d2964c52e4eebeb0b7dbda14e0411cc658da185fb161fbbe679f3429",
+      "request_bytes": 2202,
+      "request_content_type": "application/x-protobuf",
+      "ingestion_version": "4",
+      "spans": [
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "f9dbb0f7d46529e2",
+          "parent_span_id": null,
+          "name": "workflow.admission",
+          "start_unix_nano": 1796791726723459979,
+          "end_unix_nano": 1796791726726748443,
+          "scope_name": "app.services.workflow_execution.facade",
+          "scope_version": "",
+          "attributes": {
+            "workflow.run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c"
+          }
+        },
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "daa64d844a96bae0",
+          "parent_span_id": "f9dbb0f7d46529e2",
+          "name": "接收试玩笔记",
+          "start_unix_nano": 1796791729278071292,
+          "end_unix_nano": 1796791729278899334,
+          "scope_name": "app.services.workflow_execution.context",
+          "scope_version": "",
+          "attributes": {
+            "workflow.run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "workflow.node_id": "89e6ac64-b165-43fe-a386-e03289b6f5f8",
+            "workflow.definition": "trigger.chat",
+            "workflow.label": "接收试玩笔记",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "ca0aa38d-b935-4e05-b66c-01be15a8e7b9"
+          }
+        }
+      ],
+      "http_status": 200,
+      "response_headers": {
+        "Date": "Wed, 09 Dec 2026 04:48:52 GMT",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_bytes": 1288,
+      "response_sha256": "008501d180fa9003508035c0d7a6c4aabafc26c3309f5349d5a0d6a14e2721e1",
+      "response_format": "JSON queued job; not OTLP protobuf; no partial_success field",
+      "queue_job_id": "825",
+      "job_uuid": "321d0c6c-7f96-4d0f-9739-d94844fd4853",
+      "file_key": "events/otel/cmxfj4pu100062h2z60yo54nz/2026/12/09/04/48/4c907ddd-61bb-435d-9380-0aabc5b9df83.json",
+      "queue_name": "bull:otel-ingestion-queue",
+      "valid_key": true,
+      "project_id": "cmxfj4pu100062h2z60yo54nz",
+      "server_traceparent": "00-c587e5cf208d973bfd7846305ae6510e-3fe070808e9cdf31-01",
+      "attempts_configured": 6,
+      "attempts_started_at_response": 0,
+      "attempts_made_at_response": 0
+    },
+    {
+      "sequence": 2,
+      "sent_at": "2026-12-09T04:48:56.762999+00:00",
+      "received_at": "2026-12-09T04:48:56.989447+00:00",
+      "elapsed_ms": 221,
+      "request_body_sha256": "384c534faa07a87fd32413a7929f4377320d511866585f4602033d9694100675",
+      "request_bytes": 3794,
+      "request_content_type": "application/x-protobuf",
+      "ingestion_version": "4",
+      "spans": [
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "ae7fe30110a12890",
+          "parent_span_id": "f683b39fe4ee41cc",
+          "name": "chat",
+          "start_unix_nano": 1796791734458438731,
+          "end_unix_nano": 1796791735643050066,
+          "scope_name": "pydantic-ai",
+          "scope_version": "2.77.0",
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "3dffd82f-2406-4b1d-85fb-5d5118693ac9",
+            "gen_ai.request.model": "qwen-plus",
+            "gen_ai.usage.input_tokens": 4476,
+            "gen_ai.usage.output_tokens": 15,
+            "gen_ai.response.model": "qwen-plus"
+          }
+        },
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "28c4318caf1dc387",
+          "parent_span_id": "f683b39fe4ee41cc",
+          "name": "read_plan",
+          "start_unix_nano": 1796791735650413104,
+          "end_unix_nano": 1796791735652141889,
+          "scope_name": "pydantic-ai",
+          "scope_version": "2.77.0",
+          "attributes": {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.tool.name": "read_plan",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "3dffd82f-2406-4b1d-85fb-5d5118693ac9"
+          }
+        },
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "458108567ef7f5d5",
+          "parent_span_id": "f683b39fe4ee41cc",
+          "name": "chat",
+          "start_unix_nano": 1796791735662522401,
+          "end_unix_nano": 1796791736537883163,
+          "scope_name": "pydantic-ai",
+          "scope_version": "2.77.0",
+          "attributes": {
+            "gen_ai.operation.name": "chat",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "3dffd82f-2406-4b1d-85fb-5d5118693ac9",
+            "gen_ai.request.model": "qwen-plus",
+            "gen_ai.usage.input_tokens": 4515,
+            "gen_ai.usage.output_tokens": 14,
+            "gen_ai.response.model": "qwen-plus"
+          }
+        },
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "f683b39fe4ee41cc",
+          "parent_span_id": "472cbe71401fe47e",
+          "name": "invoke_agent",
+          "start_unix_nano": 1796791734438873197,
+          "end_unix_nano": 1796791736543727914,
+          "scope_name": "pydantic-ai",
+          "scope_version": "2.77.0",
+          "attributes": {
+            "gen_ai.operation.name": "invoke_agent",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "3dffd82f-2406-4b1d-85fb-5d5118693ac9"
+          }
+        }
+      ],
+      "http_status": 200,
+      "response_headers": {
+        "Date": "Wed, 09 Dec 2026 04:48:58 GMT",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_bytes": 1288,
+      "response_sha256": "ab592d4f9bdf25d83973a9ee40235f54553152348fed30111ecf9ff0d9f468c1",
+      "response_format": "JSON queued job; not OTLP protobuf; no partial_success field",
+      "queue_job_id": "826",
+      "job_uuid": "6fca7b22-1afe-4c5d-bec4-a824774dbe80",
+      "file_key": "events/otel/cmxfj4pu100062h2z60yo54nz/2026/12/09/04/48/34e7ff58-e5d1-41b3-8431-6ab9bce84f01.json",
+      "queue_name": "bull:otel-ingestion-queue",
+      "valid_key": true,
+      "project_id": "cmxfj4pu100062h2z60yo54nz",
+      "server_traceparent": "00-74bd385fef1aa03bd4b65c9e71021295-9e0c5ac7732ebd12-01",
+      "attempts_configured": 6,
+      "attempts_started_at_response": 0,
+      "attempts_made_at_response": 0
+    },
+    {
+      "sequence": 3,
+      "sent_at": "2026-12-09T04:48:57.625782+00:00",
+      "received_at": "2026-12-09T04:48:57.761319+00:00",
+      "elapsed_ms": 135,
+      "request_body_sha256": "3f7d4b850801538ab92397c2ac46cc02c95c61e3c9a91672ad584deadec436d1",
+      "request_bytes": 2533,
+      "request_content_type": "application/x-protobuf",
+      "ingestion_version": "4",
+      "spans": [
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "472cbe71401fe47e",
+          "parent_span_id": "f9dbb0f7d46529e2",
+          "name": "读取实际任务计划",
+          "start_unix_nano": 1796791729464191919,
+          "end_unix_nano": 1796791736859545131,
+          "scope_name": "app.services.workflow_execution.context",
+          "scope_version": "",
+          "attributes": {
+            "workflow.run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "workflow.node_id": "04a48123-3758-47a3-ae33-dc8ac9456fc4",
+            "workflow.definition": "agent.run",
+            "workflow.label": "读取实际任务计划",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "3dffd82f-2406-4b1d-85fb-5d5118693ac9"
+          }
+        },
+        {
+          "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+          "span_id": "32dd88fc4b982762",
+          "parent_span_id": "f9dbb0f7d46529e2",
+          "name": "回传试玩反馈清单",
+          "start_unix_nano": 1796791737382544987,
+          "end_unix_nano": 1796791737384290772,
+          "scope_name": "app.services.workflow_execution.context",
+          "scope_version": "",
+          "attributes": {
+            "workflow.run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "workflow.node_id": "895c3551-02df-4f21-b1a1-8b55f15e6550",
+            "workflow.definition": "core.output",
+            "workflow.label": "回传试玩反馈清单",
+            "langfuse.trace.metadata.workflow_run_id": "542ea5a3-37d3-43c2-8d48-a61191936b1c",
+            "langfuse.observation.metadata.node_run_id": "c40c145f-d8fd-4308-a368-66a54b785679"
+          }
+        }
+      ],
+      "http_status": 200,
+      "response_headers": {
+        "Date": "Wed, 09 Dec 2026 04:48:59 GMT",
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      "response_bytes": 1288,
+      "response_sha256": "8226f4a492ef66723c13665bb971e966175bf413d733dca8f35c60f3be55fdb1",
+      "response_format": "JSON queued job; not OTLP protobuf; no partial_success field",
+      "queue_job_id": "827",
+      "job_uuid": "2d09166b-08fc-49cc-9e00-098d5df44104",
+      "file_key": "events/otel/cmxfj4pu100062h2z60yo54nz/2026/12/09/04/48/e7790ae7-b7f6-437e-89d9-3b58aae49a19.json",
+      "queue_name": "bull:otel-ingestion-queue",
+      "valid_key": true,
+      "project_id": "cmxfj4pu100062h2z60yo54nz",
+      "server_traceparent": "00-aa9b14212fb5042ea101ec4828bf9d4c-7aa0f9436ea577fb-01",
+      "attempts_configured": 6,
+      "attempts_started_at_response": 0,
+      "attempts_made_at_response": 0
+    }
+  ],
+  "span_ledger": [
+    {
+      "span_id": "f9dbb0f7d46529e2",
+      "parent_span_id": null,
+      "name": "workflow.admission",
+      "type": "SPAN",
+      "batch": 1,
+      "model": null,
+      "tool": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "daa64d844a96bae0",
+      "parent_span_id": "f9dbb0f7d46529e2",
+      "name": "接收试玩笔记",
+      "type": "SPAN",
+      "batch": 1,
+      "model": null,
+      "tool": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "ae7fe30110a12890",
+      "parent_span_id": "f683b39fe4ee41cc",
+      "name": "chat",
+      "type": "GENERATION",
+      "batch": 2,
+      "model": "qwen-plus",
+      "tool": null,
+      "input_tokens": 4476,
+      "output_tokens": 15,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "28c4318caf1dc387",
+      "parent_span_id": "f683b39fe4ee41cc",
+      "name": "read_plan",
+      "type": "TOOL",
+      "batch": 2,
+      "model": null,
+      "tool": "read_plan",
+      "input_tokens": null,
+      "output_tokens": null,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "458108567ef7f5d5",
+      "parent_span_id": "f683b39fe4ee41cc",
+      "name": "chat",
+      "type": "GENERATION",
+      "batch": 2,
+      "model": "qwen-plus",
+      "tool": null,
+      "input_tokens": 4515,
+      "output_tokens": 14,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "f683b39fe4ee41cc",
+      "parent_span_id": "472cbe71401fe47e",
+      "name": "invoke_agent",
+      "type": "AGENT",
+      "batch": 2,
+      "model": null,
+      "tool": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "472cbe71401fe47e",
+      "parent_span_id": "f9dbb0f7d46529e2",
+      "name": "读取实际任务计划",
+      "type": "SPAN",
+      "batch": 3,
+      "model": null,
+      "tool": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "span_id": "32dd88fc4b982762",
+      "parent_span_id": "f9dbb0f7d46529e2",
+      "name": "回传试玩反馈清单",
+      "type": "SPAN",
+      "batch": 3,
+      "model": null,
+      "tool": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "present_in_queries": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10
+      ],
+      "absent_in_queries": [
+        1,
+        6,
+        7
+      ]
+    }
+  ],
+  "identical_queries": [
+    {
+      "attempt": 1,
+      "at": "2026-12-09T04:49:41.267837+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"1456fgcyspql\"",
+      "observation_ids": [],
+      "matches_sent_trace_parents_names_models_usage": false
+    },
+    {
+      "attempt": 2,
+      "at": "2026-12-09T04:49:46.299469+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    },
+    {
+      "attempt": 3,
+      "at": "2026-12-09T04:49:51.322821+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    },
+    {
+      "attempt": 4,
+      "at": "2026-12-09T04:49:56.347027+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    },
+    {
+      "attempt": 5,
+      "at": "2026-12-09T04:50:01.369718+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    },
+    {
+      "attempt": 6,
+      "at": "2026-12-09T04:50:06.391597+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"1456fgcyspql\"",
+      "observation_ids": [],
+      "matches_sent_trace_parents_names_models_usage": false
+    },
+    {
+      "attempt": 7,
+      "at": "2026-12-09T04:50:11.421949+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"1456fgcyspql\"",
+      "observation_ids": [],
+      "matches_sent_trace_parents_names_models_usage": false
+    },
+    {
+      "attempt": 8,
+      "at": "2026-12-09T04:50:16.445388+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    },
+    {
+      "attempt": 9,
+      "at": "2026-12-09T04:50:21.467949+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    },
+    {
+      "attempt": 10,
+      "at": "2026-12-09T04:50:26.491862+00:00",
+      "query_id": "q098",
+      "status": 200,
+      "meta": {},
+      "etag": "\"ma0ebrvlv25d9\"",
+      "observation_ids": [
+        "32dd88fc4b982762",
+        "458108567ef7f5d5",
+        "28c4318caf1dc387",
+        "ae7fe30110a12890",
+        "f683b39fe4ee41cc",
+        "472cbe71401fe47e",
+        "daa64d844a96bae0",
+        "f9dbb0f7d46529e2"
+      ],
+      "matches_sent_trace_parents_names_models_usage": true
+    }
+  ],
+  "historical_queries": [
+    {
+      "label": "tool",
+      "trace_id": "01a258f4009ea4f5f1a7678d9bd5182d",
+      "observed_union_not_single_complete_response": [
+        {
+          "id": "fefbebf0eeaa6e55",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "1a219457d1347e35",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:58:35.686Z",
+          "endTime": "2026-12-09T03:58:35.691Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "6d9ff923e8d8cd60",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "1a219457d1347e35",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:58:35.681Z",
+          "endTime": "2026-12-09T03:58:35.685Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "1a219457d1347e35",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": null,
+          "name": "workflow.admission",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:58:35.678Z",
+          "endTime": "2026-12-09T03:58:35.692Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "0dd3d1382a3f87b5",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "1a219457d1347e35",
+          "name": "回传试玩反馈清单",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:58:38.433Z",
+          "endTime": "2026-12-09T03:58:38.434Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "ee6341ec9a7e0b0a",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "db96ae5a0775054d",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T03:58:37.153Z",
+          "endTime": "2026-12-09T03:58:38.159Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {
+            "input": 4515,
+            "output": 18,
+            "total": 4533
+          },
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "0171123957f9539c",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "db96ae5a0775054d",
+          "name": "read_plan",
+          "type": "TOOL",
+          "model": "",
+          "startTime": "2026-12-09T03:58:37.149Z",
+          "endTime": "2026-12-09T03:58:37.150Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "288fc647e67b349d",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "db96ae5a0775054d",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T03:58:36.169Z",
+          "endTime": "2026-12-09T03:58:37.146Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {
+            "input": 4476,
+            "output": 15,
+            "total": 4491
+          },
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "db96ae5a0775054d",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "84732e5c4e2fea2d",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T03:58:36.166Z",
+          "endTime": "2026-12-09T03:58:38.161Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "84732e5c4e2fea2d",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "1a219457d1347e35",
+          "name": "读取实际任务计划",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:58:36.033Z",
+          "endTime": "2026-12-09T03:58:38.265Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "2263f0b76cb42857",
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "parentObservationId": "1a219457d1347e35",
+          "name": "接收试玩笔记",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:58:35.872Z",
+          "endTime": "2026-12-09T03:58:35.873Z",
+          "sessionId": "7aeacb01-82e2-49ed-bb74-01aeba46e85a",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        }
+      ],
+      "snapshots": [
+        {
+          "bounded": true,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "fefbebf0eeaa6e55",
+                "6d9ff923e8d8cd60",
+                "1a219457d1347e35"
+              ]
+            }
+          ]
+        },
+        {
+          "bounded": false,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "0dd3d1382a3f87b5",
+                "ee6341ec9a7e0b0a",
+                "0171123957f9539c",
+                "288fc647e67b349d",
+                "db96ae5a0775054d",
+                "84732e5c4e2fea2d",
+                "2263f0b76cb42857"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "project4",
+      "trace_id": "01a25902a6d23bb3e91e8621a03e17d1",
+      "observed_union_not_single_complete_response": [
+        {
+          "id": "41c2037923b9ea5d",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "回传试玩反馈清单",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:52.223Z",
+          "endTime": "2026-12-09T04:14:52.224Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "a6447d6e73cbebc2",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "3b23d20d9b7c50e1",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T04:14:41.987Z",
+          "endTime": "2026-12-09T04:14:51.932Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {
+            "input": 2991,
+            "output": 425,
+            "total": 3416
+          },
+          "promptName": "agenticos/4c438bb4/feedback-priority",
+          "promptVersion": 4
+        },
+        {
+          "id": "3b23d20d9b7c50e1",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "a7b1bf00c4ecbf35",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T04:14:41.983Z",
+          "endTime": "2026-12-09T04:14:51.935Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "a7b1bf00c4ecbf35",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "33a0793ba71b4910",
+          "name": "workflow.ai_prompt",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:41.789Z",
+          "endTime": "2026-12-09T04:14:52.005Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "33a0793ba71b4910",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "判定复测优先级",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:41.788Z",
+          "endTime": "2026-12-09T04:14:52.005Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "2b1d1062f064c382",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "核对来源并标记复测重点",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:41.554Z",
+          "endTime": "2026-12-09T04:14:41.559Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "40732994cb9ffb06",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "e4a7989d45c4a939",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T04:14:36.653Z",
+          "endTime": "2026-12-09T04:14:41.178Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {
+            "input": 2874,
+            "output": 180,
+            "total": 3054
+          },
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "e4a7989d45c4a939",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "557a7318adff9f63",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T04:14:36.650Z",
+          "endTime": "2026-12-09T04:14:41.182Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "b1596aa8ea1153ca",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "按现象归并试玩记录",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:36.466Z",
+          "endTime": "2026-12-09T04:14:41.272Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "557a7318adff9f63",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b1596aa8ea1153ca",
+          "name": "workflow.ai_prompt",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:36.466Z",
+          "endTime": "2026-12-09T04:14:41.271Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "d29673ce9de61fd9",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "接收项目试玩反馈",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:36.026Z",
+          "endTime": "2026-12-09T04:14:36.026Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "1507ca91b1f4b3bc",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:35.733Z",
+          "endTime": "2026-12-09T04:14:35.734Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "4a3c987e5fc6a0f3",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": "b80a9267bc75a7e3",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:35.731Z",
+          "endTime": "2026-12-09T04:14:35.732Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "b80a9267bc75a7e3",
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "parentObservationId": null,
+          "name": "workflow.admission",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:14:35.730Z",
+          "endTime": "2026-12-09T04:14:35.735Z",
+          "sessionId": "4fdde2eb-fcc7-436e-adf7-d838c1af40d5",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        }
+      ],
+      "snapshots": [
+        {
+          "bounded": true,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "41c2037923b9ea5d",
+                "a6447d6e73cbebc2",
+                "3b23d20d9b7c50e1",
+                "a7b1bf00c4ecbf35",
+                "33a0793ba71b4910",
+                "2b1d1062f064c382",
+                "40732994cb9ffb06",
+                "e4a7989d45c4a939",
+                "b1596aa8ea1153ca",
+                "557a7318adff9f63",
+                "d29673ce9de61fd9"
+              ]
+            }
+          ]
+        },
+        {
+          "bounded": false,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "1507ca91b1f4b3bc",
+                "4a3c987e5fc6a0f3",
+                "b80a9267bc75a7e3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "chat4",
+      "trace_id": "01a259014904a085f4544470c0b2a06b",
+      "observed_union_not_single_complete_response": [
+        {
+          "id": "7671da1da32420a2",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "回传试玩反馈清单",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:22.914Z",
+          "endTime": "2026-12-09T04:13:22.916Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "7288af25d7ccc8d8",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "acc6ef55513f5a62",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T04:13:15.863Z",
+          "endTime": "2026-12-09T04:13:21.943Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {
+            "input": 2926,
+            "output": 247,
+            "total": 3173
+          },
+          "promptName": "agenticos/4c438bb4/feedback-priority",
+          "promptVersion": 4
+        },
+        {
+          "id": "acc6ef55513f5a62",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "8ca113281d786739",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T04:13:15.846Z",
+          "endTime": "2026-12-09T04:13:21.962Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "8ca113281d786739",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "40afc027aa097cf8",
+          "name": "workflow.ai_prompt",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:15.492Z",
+          "endTime": "2026-12-09T04:13:22.273Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "40afc027aa097cf8",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "判定复测优先级",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:15.492Z",
+          "endTime": "2026-12-09T04:13:22.274Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "4b85204e210252b0",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "核对来源并标记复测重点",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:14.669Z",
+          "endTime": "2026-12-09T04:13:14.676Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "3c476327015334cc",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "871c9c51b88d81a7",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T04:13:07.496Z",
+          "endTime": "2026-12-09T04:13:11.842Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {
+            "input": 2823,
+            "output": 174,
+            "total": 2997
+          },
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "871c9c51b88d81a7",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "21d5cb0dc850293d",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T04:13:07.491Z",
+          "endTime": "2026-12-09T04:13:11.861Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "5291c6bc239cc08a",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "按现象归并试玩记录",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:07.242Z",
+          "endTime": "2026-12-09T04:13:13.505Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "21d5cb0dc850293d",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "5291c6bc239cc08a",
+          "name": "workflow.ai_prompt",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:07.242Z",
+          "endTime": "2026-12-09T04:13:13.503Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "bd09bb3ed82cc136",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "接收试玩笔记",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:06.822Z",
+          "endTime": "2026-12-09T04:13:06.824Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "dff7f217fe67e150",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:06.203Z",
+          "endTime": "2026-12-09T04:13:06.215Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "d6bd639d590d5cbb",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": "cab81d7b0a183f4c",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:06.187Z",
+          "endTime": "2026-12-09T04:13:06.201Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "cab81d7b0a183f4c",
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "parentObservationId": null,
+          "name": "workflow.admission",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T04:13:06.180Z",
+          "endTime": "2026-12-09T04:13:06.218Z",
+          "sessionId": "dec6b12e-2b34-4c2a-ac98-c7592aa53c38",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        }
+      ],
+      "snapshots": [
+        {
+          "bounded": true,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": []
+            }
+          ]
+        },
+        {
+          "bounded": false,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "7671da1da32420a2",
+                "7288af25d7ccc8d8",
+                "acc6ef55513f5a62",
+                "8ca113281d786739",
+                "40afc027aa097cf8",
+                "4b85204e210252b0",
+                "3c476327015334cc",
+                "871c9c51b88d81a7",
+                "5291c6bc239cc08a",
+                "21d5cb0dc850293d",
+                "bd09bb3ed82cc136",
+                "dff7f217fe67e150",
+                "d6bd639d590d5cbb",
+                "cab81d7b0a183f4c"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "chat1",
+      "trace_id": "01a258e3790671746f7995ce492edd3f",
+      "observed_union_not_single_complete_response": [
+        {
+          "id": "194b7a49c6cc4b69",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "回传试玩反馈清单",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:47.200Z",
+          "endTime": "2026-12-09T03:40:47.202Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "048443c2f4453dd4",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "a7c80f6038fe1e3a",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T03:40:38.712Z",
+          "endTime": "2026-12-09T03:40:46.860Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {
+            "input": 2773,
+            "output": 347,
+            "total": 3120
+          },
+          "promptName": "agenticos/4c438bb4/feedback-priority",
+          "promptVersion": 1
+        },
+        {
+          "id": "a7c80f6038fe1e3a",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "52308152c681ee05",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T03:40:38.710Z",
+          "endTime": "2026-12-09T03:40:46.862Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "b84ed4a1da5d5f9f",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "判定复测优先级",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:38.579Z",
+          "endTime": "2026-12-09T03:40:46.955Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "52308152c681ee05",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "b84ed4a1da5d5f9f",
+          "name": "workflow.ai_prompt",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:38.579Z",
+          "endTime": "2026-12-09T03:40:46.954Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "68e97a6e1de99c9e",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:32.401Z",
+          "endTime": "2026-12-09T03:40:32.404Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "b52f21b8c29c5d66",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "operation",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:32.397Z",
+          "endTime": "2026-12-09T03:40:32.400Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "41db68af2c027823",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": null,
+          "name": "workflow.admission",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:32.390Z",
+          "endTime": "2026-12-09T03:40:32.405Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "38e26511cfc75be8",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "核对来源并标记复测重点",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:38.364Z",
+          "endTime": "2026-12-09T03:40:38.373Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "e72eeb6cb2cea071",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "58d477b5602d3081",
+          "name": "chat",
+          "type": "GENERATION",
+          "model": "qwen-plus",
+          "startTime": "2026-12-09T03:40:33.695Z",
+          "endTime": "2026-12-09T03:40:37.988Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {
+            "input": 2823,
+            "output": 150,
+            "total": 2973
+          },
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "58d477b5602d3081",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "d139613acdcc1af8",
+          "name": "invoke_agent",
+          "type": "AGENT",
+          "model": "",
+          "startTime": "2026-12-09T03:40:33.690Z",
+          "endTime": "2026-12-09T03:40:37.994Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "d139613acdcc1af8",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "3eae1ddbc6479c82",
+          "name": "workflow.ai_prompt",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:33.437Z",
+          "endTime": "2026-12-09T03:40:38.098Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "3eae1ddbc6479c82",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "按现象归并试玩记录",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:33.431Z",
+          "endTime": "2026-12-09T03:40:38.100Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "088bf333b7f98432",
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "parentObservationId": "41db68af2c027823",
+          "name": "接收试玩笔记",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:40:33.184Z",
+          "endTime": "2026-12-09T03:40:33.185Z",
+          "sessionId": "[Scrubbed due to 'session']",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        }
+      ],
+      "snapshots": [
+        {
+          "bounded": true,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "194b7a49c6cc4b69",
+                "048443c2f4453dd4",
+                "a7c80f6038fe1e3a",
+                "b84ed4a1da5d5f9f",
+                "52308152c681ee05",
+                "68e97a6e1de99c9e",
+                "b52f21b8c29c5d66",
+                "41db68af2c027823"
+              ]
+            }
+          ]
+        },
+        {
+          "bounded": false,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "38e26511cfc75be8",
+                "e72eeb6cb2cea071",
+                "58d477b5602d3081",
+                "d139613acdcc1af8",
+                "3eae1ddbc6479c82",
+                "088bf333b7f98432"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "split",
+      "trace_id": "6fe9f748b013e72bf43481d81324631c",
+      "observed_union_not_single_complete_response": [
+        {
+          "id": "781ace49b07422f0",
+          "traceId": "6fe9f748b013e72bf43481d81324631c",
+          "parentObservationId": "c1d693fd3ec70f5d",
+          "name": "diagnostic.noop",
+          "type": "TOOL",
+          "model": "",
+          "startTime": "2026-12-09T03:53:04.151Z",
+          "endTime": "2026-12-09T03:53:04.151Z",
+          "sessionId": "",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "31e248e99050172b",
+          "traceId": "6fe9f748b013e72bf43481d81324631c",
+          "parentObservationId": "a625276f3f4d0323",
+          "name": "diagnostic.model-2",
+          "type": "GENERATION",
+          "model": "diagnostic-no-real-model",
+          "startTime": "2026-12-09T03:53:04.151Z",
+          "endTime": "2026-12-09T03:53:04.151Z",
+          "sessionId": "",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "c1d693fd3ec70f5d",
+          "traceId": "6fe9f748b013e72bf43481d81324631c",
+          "parentObservationId": "a625276f3f4d0323",
+          "name": "diagnostic.model-1",
+          "type": "GENERATION",
+          "model": "diagnostic-no-real-model",
+          "startTime": "2026-12-09T03:53:04.151Z",
+          "endTime": "2026-12-09T03:53:04.151Z",
+          "sessionId": "",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        },
+        {
+          "id": "a625276f3f4d0323",
+          "traceId": "6fe9f748b013e72bf43481d81324631c",
+          "parentObservationId": null,
+          "name": "transport-diagnostic-split-batch",
+          "type": "SPAN",
+          "model": "",
+          "startTime": "2026-12-09T03:53:04.151Z",
+          "endTime": "2026-12-09T03:53:04.151Z",
+          "sessionId": "",
+          "usageDetails": {},
+          "promptName": "",
+          "promptVersion": null
+        }
+      ],
+      "snapshots": [
+        {
+          "bounded": true,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "781ace49b07422f0",
+                "31e248e99050172b"
+              ]
+            }
+          ]
+        },
+        {
+          "bounded": false,
+          "pages": [
+            {
+              "page": 0,
+              "status": 200,
+              "meta": {},
+              "observation_ids": [
+                "c1d693fd3ec70f5d",
+                "a625276f3f4d0323"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "query_controls": {
+    "same_query_repeated": [
+      {
+        "label": "tool",
+        "trace_id": "01a258f4009ea4f5f1a7678d9bd5182d",
+        "query": {
+          "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+          "limit": 100,
+          "fields": "core,basic,model,usage,prompt,metadata",
+          "fromStartTime": "2026-12-09T00:00:00Z",
+          "toStartTime": "2026-12-10T00:00:00Z"
+        },
+        "reads": [
+          {
+            "attempt": 1,
+            "query_id": "q001",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          },
+          {
+            "attempt": 2,
+            "query_id": "q001",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          },
+          {
+            "attempt": 3,
+            "query_id": "q001",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          },
+          {
+            "attempt": 4,
+            "query_id": "q001",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          },
+          {
+            "attempt": 5,
+            "query_id": "q001",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          },
+          {
+            "attempt": 6,
+            "query_id": "q001",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          }
+        ],
+        "union": [
+          {
+            "id": "0dd3d1382a3f87b5",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "1a219457d1347e35",
+            "name": "回传试玩反馈清单",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:58:38.433Z",
+            "endTime": "2026-12-09T03:58:38.434Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "ee6341ec9a7e0b0a",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "db96ae5a0775054d",
+            "name": "chat",
+            "type": "GENERATION",
+            "model": "qwen-plus",
+            "startTime": "2026-12-09T03:58:37.153Z",
+            "endTime": "2026-12-09T03:58:38.159Z",
+            "usageDetails": {
+              "input": 4515,
+              "output": 18,
+              "total": 4533
+            }
+          },
+          {
+            "id": "0171123957f9539c",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "db96ae5a0775054d",
+            "name": "read_plan",
+            "type": "TOOL",
+            "model": "",
+            "startTime": "2026-12-09T03:58:37.149Z",
+            "endTime": "2026-12-09T03:58:37.150Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "288fc647e67b349d",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "db96ae5a0775054d",
+            "name": "chat",
+            "type": "GENERATION",
+            "model": "qwen-plus",
+            "startTime": "2026-12-09T03:58:36.169Z",
+            "endTime": "2026-12-09T03:58:37.146Z",
+            "usageDetails": {
+              "input": 4476,
+              "output": 15,
+              "total": 4491
+            }
+          },
+          {
+            "id": "db96ae5a0775054d",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "84732e5c4e2fea2d",
+            "name": "invoke_agent",
+            "type": "AGENT",
+            "model": "",
+            "startTime": "2026-12-09T03:58:36.166Z",
+            "endTime": "2026-12-09T03:58:38.161Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "84732e5c4e2fea2d",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "1a219457d1347e35",
+            "name": "读取实际任务计划",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:58:36.033Z",
+            "endTime": "2026-12-09T03:58:38.265Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "2263f0b76cb42857",
+            "traceId": "01a258f4009ea4f5f1a7678d9bd5182d",
+            "parentObservationId": "1a219457d1347e35",
+            "name": "接收试玩笔记",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:58:35.872Z",
+            "endTime": "2026-12-09T03:58:35.873Z",
+            "usageDetails": {}
+          }
+        ]
+      },
+      {
+        "label": "project4",
+        "trace_id": "01a25902a6d23bb3e91e8621a03e17d1",
+        "query": {
+          "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+          "limit": 100,
+          "fields": "core,basic,model,usage,prompt,metadata",
+          "fromStartTime": "2026-12-09T00:00:00Z",
+          "toStartTime": "2026-12-10T00:00:00Z"
+        },
+        "reads": [
+          {
+            "attempt": 1,
+            "query_id": "q002",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          },
+          {
+            "attempt": 2,
+            "query_id": "q002",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          },
+          {
+            "attempt": 3,
+            "query_id": "q002",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          },
+          {
+            "attempt": 4,
+            "query_id": "q002",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          },
+          {
+            "attempt": 5,
+            "query_id": "q002",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          },
+          {
+            "attempt": 6,
+            "query_id": "q002",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          }
+        ],
+        "union": [
+          {
+            "id": "1507ca91b1f4b3bc",
+            "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+            "parentObservationId": "b80a9267bc75a7e3",
+            "name": "operation",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:14:35.733Z",
+            "endTime": "2026-12-09T04:14:35.734Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "4a3c987e5fc6a0f3",
+            "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+            "parentObservationId": "b80a9267bc75a7e3",
+            "name": "operation",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:14:35.731Z",
+            "endTime": "2026-12-09T04:14:35.732Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "b80a9267bc75a7e3",
+            "traceId": "01a25902a6d23bb3e91e8621a03e17d1",
+            "parentObservationId": null,
+            "name": "workflow.admission",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:14:35.730Z",
+            "endTime": "2026-12-09T04:14:35.735Z",
+            "usageDetails": {}
+          }
+        ]
+      },
+      {
+        "label": "chat4",
+        "trace_id": "01a259014904a085f4544470c0b2a06b",
+        "query": {
+          "traceId": "01a259014904a085f4544470c0b2a06b",
+          "limit": 100,
+          "fields": "core,basic,model,usage,prompt,metadata",
+          "fromStartTime": "2026-12-09T00:00:00Z",
+          "toStartTime": "2026-12-10T00:00:00Z"
+        },
+        "reads": [
+          {
+            "attempt": 1,
+            "query_id": "q003",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "7671da1da32420a2",
+              "7288af25d7ccc8d8",
+              "acc6ef55513f5a62",
+              "8ca113281d786739",
+              "40afc027aa097cf8",
+              "4b85204e210252b0",
+              "3c476327015334cc",
+              "871c9c51b88d81a7",
+              "5291c6bc239cc08a",
+              "21d5cb0dc850293d",
+              "bd09bb3ed82cc136",
+              "dff7f217fe67e150",
+              "d6bd639d590d5cbb",
+              "cab81d7b0a183f4c"
+            ]
+          },
+          {
+            "attempt": 2,
+            "query_id": "q003",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "7671da1da32420a2",
+              "7288af25d7ccc8d8",
+              "acc6ef55513f5a62",
+              "8ca113281d786739",
+              "40afc027aa097cf8",
+              "4b85204e210252b0",
+              "3c476327015334cc",
+              "871c9c51b88d81a7",
+              "5291c6bc239cc08a",
+              "21d5cb0dc850293d",
+              "bd09bb3ed82cc136",
+              "dff7f217fe67e150",
+              "d6bd639d590d5cbb",
+              "cab81d7b0a183f4c"
+            ]
+          },
+          {
+            "attempt": 3,
+            "query_id": "q003",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "7671da1da32420a2",
+              "7288af25d7ccc8d8",
+              "acc6ef55513f5a62",
+              "8ca113281d786739",
+              "40afc027aa097cf8",
+              "4b85204e210252b0",
+              "3c476327015334cc",
+              "871c9c51b88d81a7",
+              "5291c6bc239cc08a",
+              "21d5cb0dc850293d",
+              "bd09bb3ed82cc136",
+              "dff7f217fe67e150",
+              "d6bd639d590d5cbb",
+              "cab81d7b0a183f4c"
+            ]
+          },
+          {
+            "attempt": 4,
+            "query_id": "q003",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "7671da1da32420a2",
+              "7288af25d7ccc8d8",
+              "acc6ef55513f5a62",
+              "8ca113281d786739",
+              "40afc027aa097cf8",
+              "4b85204e210252b0",
+              "3c476327015334cc",
+              "871c9c51b88d81a7",
+              "5291c6bc239cc08a",
+              "21d5cb0dc850293d",
+              "bd09bb3ed82cc136",
+              "dff7f217fe67e150",
+              "d6bd639d590d5cbb",
+              "cab81d7b0a183f4c"
+            ]
+          },
+          {
+            "attempt": 5,
+            "query_id": "q003",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "7671da1da32420a2",
+              "7288af25d7ccc8d8",
+              "acc6ef55513f5a62",
+              "8ca113281d786739",
+              "40afc027aa097cf8",
+              "4b85204e210252b0",
+              "3c476327015334cc",
+              "871c9c51b88d81a7",
+              "5291c6bc239cc08a",
+              "21d5cb0dc850293d",
+              "bd09bb3ed82cc136",
+              "dff7f217fe67e150",
+              "d6bd639d590d5cbb",
+              "cab81d7b0a183f4c"
+            ]
+          },
+          {
+            "attempt": 6,
+            "query_id": "q003",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "7671da1da32420a2",
+              "7288af25d7ccc8d8",
+              "acc6ef55513f5a62",
+              "8ca113281d786739",
+              "40afc027aa097cf8",
+              "4b85204e210252b0",
+              "3c476327015334cc",
+              "871c9c51b88d81a7",
+              "5291c6bc239cc08a",
+              "21d5cb0dc850293d",
+              "bd09bb3ed82cc136",
+              "dff7f217fe67e150",
+              "d6bd639d590d5cbb",
+              "cab81d7b0a183f4c"
+            ]
+          }
+        ],
+        "union": [
+          {
+            "id": "7671da1da32420a2",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "回传试玩反馈清单",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:22.914Z",
+            "endTime": "2026-12-09T04:13:22.916Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "7288af25d7ccc8d8",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "acc6ef55513f5a62",
+            "name": "chat",
+            "type": "GENERATION",
+            "model": "qwen-plus",
+            "startTime": "2026-12-09T04:13:15.863Z",
+            "endTime": "2026-12-09T04:13:21.943Z",
+            "usageDetails": {
+              "input": 2926,
+              "output": 247,
+              "total": 3173
+            }
+          },
+          {
+            "id": "acc6ef55513f5a62",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "8ca113281d786739",
+            "name": "invoke_agent",
+            "type": "AGENT",
+            "model": "",
+            "startTime": "2026-12-09T04:13:15.846Z",
+            "endTime": "2026-12-09T04:13:21.962Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "8ca113281d786739",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "40afc027aa097cf8",
+            "name": "workflow.ai_prompt",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:15.492Z",
+            "endTime": "2026-12-09T04:13:22.273Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "40afc027aa097cf8",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "判定复测优先级",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:15.492Z",
+            "endTime": "2026-12-09T04:13:22.274Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "4b85204e210252b0",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "核对来源并标记复测重点",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:14.669Z",
+            "endTime": "2026-12-09T04:13:14.676Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "3c476327015334cc",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "871c9c51b88d81a7",
+            "name": "chat",
+            "type": "GENERATION",
+            "model": "qwen-plus",
+            "startTime": "2026-12-09T04:13:07.496Z",
+            "endTime": "2026-12-09T04:13:11.842Z",
+            "usageDetails": {
+              "input": 2823,
+              "output": 174,
+              "total": 2997
+            }
+          },
+          {
+            "id": "871c9c51b88d81a7",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "21d5cb0dc850293d",
+            "name": "invoke_agent",
+            "type": "AGENT",
+            "model": "",
+            "startTime": "2026-12-09T04:13:07.491Z",
+            "endTime": "2026-12-09T04:13:11.861Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "5291c6bc239cc08a",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "按现象归并试玩记录",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:07.242Z",
+            "endTime": "2026-12-09T04:13:13.505Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "21d5cb0dc850293d",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "5291c6bc239cc08a",
+            "name": "workflow.ai_prompt",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:07.242Z",
+            "endTime": "2026-12-09T04:13:13.503Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "bd09bb3ed82cc136",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "接收试玩笔记",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:06.822Z",
+            "endTime": "2026-12-09T04:13:06.824Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "dff7f217fe67e150",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "operation",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:06.203Z",
+            "endTime": "2026-12-09T04:13:06.215Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "d6bd639d590d5cbb",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": "cab81d7b0a183f4c",
+            "name": "operation",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:06.187Z",
+            "endTime": "2026-12-09T04:13:06.201Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "cab81d7b0a183f4c",
+            "traceId": "01a259014904a085f4544470c0b2a06b",
+            "parentObservationId": null,
+            "name": "workflow.admission",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T04:13:06.180Z",
+            "endTime": "2026-12-09T04:13:06.218Z",
+            "usageDetails": {}
+          }
+        ]
+      },
+      {
+        "label": "chat1",
+        "trace_id": "01a258e3790671746f7995ce492edd3f",
+        "query": {
+          "traceId": "01a258e3790671746f7995ce492edd3f",
+          "limit": 100,
+          "fields": "core,basic,model,usage,prompt,metadata",
+          "fromStartTime": "2026-12-09T00:00:00Z",
+          "toStartTime": "2026-12-10T00:00:00Z"
+        },
+        "reads": [
+          {
+            "attempt": 1,
+            "query_id": "q004",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "38e26511cfc75be8",
+              "e72eeb6cb2cea071",
+              "58d477b5602d3081",
+              "d139613acdcc1af8",
+              "3eae1ddbc6479c82",
+              "088bf333b7f98432"
+            ]
+          },
+          {
+            "attempt": 2,
+            "query_id": "q004",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "38e26511cfc75be8",
+              "e72eeb6cb2cea071",
+              "58d477b5602d3081",
+              "d139613acdcc1af8",
+              "3eae1ddbc6479c82",
+              "088bf333b7f98432"
+            ]
+          },
+          {
+            "attempt": 3,
+            "query_id": "q004",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "38e26511cfc75be8",
+              "e72eeb6cb2cea071",
+              "58d477b5602d3081",
+              "d139613acdcc1af8",
+              "3eae1ddbc6479c82",
+              "088bf333b7f98432"
+            ]
+          },
+          {
+            "attempt": 4,
+            "query_id": "q004",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "38e26511cfc75be8",
+              "e72eeb6cb2cea071",
+              "58d477b5602d3081",
+              "d139613acdcc1af8",
+              "3eae1ddbc6479c82",
+              "088bf333b7f98432"
+            ]
+          },
+          {
+            "attempt": 5,
+            "query_id": "q004",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "38e26511cfc75be8",
+              "e72eeb6cb2cea071",
+              "58d477b5602d3081",
+              "d139613acdcc1af8",
+              "3eae1ddbc6479c82",
+              "088bf333b7f98432"
+            ]
+          },
+          {
+            "attempt": 6,
+            "query_id": "q004",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "38e26511cfc75be8",
+              "e72eeb6cb2cea071",
+              "58d477b5602d3081",
+              "d139613acdcc1af8",
+              "3eae1ddbc6479c82",
+              "088bf333b7f98432"
+            ]
+          }
+        ],
+        "union": [
+          {
+            "id": "38e26511cfc75be8",
+            "traceId": "01a258e3790671746f7995ce492edd3f",
+            "parentObservationId": "41db68af2c027823",
+            "name": "核对来源并标记复测重点",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:40:38.364Z",
+            "endTime": "2026-12-09T03:40:38.373Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "e72eeb6cb2cea071",
+            "traceId": "01a258e3790671746f7995ce492edd3f",
+            "parentObservationId": "58d477b5602d3081",
+            "name": "chat",
+            "type": "GENERATION",
+            "model": "qwen-plus",
+            "startTime": "2026-12-09T03:40:33.695Z",
+            "endTime": "2026-12-09T03:40:37.988Z",
+            "usageDetails": {
+              "input": 2823,
+              "output": 150,
+              "total": 2973
+            }
+          },
+          {
+            "id": "58d477b5602d3081",
+            "traceId": "01a258e3790671746f7995ce492edd3f",
+            "parentObservationId": "d139613acdcc1af8",
+            "name": "invoke_agent",
+            "type": "AGENT",
+            "model": "",
+            "startTime": "2026-12-09T03:40:33.690Z",
+            "endTime": "2026-12-09T03:40:37.994Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "d139613acdcc1af8",
+            "traceId": "01a258e3790671746f7995ce492edd3f",
+            "parentObservationId": "3eae1ddbc6479c82",
+            "name": "workflow.ai_prompt",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:40:33.437Z",
+            "endTime": "2026-12-09T03:40:38.098Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "3eae1ddbc6479c82",
+            "traceId": "01a258e3790671746f7995ce492edd3f",
+            "parentObservationId": "41db68af2c027823",
+            "name": "按现象归并试玩记录",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:40:33.431Z",
+            "endTime": "2026-12-09T03:40:38.100Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "088bf333b7f98432",
+            "traceId": "01a258e3790671746f7995ce492edd3f",
+            "parentObservationId": "41db68af2c027823",
+            "name": "接收试玩笔记",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:40:33.184Z",
+            "endTime": "2026-12-09T03:40:33.185Z",
+            "usageDetails": {}
+          }
+        ]
+      },
+      {
+        "label": "split",
+        "trace_id": "6fe9f748b013e72bf43481d81324631c",
+        "query": {
+          "traceId": "6fe9f748b013e72bf43481d81324631c",
+          "limit": 100,
+          "fields": "core,basic,model,usage,prompt,metadata",
+          "fromStartTime": "2026-12-09T00:00:00Z",
+          "toStartTime": "2026-12-10T00:00:00Z"
+        },
+        "reads": [
+          {
+            "attempt": 1,
+            "query_id": "q005",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "c1d693fd3ec70f5d",
+              "a625276f3f4d0323"
+            ]
+          },
+          {
+            "attempt": 2,
+            "query_id": "q005",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "c1d693fd3ec70f5d",
+              "a625276f3f4d0323"
+            ]
+          },
+          {
+            "attempt": 3,
+            "query_id": "q005",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "c1d693fd3ec70f5d",
+              "a625276f3f4d0323"
+            ]
+          },
+          {
+            "attempt": 4,
+            "query_id": "q005",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "c1d693fd3ec70f5d",
+              "a625276f3f4d0323"
+            ]
+          },
+          {
+            "attempt": 5,
+            "query_id": "q005",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "c1d693fd3ec70f5d",
+              "a625276f3f4d0323"
+            ]
+          },
+          {
+            "attempt": 6,
+            "query_id": "q005",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "c1d693fd3ec70f5d",
+              "a625276f3f4d0323"
+            ]
+          }
+        ],
+        "union": [
+          {
+            "id": "c1d693fd3ec70f5d",
+            "traceId": "6fe9f748b013e72bf43481d81324631c",
+            "parentObservationId": "a625276f3f4d0323",
+            "name": "diagnostic.model-1",
+            "type": "GENERATION",
+            "model": "diagnostic-no-real-model",
+            "startTime": "2026-12-09T03:53:04.151Z",
+            "endTime": "2026-12-09T03:53:04.151Z",
+            "usageDetails": {}
+          },
+          {
+            "id": "a625276f3f4d0323",
+            "traceId": "6fe9f748b013e72bf43481d81324631c",
+            "parentObservationId": null,
+            "name": "transport-diagnostic-split-batch",
+            "type": "SPAN",
+            "model": "",
+            "startTime": "2026-12-09T03:53:04.151Z",
+            "endTime": "2026-12-09T03:53:04.151Z",
+            "usageDetails": {}
+          }
+        ]
+      }
+    ],
+    "connection_and_cache": [
+      {
+        "mode": "persistent",
+        "index": 0,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 1,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 2,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 3,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 4,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 5,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 6,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "persistent",
+        "index": 7,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 0,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 1,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 2,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 3,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 4,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:22 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 5,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 6,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close",
+        "index": 7,
+        "query_id": "q001",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 0,
+        "query_id": "q006",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 1,
+        "query_id": "q007",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 2,
+        "query_id": "q008",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 3,
+        "query_id": "q009",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 4,
+        "query_id": "q010",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 5,
+        "query_id": "q011",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 6,
+        "query_id": "q012",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "mode": "close-nonce",
+        "index": 7,
+        "query_id": "q013",
+        "http_status": 200,
+        "etag": "\"7z1m2xh5bqdyx\"",
+        "date": "Wed, 09 Dec 2026 04:45:23 GMT",
+        "meta": {},
+        "ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      }
+    ],
+    "range_limit_fields": [
+      {
+        "label": "tool",
+        "variant": "unbounded",
+        "query_id": "q014",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "label": "tool",
+        "variant": "two_days",
+        "query_id": "q015",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "label": "tool",
+        "variant": "one_day",
+        "query_id": "q001",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "label": "tool",
+        "variant": "tight",
+        "query_id": "q016",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "label": "tool",
+        "variant": "core_only",
+        "query_id": "q017",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "label": "tool",
+        "variant": "limit1000",
+        "query_id": "q018",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0dd3d1382a3f87b5",
+          "ee6341ec9a7e0b0a",
+          "0171123957f9539c",
+          "288fc647e67b349d",
+          "db96ae5a0775054d",
+          "84732e5c4e2fea2d",
+          "2263f0b76cb42857"
+        ]
+      },
+      {
+        "label": "project4",
+        "variant": "unbounded",
+        "query_id": "q019",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1507ca91b1f4b3bc",
+          "4a3c987e5fc6a0f3",
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "label": "project4",
+        "variant": "two_days",
+        "query_id": "q020",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1507ca91b1f4b3bc",
+          "4a3c987e5fc6a0f3",
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "label": "project4",
+        "variant": "one_day",
+        "query_id": "q002",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1507ca91b1f4b3bc",
+          "4a3c987e5fc6a0f3",
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "label": "project4",
+        "variant": "tight",
+        "query_id": "q021",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1507ca91b1f4b3bc",
+          "4a3c987e5fc6a0f3",
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "label": "project4",
+        "variant": "core_only",
+        "query_id": "q022",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1507ca91b1f4b3bc",
+          "4a3c987e5fc6a0f3",
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "label": "project4",
+        "variant": "limit1000",
+        "query_id": "q023",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1507ca91b1f4b3bc",
+          "4a3c987e5fc6a0f3",
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "label": "chat4",
+        "variant": "unbounded",
+        "query_id": "q024",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "7671da1da32420a2",
+          "7288af25d7ccc8d8",
+          "acc6ef55513f5a62",
+          "8ca113281d786739",
+          "40afc027aa097cf8",
+          "4b85204e210252b0",
+          "3c476327015334cc",
+          "871c9c51b88d81a7",
+          "5291c6bc239cc08a",
+          "21d5cb0dc850293d",
+          "bd09bb3ed82cc136",
+          "dff7f217fe67e150",
+          "d6bd639d590d5cbb",
+          "cab81d7b0a183f4c"
+        ]
+      },
+      {
+        "label": "chat4",
+        "variant": "two_days",
+        "query_id": "q025",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "7671da1da32420a2",
+          "7288af25d7ccc8d8",
+          "acc6ef55513f5a62",
+          "8ca113281d786739",
+          "40afc027aa097cf8",
+          "4b85204e210252b0",
+          "3c476327015334cc",
+          "871c9c51b88d81a7",
+          "5291c6bc239cc08a",
+          "21d5cb0dc850293d",
+          "bd09bb3ed82cc136",
+          "dff7f217fe67e150",
+          "d6bd639d590d5cbb",
+          "cab81d7b0a183f4c"
+        ]
+      },
+      {
+        "label": "chat4",
+        "variant": "one_day",
+        "query_id": "q003",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "7671da1da32420a2",
+          "7288af25d7ccc8d8",
+          "acc6ef55513f5a62",
+          "8ca113281d786739",
+          "40afc027aa097cf8",
+          "4b85204e210252b0",
+          "3c476327015334cc",
+          "871c9c51b88d81a7",
+          "5291c6bc239cc08a",
+          "21d5cb0dc850293d",
+          "bd09bb3ed82cc136",
+          "dff7f217fe67e150",
+          "d6bd639d590d5cbb",
+          "cab81d7b0a183f4c"
+        ]
+      },
+      {
+        "label": "chat4",
+        "variant": "tight",
+        "query_id": "q026",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "7671da1da32420a2",
+          "7288af25d7ccc8d8",
+          "acc6ef55513f5a62",
+          "8ca113281d786739",
+          "40afc027aa097cf8",
+          "4b85204e210252b0",
+          "3c476327015334cc",
+          "871c9c51b88d81a7",
+          "5291c6bc239cc08a",
+          "21d5cb0dc850293d",
+          "bd09bb3ed82cc136",
+          "dff7f217fe67e150",
+          "d6bd639d590d5cbb",
+          "cab81d7b0a183f4c"
+        ]
+      },
+      {
+        "label": "chat4",
+        "variant": "core_only",
+        "query_id": "q027",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "7671da1da32420a2",
+          "7288af25d7ccc8d8",
+          "acc6ef55513f5a62",
+          "8ca113281d786739",
+          "40afc027aa097cf8",
+          "4b85204e210252b0",
+          "3c476327015334cc",
+          "871c9c51b88d81a7",
+          "5291c6bc239cc08a",
+          "21d5cb0dc850293d",
+          "bd09bb3ed82cc136",
+          "dff7f217fe67e150",
+          "d6bd639d590d5cbb",
+          "cab81d7b0a183f4c"
+        ]
+      },
+      {
+        "label": "chat4",
+        "variant": "limit1000",
+        "query_id": "q028",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "7671da1da32420a2",
+          "7288af25d7ccc8d8",
+          "acc6ef55513f5a62",
+          "8ca113281d786739",
+          "40afc027aa097cf8",
+          "4b85204e210252b0",
+          "3c476327015334cc",
+          "871c9c51b88d81a7",
+          "5291c6bc239cc08a",
+          "21d5cb0dc850293d",
+          "bd09bb3ed82cc136",
+          "dff7f217fe67e150",
+          "d6bd639d590d5cbb",
+          "cab81d7b0a183f4c"
+        ]
+      },
+      {
+        "label": "split",
+        "variant": "unbounded",
+        "query_id": "q029",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "c1d693fd3ec70f5d",
+          "a625276f3f4d0323"
+        ]
+      },
+      {
+        "label": "split",
+        "variant": "two_days",
+        "query_id": "q030",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "c1d693fd3ec70f5d",
+          "a625276f3f4d0323"
+        ]
+      },
+      {
+        "label": "split",
+        "variant": "one_day",
+        "query_id": "q005",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "c1d693fd3ec70f5d",
+          "a625276f3f4d0323"
+        ]
+      },
+      {
+        "label": "split",
+        "variant": "tight",
+        "query_id": "q031",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "c1d693fd3ec70f5d",
+          "a625276f3f4d0323"
+        ]
+      },
+      {
+        "label": "split",
+        "variant": "core_only",
+        "query_id": "q032",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "c1d693fd3ec70f5d",
+          "a625276f3f4d0323"
+        ]
+      },
+      {
+        "label": "split",
+        "variant": "limit1000",
+        "query_id": "q033",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "c1d693fd3ec70f5d",
+          "a625276f3f4d0323"
+        ]
+      }
+    ],
+    "cursor_pages": [
+      {
+        "label": "tool",
+        "limit": 1,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q034",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM1LjY4NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiZmVmYmViZjBlZWFhNmU1NSJ9"
+            },
+            "observation_ids": [
+              "fefbebf0eeaa6e55"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q035",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM1LjY4MVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiNmQ5ZmY5MjNlOGQ4Y2Q2MCJ9"
+            },
+            "observation_ids": [
+              "6d9ff923e8d8cd60"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q036",
+            "meta": {},
+            "observation_ids": [
+              "1a219457d1347e35"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "tool",
+        "limit": 2,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q037",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM1LjY4MVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiNmQ5ZmY5MjNlOGQ4Y2Q2MCJ9"
+            },
+            "observation_ids": [
+              "fefbebf0eeaa6e55",
+              "6d9ff923e8d8cd60"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q038",
+            "meta": {},
+            "observation_ids": [
+              "1a219457d1347e35"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "tool",
+        "limit": 4,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q039",
+            "meta": {},
+            "observation_ids": [
+              "fefbebf0eeaa6e55",
+              "6d9ff923e8d8cd60",
+              "1a219457d1347e35"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "project4",
+        "limit": 1,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q040",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjUyLjIyM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNDFjMjAzNzkyM2I5ZWE1ZCJ9"
+            },
+            "observation_ids": [
+              "41c2037923b9ea5d"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q041",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjk4N1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTY0NDdkNmU3M2NiZWJjMiJ9"
+            },
+            "observation_ids": [
+              "a6447d6e73cbebc2"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q042",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjk4M1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiM2IyM2QyMGQ5YjdjNTBlMSJ9"
+            },
+            "observation_ids": [
+              "3b23d20d9b7c50e1"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q043",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTdiMWJmMDBjNGVjYmYzNSJ9"
+            },
+            "observation_ids": [
+              "a7b1bf00c4ecbf35"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q044",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMzNhMDc5M2JhNzFiNDkxMCJ9"
+            },
+            "observation_ids": [
+              "33a0793ba71b4910"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q045",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjU1NFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMmIxZDEwNjJmMDY0YzM4MiJ9"
+            },
+            "observation_ids": [
+              "2b1d1062f064c382"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q046",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1M1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNDA3MzI5OTRjYjlmZmIwNiJ9"
+            },
+            "observation_ids": [
+              "40732994cb9ffb06"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q047",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiZTRhNzk4OWQ0NWM0YTkzOSJ9"
+            },
+            "observation_ids": [
+              "e4a7989d45c4a939"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q048",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjQ2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYjE1OTZhYThlYTExNTNjYSJ9"
+            },
+            "observation_ids": [
+              "b1596aa8ea1153ca"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q049",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjQ2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNTU3YTczMThhZGZmOWY2MyJ9"
+            },
+            "observation_ids": [
+              "557a7318adff9f63"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q050",
+            "meta": {},
+            "observation_ids": [
+              "d29673ce9de61fd9"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "project4",
+        "limit": 2,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q051",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjk4N1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTY0NDdkNmU3M2NiZWJjMiJ9"
+            },
+            "observation_ids": [
+              "41c2037923b9ea5d",
+              "a6447d6e73cbebc2"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q052",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTdiMWJmMDBjNGVjYmYzNSJ9"
+            },
+            "observation_ids": [
+              "3b23d20d9b7c50e1",
+              "a7b1bf00c4ecbf35"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q053",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjU1NFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMmIxZDEwNjJmMDY0YzM4MiJ9"
+            },
+            "observation_ids": [
+              "33a0793ba71b4910",
+              "2b1d1062f064c382"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q054",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiZTRhNzk4OWQ0NWM0YTkzOSJ9"
+            },
+            "observation_ids": [
+              "40732994cb9ffb06",
+              "e4a7989d45c4a939"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q055",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjQ2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNTU3YTczMThhZGZmOWY2MyJ9"
+            },
+            "observation_ids": [
+              "b1596aa8ea1153ca",
+              "557a7318adff9f63"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q056",
+            "meta": {},
+            "observation_ids": [
+              "d29673ce9de61fd9"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "project4",
+        "limit": 4,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q057",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTdiMWJmMDBjNGVjYmYzNSJ9"
+            },
+            "observation_ids": [
+              "41c2037923b9ea5d",
+              "a6447d6e73cbebc2",
+              "3b23d20d9b7c50e1",
+              "a7b1bf00c4ecbf35"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q058",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiZTRhNzk4OWQ0NWM0YTkzOSJ9"
+            },
+            "observation_ids": [
+              "33a0793ba71b4910",
+              "2b1d1062f064c382",
+              "40732994cb9ffb06",
+              "e4a7989d45c4a939"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q059",
+            "meta": {},
+            "observation_ids": [
+              "b1596aa8ea1153ca",
+              "557a7318adff9f63",
+              "d29673ce9de61fd9"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "split",
+        "limit": 1,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q060",
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjUzOjA0LjE1MVoiLCJsYXN0VHJhY2VJZCI6IjZmZTlmNzQ4YjAxM2U3MmJmNDM0ODFkODEzMjQ2MzFjIiwibGFzdElkIjoiNzgxYWNlNDliMDc0MjJmMCJ9"
+            },
+            "observation_ids": [
+              "781ace49b07422f0"
+            ]
+          },
+          {
+            "status": 200,
+            "query_id": "q061",
+            "meta": {},
+            "observation_ids": [
+              "31e248e99050172b"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "split",
+        "limit": 2,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q062",
+            "meta": {},
+            "observation_ids": [
+              "781ace49b07422f0",
+              "31e248e99050172b"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "split",
+        "limit": 4,
+        "pages": [
+          {
+            "status": 200,
+            "query_id": "q063",
+            "meta": {},
+            "observation_ids": [
+              "781ace49b07422f0",
+              "31e248e99050172b"
+            ]
+          }
+        ]
+      }
+    ],
+    "late_readback": [
+      {
+        "label": "fresh",
+        "variant": "normal",
+        "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:30.981270+00:00",
+            "query_id": "q064",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "32dd88fc4b982762",
+              "458108567ef7f5d5",
+              "28c4318caf1dc387",
+              "ae7fe30110a12890",
+              "f683b39fe4ee41cc",
+              "472cbe71401fe47e",
+              "daa64d844a96bae0",
+              "f9dbb0f7d46529e2"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "fresh",
+        "variant": "no_cache",
+        "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.006172+00:00",
+            "query_id": "q064",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "32dd88fc4b982762",
+              "458108567ef7f5d5",
+              "28c4318caf1dc387",
+              "ae7fe30110a12890",
+              "f683b39fe4ee41cc",
+              "472cbe71401fe47e",
+              "daa64d844a96bae0",
+              "f9dbb0f7d46529e2"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "fresh",
+        "variant": "small_pages",
+        "trace_id": "01a25921f28319c457e21fdd086ccb0d",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.030619+00:00",
+            "query_id": "q065",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU3LjM4MloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiMzJkZDg4ZmM0Yjk4Mjc2MiJ9"
+            },
+            "observation_ids": [
+              "32dd88fc4b982762"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.055120+00:00",
+            "query_id": "q066",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU1LjY2MloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiNDU4MTA4NTY3ZWY3ZjVkNSJ9"
+            },
+            "observation_ids": [
+              "458108567ef7f5d5"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.079745+00:00",
+            "query_id": "q067",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU1LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiMjhjNDMxOGNhZjFkYzM4NyJ9"
+            },
+            "observation_ids": [
+              "28c4318caf1dc387"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.103265+00:00",
+            "query_id": "q068",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU0LjQ1OFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiYWU3ZmUzMDExMGExMjg5MCJ9"
+            },
+            "observation_ids": [
+              "ae7fe30110a12890"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.129352+00:00",
+            "query_id": "q069",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU0LjQzOFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiZjY4M2IzOWZlNGVlNDFjYyJ9"
+            },
+            "observation_ids": [
+              "f683b39fe4ee41cc"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.153758+00:00",
+            "query_id": "q070",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjQ5LjQ2NFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiNDcyY2JlNzE0MDFmZTQ3ZSJ9"
+            },
+            "observation_ids": [
+              "472cbe71401fe47e"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.177005+00:00",
+            "query_id": "q071",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjQ5LjI3OFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiZGFhNjRkODQ0YTk2YmFlMCJ9"
+            },
+            "observation_ids": [
+              "daa64d844a96bae0"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.198653+00:00",
+            "query_id": "q072",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "f9dbb0f7d46529e2"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "historical_tool",
+        "variant": "normal",
+        "trace_id": "01a258f4009ea4f5f1a7678d9bd5182d",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.221466+00:00",
+            "query_id": "q073",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "historical_tool",
+        "variant": "no_cache",
+        "trace_id": "01a258f4009ea4f5f1a7678d9bd5182d",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.244743+00:00",
+            "query_id": "q073",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "0dd3d1382a3f87b5",
+              "ee6341ec9a7e0b0a",
+              "0171123957f9539c",
+              "288fc647e67b349d",
+              "db96ae5a0775054d",
+              "84732e5c4e2fea2d",
+              "2263f0b76cb42857"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "historical_tool",
+        "variant": "small_pages",
+        "trace_id": "01a258f4009ea4f5f1a7678d9bd5182d",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.267499+00:00",
+            "query_id": "q034",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM4LjQzM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiMGRkM2QxMzgyYTNmODdiNSJ9"
+            },
+            "observation_ids": [
+              "0dd3d1382a3f87b5"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.292193+00:00",
+            "query_id": "q074",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM3LjE1M1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiZWU2MzQxZWM5YTdlMGIwYSJ9"
+            },
+            "observation_ids": [
+              "ee6341ec9a7e0b0a"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.315501+00:00",
+            "query_id": "q075",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM3LjE0OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiMDE3MTEyMzk1N2Y5NTM5YyJ9"
+            },
+            "observation_ids": [
+              "0171123957f9539c"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.338343+00:00",
+            "query_id": "q076",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM2LjE2OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiMjg4ZmM2NDdlNjdiMzQ5ZCJ9"
+            },
+            "observation_ids": [
+              "288fc647e67b349d"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.361734+00:00",
+            "query_id": "q077",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM2LjE2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiZGI5NmFlNWEwNzc1MDU0ZCJ9"
+            },
+            "observation_ids": [
+              "db96ae5a0775054d"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.385169+00:00",
+            "query_id": "q078",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM2LjAzM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiODQ3MzJlNWM0ZTJmZWEyZCJ9"
+            },
+            "observation_ids": [
+              "84732e5c4e2fea2d"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.407193+00:00",
+            "query_id": "q079",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "2263f0b76cb42857"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "historical_project",
+        "variant": "normal",
+        "trace_id": "01a25902a6d23bb3e91e8621a03e17d1",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.428409+00:00",
+            "query_id": "q080",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "historical_project",
+        "variant": "no_cache",
+        "trace_id": "01a25902a6d23bb3e91e8621a03e17d1",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.450347+00:00",
+            "query_id": "q080",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "1507ca91b1f4b3bc",
+              "4a3c987e5fc6a0f3",
+              "b80a9267bc75a7e3"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "historical_project",
+        "variant": "small_pages",
+        "trace_id": "01a25902a6d23bb3e91e8621a03e17d1",
+        "pages": [
+          {
+            "at": "2026-12-09T04:51:31.472074+00:00",
+            "query_id": "q040",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM1LjczM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMTUwN2NhOTFiMWY0YjNiYyJ9"
+            },
+            "observation_ids": [
+              "1507ca91b1f4b3bc"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.498900+00:00",
+            "query_id": "q081",
+            "status": 200,
+            "meta": {
+              "cursor": "eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM1LjczMVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNGEzYzk4N2U1ZmM2YTBmMyJ9"
+            },
+            "observation_ids": [
+              "4a3c987e5fc6a0f3"
+            ]
+          },
+          {
+            "at": "2026-12-09T04:51:31.521402+00:00",
+            "query_id": "q082",
+            "status": 200,
+            "meta": {},
+            "observation_ids": [
+              "b80a9267bc75a7e3"
+            ]
+          }
+        ]
+      }
+    ],
+    "filter_controls": [
+      {
+        "at": "2026-12-09T04:52:19.826642+00:00",
+        "label": "tool",
+        "variant": "filter_trace",
+        "query_id": "q083",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "fefbebf0eeaa6e55",
+          "6d9ff923e8d8cd60",
+          "1a219457d1347e35"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:19.849867+00:00",
+        "label": "tool",
+        "variant": "filter_id",
+        "query_id": "q084",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "0171123957f9539c"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:19.872353+00:00",
+        "label": "tool",
+        "variant": "root",
+        "query_id": "q085",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "1a219457d1347e35"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:19.898588+00:00",
+        "label": "tool",
+        "variant": "generation",
+        "query_id": "q086",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "ee6341ec9a7e0b0a",
+          "288fc647e67b349d"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:19.926028+00:00",
+        "label": "tool",
+        "variant": "tool",
+        "query_id": "q087",
+        "status": 200,
+        "meta": {},
+        "observation_ids": []
+      },
+      {
+        "at": "2026-12-09T04:52:19.949428+00:00",
+        "label": "project4",
+        "variant": "filter_trace",
+        "query_id": "q088",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "41c2037923b9ea5d",
+          "a6447d6e73cbebc2",
+          "3b23d20d9b7c50e1",
+          "a7b1bf00c4ecbf35",
+          "33a0793ba71b4910",
+          "2b1d1062f064c382",
+          "40732994cb9ffb06",
+          "e4a7989d45c4a939",
+          "b1596aa8ea1153ca",
+          "557a7318adff9f63",
+          "d29673ce9de61fd9"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:19.972275+00:00",
+        "label": "project4",
+        "variant": "filter_id",
+        "query_id": "q089",
+        "status": 200,
+        "meta": {},
+        "observation_ids": []
+      },
+      {
+        "at": "2026-12-09T04:52:19.995193+00:00",
+        "label": "project4",
+        "variant": "root",
+        "query_id": "q090",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "b80a9267bc75a7e3"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:20.018616+00:00",
+        "label": "project4",
+        "variant": "generation",
+        "query_id": "q091",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "a6447d6e73cbebc2",
+          "40732994cb9ffb06"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:20.038871+00:00",
+        "label": "project4",
+        "variant": "tool",
+        "query_id": "q092",
+        "status": 200,
+        "meta": {},
+        "observation_ids": []
+      },
+      {
+        "at": "2026-12-09T04:52:20.061883+00:00",
+        "label": "fresh",
+        "variant": "filter_trace",
+        "query_id": "q093",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "32dd88fc4b982762",
+          "458108567ef7f5d5",
+          "28c4318caf1dc387",
+          "ae7fe30110a12890",
+          "f683b39fe4ee41cc",
+          "472cbe71401fe47e",
+          "daa64d844a96bae0",
+          "f9dbb0f7d46529e2"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:20.088358+00:00",
+        "label": "fresh",
+        "variant": "filter_id",
+        "query_id": "q094",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "28c4318caf1dc387"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:20.109149+00:00",
+        "label": "fresh",
+        "variant": "root",
+        "query_id": "q095",
+        "status": 200,
+        "meta": {},
+        "observation_ids": []
+      },
+      {
+        "at": "2026-12-09T04:52:20.131477+00:00",
+        "label": "fresh",
+        "variant": "generation",
+        "query_id": "q096",
+        "status": 200,
+        "meta": {},
+        "observation_ids": [
+          "458108567ef7f5d5",
+          "ae7fe30110a12890"
+        ]
+      },
+      {
+        "at": "2026-12-09T04:52:20.152852+00:00",
+        "label": "fresh",
+        "variant": "tool",
+        "query_id": "q097",
+        "status": 200,
+        "meta": {},
+        "observation_ids": []
+      }
+    ]
+  },
+  "local_source_files": [
+    {
+      "name": "langfuse-forensics-real.json",
+      "sha256": "c9759fa5ca48459c2bd2b942b6baa43e795bb499f34a229d56f29ca803d705ac"
+    },
+    {
+      "name": "langfuse-forensics-real-readback.json",
+      "sha256": "5807f3f4b8dda44f0b311f4660367b3bda7c920fa5f2e282ee082bdcad6edc31"
+    },
+    {
+      "name": "langfuse-pagination-recheck.json",
+      "sha256": "cd99ac90f2bf4058c63e9209661553d1490792f6c4a9de6f31340a5bcc88b4b5"
+    },
+    {
+      "name": "langfuse-identical-query.json",
+      "sha256": "725574d943a604942f7b5e2c3da2157e46da69c71b43debbca44381ef63550fd"
+    },
+    {
+      "name": "langfuse-connection-recheck.json",
+      "sha256": "a5dab8669640be2be450fa5cc9686fd884d2d5abbfe66f54078e5f2ec5c44bd2"
+    },
+    {
+      "name": "langfuse-query-matrix.json",
+      "sha256": "afd4b017db322b7a891bd5c3b4b0e9262ce6cab1ab79b41a0031f88448044bb4"
+    },
+    {
+      "name": "langfuse-small-pages.json",
+      "sha256": "aa65fe9d319ab4800451af4bc1c322632f13143512414a9b5eff80d2f051fb3c"
+    },
+    {
+      "name": "langfuse-forensics-api-controls.json",
+      "sha256": "9e0dea985249c5eb383915a5430d326a42224548be78baa6fc8c30d068fb79b4"
+    },
+    {
+      "name": "langfuse-forensics-late-readback.json",
+      "sha256": "79f9066155b9760942ac0f21d5d61b1f32be5d46ec277e65650e352c4b8b5316"
+    },
+    {
+      "name": "langfuse-forensics-filter-controls.json",
+      "sha256": "6f5ed2c6d02efd5b88d458294b50ba74293ddf96919a3bf8f1d947a38aac2ec0"
+    }
+  ],
+  "canonical_complete_response": {
+    "attempt": 2,
+    "at": "2026-12-09T04:49:46.299469+00:00",
+    "url": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T04%3A48%3A40Z&toStartTime=2026-12-09T04%3A49%3A10Z",
+    "status": 200,
+    "meta": {},
+    "etag": "\"ma0ebrvlv25d9\"",
+    "observations": [
+      {
+        "id": "32dd88fc4b982762",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "f9dbb0f7d46529e2",
+        "name": "回传试玩反馈清单",
+        "type": "SPAN",
+        "model": "",
+        "startTime": "2026-12-09T04:48:57.382Z",
+        "endTime": "2026-12-09T04:48:57.384Z",
+        "usageDetails": {}
+      },
+      {
+        "id": "458108567ef7f5d5",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "f683b39fe4ee41cc",
+        "name": "chat",
+        "type": "GENERATION",
+        "model": "qwen-plus",
+        "startTime": "2026-12-09T04:48:55.662Z",
+        "endTime": "2026-12-09T04:48:56.537Z",
+        "usageDetails": {
+          "input": 4515,
+          "output": 14,
+          "total": 4529
+        }
+      },
+      {
+        "id": "28c4318caf1dc387",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "f683b39fe4ee41cc",
+        "name": "read_plan",
+        "type": "TOOL",
+        "model": "",
+        "startTime": "2026-12-09T04:48:55.650Z",
+        "endTime": "2026-12-09T04:48:55.652Z",
+        "usageDetails": {}
+      },
+      {
+        "id": "ae7fe30110a12890",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "f683b39fe4ee41cc",
+        "name": "chat",
+        "type": "GENERATION",
+        "model": "qwen-plus",
+        "startTime": "2026-12-09T04:48:54.458Z",
+        "endTime": "2026-12-09T04:48:55.643Z",
+        "usageDetails": {
+          "input": 4476,
+          "output": 15,
+          "total": 4491
+        }
+      },
+      {
+        "id": "f683b39fe4ee41cc",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "472cbe71401fe47e",
+        "name": "invoke_agent",
+        "type": "AGENT",
+        "model": "",
+        "startTime": "2026-12-09T04:48:54.438Z",
+        "endTime": "2026-12-09T04:48:56.543Z",
+        "usageDetails": {}
+      },
+      {
+        "id": "472cbe71401fe47e",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "f9dbb0f7d46529e2",
+        "name": "读取实际任务计划",
+        "type": "SPAN",
+        "model": "",
+        "startTime": "2026-12-09T04:48:49.464Z",
+        "endTime": "2026-12-09T04:48:56.859Z",
+        "usageDetails": {}
+      },
+      {
+        "id": "daa64d844a96bae0",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": "f9dbb0f7d46529e2",
+        "name": "接收试玩笔记",
+        "type": "SPAN",
+        "model": "",
+        "startTime": "2026-12-09T04:48:49.278Z",
+        "endTime": "2026-12-09T04:48:49.278Z",
+        "usageDetails": {}
+      },
+      {
+        "id": "f9dbb0f7d46529e2",
+        "traceId": "01a25921f28319c457e21fdd086ccb0d",
+        "parentObservationId": null,
+        "name": "workflow.admission",
+        "type": "SPAN",
+        "model": "",
+        "startTime": "2026-12-09T04:48:46.723Z",
+        "endTime": "2026-12-09T04:48:46.726Z",
+        "usageDetails": {}
+      }
+    ]
+  },
+  "query_definitions": {
+    "q001": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q002": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q003": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a259014904a085f4544470c0b2a06b&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q004": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258e3790671746f7995ce492edd3f&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q005": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q006": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791521912877334",
+    "q007": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791521967783504",
+    "q008": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791522025807636",
+    "q009": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791522080055572",
+    "q010": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791522137580378",
+    "q011": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791522194162535",
+    "q012": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791522268728633",
+    "q013": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&_diagnostic_nonce=1796791522344346685",
+    "q014": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata",
+    "q015": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-08T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q016": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T03%3A58%3A30Z&toStartTime=2026-12-09T03%3A58%3A45Z",
+    "q017": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q018": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1000&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q019": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata",
+    "q020": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-08T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q021": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T04%3A14%3A30Z&toStartTime=2026-12-09T04%3A15%3A00Z",
+    "q022": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=100&fields=core&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q023": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1000&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q024": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a259014904a085f4544470c0b2a06b&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata",
+    "q025": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a259014904a085f4544470c0b2a06b&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-08T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q026": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a259014904a085f4544470c0b2a06b&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T04%3A13%3A00Z&toStartTime=2026-12-09T04%3A13%3A30Z",
+    "q027": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a259014904a085f4544470c0b2a06b&limit=100&fields=core&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q028": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a259014904a085f4544470c0b2a06b&limit=1000&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q029": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata",
+    "q030": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-08T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q031": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T03%3A53%3A00Z&toStartTime=2026-12-09T03%3A53%3A15Z",
+    "q032": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=100&fields=core&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q033": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=1000&fields=core%2Cbasic%2Cmodel%2Cusage%2Cprompt%2Cmetadata&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q034": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q035": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM1LjY4NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiZmVmYmViZjBlZWFhNmU1NSJ9",
+    "q036": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM1LjY4MVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiNmQ5ZmY5MjNlOGQ4Y2Q2MCJ9",
+    "q037": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q038": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM1LjY4MVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiNmQ5ZmY5MjNlOGQ4Y2Q2MCJ9",
+    "q039": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=4&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q040": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q041": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjUyLjIyM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNDFjMjAzNzkyM2I5ZWE1ZCJ9",
+    "q042": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjk4N1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTY0NDdkNmU3M2NiZWJjMiJ9",
+    "q043": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjk4M1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiM2IyM2QyMGQ5YjdjNTBlMSJ9",
+    "q044": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTdiMWJmMDBjNGVjYmYzNSJ9",
+    "q045": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMzNhMDc5M2JhNzFiNDkxMCJ9",
+    "q046": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjU1NFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMmIxZDEwNjJmMDY0YzM4MiJ9",
+    "q047": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1M1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNDA3MzI5OTRjYjlmZmIwNiJ9",
+    "q048": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiZTRhNzk4OWQ0NWM0YTkzOSJ9",
+    "q049": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjQ2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYjE1OTZhYThlYTExNTNjYSJ9",
+    "q050": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjQ2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNTU3YTczMThhZGZmOWY2MyJ9",
+    "q051": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q052": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjk4N1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTY0NDdkNmU3M2NiZWJjMiJ9",
+    "q053": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTdiMWJmMDBjNGVjYmYzNSJ9",
+    "q054": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjU1NFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMmIxZDEwNjJmMDY0YzM4MiJ9",
+    "q055": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiZTRhNzk4OWQ0NWM0YTkzOSJ9",
+    "q056": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjQ2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNTU3YTczMThhZGZmOWY2MyJ9",
+    "q057": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=4&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q058": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=4&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjQxLjc4OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiYTdiMWJmMDBjNGVjYmYzNSJ9",
+    "q059": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=4&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM2LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiZTRhNzk4OWQ0NWM0YTkzOSJ9",
+    "q060": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q061": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjUzOjA0LjE1MVoiLCJsYXN0VHJhY2VJZCI6IjZmZTlmNzQ4YjAxM2U3MmJmNDM0ODFkODEzMjQ2MzFjIiwibGFzdElkIjoiNzgxYWNlNDliMDc0MjJmMCJ9",
+    "q062": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=2&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q063": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=6fe9f748b013e72bf43481d81324631c&limit=4&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q064": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q065": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q066": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU3LjM4MloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiMzJkZDg4ZmM0Yjk4Mjc2MiJ9",
+    "q067": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU1LjY2MloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiNDU4MTA4NTY3ZWY3ZjVkNSJ9",
+    "q068": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU1LjY1MFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiMjhjNDMxOGNhZjFkYzM4NyJ9",
+    "q069": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU0LjQ1OFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiYWU3ZmUzMDExMGExMjg5MCJ9",
+    "q070": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjU0LjQzOFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiZjY4M2IzOWZlNGVlNDFjYyJ9",
+    "q071": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjQ5LjQ2NFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiNDcyY2JlNzE0MDFmZTQ3ZSJ9",
+    "q072": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjQ4OjQ5LjI3OFoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTIxZjI4MzE5YzQ1N2UyMWZkZDA4NmNjYjBkIiwibGFzdElkIjoiZGFhNjRkODQ0YTk2YmFlMCJ9",
+    "q073": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q074": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM4LjQzM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiMGRkM2QxMzgyYTNmODdiNSJ9",
+    "q075": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM3LjE1M1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiZWU2MzQxZWM5YTdlMGIwYSJ9",
+    "q076": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM3LjE0OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiMDE3MTEyMzk1N2Y5NTM5YyJ9",
+    "q077": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM2LjE2OVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiMjg4ZmM2NDdlNjdiMzQ5ZCJ9",
+    "q078": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM2LjE2NloiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiZGI5NmFlNWEwNzc1MDU0ZCJ9",
+    "q079": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a258f4009ea4f5f1a7678d9bd5182d&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDAzOjU4OjM2LjAzM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OGY0MDA5ZWE0ZjVmMWE3Njc4ZDliZDUxODJkIiwibGFzdElkIjoiODQ3MzJlNWM0ZTJmZWEyZCJ9",
+    "q080": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z",
+    "q081": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM1LjczM1oiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiMTUwN2NhOTFiMWY0YjNiYyJ9",
+    "q082": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25902a6d23bb3e91e8621a03e17d1&limit=1&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&cursor=eyJsYXN0U3RhcnRUaW1lVG8iOiIyMDI2LTEyLTA5VDA0OjE0OjM1LjczMVoiLCJsYXN0VHJhY2VJZCI6IjAxYTI1OTAyYTZkMjNiYjNlOTFlODYyMWEwM2UxN2QxIiwibGFzdElkIjoiNGEzYzk4N2U1ZmM2YTBmMyJ9",
+    "q083": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&filter=%5B%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3E%3D%22%2C%22value%22%3A%222026-12-09T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3C%22%2C%22value%22%3A%222026-12-10T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22string%22%2C%22column%22%3A%22traceId%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%2201a258f4009ea4f5f1a7678d9bd5182d%22%7D%5D",
+    "q084": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&filter=%5B%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3E%3D%22%2C%22value%22%3A%222026-12-09T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3C%22%2C%22value%22%3A%222026-12-10T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22string%22%2C%22column%22%3A%22id%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%220171123957f9539c%22%7D%5D",
+    "q085": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a258f4009ea4f5f1a7678d9bd5182d&isRootObservation=true",
+    "q086": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a258f4009ea4f5f1a7678d9bd5182d&type=GENERATION",
+    "q087": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a258f4009ea4f5f1a7678d9bd5182d&type=TOOL",
+    "q088": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&filter=%5B%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3E%3D%22%2C%22value%22%3A%222026-12-09T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3C%22%2C%22value%22%3A%222026-12-10T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22string%22%2C%22column%22%3A%22traceId%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%2201a25902a6d23bb3e91e8621a03e17d1%22%7D%5D",
+    "q089": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&filter=%5B%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3E%3D%22%2C%22value%22%3A%222026-12-09T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3C%22%2C%22value%22%3A%222026-12-10T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22string%22%2C%22column%22%3A%22id%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%22a6447d6e73cbebc2%22%7D%5D",
+    "q090": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a25902a6d23bb3e91e8621a03e17d1&isRootObservation=true",
+    "q091": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a25902a6d23bb3e91e8621a03e17d1&type=GENERATION",
+    "q092": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a25902a6d23bb3e91e8621a03e17d1&type=TOOL",
+    "q093": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&filter=%5B%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3E%3D%22%2C%22value%22%3A%222026-12-09T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3C%22%2C%22value%22%3A%222026-12-10T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22string%22%2C%22column%22%3A%22traceId%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%2201a25921f28319c457e21fdd086ccb0d%22%7D%5D",
+    "q094": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&filter=%5B%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3E%3D%22%2C%22value%22%3A%222026-12-09T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22datetime%22%2C%22column%22%3A%22startTime%22%2C%22operator%22%3A%22%3C%22%2C%22value%22%3A%222026-12-10T00%3A00%3A00Z%22%7D%2C%7B%22type%22%3A%22string%22%2C%22column%22%3A%22id%22%2C%22operator%22%3A%22%3D%22%2C%22value%22%3A%2228c4318caf1dc387%22%7D%5D",
+    "q095": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a25921f28319c457e21fdd086ccb0d&isRootObservation=true",
+    "q096": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a25921f28319c457e21fdd086ccb0d&type=GENERATION",
+    "q097": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T00%3A00%3A00Z&toStartTime=2026-12-10T00%3A00%3A00Z&traceId=01a25921f28319c457e21fdd086ccb0d&type=TOOL",
+    "q098": "https://ai-langfuse-test.forevernine.net/api/public/v2/observations?traceId=01a25921f28319c457e21fdd086ccb0d&limit=100&fields=core%2Cbasic%2Cmodel%2Cusage&fromStartTime=2026-12-09T04%3A48%3A40Z&toStartTime=2026-12-09T04%3A49%3A10Z"
+  }
+}
