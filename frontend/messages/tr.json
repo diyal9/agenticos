@@ -4410,7 +4410,8 @@
         "all": "Tüm durumlar",
         "draft": "Taslaklar",
         "published": "Yayında",
-        "archived": "Arşivlendi"
+        "archived": "Arşivlendi",
+        "active": "Etkin (taslak ve yayımlanmış)"
       },
       "status": {
         "draft": "Taslak",
@@ -4991,7 +4992,22 @@
       "startRunSchema": "Beklenen giriş şeması",
       "nameRequired": "Bu iş akışı için bir ad girin.",
       "startRunFileField": "Dosyalar bir App görevinden gelir: bu workflow'u çalıştıran App'i açın ve dosyaları orada ekleyin.",
-      "startRunFileUpload": "Belgeler, tablolar, metin ve görseller. Çalıştırma kendi kopyasını saklar."
+      "startRunFileUpload": "Belgeler, tablolar, metin ve görseller. Çalıştırma kendi kopyasını saklar.",
+      "mainEntries": "Ana iş akışları",
+      "prototypeStages": "Talep → Oyun testi → Tasarım onayı → PRD ve başlangıç",
+      "projectContinuations": "Projeye devam et",
+      "continueWorkflow": "Devam et",
+      "runResult": "Sonucu görüntüle",
+      "projectPending": "Bekleyen proje çalıştırması",
+      "unscopedPending": "Projesiz bekleyen çalıştırma",
+      "projectResult": "En son proje sonucu",
+      "unscopedResult": "İş akışı geçmişi sonucu",
+      "activeExecution": "Çalıştırma sürüyor",
+      "nativeProjectRuns": "Projenin iş akışı etkinliği",
+      "appTaskRuns": "Uygulama görevleri",
+      "noAppTaskRuns": "Henüz uygulama görevi yok",
+      "bindingError": "Proje bağlantıları yüklenemedi.",
+      "designLibrary": "İş akışlarını yönet"
     },
     "runs": {
       "aParkedRunIsStill": "Beklemeye alınmış run hâlâ beklemede. Hiçbir karar verilmedi ve hiçbir şeyin süresi dolmadı.",

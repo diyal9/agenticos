@@ -6928,7 +6928,8 @@
         "all": "Elke status",
         "draft": "Concepten",
         "published": "Live",
-        "archived": "Gearchiveerd"
+        "archived": "Gearchiveerd",
+        "active": "Actief (concept en gepubliceerd)"
       },
       "status": {
         "draft": "Concept",
@@ -7527,7 +7528,7 @@
       "runPublished": "Uitvoeren van gepubliceerde versie",
       "runPublishedNamed": "Voer de gepubliceerde versie van {name} uit",
       "availableFlows": "Beschikbare workflows",
-      "designLibrary": "Catalogus en ontwerp",
+      "designLibrary": "Workflows beheren",
       "latestExecution": "Laatste uitvoering",
       "launchInChat": "Starten in chat",
       "launchManually": "Uitvoering starten",
@@ -7538,7 +7539,21 @@
       "triggerTableReadFailed": "Kan de tabel van de gepubliceerde workflow niet lezen.",
       "createWorkflowHint": "Kies hoe deze workflow wordt gestart. Bouw en test de conceptversie in de editor, en publiceer deze zodra deze klaar is.",
       "runMore": "Meer opties",
-      "copyDraft": "Concept kopiëren"
+      "copyDraft": "Concept kopiëren",
+      "mainEntries": "Hoofdworkflows",
+      "prototypeStages": "Aanvraag → Speltest → Ontwerp vastleggen → PRD en projectstart",
+      "projectContinuations": "Project voortzetten",
+      "continueWorkflow": "Voortzetten",
+      "runResult": "Resultaat bekijken",
+      "projectPending": "Wachtende projectuitvoering",
+      "unscopedPending": "Wachtende uitvoering zonder project",
+      "projectResult": "Laatste projectresultaat",
+      "unscopedResult": "Resultaat uit workflowgeschiedenis",
+      "activeExecution": "Uitvoering bezig",
+      "nativeProjectRuns": "Workflowactiviteit van het project",
+      "appTaskRuns": "Apptaken",
+      "noAppTaskRuns": "Nog geen apptaken",
+      "bindingError": "Projectkoppelingen konden niet worden geladen."
     },
     "retention": {
       "organizations": "Organisaties",

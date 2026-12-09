@@ -6670,7 +6670,8 @@
         "all": "Tous les statuts",
         "draft": "Brouillons",
         "published": "En ligne",
-        "archived": "Archivés"
+        "archived": "Archivés",
+        "active": "Actifs (brouillons et publiés)"
       },
       "status": {
         "draft": "Brouillon",
@@ -7265,7 +7266,22 @@
       "triggerSourceCredentials": "Gérer les identifiants dans Sources d’événements",
       "runPythonCall": "Appel {index} : {name}",
       "startRunFileField": "Les fichiers proviennent d'une tâche d'App : ouvrez l'App qui lance ce workflow et ajoutez-les là.",
-      "startRunFileUpload": "Documents, feuilles de calcul, texte et images. L'exécution en garde sa propre copie."
+      "startRunFileUpload": "Documents, feuilles de calcul, texte et images. L'exécution en garde sa propre copie.",
+      "mainEntries": "Workflows principaux",
+      "prototypeStages": "Recueil → Test de jeu → Validation du concept → PRD et lancement",
+      "projectContinuations": "Reprendre un projet",
+      "continueWorkflow": "Reprendre",
+      "runResult": "Voir le résultat",
+      "projectPending": "Exécution du projet en attente",
+      "unscopedPending": "Exécution en attente sans projet",
+      "projectResult": "Dernier résultat du projet",
+      "unscopedResult": "Résultat de l’historique du workflow",
+      "activeExecution": "Exécution en cours",
+      "nativeProjectRuns": "Activité des workflows du projet",
+      "appTaskRuns": "Tâches d’application",
+      "noAppTaskRuns": "Aucune tâche d’application",
+      "bindingError": "Impossible de charger les liens des projets.",
+      "designLibrary": "Gérer les workflows"
     },
     "retention": {
       "organizations": "Organisations",

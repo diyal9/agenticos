@@ -6928,7 +6928,8 @@
         "all": "Qualquer status",
         "draft": "Rascunhos",
         "published": "Ativos",
-        "archived": "Arquivados"
+        "archived": "Arquivados",
+        "active": "Ativos (rascunhos e publicados)"
       },
       "status": {
         "draft": "Rascunho",
@@ -7527,7 +7528,7 @@
       "runPublished": "Executar versão publicada",
       "runPublishedNamed": "Executar a versão publicada de {name}",
       "availableFlows": "Fluxos de trabalho disponíveis",
-      "designLibrary": "Catálogo e design",
+      "designLibrary": "Gerenciar workflows",
       "latestExecution": "Última execução",
       "launchInChat": "Iniciar na conversa",
       "launchManually": "Iniciar execução",
@@ -7538,7 +7539,21 @@
       "triggerTableReadFailed": "Não foi possível ler a tabela do fluxo de trabalho publicado.",
       "createWorkflowHint": "Escolha como este fluxo de trabalho será iniciado. Crie e teste a versão rascunho no editor e, em seguida, publique-a quando estiver pronta.",
       "runMore": "Mais opções",
-      "copyDraft": "Copiar rascunho"
+      "copyDraft": "Copiar rascunho",
+      "mainEntries": "Workflows principais",
+      "prototypeStages": "Solicitação → Teste do jogo → Aprovação do conceito → PRD e início",
+      "projectContinuations": "Continuar um projeto",
+      "continueWorkflow": "Continuar",
+      "runResult": "Ver resultado",
+      "projectPending": "Execução pendente do projeto",
+      "unscopedPending": "Execução pendente sem projeto",
+      "projectResult": "Resultado mais recente do projeto",
+      "unscopedResult": "Resultado do histórico do workflow",
+      "activeExecution": "Execução em andamento",
+      "nativeProjectRuns": "Atividade de workflows do projeto",
+      "appTaskRuns": "Tarefas de aplicativo",
+      "noAppTaskRuns": "Nenhuma tarefa de aplicativo",
+      "bindingError": "Não foi possível carregar os vínculos dos projetos."
     },
     "retention": {
       "organizations": "Organizações",
