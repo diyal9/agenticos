@@ -12728,7 +12728,8 @@
       "workspace": "Không gian làm việc của nút",
       "collapseEditor": "Thu gọn trình sửa",
       "workspaceWidth": "Chiều rộng trình sửa",
-      "fixedOutput": "Đầu ra kiểm thử được ghim"
+      "fixedOutput": "Đầu ra kiểm thử được ghim",
+      "bindingRequirementUnknown": "Từ liên kết · chưa khai báo tính bắt buộc"
     },
     "created": "Đã tạo quy trình",
     "duplicated": "Đã nhân bản quy trình",

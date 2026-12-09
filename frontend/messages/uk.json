@@ -12624,7 +12624,8 @@
       "workspace": "Робоча область вузла",
       "collapseEditor": "Згорнути редактор",
       "workspaceWidth": "Ширина редактора",
-      "fixedOutput": "Закріплений результат тесту"
+      "fixedOutput": "Закріплений результат тесту",
+      "bindingRequirementUnknown": "Зі зв’язку · обов’язковість не оголошено"
     },
     "pickerWebhookCredentials": "Реєстраційні дані веб- kicker",
     "created": "Створено робочий процес",

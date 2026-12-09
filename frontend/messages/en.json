@@ -12767,7 +12767,8 @@
       "workspace": "Node workspace",
       "collapseEditor": "Collapse editor",
       "workspaceWidth": "Editor width",
-      "fixedOutput": "Pinned test output"
+      "fixedOutput": "Pinned test output",
+      "bindingRequirementUnknown": "From binding · requirement not declared"
     },
     "pickerWebhookCredentials": "Webhook credentials",
     "created": "Workflow created",

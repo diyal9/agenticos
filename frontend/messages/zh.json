@@ -12652,7 +12652,8 @@
       "workspace": "节点工作区",
       "collapseEditor": "收起编辑区",
       "workspaceWidth": "编辑区宽度",
-      "fixedOutput": "固定测试输出"
+      "fixedOutput": "固定测试输出",
+      "bindingRequirementUnknown": "来自绑定 · 必填性未声明"
     },
     "pickerWebhookCredentials": "Webhook 凭据",
     "created": "已创建工作流",

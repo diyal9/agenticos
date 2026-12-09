@@ -129,7 +129,13 @@ export function NodeDebugInputForm({
               >
                 <code>{key}</code>
                 <span className="text-muted-foreground">
-                  {t(control.required ? "required" : "optional")}
+                  {t(
+                    control.required === undefined
+                      ? "bindingRequirementUnknown"
+                      : control.required
+                        ? "required"
+                        : "optional",
+                  )}
                 </span>
               </label>
               <Textarea

@@ -1,12 +1,12 @@
 import type { NodeInputField } from "./node-input-samples";
-import { isRecord, objectFields, defsOf } from "../property-panel/schema-model";
+import { isRecord, objectFields, defsOf, unwrapOptional } from "../property-panel/schema-model";
 import type { JsonSchema } from "@/lib/workflows/types";
 
 export interface DebugInputControl {
   path: string[];
   schema: JsonSchema;
   sample: unknown;
-  required: boolean;
+  required: boolean | undefined;
 }
 
 /** Only expand declared properties and authored open-object binding keys. */
@@ -32,7 +32,7 @@ export function debugInputControls(fields: NodeInputField[]): DebugInputControl[
       path: [field.name, key],
       schema: declared.find((entry) => entry.name === key)?.schema ?? {},
       sample: isRecord(field.sample) ? field.sample[key] : undefined,
-      required: declared.find((entry) => entry.name === key)?.required ?? false,
+      required: declared.find((entry) => entry.name === key)?.required,
     }));
   });
 }
@@ -79,8 +79,9 @@ export function parseDebugInput(text: string): Record<string, unknown> | null {
 }
 
 export function debugFieldKind(control: DebugInputControl): "text" | "json" {
-  return control.schema.type === "string" ||
-    (control.schema.type === undefined && typeof control.sample === "string")
+  const schema = unwrapOptional(control.schema);
+  return schema.type === "string" ||
+    (schema.type === undefined && typeof control.sample === "string")
     ? "text"
     : "json";
 }

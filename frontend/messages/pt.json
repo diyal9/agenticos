@@ -12651,7 +12651,8 @@
       "workspace": "Área de trabalho do nó",
       "collapseEditor": "Recolher editor",
       "workspaceWidth": "Largura do editor",
-      "fixedOutput": "Saída de teste fixada"
+      "fixedOutput": "Saída de teste fixada",
+      "bindingRequirementUnknown": "Da vinculação · obrigatoriedade não declarada"
     },
     "pickerWebhookCredentials": "Credenciais de webhook",
     "created": "Workflow criado",

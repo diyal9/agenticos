@@ -123,6 +123,141 @@ afterEach(() => {
 });
 
 describe("isolated node debugger", () => {
+  it("edits nullable Output text as plain Markdown without samples, restores it, and does not coerce an untouched null", async () => {
+    const output = node("output", "core.output");
+    const outputDefinition = makeDefinition({
+      id: output.definition_id,
+      input_schema: {
+        type: "object",
+        properties: { text: { anyOf: [{ type: "string" }, { type: "null" }] } },
+      },
+    });
+    const outputGraph = graph({ entry: output.id, nodes: [output], bindings: [] });
+    const key = nodeDebugSessionKey({
+      userId: "debug-tester",
+      orgId: "debug-org",
+      workflowId: "wf",
+      nodeId: output.id,
+    });
+    writeNodeDebugSession(key, { inputMode: "fields", inputText: '{"text":null}' });
+    const view = render(
+      <NodeDebugPanel {...base} node={output} definition={outputDefinition} graph={outputGraph} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Advanced JSON" }));
+    expect(screen.getByRole("textbox")).toHaveValue('{"text":null}');
+    fireEvent.click(screen.getByRole("button", { name: "Fields" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "text" }), {
+      target: { value: "## Feedback\n- playable" },
+    });
+    expect(button()).toBeEnabled();
+    expect(screen.queryByText("Enter a valid JSON value for this field.")).toBeNull();
+    view.unmount();
+    requests.start.mockResolvedValue({ id: "debug-run" });
+    requests.read.mockReturnValue({
+      ...result("succeeded"),
+      run: { ...result("succeeded").run, tested_step: { node_id: output.id } },
+      graph: graph({
+        entry: output.id,
+        nodes: [output],
+        bindings: [
+          {
+            target_node_id: output.id,
+            target_field: "text",
+            source: { kind: "literal", value: "## Feedback\n- playable" },
+          },
+        ],
+      }),
+      nodes: [],
+    });
+    render(
+      <NodeDebugPanel {...base} node={output} definition={outputDefinition} graph={outputGraph} />,
+    );
+    expect(screen.getByRole("textbox", { name: "text" })).toHaveValue("## Feedback\n- playable");
+    expect(button()).toBeEnabled();
+    fireEvent.click(button());
+    await waitFor(() =>
+      expect(requests.start).toHaveBeenCalledExactlyOnceWith({
+        workflow_id: "wf",
+        mode: "test",
+        step: { node_id: output.id, input: { text: "## Feedback\n- playable" } },
+      }),
+    );
+  });
+  it("labels binding-derived notes and plan as undeclared requirements while preserving declared optional fields and the submitted input", async () => {
+    const input = {
+      args: {
+        requiredChild: "required",
+        optionalChild: "",
+        notes: "play notes",
+        plan: { count: 0 },
+      },
+    };
+    writeNodeDebugSession(
+      nodeDebugSessionKey({
+        userId: "debug-tester",
+        orgId: "debug-org",
+        workflowId: "wf",
+        nodeId: "python",
+      }),
+      { inputMode: "fields", inputText: JSON.stringify(input, null, 2) },
+    );
+    const mixedDefinition = {
+      ...definition,
+      input_schema: {
+        type: "object",
+        properties: {
+          args: {
+            type: "object",
+            properties: { requiredChild: { type: "string" }, optionalChild: { type: "string" } },
+            required: ["requiredChild"],
+          },
+        },
+      },
+    };
+    const mapped = {
+      ...draft,
+      bindings: [
+        nodeOutputBinding("python", "args/notes", "source", "out", ["notes"]),
+        nodeOutputBinding("python", "args/plan", "source", "out", ["plan"]),
+      ],
+    };
+    useWorkflowEditorStore.setState({
+      stepData: { source: { runId: "sample", output: { notes: "sample", plan: {} }, error: null } },
+    });
+    requests.start.mockResolvedValue({ id: "debug-run" });
+    render(<NodeDebugPanel {...base} definition={mixedDefinition} graph={mapped} />);
+    for (const field of ["args.notes", "args.plan"]) {
+      const control = screen.getByRole("textbox", { name: field }).closest("[data-debug-field]")!;
+      expect(
+        within(control as HTMLElement).getByText("From binding · requirement not declared"),
+      ).toBeVisible();
+      expect(within(control as HTMLElement).queryByText("Optional")).toBeNull();
+    }
+    expect(
+      within(
+        screen
+          .getByRole("textbox", { name: "args.optionalChild" })
+          .closest("[data-debug-field]") as HTMLElement,
+      ).getByText("Optional"),
+    ).toBeVisible();
+    expect(
+      within(
+        screen
+          .getByRole("textbox", { name: "args.requiredChild" })
+          .closest("[data-debug-field]") as HTMLElement,
+      ).getByText("Required"),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Advanced JSON" }));
+    expect(screen.getByRole("textbox")).toHaveValue(JSON.stringify(input, null, 2));
+    fireEvent.click(button());
+    await waitFor(() =>
+      expect(requests.start).toHaveBeenCalledExactlyOnceWith({
+        workflow_id: "wf",
+        mode: "test",
+        step: { node_id: "python", input },
+      }),
+    );
+  });
   it("keeps a cancellation failure visible beside the authorized input and output", () => {
     writeNodeDebugSession(
       nodeDebugSessionKey({

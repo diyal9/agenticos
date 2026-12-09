@@ -12,6 +12,44 @@ import {
 import { debugInputProblems, debugProblemKind, normalizedDebugField } from "./node-debug-problems";
 
 describe("debug input editing", () => {
+  it("recognizes a declared nullable string before any sample is available and preserves null input", () => {
+    expect(
+      debugFieldKind({
+        path: ["text"],
+        schema: { anyOf: [{ type: "string" }, { type: "null" }] },
+        sample: undefined,
+        required: false,
+      }),
+    ).toBe("text");
+    expect(parseDebugInput('{"text":null}')).toEqual({ text: null });
+  });
+  it("distinguishes declared required and optional children from undeclared binding children", () => {
+    const step = node("python", "code.python.simple");
+    const definition = makeDefinition({
+      id: step.definition_id,
+      input_schema: {
+        type: "object",
+        properties: {
+          args: {
+            type: "object",
+            properties: { requiredChild: { type: "string" }, optionalChild: { type: "string" } },
+            required: ["requiredChild"],
+          },
+        },
+      },
+    });
+    const draft = graph({
+      entry: step.id,
+      nodes: [step],
+      bindings: [nodeOutputBinding(step.id, "args/notes", "source", "out", ["notes"])],
+    });
+    const controls = debugInputControls(nodeInputFields(definition, step, draft, {}));
+    expect(controls.map((control) => [control.path.join("."), control.required])).toEqual([
+      ["args.requiredChild", true],
+      ["args.optionalChild", false],
+      ["args.notes", undefined],
+    ]);
+  });
   it("expands authored object children without inventing properties from script text", () => {
     const step = node("python", "code.python.simple");
     const definition = makeDefinition({

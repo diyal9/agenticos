@@ -12008,7 +12008,8 @@
       "workspace": "Espace de travail du nœud",
       "collapseEditor": "Réduire l'éditeur",
       "workspaceWidth": "Largeur de l'éditeur",
-      "fixedOutput": "Sortie de test épinglée"
+      "fixedOutput": "Sortie de test épinglée",
+      "bindingRequirementUnknown": "Depuis la liaison · caractère obligatoire non déclaré"
     },
     "pickerWebhookCredentials": "Identifiants de webhook",
     "created": "Workflow créé",

@@ -13546,7 +13546,8 @@
       "workspace": "Obszar pracy kroku",
       "collapseEditor": "Zwiń edytor",
       "workspaceWidth": "Szerokość edytora",
-      "fixedOutput": "Przypięty wynik testu"
+      "fixedOutput": "Przypięty wynik testu",
+      "bindingRequirementUnknown": "Z mapowania · wymagalność nieokreślona"
     },
     "pickerWebhookCredentials": "Dane logowania webhooka",
     "autosaveConflict": "Wersję roboczą zmieniono gdzie indziej",

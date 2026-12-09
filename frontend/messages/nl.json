@@ -12651,7 +12651,8 @@
       "workspace": "Werkruimte voor de stap",
       "collapseEditor": "Editor inklappen",
       "workspaceWidth": "Editorbreedte",
-      "fixedOutput": "Vastgezette testuitvoer"
+      "fixedOutput": "Vastgezette testuitvoer",
+      "bindingRequirementUnknown": "Uit koppeling · verplichting niet opgegeven"
     },
     "pickerWebhookCredentials": "Webhook-inloggegevens",
     "created": "Workflow aangemaakt",

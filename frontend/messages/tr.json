@@ -1051,7 +1051,8 @@
       "workspace": "Düğüm çalışma alanı",
       "collapseEditor": "Düzenleyiciyi daralt",
       "workspaceWidth": "Düzenleyici genişliği",
-      "fixedOutput": "Sabitlenmiş test çıktısı"
+      "fixedOutput": "Sabitlenmiş test çıktısı",
+      "bindingRequirementUnknown": "Eşlemeden · zorunluluk belirtilmemiş"
     },
     "pickerWebhookCredentials": "Webhook kimlik bilgileri",
     "conditionOps": {

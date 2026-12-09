@@ -12316,7 +12316,8 @@
       "workspace": "Schrittarbeitsbereich",
       "collapseEditor": "Editor einklappen",
       "workspaceWidth": "Editorbreite",
-      "fixedOutput": "Fixierte Testausgabe"
+      "fixedOutput": "Fixierte Testausgabe",
+      "bindingRequirementUnknown": "Aus Zuordnung · Pflichtangabe nicht deklariert"
     },
     "pickerWebhookCredentials": "Webhook-Zugangsdaten",
     "autosaveConflict": "Entwurf wurde anderswo geändert",
