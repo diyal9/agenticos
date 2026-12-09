@@ -1475,6 +1475,27 @@ async def link_attempt_agent_run(
     await db.refresh(attempt)
 
 
+async def model_answer_node(
+    db: AsyncSession, agent_run_id: UUID, *, organization_id: UUID
+) -> NodeRun | None:
+    """The committed model output belonging to this exact completed child run."""
+    result = await db.execute(
+        select(NodeRun)
+        .join(NodeAttempt, NodeAttempt.node_run_id == NodeRun.id)
+        .where(
+            NodeRun.organization_id == organization_id,
+            NodeAttempt.organization_id == organization_id,
+            NodeAttempt.agent_run_id == agent_run_id,
+            NodeAttempt.result["output"]["agent_run_id"].astext == str(agent_run_id),
+            NodeAttempt.status == NodeAttemptStatus.COMPLETED.value,
+            NodeRun.status == NodeRunStatus.SUCCEEDED.value,
+        )
+        .order_by(NodeAttempt.attempt_no.desc())
+        .limit(1)
+    )
+    return result.scalar_one_or_none()
+
+
 async def booked_agent_segments(
     db: AsyncSession, *, node_run_id: UUID, agent_run_id: UUID
 ) -> Decimal:

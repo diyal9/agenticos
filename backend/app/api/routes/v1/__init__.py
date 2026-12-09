@@ -68,6 +68,7 @@ from app.api.routes.v1 import virtual_tables, tasks
 from app.api.routes.v1 import (
     workflow_approvals,
     workflow_evals,
+    langfuse_quality,
     workflow_exposures,
     workflow_log_alerts,
     workflow_run_socket,
@@ -188,6 +189,7 @@ v1_router.include_router(
     workflow_approvals.router, prefix="/workflow-approvals", tags=["workflow-approvals"]
 )
 v1_router.include_router(workflow_evals.router, prefix="/workflows", tags=["workflows:evals"])
+v1_router.include_router(langfuse_quality.router, prefix="/workflows", tags=["workflows:prompts"])
 v1_router.include_router(
     workflow_log_alerts.router, prefix="/workflows", tags=["workflows:log-alerts"]
 )

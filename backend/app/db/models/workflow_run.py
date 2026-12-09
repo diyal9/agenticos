@@ -421,6 +421,7 @@ class WorkflowRun(Base, TimestampMixin):
     visited_trigger_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     depth: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     started_at: Mapped[datetime | None] = mapped_column(SADateTime(timezone=True), nullable=True)
+    tracing_context: Mapped[str | None] = mapped_column(String(55), nullable=True)
     ended_at: Mapped[datetime | None] = mapped_column(SADateTime(timezone=True), nullable=True)
 
     __table_args__ = (

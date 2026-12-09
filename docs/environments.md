@@ -309,3 +309,24 @@ released.
   with no test connection is **recorded, not run**.
 - The default environment is managed by publish, and deliberately not editable
   here.
+
+## Langfuse tracing { #langfuse-tracing }
+
+Create an HTTP credential in the existing Vault with the public key as username, the private key as token and the Langfuse HTTPS origin as its allowed origin. Set `LANGFUSE_CREDENTIAL_SECRET_ID` to that credential ID. API and worker resolve the latest value for each operation, so replacing the value in the Vault takes effect on the next operation. The explicit deployment binding authorizes service use within the configured organization. Private visibility controls who can manage the credential. `LANGFUSE_PROXY_URL` optionally supplies a deployment-owned CONNECT proxy for Docker hosts whose internal network is reachable only from the host. TLS verification remains enabled.
+
+A deployment can export workflow traces to a self-hosted Langfuse v4 project.
+Set `LANGFUSE_BASE_URL`, `LANGFUSE_PROJECT_ID` and
+`LANGFUSE_ORGANIZATION_ID` on both API and worker. Mount replacement project
+credentials as server Secrets and point `LANGFUSE_PUBLIC_KEY_FILE` and
+`LANGFUSE_SECRET_KEY_FILE` at those files. Keep the files outside the repository.
+
+The exporter sends timing, model usage and approved identifiers for the selected
+organization. Message bodies and tool arguments are excluded. Check a real run
+from each entry point before enabling the integration for employees. Existing
+runs without export provenance keep their previous trace destination.
+
+In an Ask a model step, resolve a managed text prompt by exact version. The draft
+saves a content snapshot and digest through the normal canvas autosave. Publishing
+freezes that snapshot. Editing instructions detaches the managed prompt. Dataset
+rule scores, LLM judge scores and human verdicts can be projected to the associated
+Langfuse trace by durable jobs. Review export job failures in the existing job UI.

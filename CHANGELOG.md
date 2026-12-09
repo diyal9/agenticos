@@ -25,6 +25,11 @@ Two things are versioned separately from this file and worth knowing about:
   a handoff against persisted caller and predecessor runs. These read-only steps
   preserve file access boundaries and reject unverified workflow history.
 
+- Workflow runs can link to tenant-scoped Langfuse traces across API and worker
+  execution. AI steps can pin managed prompt versions, and durable jobs project
+  rule, LLM judge and human scores. Deployment bindings can read replaceable
+  credentials from the existing Vault.
+
 - Shared, project and ordinary chat history now share the application sidebar,
   retaining conversation avatars, agents, times, run states, search and filters;
   eight rows show at first, with eight more added in place. Organization switching

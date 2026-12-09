@@ -58,6 +58,7 @@ from app.core.secret_kinds import (
     DropboxAppSecret,
     GithubOAuthAppSecret,
     GoogleOAuthAppSecret,
+    HttpCredentialSecret,
     McpOAuthClientSecret,
     MicrosoftOAuthAppSecret,
     SecretKind,
@@ -556,6 +557,31 @@ class OrganizationSecretService:
             },
         )
         await notifications.security_event(entry, recipients=audience)
+
+    async def langfuse_credentials(
+        self, organization_id: UUID, secret_id: UUID, *, base_url: str
+    ) -> tuple[str, str] | None:
+        """Open the trusted deployment reference for its owner organization and sealed origin.
+
+        The server config grants service use. Vault visibility still governs who may
+        edit or select the credential, and no request can substitute another id.
+        """
+        row = await organization_secret_repo.get(
+            self.db, secret_id, organization_id=organization_id
+        )
+        if row is None or row.kind != SecretKind.HTTP_CREDENTIAL.value:
+            return None
+        value = unseal_kind(
+            row.sealed_secret,
+            model=HttpCredentialSecret,
+            scope=VaultScope.organization(organization_id),
+            key_version=row.key_version,
+        )
+        if not value.username or endpoint_origin(base_url) not in value.origins:
+            return None
+        if row.endpoints and not may_send(row.endpoints, base_url):
+            return None
+        return value.username, value.token.get_secret_value()
 
     async def resolve_for_bindings(
         self,

@@ -384,6 +384,12 @@ class RunEval(Payload):
     organization_id: UUID
 
 
+class SyncLangfuseScore(Payload):
+    organization_id: UUID
+    dataset_id: UUID
+    score_id: UUID
+
+
 class GenerateCases(Payload):
     """One case generation, drafted by the case generator."""
 
@@ -807,6 +813,14 @@ RUN_EVAL = Task(
     pool=Pool.EVAL,
     max_attempts=1,
     timeout=timedelta(hours=12),
+    priority=Priority.BULK,
+)
+SYNC_LANGFUSE_SCORE = Task(
+    kind="sync-langfuse-score",
+    payload_type=SyncLangfuseScore,
+    pool=Pool.SYSTEM,
+    max_attempts=3,
+    timeout=timedelta(minutes=1),
     priority=Priority.BULK,
 )
 # One attempt: each improver call is billed. A job that ends for good fails its
@@ -1318,6 +1332,7 @@ TASKS: dict[str, TaskKind] = {
         DELIVER_ROUTINE_ANSWER,
         RUN_AGENT,
         RUN_EVAL,
+        SYNC_LANGFUSE_SCORE,
         RUN_AUTHORING,
         ADVANCE_IMPROVEMENT,
         SWEEP_IMPROVEMENTS,

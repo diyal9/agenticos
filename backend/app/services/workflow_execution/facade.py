@@ -16,6 +16,8 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from opentelemetry import propagate, trace
+from opentelemetry.context import Context
 from pydantic import JsonValue
 from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit import current_impersonator, record_audit
 from app.core.config import settings
 from app.core.exceptions import AuthorizationError, NotFoundError
+from app.core.langfuse_setup import active_export, export_scope, langfuse_trace_url
 from app.core.permissions import AuthContext, Perm
 from app.db.locks import LockScope, hold_subject
 from app.db.models.app_task import AppTaskEventKind
@@ -85,6 +88,7 @@ from app.services.access import (
     resolve_access,
     visible_resource_ids,
 )
+from app.services.langfuse_credentials import refresh_credentials
 from app.services.workflow_execution import (
     admission,
     budget,
@@ -242,7 +246,16 @@ def _read(
     can_cancel: bool = False,
     causing_run: WorkflowCausingRun | None = None,
 ) -> WorkflowRunRead:
+    tracing_context = run.tracing_context
+    trace_id = (
+        tracing_context.split("-")[1]
+        if isinstance(tracing_context, str) and tracing_context.count("-") == 3
+        else None
+    )
+    trace_url = langfuse_trace_url(trace_id, organization_id=run.organization_id)
     return WorkflowRunRead(
+        trace_url=trace_url,
+        trace_provider="langfuse" if trace_url else None,
         can_cancel=can_cancel,
         id=run.id,
         workflow_id=run.workflow_id,
@@ -830,6 +843,29 @@ class WorkflowExecutionService:
             retry_of_run_id=retry_of_run_id,
             parent_node_run_id=parent_node_run_id,
         )
+        await refresh_credentials(self.db, run.organization_id)
+        parent_context = None if active_export() else Context()
+        with (
+            export_scope(
+                run.organization_id,
+                session_id=run.source_conversation_id,
+                workflow_run_id=run.id,
+                workflow_version_id=run.workflow_version_id,
+                user_id=ctx.user_id,
+                project_id=run.project_id,
+            ),
+            trace.get_tracer(__name__).start_as_current_span(
+                "workflow.admission",
+                context=parent_context,
+                attributes={"workflow.run_id": str(run.id)},
+            ) as admission_span,
+        ):
+            carrier: dict[str, str] = {}
+            propagate.inject(carrier)
+            if admission_span.is_recording() and active_export():
+                run = await workflow_run_repo.update_run(
+                    self.db, run=run, update_data={"tracing_context": carrier.get("traceparent")}
+                )
         await self._record_resource_refs(run, graph)
         entry_node_run = await workflow_run_repo.create_node_run(
             self.db,
