@@ -212,6 +212,7 @@ it("puts search, history, board and sorting behind the sidebar options button", 
   await userEvent.click(trigger);
   const dialog = screen.getByRole("dialog", { name: "Chat list options" });
   expect(dialog).toHaveAttribute("data-align", "end");
+  expect(screen.queryByRole("switch", { name: "Group chats by project" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
     "href",
     "/chat?id=chat-a&history=1",

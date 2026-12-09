@@ -6,9 +6,8 @@ project chat, open the project and select **New chat** in its header. The
 that choice. Hover over the row or focus it with the keyboard to reveal its
 actions. On touch screens the actions are visible. **+** opens **New project**
 when you can create projects, and **More** opens the menu with **All projects**.
-In **Chat** history, project
-conversations are indented under the project name alongside the other recent
-conversations you can access. Switch organizations from the account menu when
+Open a project with its name or expand its latest four chats with its arrow.
+**Show more** adds four at a time below that project. Switch organizations from the account menu when
 you belong to more than one.
 
 The model picker keeps its header, provider tabs and search in place while the model and provider lists scroll independently. Dashboard tab changes retain their short transition; entering the dashboard or restoring browser history does not animate the entire panel. The avatar carousel remains available beside an uploaded photo, with a hint that color changes affect the avatar shown when the photo is unavailable.
@@ -54,8 +53,7 @@ to reach projects and chats without reducing the conversation width.
 
 The **Chats** section shows each conversation title on one line with a dot for
 unread state. Hover over a row or focus it with the keyboard to see its full
-title, avatar, agent, latest activity and available status. Project and date groups keep their
-headings and the active chat stays marked.
+title, avatar, agent, latest activity and available status. Date groups keep their headings and the active chat stays marked.
 
 The **Chat** navigation row expands
 or collapses the history. Select a conversation to reopen it, or use **New chat**
@@ -65,8 +63,8 @@ whenever history is open. The chevron folds
 the history below and remembers that choice in this browser for your account and
 organization. The entire sidebar can also collapse to its icon rail.
 
-By default, the section shows eight conversations total across shared, project and ordinary
-chats. **Show more** adds the next eight in place. The three-dot button opens
+By default, the section shows eight conversations outside projects, including chats shared
+with you. **Show more** adds the next eight in place. The three-dot button opens
 search, **All chat history**, the board, and filter and sort controls.
 
 Workspace stays disabled until the conversation has a message; opening it never creates an empty conversation. The folder button then opens or closes the panel, restoring its last tab. In a chat with Desktop available, clicking a Computer use screenshot opens that Desktop panel.

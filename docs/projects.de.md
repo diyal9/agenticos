@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "cf8cafd3f0d9"
+source_sha: "5d6f37b7e6df"
 ---
 
 # Projekte { #projects }
@@ -435,14 +435,13 @@ mit ihm.
 
 ## Wo Projekte erscheinen { #where-projects-show-up }
 
-- **Projekte** in der Seitenleiste listet die drei zuletzt genutzten über dem
-  Link zu allen. Ein Symbol kennzeichnet Projekte mit einer noch ungelesenen Chatantwort.
-- Der Bereich **Chats** derselben Seitenleiste führt aktuelle Chats in den Projekten,
-  die du sehen kannst - deine und die deiner Kolleginnen und Kollegen - unter
-  dem Projektnamen, über gewöhnlichen Chats ohne Projekt. Geteilte, Projekt- und
-  gewöhnliche Chats teilen sich die anfängliche Grenze von acht; **Mehr anzeigen**
-  fügt jeweils acht an Ort und Stelle hinzu. Die Chatseite hat keine zweite
-  Verlaufsspalte.
+- **Projekte** zeigt die drei zuletzt verwendeten Projekte. Das Drei-Punkte-Menü
+  öffnet **Alle Projekte**. Ein Symbol markiert Projekte mit ungelesener Antwort.
+- Der Name öffnet das Projekt. Der Pfeil zeigt seine vier neuesten Chats,
+  einschließlich lesbarer Chats von Teammitgliedern. **Mehr anzeigen** fügt
+  vier weitere hinzu. Der Browser merkt sich, welche Listen geöffnet sind.
+- **Chats** zeigt Gespräche ohne Projekt, einschließlich geteilter Chats. Der
+  vollständige Verlauf ist über das Drei-Punkte-Menü erreichbar.
 - Die Karte **Projekte** im Dashboard zeigt eine Reihe davon, mit den Chats in
   jedem.
 - `GET /api/v1/projects` und seine Unterrouten gehören zur öffentlichen API, sodass
@@ -477,7 +476,7 @@ Runs wird der Zugriff erneut geprüft. Prüfe in organisationsweit zugänglichen
 Projekten die vorgesehenen Beteiligten, wenn sie hinzukommen: Eine einzelne
 Prüfung garantiert keinen Zugriff für künftige Mitglieder.
 
-Ein Projekt öffnet standardmäßig **Chats**; ein Link mit einem bestimmten Tab öffnet weiterhin diesen Tab. Das Plus neben einem kürzlich verwendeten Projekt in der Chat-Seitenleiste startet dort einen neuen Chat. Schreibgeschützte Projekte bieten diese Aktion nicht an.
+Ein Projekt öffnet standardmäßig **Chats**; ein Link mit einem bestimmten Tab öffnet weiterhin diesen Tab. Öffne ein Projekt und wähle in seiner Kopfzeile **Neuer Chat**. Schreibgeschützte Projekte bieten diese Aktion nicht an.
 
 ## Gemeinsame Arbeitsmappe mit privatem Skill { #private-skill-workbook }
 

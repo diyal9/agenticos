@@ -404,13 +404,13 @@ was deleted, which only the project still reached and which goes with it.
 
 ## Where projects show up
 
-- **Projects** in the sidebar lists the three you used most recently, above the
-  link to all of them. An unread-answer icon marks a project with a chat response you have not read.
-- The **Chats** section of the same sidebar files recent chats in the projects
-  you can see - yours and your teammates' - under the project's name, above
-  ordinary chats outside any project. Shared, project and ordinary chats use
-  one initial limit of eight; **Show more** adds eight at a time in place. The
-  chat page adds no second history column.
+- **Projects** lists your three most recent projects. The three-dot menu opens
+  **All projects**. An icon marks projects with an unread chat answer.
+- A project's name opens its page. Its arrow reveals its four most recent
+  chats, including teammates' chats you can read. **Show more** adds another
+  four in place. The browser remembers which lists are open.
+- **Chats** shows conversations outside projects, including shared chats. Its
+  complete history remains available from its three-dot menu.
 - The dashboard's **Projects** card shows a row of them, with the chats in each.
 - `GET /api/v1/projects` and its sub-routes are part of the public API, so a
   script can create a project and fill it with files. See [the API](api.md).
@@ -442,7 +442,7 @@ when a member starts a chat or workflow run. For a project open to the whole
 organization, check the intended participants as they join rather than treating
 one check as a permanent guarantee for future members.
 
-A project opens on **Chats** by default; an explicit tab link still opens that tab. Use the plus beside a recent project in the chat sidebar to start a new chat there. Read-only projects do not offer this action.
+A project opens on **Chats** by default; an explicit tab link still opens that tab. Open a project and use **New chat** in its header to start a chat there. Read-only projects do not offer this action.
 
 ## Generate a shared workbook with a private skill { #private-skill-workbook }
 

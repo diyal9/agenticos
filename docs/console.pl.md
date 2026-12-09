@@ -1,5 +1,5 @@
 ---
-source_sha: "179fa8232d4d"
+source_sha: "95fe1c65a873"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -20,9 +20,8 @@ Wiersz **Projekty** rozwija lub zwija ostatnie projekty. Przeglądarka
 zapamiętuje ten wybór. Najedź na wiersz lub ustaw na nim fokus klawiaturą,
 aby wyświetlić akcje. Na ekranach dotykowych są widoczne. **+** otwiera
 **Nowy projekt**, jeśli masz uprawnienia do tworzenia projektów. **Więcej**
-otwiera menu z pozycją **Wszystkie projekty**. W historii **Czat** rozmowy
-projektowe są wcięte pod nazwą projektu, obok pozostałych dostępnych
-ostatnich rozmów. Jeśli należysz do kilku organizacji, zmienisz ją w menu
+otwiera menu z pozycją **Wszystkie projekty**. Nazwa otwiera projekt, a strzałka pokazuje cztery jego najnowsze czaty.
+**Pokaż więcej** dodaje kolejne cztery pod tym projektem. Jeśli należysz do kilku organizacji, zmienisz ją w menu
 konta.
 
 Nowe generowane propozycje Inbox zawierają gotową prośbę o konkretne działanie zamiast pytania z identyfikatorem wpisu. Powtarzalna praca zachowuje źródłowe prośby oraz ich lokalne daty, dni tygodnia i strefę czasową, dzięki czemu sugerowany harmonogram może wynikać z dowodów. Wybór propozycji przygotowuje edytowalny szkic i nigdy nie wysyła go automatycznie. Chat na telefonie pokazuje dwa startery; szersze ekrany zachowują cztery.
@@ -58,7 +57,7 @@ do projektów i czatów bez zwężania rozmowy.
 
 Sekcja **Czaty** pokazuje tytuł rozmowy w jednej linii i kropkę oznaczającą stan
 nieprzeczytania. Po najechaniu lub przejściu klawiaturą widać pełny tytuł,
-awatar, agenta, czas ostatniej aktywności i dostępny stan. Grupy projektów i dat mają nagłówki, a aktywny czat jest
+awatar, agenta, czas ostatniej aktywności i dostępny stan. Grupy dat mają nagłówki, a aktywny czat jest
 wyróżniony.
 
 Wiersz **Czat** rozwija lub zwija historię. Wybierz rozmowę, aby wrócić
@@ -69,7 +68,7 @@ zapamiętuje stan dla konta i organizacji. Cały panel można też zwinąć do p
 ikon.
 
 Początkowo sekcja pokazuje
-łącznie osiem czatów udostępnionych, projektowych i zwykłych. **Pokaż więcej**
+osiem czatów poza projektami, także udostępnionych. **Pokaż więcej**
 dodaje kolejnych osiem w tym samym miejscu. Przycisk z trzema kropkami otwiera
 wyszukiwanie, całą historię, tablicę oraz opcje filtrowania i sortowania.
 

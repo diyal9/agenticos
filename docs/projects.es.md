@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "cf8cafd3f0d9"
+source_sha: "5d6f37b7e6df"
 ---
 
 # Proyectos { #projects }
@@ -431,13 +431,13 @@ borró su cuenta: solo el proyecto llegaba a él, así que se va con el proyecto
 
 ## Dónde aparecen los proyectos { #where-projects-show-up }
 
-- **Proyectos** en la barra lateral muestra los tres usados más recientemente,
-  encima del enlace a todos. Un icono indica los proyectos con una respuesta de chat que todavía no has leído.
-- La sección **Chats** de la misma barra agrupa los chats recientes de los proyectos que
-  puedes ver - los tuyos y los de tus compañeros - bajo el nombre del proyecto,
-  encima de los chats normales sin proyecto. Los chats compartidos, de proyecto
-  y normales tienen un límite inicial conjunto de ocho; **Mostrar más** añade
-  otros ocho en el mismo lugar. La página de chat no añade otra columna de historial.
+- **Proyectos** muestra los tres proyectos más recientes. El menú de tres
+  puntos abre **Todos los proyectos**. Un icono indica una respuesta sin leer.
+- El nombre abre el proyecto. La flecha muestra sus cuatro chats más recientes,
+  incluidos los de compañeros que puedes leer. **Mostrar más** añade otros
+  cuatro. El navegador recuerda qué listas están abiertas.
+- **Chats** muestra conversaciones sin proyecto, incluidas las compartidas.
+  El menú de tres puntos mantiene disponible el historial completo.
 - La tarjeta **Proyectos** del dashboard muestra una fila de ellos, con los chats
   en cada uno.
 - `GET /api/v1/projects` y sus subrutas forman parte de la API pública, así que un
@@ -471,7 +471,7 @@ acceso al iniciar un chat o ejecutar un workflow. En proyectos abiertos a toda
 la organización, comprueba a los participantes previstos cuando se incorporen:
 una comprobación no garantiza acceso a futuros miembros.
 
-Un proyecto abre **Chats** por defecto; un enlace a una pestaña concreta sigue abriendo esa pestaña. Usa el signo más junto a un proyecto reciente en la barra lateral del chat para iniciar allí un nuevo chat. Los proyectos de solo lectura no ofrecen esta acción.
+Un proyecto abre **Chats** por defecto; un enlace a una pestaña concreta sigue abriendo esa pestaña. Abre el proyecto y elige **Nuevo chat** en su encabezado. Los proyectos de solo lectura no ofrecen esta acción.
 
 ## Libro compartido con una habilidad privada { #private-skill-workbook }
 

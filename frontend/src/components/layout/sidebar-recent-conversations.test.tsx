@@ -19,7 +19,6 @@ const state = vi.hoisted(() => ({
   search: "id=ordinary-1",
   tenant: "org-a",
   userId: "user-a",
-  project: [] as Conversation[],
   ordinary: [] as Conversation[],
   shared: [] as Conversation[],
   moreAvailable: false,
@@ -43,7 +42,7 @@ vi.mock("@/hooks/use-console-router", () => ({ useConsoleRouter: () => ({ push: 
 vi.mock("@/hooks/use-conversations", () => ({
   useConversations: (query: { projectScope: string }, enabled: boolean) => {
     state.listQueries(query.projectScope, enabled);
-    const rows = query.projectScope === "only" ? state.project : state.ordinary;
+    const rows = state.ordinary;
     return {
       conversations: rows,
       total: rows.length,
@@ -71,13 +70,11 @@ vi.mock("@/components/chat/conversation-filters", () => ({
   DEFAULT_SORT: "updated_at:desc",
   splitSort: () => ({ sortBy: "updated_at", sortDir: "desc" }),
   ConversationFilters: (props: {
-    grouped: boolean;
-    sortDisabled: boolean;
-    onGroupedChange: (value: boolean) => void;
+    onViewChange: (value: "active" | "archived") => void;
     onSortChange: (value: "title:asc") => void;
   }) => {
     state.filters(props);
-    return <button onClick={() => props.onGroupedChange(!props.grouped)}>Chat list options</button>;
+    return <button onClick={() => props.onViewChange("archived")}>Chat list options</button>;
   },
 }));
 vi.mock("@/components/chat/conversation-sidebar", () => ({
@@ -116,7 +113,6 @@ beforeEach(() => {
   state.search = "id=ordinary-1";
   state.tenant = "org-a";
   state.userId = "user-a";
-  state.project = [];
   state.ordinary = [];
   state.shared = [];
   state.moreAvailable = false;
@@ -124,21 +120,27 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-it("shows eight mixed project, ordinary and shared rows, then expands in place", () => {
-  state.project = Array.from({ length: 8 }, (_, n) => row(`project-${n}`, `Project ${n}`, "p", n));
+it("shows eight ordinary and shared rows, but keeps every project thread outside the Chat section", () => {
   state.ordinary = Array.from({ length: 8 }, (_, n) =>
     row(`ordinary-${n}`, `Ordinary ${n}`, null, n + 8),
   );
   state.shared = Array.from({ length: 8 }, (_, n) =>
     row(`shared-${n}`, `Shared ${n}`, null, n + 16),
   );
+  state.ordinary.push(row("project-only", "Project thread", "project-1", 25));
+  state.shared.push(row("project-shared", "Shared project thread", "project-1", 26));
   render(<ChatSection collapsed={false} />);
   expect(screen.getByTestId("history-rows")).toHaveAttribute("data-embedded", "true");
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
-  expect(state.listQueries).toHaveBeenCalledWith("only", true);
   expect(state.listQueries).toHaveBeenCalledWith("exclude", true);
   fireEvent.click(screen.getByRole("button", { name: "More" }));
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(16);
+  expect(screen.queryByText("Project thread")).not.toBeInTheDocument();
+  expect(screen.queryByText("Shared project thread")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Chat list options" }));
+  expect(state.listQueries.mock.lastCall).toEqual(["exclude", true]);
+  expect(screen.queryByText("Project thread")).not.toBeInTheDocument();
 });
 
 it("navigates from another page without selecting or changing that page's query", () => {
@@ -175,7 +177,6 @@ it("keeps full history accessible when the main sidebar folds", () => {
     "href",
     "/chat?history=1",
   );
-  expect(state.listQueries).toHaveBeenCalledWith("only", false);
   expect(state.listQueries).toHaveBeenCalledWith("exclude", false);
 });
 
@@ -262,7 +263,7 @@ it("does not let repeated More clicks outrun an in-flight page", async () => {
   const more = screen.getByRole("button", { name: "More" });
   fireEvent.click(more);
   fireEvent.click(more);
-  expect(state.fetchMore).toHaveBeenCalledTimes(2);
+  expect(state.fetchMore).toHaveBeenCalledOnce();
   await act(async () => complete?.());
 });
 
@@ -276,12 +277,10 @@ it("keeps an older favourite ahead of newer ordinary chats in the first eight", 
   expect(screen.getByTestId("history-rows").querySelectorAll("button")).toHaveLength(8);
 });
 
-it("merges project and ordinary rows in the selected title order", () => {
-  state.project = [row("project-z", "Zeta", "p", 9)];
+it("sorts ordinary and shared rows in the selected title order", () => {
+  state.shared = [row("shared-z", "Zeta", null, 9)];
   state.ordinary = [row("ordinary-a", "Alpha", null, 1)];
   render(<ChatSection collapsed={false} />);
   act(() => state.filters.mock.lastCall?.[0].onSortChange("title:asc"));
   expect(screen.getByTestId("history-rows").textContent).toBe("AlphaZeta");
-  fireEvent.click(screen.getByRole("button", { name: "Chat list options" }));
-  expect(state.filters.mock.lastCall?.[0].sortDisabled).toBe(true);
 });

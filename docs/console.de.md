@@ -1,5 +1,5 @@
 ---
-source_sha: "179fa8232d4d"
+source_sha: "95fe1c65a873"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -20,9 +20,8 @@ Die Zeile **Projekte** klappt die zuletzt verwendeten Projekte ein oder aus.
 Der Browser merkt sich die Einstellung. Mit der Maus über der Zeile oder
 per Tastaturfokus erscheinen die Aktionen. Auf Touchscreens sind sie sichtbar.
 **+** öffnet **Neues Projekt** mit der entsprechenden Berechtigung, **Mehr**
-öffnet das Menü mit **Alle Projekte**. Im **Chat**-Verlauf stehen
-Projektgespräche eingerückt unter dem Projektnamen,
-neben den übrigen für dich zugänglichen letzten Gesprächen. Wenn du mehreren
+öffnet das Menü mit **Alle Projekte**. Der Projektname öffnet das Projekt, der Pfeil zeigt seine vier neuesten Chats.
+**Mehr anzeigen** fügt unter dem Projekt jeweils vier weitere hinzu. Wenn du mehreren
 Organisationen angehörst, wechsle im Kontomenü.
 
 Neue generierte Inbox-Vorschläge enthalten eine direkt verwendbare Handlungsanfrage statt einer Frage mit einer Eintrags-ID. Bei wiederkehrender Arbeit bleiben die zugrunde liegenden Anfragen mit lokalem Datum, Wochentag und Zeitzone erhalten, damit ein vorgeschlagener Zeitplan auf Belegen beruht. Die Auswahl erstellt einen bearbeitbaren Entwurf und sendet ihn niemals automatisch. Auf dem Telefon zeigt der Chat zwei Startvorschläge, auf breiteren Bildschirmen weiterhin vier.
@@ -60,8 +59,7 @@ eine Schublade Projekte und Chats, ohne das Gespräch zu verengen.
 
 Im Bereich **Chats** steht jeder Gesprächstitel in einer Zeile mit einem Punkt
 für den Ungelesen-Status. Beim Zeigen oder Tastaturfokus erscheinen der volle Titel,
-Avatar, Agent, Aktivitätszeit und verfügbarer Status. Projekt- und Datumsgruppen behalten
-ihre Überschriften; der aktive Chat bleibt markiert.
+Avatar, Agent, Aktivitätszeit und verfügbarer Status. Datumsgruppen behalten ihre Überschriften; der aktive Chat bleibt markiert.
 
 Der Navigationseintrag **Chat**
 klappt den Verlauf auf oder zu. Wähle ein Gespräch aus, um es wieder zu öffnen,
@@ -73,7 +71,7 @@ und deine Organisation. Die ganze Seitenleiste lässt sich zur Symbolleiste
 einklappen.
 
 Anfangs erscheinen insgesamt acht
-geteilte, projektbezogene und gewöhnliche Chats. **Mehr anzeigen** fügt die
+Chats ohne Projekt, einschließlich der mit dir geteilten Chats. **Mehr anzeigen** fügt die
 nächsten acht an derselben Stelle hinzu. Die Schaltfläche mit drei Punkten öffnet
 die Suche, den gesamten Chatverlauf, das Board sowie Filter- und Sortieroptionen.
 

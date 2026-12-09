@@ -76,7 +76,6 @@ function RecentHistory({
   const [hideApi, setHideApi] = useState(true);
   const [sort, setSort] = useState<ConversationSort>(DEFAULT_SORT);
   const [workStatus, setWorkStatus] = useState<BoardColumn | null>(null);
-  const [grouped, setGrouped] = useState(true);
   const identityReady = !!userId && !!tenant;
   const historyCollapsed = useChatListPreferencesStore((state) =>
     userId && tenant ? state.historyCollapsedByUser[userId]?.[tenant] : undefined,
@@ -86,64 +85,46 @@ function RecentHistory({
   const foldLabel = t(open ? "collapseHistory" : "expandHistory");
   const [moreLoading, setMoreLoading] = useState(false);
   const moreBusy = useRef(false);
-  const projectScope = grouped && view === "active" ? "exclude" : "include";
   const list = useConversations(
     {
       view,
       agentId,
       hideApi,
       workStatus,
-      projectScope,
-      favouritesFirst: grouped,
-      ...splitSort(grouped ? sort : DEFAULT_SORT),
-    },
-    !collapsed,
-  );
-  const projectList = useConversations(
-    {
-      view,
-      agentId,
-      hideApi,
-      workStatus,
-      projectScope: "only",
+      projectScope: "exclude",
+      favouritesFirst: true,
       ...splitSort(sort),
     },
-    !collapsed && view === "active" && grouped,
+    !collapsed,
   );
   const shared = useSharedConversations(
     !collapsed && view === "active" && agentId === null && workStatus === null,
   );
   const leaveShared = useLeaveSharedConversation();
-  const projectRows =
-    view === "active" && grouped ? projectList.conversations.filter((row) => !!row.project_id) : [];
-  const listedRows = [
-    ...projectRows,
-    ...list.conversations.filter((row) => !grouped || view !== "active" || !row.project_id),
-  ];
+  const listedRows = list.conversations.filter((row) => !row.project_id);
   const seen = new Set(listedRows.map((row) => row.id));
   const allRows = [
     ...listedRows,
-    ...(view === "active" ? shared.items.filter((row) => !seen.has(row.id)) : []),
+    ...(view === "active"
+      ? shared.items.filter((row) => !row.project_id && !seen.has(row.id))
+      : []),
   ].sort((a, b) => {
-    if (grouped && a.is_favourite !== b.is_favourite) return a.is_favourite ? -1 : 1;
-    const order = grouped ? sort : DEFAULT_SORT;
-    if (order === "title:asc" || order === "title:desc") {
+    const favourites = Number(!!b.is_favourite) - Number(!!a.is_favourite);
+    if (favourites) return favourites;
+    if (sort === "title:asc" || sort === "title:desc") {
       const value = (a.title ?? "").localeCompare(b.title ?? "");
-      return order === "title:asc" ? value : -value;
+      return sort === "title:asc" ? value : -value;
     }
-    const field = order === "created_at:desc" ? "created_at" : "updated_at";
+    const field = sort === "created_at:desc" ? "created_at" : "updated_at";
     const aTime = Date.parse(a[field] ?? a.created_at);
     const bTime = Date.parse(b[field] ?? b.created_at);
-    return order === "updated_at:asc" ? aTime - bTime : bTime - aTime;
+    return sort === "updated_at:asc" ? aTime - bTime : bTime - aTime;
   });
   const rows = allRows.slice(0, visible);
   const sharedIds = new Set(shared.items.map((row) => row.id));
   const shownShared = rows.filter((row) => sharedIds.has(row.id));
   const shownListed = rows.filter((row) => !sharedIds.has(row.id));
-  const hasMore =
-    visible < allRows.length ||
-    list.hasMore ||
-    (grouped && view === "active" && projectList.hasMore);
+  const hasMore = visible < allRows.length || list.hasMore;
   const change = (update: () => void) => {
     setVisible(PAGE);
     update();
@@ -158,14 +139,7 @@ function RecentHistory({
     moreBusy.current = true;
     setMoreLoading(true);
     try {
-      if (visible >= allRows.length) {
-        await Promise.all([
-          list.hasMore ? list.fetchMoreConversations() : Promise.resolve(),
-          grouped && view === "active" && projectList.hasMore
-            ? projectList.fetchMoreConversations()
-            : Promise.resolve(),
-        ]);
-      }
+      if (visible >= allRows.length && list.hasMore) await list.fetchMoreConversations();
       setVisible((count) => count + PAGE);
     } finally {
       moreBusy.current = false;
@@ -225,8 +199,7 @@ function RecentHistory({
             <ConversationFilters
               agentId={agentId}
               onAgentChange={(value) => change(() => setAgentId(value))}
-              sort={grouped ? sort : DEFAULT_SORT}
-              sortDisabled={!grouped}
+              sort={sort}
               onSortChange={(value) => change(() => setSort(value))}
               hideApi={hideApi}
               onHideApiChange={(value) => change(() => setHideApi(value))}
@@ -234,8 +207,7 @@ function RecentHistory({
               onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
               view={view}
               onViewChange={(value) => change(() => setView(value))}
-              grouped={grouped}
-              onGroupedChange={(value) => change(() => setGrouped(value))}
+              grouped
               navigationLinks={{
                 historyHref: historyHref("1", historyConversationId),
                 searchHref: historyHref("search", historyConversationId),
@@ -245,16 +217,13 @@ function RecentHistory({
           </div>
         )}
       </div>
-      {open && (list.listError || (grouped && view === "active" && projectList.listError)) && (
+      {open && list.listError && (
         <div role="alert" className="text-muted-foreground px-4 py-2 text-xs">
           {t("historyFailed")}{" "}
           <button
             type="button"
             className="text-primary underline"
-            onClick={() => {
-              if (list.listError) void list.retryList();
-              if (projectList.listError) void projectList.retryList();
-            }}
+            onClick={() => void list.retryList()}
           >
             {common("retry")}
           </button>
@@ -272,7 +241,7 @@ function RecentHistory({
         <ConversationList
           embedded
           conversations={shownListed}
-          total={list.total + (grouped && view === "active" ? projectList.total : 0)}
+          total={list.total}
           view={view}
           onViewChange={(value) => change(() => setView(value))}
           isFiltered={agentId !== null || workStatus !== null}
@@ -284,11 +253,7 @@ function RecentHistory({
             })
           }
           currentConversationId={isChat ? (list.currentConversationId ?? addressedId) : null}
-          isLoading={
-            list.listLoading ||
-            (grouped && view === "active" && projectList.listLoading) ||
-            shared.isLoading
-          }
+          isLoading={list.listLoading || shared.isLoading}
           onSelect={openConversation}
           onDelete={(id) => void list.deleteConversation(id)}
           onArchive={(id) => void list.archiveConversation(id)}
@@ -296,7 +261,6 @@ function RecentHistory({
           onFavourite={(id, favourite) => void list.setFavourite(id, favourite)}
           onRename={(id, title) => void list.renameConversation(id, title)}
           datedOrder={sort === DEFAULT_SORT}
-          flat={!grouped}
           shared={shownShared}
           onLeaveShared={(id) => {
             void leaveShared(id).then((left) => {
@@ -305,7 +269,7 @@ function RecentHistory({
           }}
         />
       )}
-      {open && hasMore && !list.listLoading && !projectList.listLoading && !list.listError && (
+      {open && hasMore && !list.listLoading && !list.listError && (
         <button
           type="button"
           disabled={moreLoading}

@@ -332,17 +332,17 @@ export function ConversationFilters({
           </Select>
         </div>
         <div className="space-y-3 border-t pt-3 text-[13px]">
-          {/* How the list is laid out, beside what narrows it: a header icon of
-              its own made five controls over one column of titles. */}
-          <label className="flex items-center justify-between gap-4">
-            {t("groupedView")}
-            <Switch
-              checked={grouped}
-              disabled={onGroupedChange === undefined}
-              onCheckedChange={(next) => onGroupedChange?.(next)}
-              aria-label={t("groupedView")}
-            />
-          </label>
+          {!navigation && (
+            <label className="flex items-center justify-between gap-4">
+              {t("groupedView")}
+              <Switch
+                checked={grouped}
+                disabled={onGroupedChange === undefined}
+                onCheckedChange={(next) => onGroupedChange?.(next)}
+                aria-label={t("groupedView")}
+              />
+            </label>
+          )}
           {/* A script's threads beside a person's: shown, labelled, and one
               switch from out of the way (#2122). */}
           <label className="flex items-center justify-between gap-4">

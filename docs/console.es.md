@@ -1,5 +1,5 @@
 ---
-source_sha: "179fa8232d4d"
+source_sha: "95fe1c65a873"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -20,10 +20,8 @@ encabezado. La fila **Proyectos** despliega o pliega los proyectos recientes.
 El navegador recuerda esa elección. Coloca el puntero sobre la fila o
 enfócala con el teclado para ver las acciones. En pantallas táctiles son
 visibles. **+** abre **Nuevo proyecto** si tienes permiso para crearlo.
-**Más** abre el menú con **Todos los proyectos**. En el historial de
-**Chat**, las conversaciones de proyecto aparecen con
-sangría bajo su nombre, junto a las demás conversaciones recientes a las que
-tienes acceso. Si perteneces a varias organizaciones, cambia desde el menú de
+**Más** abre el menú con **Todos los proyectos**. El nombre abre el proyecto y la flecha muestra sus cuatro chats más recientes.
+**Mostrar más** añade otros cuatro debajo del proyecto. Si perteneces a varias organizaciones, cambia desde el menú de
 la cuenta.
 
 Las nuevas propuestas generadas de Inbox incluyen una solicitud de acción lista para enviar, en lugar de una pregunta con el ID del elemento. El trabajo repetido conserva las solicitudes originales y sus fechas locales, días de la semana y zona horaria para basar el horario sugerido en pruebas. Seleccionar una propuesta prepara un borrador editable y nunca lo envía automáticamente. El chat del teléfono muestra dos mensajes iniciales; las pantallas más anchas conservan cuatro.
@@ -63,8 +61,7 @@ panel permite abrir proyectos y chats sin reducir el espacio de la conversación
 
 La sección **Chats** muestra el título en una sola línea y un punto para indicar
 si hay novedades. Al pasar el puntero o enfocar la fila con el teclado, aparecen
-el título completo, el avatar, el agente, la última actividad y el estado disponible. Los grupos por proyecto y fecha
-mantienen sus títulos, y el chat activo queda señalado.
+el título completo, el avatar, el agente, la última actividad y el estado disponible. Los grupos por fecha mantienen sus títulos, y el chat activo queda señalado.
 
 La fila **Chat** despliega
 o pliega el historial. Selecciona una conversación para reabrirla o pulsa **Nuevo chat**
@@ -75,7 +72,7 @@ pliega el historial inferior, y el navegador guarda el estado para tu cuenta y
 organización. También puedes plegar toda la barra lateral hasta dejar los iconos.
 
 Al principio aparecen
-ocho chats en total entre compartidos, de proyecto y normales. **Mostrar más**
+ocho chats sin proyecto, incluidos los que se comparten contigo. **Mostrar más**
 añade otros ocho en el mismo lugar. El botón de tres puntos abre la búsqueda,
 todo el historial, el tablero y las opciones de filtro y orden.
 

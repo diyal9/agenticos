@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "cf8cafd3f0d9"
+source_sha: "5d6f37b7e6df"
 ---
 
 # Projekty { #projects }
@@ -409,13 +409,13 @@ sięgał do niego już tylko projekt, więc znika razem z nim.
 
 ## Gdzie widać projekty { #where-projects-show-up }
 
-- **Projekty** w pasku bocznym pokazują trzy ostatnio używanych, nad linkiem do
-  wszystkich. Ikona nowej odpowiedzi oznacza projekt z nieprzeczytaną odpowiedzią w chacie.
-- Sekcja **Czaty** tego samego panelu pokazuje ostatnie czaty w projektach, które
-  widzisz - twoje i współpracowników - pod nazwą projektu, nad zwykłymi czatami
-  spoza projektów. Czaty udostępnione, projektowe i zwykłe mają jeden początkowy
-  limit ośmiu; **Pokaż więcej** dodaje po osiem w tym samym miejscu. Strona czatu
-  nie dodaje drugiej kolumny historii.
+- **Projekty** pokazują trzy ostatnie projekty. Menu z trzema kropkami otwiera
+  **Wszystkie projekty**. Ikona oznacza nieprzeczytaną odpowiedź.
+- Nazwa otwiera projekt. Strzałka pokazuje cztery najnowsze rozmowy projektu,
+  także dostępne rozmowy współpracowników. **Pokaż więcej** dodaje kolejne
+  cztery. Przeglądarka zapamiętuje, które listy są otwarte.
+- **Czaty** pokazują rozmowy poza projektami, także udostępnione. Pełna historia
+  jest dostępna z menu z trzema kropkami.
 - Karta **Projekty** na dashboardzie pokazuje ich rząd, z czatami w każdym.
 - `GET /api/v1/projects` i trasy pod nim należą do publicznego API, więc skrypt
   może utworzyć projekt i wypełnić go plikami. Zobacz [API](api.md).
@@ -447,7 +447,7 @@ sprawdzany ponownie przy rozpoczęciu chatu lub uruchomieniu workflow. W
 projekcie dostępnym całej organizacji sprawdzaj uczestników w miarę dołączania;
 jedno sprawdzenie nie gwarantuje dostępu przyszłym członkom.
 
-Projekt domyślnie otwiera kartę **Chaty**; link wskazujący konkretną kartę nadal ją otwiera. Plus obok ostatniego projektu w panelu bocznym chatu rozpoczyna w nim nowy chat. Projekty tylko do odczytu nie oferują tej akcji.
+Projekt domyślnie otwiera kartę **Chaty**; link wskazujący konkretną kartę nadal ją otwiera. Otwórz projekt i wybierz **Nowy czat** w jego nagłówku. Projekty tylko do odczytu nie oferują tej akcji.
 
 ## Wspólny skoroszyt z prywatną umiejętnością { #private-skill-workbook }
 
