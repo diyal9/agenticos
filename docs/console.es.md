@@ -1,5 +1,5 @@
 ---
-source_sha: "1d9bc4604b3e"
+source_sha: "47e9ce667d25"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -64,8 +64,9 @@ mantienen sus títulos, y el chat activo queda señalado.
 
 La fila **Chat** despliega
 o pliega el historial. Selecciona una conversación para reabrirla o pulsa **Nuevo chat**
-para iniciar otra. La búsqueda y los filtros aparecen al pasar el puntero o
-enfocar la fila con el teclado. En pantallas táctiles siempre se ven. La flecha
+para iniciar otra. Con el historial abierto, la búsqueda y los filtros aparecen al
+pasar el puntero o enfocar la fila con el teclado. En pantallas táctiles son visibles
+mientras el historial está abierto. La flecha
 pliega el historial inferior, y el navegador guarda el estado para tu cuenta y
 organización. También puedes plegar toda la barra lateral hasta dejar los iconos.
 Al principio aparecen

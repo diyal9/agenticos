@@ -197,7 +197,7 @@ function RecentHistory({
           )}
         >
           <MessageSquare className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-          <span className="touch:me-18 me-14 min-w-0 truncate">{nav("chat")}</span>
+          <span className={cn("min-w-0 truncate", open && "touch:me-18 me-14")}>{nav("chat")}</span>
           <ChevronRight
             className={cn(
               "text-muted-foreground ms-auto size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
@@ -206,28 +206,30 @@ function RecentHistory({
             aria-hidden
           />
         </button>
-        <div className="touch:end-9 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none pointer-events-none absolute inset-y-0 end-7 flex items-center">
-          <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:pointer-events-auto group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
-            <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
-            <ConversationFilters
-              agentId={agentId}
-              onAgentChange={(value) => change(() => setAgentId(value))}
-              sort={grouped ? sort : DEFAULT_SORT}
-              sortDisabled={!grouped}
-              onSortChange={(value) => change(() => setSort(value))}
-              hideApi={hideApi}
-              onHideApiChange={(value) => change(() => setHideApi(value))}
-              workStatus={workStatus}
-              onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
-              view={view}
-              onViewChange={(value) => change(() => setView(value))}
-              grouped={grouped}
-              onGroupedChange={(value) => change(() => setGrouped(value))}
-              navigation
-              historyLink={{ href: historyHref("1", historyConversationId), onNavigate }}
-            />
+        {open && (
+          <div className="touch:end-9 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none pointer-events-none absolute inset-y-0 end-7 flex items-center">
+            <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:pointer-events-auto group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+              <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
+              <ConversationFilters
+                agentId={agentId}
+                onAgentChange={(value) => change(() => setAgentId(value))}
+                sort={grouped ? sort : DEFAULT_SORT}
+                sortDisabled={!grouped}
+                onSortChange={(value) => change(() => setSort(value))}
+                hideApi={hideApi}
+                onHideApiChange={(value) => change(() => setHideApi(value))}
+                workStatus={workStatus}
+                onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
+                view={view}
+                onViewChange={(value) => change(() => setView(value))}
+                grouped={grouped}
+                onGroupedChange={(value) => change(() => setGrouped(value))}
+                navigation
+                historyLink={{ href: historyHref("1", historyConversationId), onNavigate }}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {open && (list.listError || (grouped && view === "active" && projectList.listError)) && (
         <div role="alert" className="text-muted-foreground px-4 py-2 text-xs">

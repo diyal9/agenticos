@@ -55,8 +55,9 @@ headings and the active chat stays marked.
 
 The **Chat** navigation row expands
 or collapses the history. Select a conversation to reopen it, or use **New chat**
-to start a conversation. On a desktop, hovering over the row or focusing it with the keyboard
-reveals search and filters. Both stay visible on touch screens. The chevron folds
+to start a conversation. While history is open, hovering over the row or focusing
+it with the keyboard reveals search and filters. On touch screens, both are visible
+whenever history is open. The chevron folds
 the history below and remembers that choice in this browser for your account and
 organization. The entire sidebar can also collapse to its icon rail. By default,
 the section shows eight conversations total across shared, project and ordinary
