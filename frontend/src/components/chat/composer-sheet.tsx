@@ -34,6 +34,7 @@ interface ComposerSheetProps {
   onVoice?: () => void;
   /** Picks the project a new chat starts in; absent once the chat exists. */
   onProject?: () => void;
+  workflowSlot?: ReactNode;
   /** A voice call with the agent, as one more row; absent where none is offered. */
   call?: ComposerCall;
   /**
@@ -79,6 +80,7 @@ export function ComposerSheet({
   onAttach,
   onVoice,
   onProject,
+  workflowSlot,
   call,
   phoneRows,
   disabled,
@@ -159,6 +161,7 @@ export function ComposerSheet({
       : actions;
     return (
       <ChatComposerMenu actions={menuActions} disabled={disabled}>
+        {workflowSlot}
         {phoneRows}
       </ChatComposerMenu>
     );
@@ -176,6 +179,7 @@ export function ComposerSheet({
           sideOffset={8}
           className="w-80 rounded-xl p-1.5"
         >
+          {workflowSlot}
           {actions.map((action) => (
             <DropdownMenuItem
               key={action.key}
@@ -243,6 +247,7 @@ export function ComposerSheet({
                   />
                 ))}
             </ActionSheetGroup>
+            {workflowSlot && <ActionSheetGroup>{workflowSlot}</ActionSheetGroup>}
             {phoneRows ? <ActionSheetGroup>{phoneRows}</ActionSheetGroup> : null}
           </div>
         </SheetContent>

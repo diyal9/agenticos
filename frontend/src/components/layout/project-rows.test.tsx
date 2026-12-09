@@ -27,4 +27,5 @@ it("opens the project without offering a separate chat shortcut", () => {
   fireEvent.click(link);
   expect(navigate).toHaveBeenCalledOnce();
   expect(screen.queryByRole("link", { name: "New chat in Sales" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /history/i })).not.toBeInTheDocument();
 });

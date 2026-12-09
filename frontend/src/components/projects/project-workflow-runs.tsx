@@ -60,7 +60,13 @@ function workflowsOf(tasks: AppTaskSummary[], chosen: Workflow | null): Workflow
  * (#3712): who started each, how it went, what it was given and what it delivered.
  * Only work kept in this Project is listed - never a member's personal task.
  */
-export function ProjectWorkflowRuns({ project }: { project: Project }) {
+export function ProjectWorkflowRuns({
+  project,
+  hasOtherRuns = false,
+}: {
+  project: Project;
+  hasOtherRuns?: boolean;
+}) {
   const t = useTranslations("projects.runs");
   const tTasks = useTranslations("artifacts.tasks");
   const tErrors = useTranslations("errors");
@@ -225,14 +231,14 @@ export function ProjectWorkflowRuns({ project }: { project: Project }) {
           title={
             filtered
               ? t("noMatches")
-              : native.length || launches.error
+              : native.length || hasOtherRuns || launches.error
                 ? tw("noAppTaskRuns")
                 : t("empty")
           }
           description={
             filtered
               ? t("noMatchesHint")
-              : native.length || launches.error
+              : native.length || hasOtherRuns || launches.error
                 ? undefined
                 : t("emptyHint")
           }

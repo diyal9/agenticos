@@ -61,6 +61,8 @@ export function useWorkflowLaunchCatalog(enabled: boolean) {
   return useQuery({
     queryKey: qk.workflows.launchCatalog(),
     queryFn: getWorkflowLaunchCatalog,
+    // A run can finish after its chat socket closes on navigation.
+    refetchOnMount: "always",
     refetchInterval: (query) =>
       query.state.data?.bindings.some(
         (binding) => binding.active_run || binding.unscoped_active_run,

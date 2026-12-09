@@ -2179,6 +2179,11 @@ function ChatUIContent({
                               onDictateStarted={clearIntent}
                               // Who answers first and largest: it is the most
                               // consequential choice in the composer.
+                              workflowSlot={
+                                mainChat && !isEmbedded ? (
+                                  <ChatWorkflowPicker menuRow />
+                                ) : undefined
+                              }
                               controlsSlot={
                                 <span
                                   hidden={Boolean(workflowName)}
@@ -2187,7 +2192,7 @@ function ChatUIContent({
                                   {!agentFixed && (
                                     <AgentPicker allowWorkflows={!mainChat && !isEmbedded} />
                                   )}
-                                  {((mainChat && !isEmbedded) || milestoneBinding) && (
+                                  {isEmbedded && milestoneBinding && (
                                     <ChatWorkflowPicker
                                       binding={milestoneBinding}
                                       milestoneOnly={isEmbedded}

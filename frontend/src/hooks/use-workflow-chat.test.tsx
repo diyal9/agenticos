@@ -1,9 +1,18 @@
+import { QueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/query-keys";
+
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatScope, useAuthStore, useChatStore, useConversationStore, useOrgStore } from "@/stores";
 
 import { useWorkflowChat } from "./use-workflow-chat";
+
+const queryClient = new QueryClient();
+vi.mock("@tanstack/react-query", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => queryClient,
+}));
 
 /** The browser's WebSocket, as far as the hook uses it. */
 class FakeSocket {
@@ -44,6 +53,7 @@ function answer() {
 beforeEach(() => {
   window.history.replaceState({}, "", "/chat");
   FakeSocket.opened = [];
+  queryClient.clear();
   vi.stubGlobal("WebSocket", FakeSocket);
   useAuthStore.setState({ accessToken: "t-1" });
   useOrgStore.setState({ activeOrgId: "org-1" });
@@ -99,6 +109,25 @@ describe("useWorkflowChat", () => {
     expect(message?.parts?.[1]).toMatchObject({ type: "text", content: "Three are hot." });
     expect(message?.isStreaming).toBe(false);
     expect(socket?.closed).toBe(true);
+  });
+
+  it("refreshes fresh run and project caches when admitted and when completed", async () => {
+    useConversationStore.getState().setCurrentConversationId("c-open");
+    const keys = [
+      qk.workflows.launchCatalog(),
+      qk.workflows.runs(WORKFLOW.id),
+      qk.projects.workflow("project-1"),
+    ];
+    const seed = () => keys.forEach((key) => queryClient.setQueryData(key, {}));
+    seed();
+    const { result } = renderHook(() => useWorkflowChat({ createConversation: vi.fn() }));
+    await act(() => result.current.send(WORKFLOW, "Review"));
+    const [socket] = FakeSocket.opened;
+    socket?.frame({ type: "run", run: { id: "r", status: "running" } });
+    for (const key of keys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    seed();
+    socket?.frame({ type: "run", run: { id: "r", status: "succeeded" } });
+    for (const key of keys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
   });
 
   it("keeps a first workflow turn in the project the discussion started in", async () => {

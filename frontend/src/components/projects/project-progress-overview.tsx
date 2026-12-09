@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from "@/components/states";
 import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { RunHandoff } from "@/components/workflows/runs/run-handoff";
+import { useProjectMilestoneRuns } from "@/hooks/use-project-milestone-runs";
 import { useProjectWorkflow } from "@/hooks/use-project-workflow";
 import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
 import { useProjectFlowDetails } from "@/hooks/use-project-flow";
@@ -49,6 +50,7 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
     enabled: project.can_use && can(Perm.workflowsView),
   });
   const rows = [...entries.entries.values()];
+  const milestones = useProjectMilestoneRuns(project.id, project.can_use && can(Perm.workflowsView));
   const journeyRuns = journey.data?.runs ?? [];
   const stage = currentProjectStage(journeyRuns);
   const currentChain = new Set(
@@ -63,7 +65,8 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
     );
   const results = rows.filter(({ binding }) => binding.latest_result);
   const stageName = rows.find(({ workflow }) => workflow.id === stage?.workflow_id)?.workflow.name;
-  const hasActive = Boolean(stage || active.length > 0);
+  const milestoneActive = milestones.active.filter((run) => !currentChain.has(run.id) && !active.some(({ binding }) => binding.active_run?.id === run.id));
+  const hasActive = Boolean(stage || active.length > 0 || milestoneActive.length > 0);
   if (entries.isLoading) return <LoadingState variant="skeleton-list" rows={3} />;
   if (entries.error)
     return (
@@ -82,6 +85,7 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
             cta={{ label: t("retry"), onClick: () => void journey.refetch() }}
           />
         )}
+        {milestones.error && <ErrorState description={getErrorMessage(milestones.error, errors)} />}
         {hasActive ? (
           <ul className="bg-card divide-y rounded-xl border">
             {stage && (
@@ -99,6 +103,15 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
                 </Button>
               </li>
             )}
+            {milestoneActive.map((run) => (
+              <li key={run.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <span className="font-medium">{milestones.workflow?.name}</span>
+                <WorkflowRunStatusBadge status={run.status} />
+                <Button asChild size="sm"><Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>
+                  {tw("viewExecution")}<ArrowRight aria-hidden />
+                </Link></Button>
+              </li>
+            ))}
             {active.map(({ workflow, binding }) => (
               <li
                 key={workflow.id}
@@ -119,10 +132,10 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
               </li>
             ))}
           </ul>
-        ) : journey.isLoading ? (
+        ) : journey.isLoading || milestones.isLoading ? (
           <LoadingState variant="skeleton-list" rows={1} />
         ) : (
-          !journey.error && (
+          !journey.error && !milestones.error && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
               <p className="text-muted-foreground text-sm">{t("noPending")}</p>
               {journey.data && (

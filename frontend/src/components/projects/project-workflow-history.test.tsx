@@ -1,3 +1,5 @@
+import type { WorkflowRunRead } from "@/lib/workflows/types";
+import { useProjectMilestoneRuns } from "@/hooks/use-project-milestone-runs";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useProjectWorkflow } from "@/hooks/use-project-workflow";
@@ -8,8 +10,44 @@ vi.mock("@/hooks/use-project-workflow", () => ({ useProjectWorkflow: vi.fn() }))
 vi.mock("./project-workflow-runs", () => ({
   ProjectWorkflowRuns: () => <div>App tasks and other workflows</div>,
 }));
+function milestoneRun(overrides: Partial<WorkflowRunRead> = {}): WorkflowRunRead {
+  return {
+    id: "run",
+    workflow_id: "wf",
+    workflow_version_id: null,
+    mode: "real",
+    status: "running",
+    triggered_by: "chat",
+    budget_limit: null,
+    spent_cost: 0,
+    cost_is_partial: false,
+    deadline_at: null,
+    paused_reason: null,
+    error: null,
+    output: null,
+    root_run_id: "run",
+    causation_run_id: null,
+    retry_of_run_id: null,
+    depth: 0,
+    can_cancel: false,
+    started_at: null,
+    ended_at: null,
+    created_at: "2026-12-10T00:00:00Z",
+    ...overrides,
+  };
+}
+
 const project = { id: "project-1", can_use: true } as Project;
+vi.mock("@/hooks/use-project-milestone-runs", () => ({ useProjectMilestoneRuns: vi.fn() }));
 beforeEach(() => {
+  vi.mocked(useProjectMilestoneRuns).mockReturnValue({
+    runs: [],
+    active: [],
+    workflow: null,
+    truncated: false,
+    isLoading: false,
+    error: null,
+  });
   vi.clearAllMocks();
   vi.mocked(useProjectWorkflow).mockReturnValue({
     isLoading: false,
@@ -95,4 +133,39 @@ it("keeps loading history visible until the real rounds are available", () => {
   render(<ProjectWorkflowHistory project={project} />);
   expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
   expect(screen.queryAllByRole("link")).toHaveLength(0);
+});
+
+it("includes an authorized milestone run even without a project entrypoint", () => {
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: null,
+    isLoading: false,
+    error: null,
+  } as ReturnType<typeof useProjectWorkflow>);
+  vi.mocked(useProjectMilestoneRuns).mockReturnValue({
+    runs: [milestoneRun({ id: "milestone-run", workflow_id: "review", status: "succeeded" })],
+    active: [],
+    workflow: { id: "review", name: "Review", run_ids: ["milestone-run"] },
+    truncated: false,
+    isLoading: false,
+    error: null,
+  } as ReturnType<typeof useProjectMilestoneRuns>);
+  render(<ProjectWorkflowHistory project={project} />);
+  expect(screen.getByRole("link", { name: /Review/ })).toHaveAttribute(
+    "href",
+    "/workflows/review/runs/milestone-run?tab=output",
+  );
+});
+
+it("omits the milestone heading when its only run already appears in project rounds", () => {
+  vi.mocked(useProjectMilestoneRuns).mockReturnValue({
+    runs: [milestoneRun({ id: "old-root", workflow_id: "main", status: "succeeded" })],
+    active: [],
+    workflow: { id: "main", name: "Main", run_ids: ["old-root"] },
+    truncated: false,
+    isLoading: false,
+    error: null,
+  } as ReturnType<typeof useProjectMilestoneRuns>);
+  render(<ProjectWorkflowHistory project={project} />);
+  expect(screen.queryByRole("region", { name: "Milestones" })).not.toBeInTheDocument();
+  expect(screen.getAllByRole("link")).toHaveLength(2);
 });
