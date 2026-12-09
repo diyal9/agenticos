@@ -1,18 +1,36 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { LangfusePrompt } from "./langfuse-prompt";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import type { NodeInstance } from "@/lib/workflows/types";
 
-const mutate = vi.hoisted(() => vi.fn());
+import type { PromptSnapshot, resolveWorkflowPrompt } from "@/lib/workflows/langfuse-api";
+
+const mutate = vi.hoisted(() =>
+  vi.fn<
+    (
+      input: Parameters<typeof resolveWorkflowPrompt>[2],
+      callbacks: { onSuccess: (prompt: PromptSnapshot) => void },
+    ) => void
+  >(),
+);
+function deliverPrompt(text: string) {
+  const call = mutate.mock.lastCall;
+  if (!call) throw new Error("The prompt request has not been submitted");
+  const snapshot: PromptSnapshot = { id: "p", name: "priority", version: 1, text, sha256: "hash" };
+  act(() => call[1].onSuccess(snapshot));
+  return snapshot;
+}
 vi.mock("@/hooks/use-langfuse-prompt", () => ({
   useLangfusePrompt: () => ({ mutate, isPending: false, error: null }),
 }));
-const node = {
+const node: NodeInstance = {
   id: "step",
   definition_id: "ai.prompt",
+  definition_version: 1,
+  layout: { x: 0, y: 0 },
   config: { instructions: "original", model: "keep-model" },
-} as NodeInstance;
+};
 beforeEach(() => {
   mutate.mockReset();
   useWorkflowEditorStore.setState({
@@ -25,9 +43,8 @@ it("pins a resolved prompt through local autosave while preserving other config"
   render(<LangfusePrompt workflowId="workflow" node={node} />);
   fireEvent.change(screen.getByLabelText("Prompt name"), { target: { value: "priority" } });
   fireEvent.click(screen.getByRole("button", { name: "Use this version" }));
-  const prompt = { id: "p", name: "priority", version: 1, text: "new", sha256: "hash" };
-  mutate.mock.calls[0][1].onSuccess(prompt);
-  expect(useWorkflowEditorStore.getState().graph?.nodes[0].config).toEqual({
+  const prompt = deliverPrompt("new");
+  expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config).toEqual({
     model: "keep-model",
     instructions: "new",
     langfuse_prompt: prompt,
@@ -40,8 +57,8 @@ it("retains instructions edited while the remote prompt loads", () => {
   fireEvent.change(screen.getByLabelText("Prompt name"), { target: { value: "priority" } });
   fireEvent.click(screen.getByRole("button", { name: "Use this version" }));
   useWorkflowEditorStore.getState().updateNodeConfig("step", { instructions: "concurrent edit" });
-  mutate.mock.calls[0][1].onSuccess({ text: "remote prompt" });
-  expect(useWorkflowEditorStore.getState().graph?.nodes[0].config.instructions).toBe(
+  deliverPrompt("remote prompt");
+  expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config.instructions).toBe(
     "concurrent edit",
   );
 });
@@ -62,6 +79,6 @@ it("does not apply a pending prompt to another workflow with the same node id", 
   fireEvent.change(screen.getByLabelText("Prompt name"), { target: { value: "priority" } });
   fireEvent.click(screen.getByRole("button", { name: "Use this version" }));
   useWorkflowEditorStore.setState({ workflowId: "other" });
-  mutate.mock.calls[0][1].onSuccess({ text: "remote prompt" });
-  expect(useWorkflowEditorStore.getState().graph?.nodes[0].config.instructions).toBe("original");
+  deliverPrompt("remote prompt");
+  expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config.instructions).toBe("original");
 });
