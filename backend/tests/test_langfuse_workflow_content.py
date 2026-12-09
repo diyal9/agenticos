@@ -13,6 +13,7 @@ from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import StatusCode
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.langfuse_setup import _FilteredExporter, _ScopedBatchProcessor, content_scope
@@ -928,4 +929,147 @@ async def test_broken_call_ancestry_hides_content_without_failing_business_execu
         parent.draft_graph_snapshot = None
     assert not await dispatcher.run_trace_content_allowed(
         AsyncMock(), child, graph, node_id=caller.id
+    )
+
+
+@pytest.mark.security
+@pytest.mark.parametrize(
+    "config",
+    [{}, {"agent": []}, {"agent": {}}, {"agent": {"version_id": "not-a-version-id"}}],
+)
+async def test_malformed_agent_pins_hide_content_without_looking_up_versions(
+    traced, monkeypatch: pytest.MonkeyPatch, config: dict[str, object]
+) -> None:
+    organization_id, _, _ = traced
+    versions = AsyncMock()
+    monkeypatch.setattr(dispatcher.agent_repo, "get_versions_by_ids", versions)
+    assert not await dispatcher.trace_content_allowed(
+        AsyncMock(), _graph(config), organization_id=organization_id
+    )
+    versions.assert_not_awaited()
+
+
+@pytest.mark.security
+@pytest.mark.parametrize("has_orphan_parent_node", [False, True])
+async def test_only_an_independent_root_can_export_without_a_causal_run(
+    traced, monkeypatch: pytest.MonkeyPatch, has_orphan_parent_node: bool
+) -> None:
+    organization_id, _, _ = traced
+    node = _node("data.value")
+    graph = WorkflowGraph(entry_node_id=node.id, nodes=(node,))
+    run = _run(organization_id, graph)
+    if has_orphan_parent_node:
+        run.parent_node_run_id = uuid4()
+    get_run = AsyncMock()
+    monkeypatch.setattr(dispatcher.workflow_run_repo, "get_run", get_run)
+
+    assert (
+        await dispatcher.run_trace_content_allowed(AsyncMock(), run, graph, node_id=node.id)
+        is not has_orphan_parent_node
+    )
+    get_run.assert_not_awaited()
+
+
+@pytest.mark.security
+@pytest.mark.parametrize("unknown_source_branch", [False, True])
+async def test_a_causal_trigger_without_a_caller_node_needs_a_fully_safe_parent_graph(
+    traced, monkeypatch: pytest.MonkeyPatch, unknown_source_branch: bool
+) -> None:
+    organization_id, _, _ = traced
+    first = _node("workflow.run" if unknown_source_branch else "data.value")
+    after = _node("text.template")
+    graph = WorkflowGraph(
+        entry_node_id=first.id,
+        nodes=(first, after),
+        edges=(
+            Edge(
+                id=uuid4(),
+                source_node_id=first.id,
+                source_port="out",
+                target_node_id=after.id,
+                target_port="in",
+            ),
+        ),
+    )
+    parent = _run(organization_id, graph)
+    child_node = _node("data.value")
+    child_graph = WorkflowGraph(entry_node_id=child_node.id, nodes=(child_node,))
+    child = _run(organization_id, child_graph, parent=parent)
+    get_run = AsyncMock(return_value=parent)
+    get_nodes = AsyncMock()
+    monkeypatch.setattr(dispatcher.workflow_run_repo, "get_run", get_run)
+    monkeypatch.setattr(dispatcher.workflow_run_repo, "list_node_runs_page", get_nodes)
+    db = AsyncMock()
+
+    assert (
+        await dispatcher.run_trace_content_allowed(db, child, child_graph, node_id=child_node.id)
+        is not unknown_source_branch
+    )
+    get_run.assert_awaited_once_with(
+        db,
+        parent.id,
+        organization_id=organization_id,
+    )
+    get_nodes.assert_not_awaited()
+
+
+@pytest.mark.security
+@pytest.mark.parametrize("depth,allowed,read_count", [(32, True, 31), (33, False, 32)])
+async def test_worker_recovery_keeps_content_hidden_only_beyond_its_ancestry_bound(
+    traced, monkeypatch: pytest.MonkeyPatch, depth: int, allowed: bool, read_count: int
+) -> None:
+    organization_id, _, _ = traced
+    node = _node("data.value")
+    graph = WorkflowGraph(entry_node_id=node.id, nodes=(node,))
+    ancestry = [_run(organization_id, graph)]
+    for _ in range(depth - 1):
+        ancestry.append(_run(organization_id, graph, parent=ancestry[-1]))
+    rows = {run.id: run for run in ancestry}
+
+    async def get_run(_db: AsyncSession, run_id: UUID, *, organization_id: UUID) -> WorkflowRun:
+        assert organization_id == ancestry[-1].organization_id
+        return rows[run_id]
+
+    read_run = AsyncMock(side_effect=get_run)
+    monkeypatch.setattr(dispatcher.workflow_run_repo, "get_run", read_run)
+    assert (
+        await dispatcher.run_trace_content_allowed(
+            AsyncMock(), ancestry[-1], graph, node_id=node.id
+        )
+        is allowed
+    )
+    assert read_run.await_count == read_count
+    assert len({call.args[1] for call in read_run.await_args_list}) == read_count
+
+
+@pytest.mark.security
+@pytest.mark.parametrize("actions", [[], {"execute": "unresolved"}])
+async def test_malformed_python_actions_hide_their_branch_but_not_an_independent_node(
+    traced, actions: object
+) -> None:
+    organization_id, _, _ = traced
+    script = _node("code.python.actions", {"actions": actions})
+    after, independent = _node("text.template"), _node("data.value")
+    graph = WorkflowGraph(
+        entry_node_id=script.id,
+        nodes=(script, after, independent),
+        edges=(
+            Edge(
+                id=uuid4(),
+                source_node_id=script.id,
+                source_port="out",
+                target_node_id=after.id,
+                target_port="in",
+            ),
+        ),
+    )
+    assert not await dispatcher.trace_content_allowed(
+        AsyncMock(), graph, organization_id=organization_id
+    )
+    for hidden in (script, after):
+        assert not await dispatcher.trace_content_allowed(
+            AsyncMock(), graph, organization_id=organization_id, node_id=hidden.id
+        )
+    assert await dispatcher.trace_content_allowed(
+        AsyncMock(), graph, organization_id=organization_id, node_id=independent.id
     )
