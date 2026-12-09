@@ -1,5 +1,5 @@
 ---
-source_sha: "b9ee567d3d5d"
+source_sha: "179fa8232d4d"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -68,15 +68,16 @@ mantienen sus títulos, y el chat activo queda señalado.
 
 La fila **Chat** despliega
 o pliega el historial. Selecciona una conversación para reabrirla o pulsa **Nuevo chat**
-para iniciar otra. Con el historial abierto, la búsqueda y los filtros aparecen al
-pasar el puntero o enfocar la fila con el teclado. En pantallas táctiles son visibles
+para iniciar otra. Con el historial abierto, el botón de tres puntos aparece al
+pasar el puntero o enfocar la fila con el teclado. En pantallas táctiles es visible
 mientras el historial está abierto. La flecha
 pliega el historial inferior, y el navegador guarda el estado para tu cuenta y
 organización. También puedes plegar toda la barra lateral hasta dejar los iconos.
+
 Al principio aparecen
 ocho chats en total entre compartidos, de proyecto y normales. **Mostrar más**
-añade otros ocho en el mismo lugar. Todo el historial está disponible en el
-panel de filtros.
+añade otros ocho en el mismo lugar. El botón de tres puntos abre la búsqueda,
+todo el historial, el tablero y las opciones de filtro y orden.
 
 Workspace permanece desactivado hasta que la conversación contiene un mensaje; abrirlo no crea una conversación vacía. Después, el botón de carpeta abre o cierra el panel y recupera su última pestaña. Si Desktop está disponible en el chat, pulsar una captura de Computer use abre ese panel Desktop.
 
@@ -220,7 +221,7 @@ Los ajustes personales usan pestañas horizontales en el escritorio y un menú d
 
 Las filas del historial lateral muestran el título. La información emergente
 muestra el avatar, el agente, la hora de actividad y el estado disponible. La búsqueda y los
-filtros están en la fila **Chat**. **Nuevo chat** permanece
+filtros están en el menú de tres puntos de la fila **Chat**. **Nuevo chat** permanece
 encima de la navegación. El saludo del chat principal muestra el agente activo.
 
 Las conversaciones anteriores aparecen con **Mostrar más**, de ocho en ocho

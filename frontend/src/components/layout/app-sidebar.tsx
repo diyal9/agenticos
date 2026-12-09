@@ -44,7 +44,11 @@ import { SidebarMore } from "@/components/layout/sidebar-more";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { stripLocale } from "@/lib/active-route";
-import { SIDEBAR_ICON_ACTION, SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import {
+  SIDEBAR_ICON_ACTION,
+  SIDEBAR_NAV_LINK,
+  SIDEBAR_SECTION_ACTIONS,
+} from "@/components/ui/control-styles";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -183,7 +187,7 @@ function ProjectNavigation({
 
   return (
     <div className="min-w-0" role="group" aria-label={t("projects")}>
-      <div className="group/project-nav hover:bg-foreground/5 flex min-w-0 items-center rounded-lg">
+      <div className="group/sidebar-section hover:bg-foreground/5 flex min-w-0 items-center rounded-lg">
         <button
           type="button"
           aria-expanded={open}
@@ -205,7 +209,7 @@ function ProjectNavigation({
             aria-hidden
           />
         </button>
-        <div className="touch:pointer-events-auto touch:opacity-100 pointer-events-none flex shrink-0 items-center gap-0.5 pe-1 opacity-0 transition-opacity group-focus-within/project-nav:pointer-events-auto group-focus-within/project-nav:opacity-100 group-hover/project-nav:pointer-events-auto group-hover/project-nav:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
+        <div className={cn(SIDEBAR_SECTION_ACTIONS, "gap-0.5 pe-1")}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button

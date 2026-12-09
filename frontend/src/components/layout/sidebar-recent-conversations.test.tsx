@@ -77,7 +77,7 @@ vi.mock("@/components/chat/conversation-filters", () => ({
     onSortChange: (value: "title:asc") => void;
   }) => {
     state.filters(props);
-    return <button onClick={() => props.onGroupedChange(!props.grouped)}>Filters</button>;
+    return <button onClick={() => props.onGroupedChange(!props.grouped)}>Chat list options</button>;
   },
 }));
 vi.mock("@/components/chat/conversation-sidebar", () => ({
@@ -185,7 +185,7 @@ it("hides the rows and tools when the chat navigation is folded", () => {
   const disclosure = screen.getByRole("button", { name: "Chat" });
   const header = within(disclosure.parentElement!);
   expect(header.queryByRole("link", { name: "Chat" })).not.toBeInTheDocument();
-  expect(header.queryByRole("button", { name: "Chat list options" })).not.toBeInTheDocument();
+  expect(header.getByRole("button", { name: "Chat list options" })).toBeInTheDocument();
   expect(screen.queryByText("Recent history")).not.toBeInTheDocument();
   expect(disclosure).toHaveAttribute("aria-expanded", "true");
 
@@ -193,13 +193,13 @@ it("hides the rows and tools when the chat navigation is folded", () => {
   expect(disclosure).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("button", { name: "Quick question" })).not.toBeInTheDocument();
   expect(header.queryByRole("link", { name: "Search chats" })).not.toBeInTheDocument();
-  expect(header.queryByRole("button", { name: "Filters" })).not.toBeInTheDocument();
+  expect(header.queryByRole("button", { name: "Chat list options" })).not.toBeInTheDocument();
   expect(state.push).not.toHaveBeenCalled();
 
   fireEvent.click(disclosure);
   expect(screen.getByRole("button", { name: "Quick question" })).toBeVisible();
-  expect(header.getByRole("link", { name: "Search chats" })).toBeInTheDocument();
-  fireEvent.click(header.getByRole("button", { name: "Filters" }));
+  expect(header.queryByRole("link", { name: "Search chats" })).not.toBeInTheDocument();
+  fireEvent.click(header.getByRole("button", { name: "Chat list options" }));
   expect(disclosure).toHaveAttribute("aria-expanded", "true");
 });
 
@@ -234,14 +234,14 @@ it("keeps the selected chat deep link when opening history or search", () => {
   state.pathname = "/chat";
   state.search = "id=chat-a";
   render(<ChatSection collapsed={false} />);
-  expect(screen.getByRole("link", { name: "Search chats" })).toHaveAttribute(
-    "href",
-    "/chat?id=chat-a&history=search",
-  );
+  expect(screen.queryByRole("link", { name: "Search chats" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "All chat history" })).not.toBeInTheDocument();
   expect(state.filters).toHaveBeenCalledWith(
     expect.objectContaining({
-      historyLink: expect.objectContaining({ href: "/chat?id=chat-a&history=1" }),
+      navigationLinks: expect.objectContaining({
+        historyHref: "/chat?id=chat-a&history=1",
+        searchHref: "/chat?id=chat-a&history=search",
+      }),
     }),
   );
 });
@@ -282,6 +282,6 @@ it("merges project and ordinary rows in the selected title order", () => {
   render(<ChatSection collapsed={false} />);
   act(() => state.filters.mock.lastCall?.[0].onSortChange("title:asc"));
   expect(screen.getByTestId("history-rows").textContent).toBe("AlphaZeta");
-  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chat list options" }));
   expect(state.filters.mock.lastCall?.[0].sortDisabled).toBe(true);
 });

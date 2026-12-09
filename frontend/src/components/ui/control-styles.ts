@@ -79,6 +79,9 @@ export const SIDEBAR_NAV_LINK = `${CONTROL_FOCUS} sidebar-nav-link touch:min-h-1
 
 export const SIDEBAR_ICON_ACTION = `${CONTROL_FOCUS} pressable-icon text-muted-foreground touch:size-11 relative inline-flex size-7 shrink-0 items-center justify-center rounded-md p-0 outline-none transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:-outline-offset-2 data-[state=open]:bg-accent data-[state=open]:text-foreground [&_svg]:size-3.5`;
 
+export const SIDEBAR_SECTION_ACTIONS =
+  "touch:pointer-events-auto touch:opacity-100 pointer-events-none flex shrink-0 items-center opacity-0 transition-opacity group-hover/sidebar-section:pointer-events-auto group-hover/sidebar-section:opacity-100 group-has-[:focus-visible]/sidebar-section:pointer-events-auto group-has-[:focus-visible]/sidebar-section:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none";
+
 /**
  * A phone's chrome buttons: round, frosted and floating, as a phone's own apps
  * draw the controls over their content. A group shares one pill of them.

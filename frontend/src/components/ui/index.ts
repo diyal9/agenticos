@@ -99,7 +99,7 @@ export {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "./context-menu";
-export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./popover";
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose } from "./popover";
 export { Checkbox } from "./checkbox";
 export { Spinner } from "./spinner";
 export { QuestionPrompt } from "./question-prompt";

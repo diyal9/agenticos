@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { ChevronRight, History, MessageSquare, Search } from "lucide-react";
+import { ChevronRight, History, MessageSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ConversationList } from "@/components/chat/conversation-sidebar";
@@ -17,6 +17,7 @@ import {
   CONTROL_FOCUS,
   SIDEBAR_ICON_ACTION,
   SIDEBAR_NAV_LINK,
+  SIDEBAR_SECTION_ACTIONS,
 } from "@/components/ui/control-styles";
 import {
   useLeaveSharedConversation,
@@ -176,13 +177,21 @@ function RecentHistory({
     return (
       <div className="flex flex-col items-center gap-0.5">
         {children}
-        <HistoryLink collapsed onNavigate={onNavigate} conversationId={historyConversationId} />
+        <Link
+          href={historyHref("1", historyConversationId)}
+          onClick={onNavigate}
+          aria-label={t("allHistory")}
+          title={t("allHistory")}
+          className={cn(SIDEBAR_ICON_ACTION, "touch:size-11 size-9 [&_svg]:size-4")}
+        >
+          <History aria-hidden />
+        </Link>
       </div>
     );
 
   return (
     <div data-conversation-sidebar="workspace" className="min-w-0 pb-0.5">
-      <div className="group/chat-nav relative min-w-0">
+      <div className="group/sidebar-section relative min-w-0">
         <button
           type="button"
           title={foldLabel}
@@ -193,11 +202,11 @@ function RecentHistory({
           }}
           className={cn(
             SIDEBAR_NAV_LINK,
-            "group-hover/chat-nav:bg-foreground/5 w-full gap-2.5 px-2.5 text-start",
+            "group-hover/sidebar-section:bg-foreground/5 w-full gap-2.5 px-2.5 text-start",
           )}
         >
           <MessageSquare className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-          <span className={cn("min-w-0 truncate", open && "touch:me-18 me-14")}>{nav("chat")}</span>
+          <span className={cn("min-w-0 truncate", open && "touch:me-10 me-8")}>{nav("chat")}</span>
           <ChevronRight
             className={cn(
               "text-muted-foreground ms-auto size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
@@ -207,27 +216,32 @@ function RecentHistory({
           />
         </button>
         {open && (
-          <div className="touch:end-9 touch:[&_a]:w-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none pointer-events-none absolute inset-y-0 end-7 flex items-center">
-            <div className="touch:pointer-events-auto touch:gap-0 touch:opacity-100 pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover/chat-nav:pointer-events-auto group-hover/chat-nav:opacity-100 group-has-[:focus-visible]/chat-nav:pointer-events-auto group-has-[:focus-visible]/chat-nav:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100 motion-reduce:transition-none">
-              <HistoryLink search onNavigate={onNavigate} conversationId={historyConversationId} />
-              <ConversationFilters
-                agentId={agentId}
-                onAgentChange={(value) => change(() => setAgentId(value))}
-                sort={grouped ? sort : DEFAULT_SORT}
-                sortDisabled={!grouped}
-                onSortChange={(value) => change(() => setSort(value))}
-                hideApi={hideApi}
-                onHideApiChange={(value) => change(() => setHideApi(value))}
-                workStatus={workStatus}
-                onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
-                view={view}
-                onViewChange={(value) => change(() => setView(value))}
-                grouped={grouped}
-                onGroupedChange={(value) => change(() => setGrouped(value))}
-                navigation
-                historyLink={{ href: historyHref("1", historyConversationId), onNavigate }}
-              />
-            </div>
+          <div
+            className={cn(
+              SIDEBAR_SECTION_ACTIONS,
+              "touch:end-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none absolute inset-y-0 end-7",
+            )}
+          >
+            <ConversationFilters
+              agentId={agentId}
+              onAgentChange={(value) => change(() => setAgentId(value))}
+              sort={grouped ? sort : DEFAULT_SORT}
+              sortDisabled={!grouped}
+              onSortChange={(value) => change(() => setSort(value))}
+              hideApi={hideApi}
+              onHideApiChange={(value) => change(() => setHideApi(value))}
+              workStatus={workStatus}
+              onWorkStatusChange={(value) => change(() => setWorkStatus(value))}
+              view={view}
+              onViewChange={(value) => change(() => setView(value))}
+              grouped={grouped}
+              onGroupedChange={(value) => change(() => setGrouped(value))}
+              navigationLinks={{
+                historyHref: historyHref("1", historyConversationId),
+                searchHref: historyHref("search", historyConversationId),
+                onNavigate,
+              }}
+            />
           </div>
         )}
       </div>
@@ -302,32 +316,6 @@ function RecentHistory({
         </button>
       )}
     </div>
-  );
-}
-
-function HistoryLink({
-  search = false,
-  collapsed = false,
-  onNavigate,
-  conversationId,
-}: {
-  search?: boolean;
-  collapsed?: boolean;
-  onNavigate?: () => void;
-  conversationId?: string | null;
-}) {
-  const t = useTranslations("chat.sidebar");
-  const label = t(search ? "searchLabel" : "allHistory");
-  return (
-    <Link
-      href={historyHref(search ? "search" : "1", conversationId)}
-      onClick={onNavigate}
-      aria-label={label}
-      title={label}
-      className={cn(SIDEBAR_ICON_ACTION, collapsed && "touch:size-11 size-9 [&_svg]:size-4")}
-    >
-      {search ? <Search aria-hidden /> : <History aria-hidden />}
-    </Link>
   );
 }
 

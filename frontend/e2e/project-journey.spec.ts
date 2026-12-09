@@ -16,7 +16,18 @@ for (const viewport of [
       const projects = page
         .getByRole("navigation", { name: "Primary" })
         .getByRole("group", { name: "Projects", exact: true });
-      await projects.getByRole("button", { name: "Projects", exact: true }).hover();
+      const root = projects.getByRole("button", { name: "Projects", exact: true });
+      const more = projects.getByRole("button", { name: "More", exact: true });
+      await expect(more).toHaveCSS("pointer-events", "none");
+      await expect(projects.getByRole("link", { name: "All projects", exact: true })).toHaveCount(
+        0,
+      );
+      await root.hover();
+      await expect(more).toHaveCSS("pointer-events", "auto");
+      await more.click();
+      const allProjects = page.getByRole("menuitem", { name: "All projects", exact: true });
+      await expect(allProjects).toHaveAttribute("href", "/projects");
+      await page.keyboard.press("Escape");
       await projects.getByRole("button", { name: "New project", exact: true }).click();
     } else {
       await page.goto("/projects");

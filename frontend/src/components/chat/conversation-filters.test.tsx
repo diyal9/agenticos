@@ -187,17 +187,44 @@ describe("conversations opened over the API (#2122)", () => {
   });
 });
 
-it.each([
-  { placement: "compact header", props: { compact: true }, align: "start" },
-  { placement: "navigation", props: { navigation: true }, align: "end" },
-])("opens the $placement filter under its icon", async ({ props, align }) => {
-  mount(props);
+it("opens the compact header filter under its icon", async () => {
+  mount({ compact: true });
   const trigger = screen.getByRole("button", { name: "Filter and sort" });
   expect(trigger).not.toHaveTextContent("Filter and sort");
   await userEvent.click(trigger);
   const dialog = screen.getByRole("dialog", { name: "Filter and sort" });
   expect(dialog).toHaveAttribute("data-side", "bottom");
-  expect(dialog).toHaveAttribute("data-align", align);
+  expect(dialog).toHaveAttribute("data-align", "start");
+});
+
+it("puts search, history, board and sorting behind the sidebar options button", async () => {
+  const onNavigate = vi.fn();
+  const { onSortChange } = mount({
+    navigationLinks: {
+      historyHref: "/chat?id=chat-a&history=1",
+      searchHref: "/chat?id=chat-a&history=search",
+      onNavigate,
+    },
+  });
+  const trigger = screen.getByRole("button", { name: "Chat list options" });
+  expect(trigger.querySelector(".lucide-ellipsis")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Search chats" })).not.toBeInTheDocument();
+  await userEvent.click(trigger);
+  const dialog = screen.getByRole("dialog", { name: "Chat list options" });
+  expect(dialog).toHaveAttribute("data-align", "end");
+  expect(screen.getByRole("link", { name: "All chat history" })).toHaveAttribute(
+    "href",
+    "/chat?id=chat-a&history=1",
+  );
+  expect(screen.getByRole("link", { name: "Board" })).toHaveAttribute("href", "/chat/board");
+  await userEvent.click(screen.getByRole("combobox", { name: "Sort" }));
+  await userEvent.click(screen.getByRole("option", { name: "Title A–Z" }));
+  expect(onSortChange).toHaveBeenCalledWith("title:asc");
+  const search = screen.getByRole("link", { name: "Search chats" });
+  expect(search).toHaveAttribute("href", "/chat?id=chat-a&history=search");
+  await userEvent.click(search);
+  expect(onNavigate).toHaveBeenCalledOnce();
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
 it("moves between active and archived with one keyboard radio-group stop", async () => {

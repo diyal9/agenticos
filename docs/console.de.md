@@ -1,5 +1,5 @@
 ---
-source_sha: "b9ee567d3d5d"
+source_sha: "179fa8232d4d"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -65,15 +65,17 @@ ihre Überschriften; der aktive Chat bleibt markiert.
 
 Der Navigationseintrag **Chat**
 klappt den Verlauf auf oder zu. Wähle ein Gespräch aus, um es wieder zu öffnen,
-oder starte mit **Neuer Chat** ein Gespräch. Bei geöffnetem Verlauf erscheinen Suche
-und Filter beim Zeigen auf die Zeile oder beim Tastaturfokus. Auf Touchscreens sind
-beide bei geöffnetem Verlauf sichtbar. Der Pfeil klappt
+oder starte mit **Neuer Chat** ein Gespräch. Bei geöffnetem Verlauf erscheint die
+Schaltfläche mit drei Punkten beim Zeigen auf die Zeile oder beim Tastaturfokus.
+Auf Touchscreens ist sie bei geöffnetem Verlauf sichtbar. Der Pfeil klappt
 den Verlauf darunter ein. Der Browser merkt sich diese Einstellung für dein Konto
 und deine Organisation. Die ganze Seitenleiste lässt sich zur Symbolleiste
-einklappen. Anfangs erscheinen insgesamt acht
+einklappen.
+
+Anfangs erscheinen insgesamt acht
 geteilte, projektbezogene und gewöhnliche Chats. **Mehr anzeigen** fügt die
-nächsten acht an derselben Stelle hinzu. Der gesamte Chatverlauf ist im
-Filterfeld verfügbar.
+nächsten acht an derselben Stelle hinzu. Die Schaltfläche mit drei Punkten öffnet
+die Suche, den gesamten Chatverlauf, das Board sowie Filter- und Sortieroptionen.
 
 Workspace bleibt deaktiviert, bis das Gespräch eine Nachricht enthält; das Öffnen erstellt kein leeres Gespräch. Danach öffnet oder schließt die Ordnerschaltfläche das Panel und stellt den letzten Tab wieder her. Ist Desktop im Chat verfügbar, öffnet ein Klick auf einen Computer-use-Screenshot dieses Desktop-Panel.
 
@@ -208,8 +210,8 @@ Sekundäre Schaltflächen und Filter teilen eine deutlichere Füllfläche, kontr
 Persönliche Einstellungen verwenden am Desktop horizontale Tabs und am Telefon ein Abschnittsmenü. Erläuterungen öffnen sich über Informationsschaltflächen; Feldanforderungen, Validierungsfehler und Warnungen vor Löschaktionen bleiben sichtbar. Konto enthält Passwortänderungen und aktive Sitzungen.
 
 Die Verlaufszeile zeigt den Titel. Der Tooltip zeigt Avatar, Agent,
-Aktivitätszeit und verfügbaren Status. Suche und Filter stehen im
-Navigationseintrag **Chat**. **Neuer Chat** bleibt über der Navigation. Die
+Aktivitätszeit und verfügbaren Status. Suche und Filter stehen im Drei-Punkte-Menü
+des Navigationseintrags **Chat**. **Neuer Chat** bleibt über der Navigation. Die
 Begrüßung im Hauptchat zeigt den aktiven Agenten.
 
 Ältere Gespräche erscheinen mit **Mehr anzeigen**, jeweils acht im selben

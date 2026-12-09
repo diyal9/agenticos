@@ -25,7 +25,7 @@ export const AUTH_STATE = ".playwright/.auth/user.json";
 /** The personal workbench a plain password sign-in opens. */
 export const SIGN_IN_HOME = "/dashboard?view=me";
 
-/** The icon rail exposes history directly. The full sidebar puts it in the Chat filter. */
+/** The icon rail exposes history directly. The full sidebar puts it in the Chat options menu. */
 export function chatHistoryControls(page: Page) {
   const folder = page.getByRole("button", { name: "Chat", exact: true });
   const history = page.getByRole("link", { name: "All chat history", exact: true });
@@ -36,7 +36,7 @@ export function chatHistoryControls(page: Page) {
       if (await folder.isVisible()) {
         if ((await folder.getAttribute("aria-expanded")) === "false") await folder.click();
         await folder.hover();
-        await page.getByRole("button", { name: "Filter and sort", exact: true }).click();
+        await page.getByRole("button", { name: "Chat list options", exact: true }).click();
       }
       await history.click();
     },

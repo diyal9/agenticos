@@ -4,7 +4,7 @@ import { useId } from "react";
 import { ChoiceGroup } from "@/components/ui/choice-group";
 import { SIDEBAR_ICON_ACTION } from "@/components/ui/control-styles";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Ellipsis, ListFilter, SquareKanban } from "lucide-react";
+import { ChevronDown, Ellipsis, History, ListFilter, Search, SquareKanban } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
@@ -13,6 +13,7 @@ import {
   Button,
   Label,
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverTrigger,
   Select,
@@ -77,8 +78,7 @@ interface ConversationFiltersProps {
   beside?: boolean;
   /** Icon trigger in a toolbar, independently of where its panel opens. */
   compact?: boolean;
-  navigation?: boolean;
-  historyLink?: { href: string; onNavigate?: () => void };
+  navigationLinks?: { historyHref: string; searchHref: string; onNavigate?: () => void };
   /** The phone puts board navigation in the same popover as the list filters. */
   onBoardNavigate?: () => void;
 }
@@ -118,16 +118,16 @@ export function ConversationFilters({
   onGroupedChange,
   beside = false,
   compact = false,
-  navigation = false,
-  historyLink,
+  navigationLinks,
   onBoardNavigate,
 }: ConversationFiltersProps) {
   const viewLabelId = useId();
   const phone = onBoardNavigate !== undefined;
+  const navigation = !!navigationLinks;
   const iconOnly = compact || beside || phone || navigation;
   const t = useTranslations("chat.sidebar");
-  const label = t(phone ? "listOptions" : "filters");
-  const TriggerIcon = phone ? Ellipsis : ListFilter;
+  const label = t(phone || navigation ? "listOptions" : "filters");
+  const TriggerIcon = phone || navigation ? Ellipsis : ListFilter;
   const { agents } = useAgents({ includeArchived: true });
   const tStatus = useTranslations("chat.workStatus");
   const narrowed =
@@ -181,19 +181,51 @@ export function ConversationFilters({
         className="w-80 max-w-[calc(100vw-1.5rem)] space-y-4 p-4"
       >
         {(phone || navigation) && (
-          <Button asChild variant="ghost" className="min-h-11 w-full justify-start gap-2 px-2">
-            <Link href={ROUTES.CHAT_BOARD} onClick={onBoardNavigate ?? historyLink?.onNavigate}>
-              <SquareKanban className="text-muted-foreground" aria-hidden />
-              {t("board")}
-            </Link>
-          </Button>
-        )}
-        {historyLink && (
-          <Button asChild variant="ghost" className="min-h-11 w-full justify-start px-2">
-            <Link href={historyLink.href} onClick={historyLink.onNavigate}>
-              {t("allHistory")}
-            </Link>
-          </Button>
+          <div className="-m-1 space-y-0.5">
+            {navigationLinks && (
+              <>
+                <PopoverClose asChild>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className="touch:min-h-11 min-h-9 w-full justify-start gap-2 px-2"
+                  >
+                    <Link href={navigationLinks.searchHref} onClick={navigationLinks.onNavigate}>
+                      <Search className="text-muted-foreground" aria-hidden />
+                      {t("searchLabel")}
+                    </Link>
+                  </Button>
+                </PopoverClose>
+                <PopoverClose asChild>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className="touch:min-h-11 min-h-9 w-full justify-start gap-2 px-2"
+                  >
+                    <Link href={navigationLinks.historyHref} onClick={navigationLinks.onNavigate}>
+                      <History className="text-muted-foreground" aria-hidden />
+                      {t("allHistory")}
+                    </Link>
+                  </Button>
+                </PopoverClose>
+              </>
+            )}
+            <PopoverClose asChild>
+              <Button
+                asChild
+                variant="ghost"
+                className="touch:min-h-11 min-h-9 w-full justify-start gap-2 px-2"
+              >
+                <Link
+                  href={ROUTES.CHAT_BOARD}
+                  onClick={onBoardNavigate ?? navigationLinks?.onNavigate}
+                >
+                  <SquareKanban className="text-muted-foreground" aria-hidden />
+                  {t("board")}
+                </Link>
+              </Button>
+            </PopoverClose>
+          </div>
         )}
         <span id={viewLabelId} className="sr-only">
           {t("show")}

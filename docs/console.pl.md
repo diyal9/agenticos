@@ -1,5 +1,5 @@
 ---
-source_sha: "b9ee567d3d5d"
+source_sha: "179fa8232d4d"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -63,13 +63,15 @@ wyróżniony.
 
 Wiersz **Czat** rozwija lub zwija historię. Wybierz rozmowę, aby wrócić
 do niej, albo wybierz **Nowy czat**, aby rozpocząć rozmowę. Przy rozwiniętej historii
-wyszukiwanie i filtry pojawiają się po najechaniu wskaźnikiem lub wybraniu wiersza
-klawiaturą. Na ekranach dotykowych są widoczne przy rozwiniętej historii. Strzałka zwija historię poniżej. Przeglądarka
+przycisk z trzema kropkami pojawia się po najechaniu wskaźnikiem lub ustawieniu fokusu
+klawiaturą. Na ekranach dotykowych jest widoczny przy rozwiniętej historii. Strzałka zwija historię poniżej. Przeglądarka
 zapamiętuje stan dla konta i organizacji. Cały panel można też zwinąć do paska
-ikon. Początkowo sekcja pokazuje
+ikon.
+
+Początkowo sekcja pokazuje
 łącznie osiem czatów udostępnionych, projektowych i zwykłych. **Pokaż więcej**
-dodaje kolejnych osiem w tym samym miejscu. Pełna historia jest dostępna w
-panelu filtrów.
+dodaje kolejnych osiem w tym samym miejscu. Przycisk z trzema kropkami otwiera
+wyszukiwanie, całą historię, tablicę oraz opcje filtrowania i sortowania.
 
 Workspace jest nieaktywny, dopóki w rozmowie nie pojawi się wiadomość; jego otwarcie nie tworzy pustej konwersacji. Potem przycisk folderu otwiera lub zamyka panel i przywraca ostatnią zakładkę. Jeśli w czacie dostępny jest Desktop, kliknięcie zrzutu z Computer use otwiera ten panel.
 
@@ -202,8 +204,8 @@ Przyciski drugorzędne i filtry mają wspólne, wyraźniejsze wypełnienie, kont
 Ustawienia osobiste mają poziome zakładki na komputerze i menu sekcji na telefonie. Objaśnienia otwierają się pod przyciskami informacji; wymagania pól, błędy walidacji i ostrzeżenia przy usuwaniu pozostają widoczne. Konto zawiera zmianę hasła i aktywne sesje.
 
 Wiersze historii w panelu pokazują tytuł rozmowy. Podpowiedź pokazuje awatar,
-agenta, czas aktywności oraz dostępny stan. Wyszukiwanie i filtry są w wierszu
-**Czat**. **Nowy czat** pozostaje nad nawigacją. Powitanie w głównym
+agenta, czas aktywności oraz dostępny stan. Wyszukiwanie i filtry są w menu z trzema
+kropkami w wierszu **Czat**. **Nowy czat** pozostaje nad nawigacją. Powitanie w głównym
 czacie pokazuje aktywnego agenta.
 
 Starsze rozmowy pojawiają się po wybraniu **Pokaż więcej**, po osiem w tym samym

@@ -59,14 +59,15 @@ headings and the active chat stays marked.
 
 The **Chat** navigation row expands
 or collapses the history. Select a conversation to reopen it, or use **New chat**
-to start a conversation. While history is open, hovering over the row or focusing
-it with the keyboard reveals search and filters. On touch screens, both are visible
+to start a conversation. With history open, hover over the row or focus it with
+the keyboard to reveal its three-dot button. On touch screens the button is visible
 whenever history is open. The chevron folds
 the history below and remembers that choice in this browser for your account and
-organization. The entire sidebar can also collapse to its icon rail. By default,
-the section shows eight conversations total across shared, project and ordinary
-chats. **Show more** adds the next eight in place. **All chat history** is
-available in the filter panel.
+organization. The entire sidebar can also collapse to its icon rail.
+
+By default, the section shows eight conversations total across shared, project and ordinary
+chats. **Show more** adds the next eight in place. The three-dot button opens
+search, **All chat history**, the board, and filter and sort controls.
 
 Workspace stays disabled until the conversation has a message; opening it never creates an empty conversation. The folder button then opens or closes the panel, restoring its last tab. In a chat with Desktop available, clicking a Computer use screenshot opens that Desktop panel.
 
@@ -199,8 +200,8 @@ Secondary buttons and toolbar filters share a more visible filled surface, full-
 Personal settings uses horizontal tabs on desktop and a section menu on phones. Explanatory copy opens from information buttons; requirements, validation errors and destructive-action warnings stay visible. Account holds password changes and active sessions.
 
 Conversation titles lead the sidebar history rows. The row tooltip shows the
-avatar, agent, activity time and available status. Search and filters sit in the **Chat** navigation
-row. **New chat** stays above the navigation. The main chat welcome shows
+avatar, agent, activity time and available status. The **Chat** three-dot panel
+contains search and filters. **New chat** stays above the navigation. The main chat welcome shows
 the active agent and greeting.
 
 Older conversations appear when you choose **Show more**, eight at a time
