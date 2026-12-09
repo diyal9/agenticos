@@ -113,39 +113,36 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             <Skeleton className="h-5 w-20" />
           )
         }
-        secondaryActions={
-          project && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={tw("projectMenu")}
-                  data-tour="project-options"
-                >
-                  <MoreHorizontal className="size-4" aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => navigate("access")}>
-                  {tw("members")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={() => navigate("resources")}
-                  data-tour="project-tab-resources"
-                >
-                  {t("resources.title")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate("settings")}>
-                  {tNav("settings")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )
-        }
         actions={
           project ? (
             <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="max-md:size-11"
+                    aria-label={tw("projectMenu")}
+                    data-tour="project-options"
+                  >
+                    <MoreHorizontal className="size-4" aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => navigate("access")}>
+                    {tw("members")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => navigate("resources")}
+                    data-tour="project-tab-resources"
+                  >
+                    {t("resources.title")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate("settings")}>
+                    {tNav("settings")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               {tab === "chats" &&
                 project.can_use &&
                 !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
