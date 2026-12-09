@@ -1714,10 +1714,15 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: "project-resources",
     page: PROJECT_DETAIL,
     target: "project-resources",
-    activate: "project-tab-resources",
+    activate: ["project-options", "project-tab-resources"],
     optional: true,
   },
-  { id: "project-file-location", page: PROJECT_DETAIL, target: "project-file-location" },
+  {
+    id: "project-file-location",
+    page: PROJECT_DETAIL,
+    target: "project-file-location",
+    activate: "project-materials",
+  },
   { id: "project-graph", page: PROJECT_DETAIL, target: "workspace-graph", optional: true },
 
   // Other vendors' agents, reached over A2A (#2092). The list is what the page

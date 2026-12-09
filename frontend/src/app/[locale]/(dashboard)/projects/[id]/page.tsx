@@ -117,7 +117,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           project && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={tw("projectMenu")}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={tw("projectMenu")}
+                  data-tour="project-options"
+                >
                   <MoreHorizontal className="size-4" aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
@@ -125,7 +130,10 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                 <DropdownMenuItem onSelect={() => navigate("access")}>
                   {tw("members")}
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate("resources")}>
+                <DropdownMenuItem
+                  onSelect={() => navigate("resources")}
+                  data-tour="project-tab-resources"
+                >
                   {t("resources.title")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => navigate("settings")}>
@@ -173,6 +181,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
               key={value}
               disabled={isLoading}
               value={value}
+              data-tour={value === "files" ? "project-materials" : undefined}
               aria-label={label}
               aria-describedby={value === "chats" && project ? chatCountId : undefined}
             >

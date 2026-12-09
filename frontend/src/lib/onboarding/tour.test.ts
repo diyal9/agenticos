@@ -887,7 +887,7 @@ it("opens configuration panels for optional help without expanding the required 
   expect(stepsForPage("/projects/project-1", () => true)).toContainEqual(
     expect.objectContaining({
       id: "project-resources",
-      activate: "project-tab-resources",
+      activate: ["project-options", "project-tab-resources"],
       target: "project-resources",
       optional: true,
     }),
