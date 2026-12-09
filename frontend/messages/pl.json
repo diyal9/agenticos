@@ -24455,6 +24455,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Oczekiwana opublikowana wersja",
+            "description": "Odrzuć nowe wywołanie, jeśli opublikowana wersja przepływu pracy uległa zmianie."
+          },
           "workflow_id": {
             "title": "Workflow",
             "description": "Opublikowany workflow, który zaczyna się od wyzwalacza Wywołany przez workflow"

@@ -24067,6 +24067,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Erwartete veröffentlichte Version",
+            "description": "Einen neuen Aufruf ablehnen, wenn sich die veröffentlichte Version des Workflows geändert hat."
+          },
           "workflow_id": {
             "title": "Workflow",
             "description": "Ein veröffentlichter Workflow, der mit Von einem Workflow aufgerufen startet"

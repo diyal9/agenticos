@@ -19509,6 +19509,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Beklenen yayımlanmış sürüm",
+            "description": "İş akışının yayımlanmış sürümü değiştiyse yeni çağrıyı reddet."
+          },
           "workflow_id": {
             "title": "Workflow",
             "description": "“Workflow’dan çağrıldığında” ile başlayan yayımlanmış bir workflow"

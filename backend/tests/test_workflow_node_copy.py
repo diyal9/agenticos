@@ -101,7 +101,9 @@ def _registry_fields() -> dict[str, dict[str, dict[str, dict[str, Any]]]]:
                 continue
             fields = _fields(model.model_json_schema(), nested=d.id not in UNWORDED_NESTING)
             if fields:
-                worded.setdefault(_key(d.id), {})[kind] = fields
+                shared = worded.setdefault(_key(d.id), {}).setdefault(kind, {})
+                for path, copy in fields.items():
+                    assert shared.setdefault(path, copy) == copy, (d.id, d.version, kind, path)
     return worded
 
 
@@ -112,7 +114,8 @@ def _copy(locale: str) -> dict[str, dict[str, object]]:
 
 def test_ids_and_labels_never_collide_as_keys():
     definitions = all_node_definitions()
-    assert len({_key(d.id) for d in definitions}) == len(definitions)
+    ids = {d.id for d in definitions}
+    assert len({_key(node_id) for node_id in ids}) == len(ids)
     labels = {port.label for d in definitions for port in d.ports}
     assert len({_key(label) for label in labels}) == len(labels)
 
@@ -134,10 +137,14 @@ def test_no_copy_holds_what_a_message_would_parse(locale: str):
 def test_the_english_copy_is_the_registry_s():
     copy = _copy("en")
 
-    assert copy["node"] == {
-        _key(d.id): {"name": d.name, "description": d.description} for d in all_node_definitions()
-    }
-    labels = {port.label for d in all_node_definitions() for port in d.ports}
+    definitions = all_node_definitions()
+    assert copy["node"].keys() == {_key(d.id) for d in definitions}
+    for d in definitions:
+        assert copy["node"][_key(d.id)] == {"name": d.name, "description": d.description}, (
+            d.id,
+            d.version,
+        )
+    labels = {port.label for d in definitions for port in d.ports}
     assert copy["port"] == {_key(label): label for label in labels}
 
 

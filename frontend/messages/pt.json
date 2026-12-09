@@ -24917,6 +24917,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Versão publicada esperada",
+            "description": "Recusar uma nova chamada se a versão publicada do fluxo de trabalho tiver mudado."
+          },
           "workflow_id": {
             "title": "Workflow",
             "description": "Um workflow publicado que começa em Chamado por um workflow"

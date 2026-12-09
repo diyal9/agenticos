@@ -25068,6 +25068,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Expected published version",
+            "description": "Refuse a new call if the workflow's live version has changed."
+          },
           "workflow_id": {
             "title": "Workflow",
             "description": "A published workflow that starts from Called by a workflow"

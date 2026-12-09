@@ -247,6 +247,11 @@ async def _prototype(inp: BaseModel | None, *, with_file: bool) -> NodeResult:
         return failure(f"Workbench 任务 {slug} 的交付读取失败 ({type(exc).__name__})。")
 
 
+# Published versions share the catalog copy keyed by their stable node ID.
+_PROTOTYPE_NAME = "Build a prototype in Workbench"
+_PROTOTYPE_DESCRIPTION = "Send the brief to Workbench and return the playable candidate."
+
+
 for node_id, name, description, ins, outs, handler in (
     (
         "workbench.project",
@@ -258,8 +263,8 @@ for node_id, name, description, ins, outs, handler in (
     ),
     (
         "workbench.prototype",
-        "Build a prototype in Workbench",
-        "Send the brief to Workbench and return the playable candidate.",
+        _PROTOTYPE_NAME,
+        _PROTOTYPE_DESCRIPTION,
         TaskInput,
         Playable,
         prototype,
@@ -288,8 +293,8 @@ register(
     NodeDefinition(
         id="workbench.prototype",
         version=2,
-        name="Build a prototype in Workbench with run evidence",
-        description="Return the verified candidate and a run-scoped file for downstream checks.",
+        name=_PROTOTYPE_NAME,
+        description=_PROTOTYPE_DESCRIPTION,
         category="workbench",
         kind="action",
         config_schema=None,

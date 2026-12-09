@@ -24953,6 +24953,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "预期发布版本",
+            "description": "如果工作流的当前发布版本已变更，则拒绝发起新的调用。"
+          },
           "workflow_id": {
             "title": "被调用的工作流",
             "description": "从“由工作流调用”启动的已发布工作流"

@@ -24953,6 +24953,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Phiên bản đã phát hành dự kiến",
+            "description": "Từ chối lệnh gọi mới nếu phiên bản đã phát hành của quy trình đã thay đổi."
+          },
           "workflow_id": {
             "title": "Quy trình",
             "description": "Một quy trình đã xuất bản bắt đầu từ Được gọi bởi một quy trình"

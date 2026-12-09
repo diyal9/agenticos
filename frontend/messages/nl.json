@@ -24917,6 +24917,10 @@
       },
       "workflow_run": {
         "config": {
+          "expected_version_id": {
+            "title": "Verwachte gepubliceerde versie",
+            "description": "Weiger een nieuwe aanroep als de gepubliceerde versie van de workflow is gewijzigd."
+          },
           "workflow_id": {
             "title": "Workflow",
             "description": "Een gepubliceerde workflow die start vanuit Aangeroepen door een workflow"
