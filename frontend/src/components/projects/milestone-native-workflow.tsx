@@ -181,8 +181,6 @@ export function MilestoneNativeResults({
     refetchInterval: 5000,
   });
   const decide = useDecideWorkflowApproval();
-  if (error) return <p role="alert">{getErrorMessage(error, errors)}</p>;
-  if (!run) return <LoadingState variant="skeleton-list" rows={2} />;
   return (
     <section className="space-y-3">
       {back && (
@@ -190,65 +188,73 @@ export function MilestoneNativeResults({
           {t("backToMilestone")}
         </Button>
       )}
-      <p className="text-muted-foreground text-xs break-all">{runId}</p>
-      <h4 className="text-sm font-semibold">{t("output")}</h4>
-      {run?.output ? (
-        <pre className="max-h-72 overflow-auto text-xs break-words whitespace-pre-wrap">
-          {JSON.stringify(run.output, null, 2)}
-        </pre>
+      {error ? (
+        <p role="alert">{getErrorMessage(error, errors)}</p>
+      ) : !run ? (
+        <LoadingState variant="skeleton-list" rows={2} />
       ) : (
-        <p className="text-muted-foreground text-sm">{t("noOutput")}</p>
-      )}
-      {files.map((file) => (
-        <Button
-          key={file.id}
-          variant="link"
-          onClick={() => void downloadWorkflowRunFile(runId, file)}
-        >
-          {file.filename ?? file.id}
-        </Button>
-      ))}
-      {nodes
-        .filter((node) => node.output && !node.approval)
-        .map((node) => (
-          <details key={node.id} className="text-sm">
-            <summary className="cursor-pointer">
-              {graph?.nodes.find((item) => item.id === node.node_instance_id)?.label ??
-                node.node_instance_id}
-            </summary>
-            {typeof node.output?.url === "string" &&
-              node.output.url.startsWith("/game-playtest?") && (
-                <Link
-                  className="text-primary inline-block text-sm underline"
-                  href={node.output.url}
-                >
-                  {t("playCandidate")}
-                </Link>
-              )}
-            <pre className="max-h-64 overflow-auto text-xs break-words whitespace-pre-wrap">
-              {JSON.stringify(node.output, null, 2)}
+        <>
+          <p className="text-muted-foreground text-xs break-all">{runId}</p>
+          <h4 className="text-sm font-semibold">{t("output")}</h4>
+          {run.output ? (
+            <pre className="max-h-72 overflow-auto text-xs break-words whitespace-pre-wrap">
+              {JSON.stringify(run.output, null, 2)}
             </pre>
-          </details>
-        ))}
-      <h4 className="text-sm font-semibold">{t("approvals")}</h4>
-      {approvals.error && <p role="alert">{getErrorMessage(approvals.error, errors)}</p>}
-      {approvals.data?.items.length === 0 && (
-        <p className="text-muted-foreground text-sm">{t("noApprovals")}</p>
-      )}
-      {approvals.data?.items.map((approval) =>
-        approval.status === "pending" ? (
-          <StepApprovalRow
-            key={approval.id}
-            approval={approval}
-            deciding={decide.isPending}
-            requireNote={requireNote}
-            onDecide={(approved, final, choice, note) =>
-              decide.mutate({ id: approval.id, approved, final, choice, note })
-            }
-          />
-        ) : (
-          <DecidedWorkflowApproval key={approval.id} approval={approval} />
-        ),
+          ) : (
+            <p className="text-muted-foreground text-sm">{t("noOutput")}</p>
+          )}
+          {files.map((file) => (
+            <Button
+              key={file.id}
+              variant="link"
+              onClick={() => void downloadWorkflowRunFile(runId, file)}
+            >
+              {file.filename ?? file.id}
+            </Button>
+          ))}
+          {nodes
+            .filter((node) => node.output && !node.approval)
+            .map((node) => (
+              <details key={node.id} className="text-sm">
+                <summary className="cursor-pointer">
+                  {graph?.nodes.find((item) => item.id === node.node_instance_id)?.label ??
+                    node.node_instance_id}
+                </summary>
+                {typeof node.output?.url === "string" &&
+                  node.output.url.startsWith("/game-playtest?") && (
+                    <Link
+                      className="text-primary inline-block text-sm underline"
+                      href={node.output.url}
+                    >
+                      {t("playCandidate")}
+                    </Link>
+                  )}
+                <pre className="max-h-64 overflow-auto text-xs break-words whitespace-pre-wrap">
+                  {JSON.stringify(node.output, null, 2)}
+                </pre>
+              </details>
+            ))}
+          <h4 className="text-sm font-semibold">{t("approvals")}</h4>
+          {approvals.error && <p role="alert">{getErrorMessage(approvals.error, errors)}</p>}
+          {approvals.data?.items.length === 0 && (
+            <p className="text-muted-foreground text-sm">{t("noApprovals")}</p>
+          )}
+          {approvals.data?.items.map((approval) =>
+            approval.status === "pending" ? (
+              <StepApprovalRow
+                key={approval.id}
+                approval={approval}
+                deciding={decide.isPending}
+                requireNote={requireNote}
+                onDecide={(approved, final, choice, note) =>
+                  decide.mutate({ id: approval.id, approved, final, choice, note })
+                }
+              />
+            ) : (
+              <DecidedWorkflowApproval key={approval.id} approval={approval} />
+            ),
+          )}
+        </>
       )}
     </section>
   );

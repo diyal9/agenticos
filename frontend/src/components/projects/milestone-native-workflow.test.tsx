@@ -151,6 +151,24 @@ it("limits approval fetching by permission, shows step evidence and decides the 
   fireEvent.click(screen.getByRole("button", { name: /back/i }));
   expect(back).toHaveBeenCalledOnce();
 });
+it.each([null, new Error("Run unavailable")])(
+  "keeps the return to the milestone available while results are unavailable: %s",
+  (error) => {
+    state.available = false;
+    state.error = error;
+    state.canDecide = false;
+    const back = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MilestoneNativeResults runId="run-a" back={back} />
+      </QueryClientProvider>,
+    );
+    if (error) expect(screen.getByRole("alert")).toHaveTextContent(error.message);
+    else expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Back to milestone deliverables" }));
+    expect(back).toHaveBeenCalledOnce();
+  },
+);
 it("shows start errors, preserves unnamed output references and reports empty or failed approvals", async () => {
   state.emptyRunList = true;
   state.startError = new Error("start unavailable");

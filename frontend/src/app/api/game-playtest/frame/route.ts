@@ -34,18 +34,21 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   try {
     const [run, nodePage, versionedGraph] = await Promise.all([
-      backendFetch<WorkflowRunRead>(`/api/v1/workflow-runs/${runId}`, {
+      backendFetch<WorkflowRunRead>(`/api/v1/workflow-runs/${encodeURIComponent(runId)}`, {
         headers,
         cache: "no-store",
       }),
       backendFetch<{ items: WorkflowNodeRunRead[]; total: number }>(
-        `/api/v1/workflow-runs/${runId}/nodes`,
+        `/api/v1/workflow-runs/${encodeURIComponent(runId)}/nodes`,
         { headers, params: { skip: "0", limit: "500" }, cache: "no-store" },
       ),
-      backendFetch<{ graph: WorkflowGraph }>(`/api/v1/workflow-runs/${runId}/graph`, {
-        headers,
-        cache: "no-store",
-      }),
+      backendFetch<{ graph: WorkflowGraph }>(
+        `/api/v1/workflow-runs/${encodeURIComponent(runId)}/graph`,
+        {
+          headers,
+          cache: "no-store",
+        },
+      ),
     ]);
     if (nodePage.total > nodePage.items.length) return bffRefusal("FORBIDDEN", 403);
     if (
@@ -58,7 +61,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return bffRefusal("FORBIDDEN", 403);
 
     const file = await fetch(
-      `${BACKEND_URL}/api/v1/projects/${projectId}/files/raw?path=${encodeURIComponent(`prototype-${version}.html`)}`,
+      `${BACKEND_URL}/api/v1/projects/${encodeURIComponent(projectId)}/files/raw?path=${encodeURIComponent(`prototype-${version}.html`)}`,
       { headers, cache: "no-store" },
     );
     if (!file.ok)
