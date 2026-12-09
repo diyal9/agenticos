@@ -35,7 +35,7 @@ vi.mock("@/components/workflows/workflow-launch-catalog", () => ({
 const project = { id: "project-1" } as Project;
 const retryEntries = vi.fn();
 const retryFlow = vi.fn();
-const can = vi.fn((permission: string) => permission === Perm.workflowsView);
+const can = vi.fn((permission: string): boolean => permission === Perm.workflowsView);
 function entries(items: unknown[] = []) {
   vi.mocked(useProjectWorkflowEntries).mockReturnValue({
     entries: new Map(items.map((item, index) => [String(index), item])),
@@ -91,7 +91,17 @@ function node(deliverables: DeliverableVersion[], owner: string | null = "Maker"
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(usePermissions).mockReturnValue({ can } as ReturnType<typeof usePermissions>);
+  vi.mocked(usePermissions).mockReturnValue({
+    can,
+    canAll: (...permissions) => permissions.every(can),
+    scopeOf: () => "none",
+    role: "",
+    isAppAdmin: false,
+    isLoaded: true,
+    refetch: vi.fn<ReturnType<typeof usePermissions>["refetch"]>(),
+    isLoading: false,
+    error: null,
+  });
   can.mockImplementation((permission: string) => permission === Perm.workflowsView);
   entries();
   flow();

@@ -90,7 +90,7 @@ it("keeps loading history visible until the real rounds are available", () => {
   vi.mocked(useProjectWorkflow).mockReturnValue({
     isLoading: true,
     error: null,
-    data: null,
+    data: undefined,
   } as ReturnType<typeof useProjectWorkflow>);
   render(<ProjectWorkflowHistory project={project} />);
   expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
