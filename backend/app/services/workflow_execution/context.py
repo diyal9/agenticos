@@ -84,6 +84,10 @@ class DispatchContext:
     tracing_context: str | None = None
     workflow_version_id: UUID | None = None
     project_id: UUID | None = None
+    trace_project_id: UUID | None = None
+    project_name: str | None = None
+    workflow_name: str | None = None
+    workflow_version_number: int | None = None
     node_label: str | None = None
     node_definition: str | None = None
     trace_content_allowed: bool = True
@@ -178,7 +182,11 @@ class DispatchScope:
                 workflow_run_id=self._context.workflow_run_id,
                 workflow_version_id=self._context.workflow_version_id,
                 user_id=self._context.auth.user_id,
-                project_id=self._context.project_id,
+                project_id=self._context.trace_project_id or self._context.project_id,
+                project_name=self._context.project_name,
+                workflow_id=self._context.workflow_id,
+                workflow_name=self._context.workflow_name,
+                workflow_version_number=self._context.workflow_version_number,
                 node_run_id=self._context.node_run_id,
                 attempt_no=self._context.attempt_no,
             )

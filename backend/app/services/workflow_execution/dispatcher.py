@@ -63,6 +63,7 @@ from app.core.langfuse_setup import set_observation_references
 from app.core.permissions import AuthContext, Perm
 from app.db.locks import LockScope, hold_subject
 from app.db.models.agent_run import RunStatus
+from app.db.models.workflow import Workflow
 from app.db.models.workflow_run import (
     DispatchOutbox,
     DispatchOutboxStatus,
@@ -79,7 +80,9 @@ from app.db.models.workflow_run import (
 )
 from app.repositories import agent as agent_repo
 from app.repositories import agent_run as agent_run_repo
+from app.repositories import conversation_repo
 from app.repositories import member as member_repo
+from app.repositories import project as project_repo
 from app.repositories import user as user_repo
 from app.repositories import workflow as workflow_repo
 from app.repositories import workflow_approval as workflow_approval_repo
@@ -311,6 +314,52 @@ async def renew_lease(db: AsyncSession, *, node_run_id: UUID, token: UUID) -> bo
         node_run_id=node_run_id,
         token=token,
         lease_seconds=settings.WORKFLOW_DISPATCH_LEASE_SECONDS,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class WorkflowTraceNames:
+    """Business association for observations, independent of execution project authority."""
+
+    project_id: UUID | None = None
+    project_name: str | None = None
+    workflow_name: str | None = None
+    workflow_version_number: int | None = None
+
+
+async def trace_names(
+    db: AsyncSession, run: WorkflowRun, *, workflow: Workflow | None = None
+) -> WorkflowTraceNames:
+    """Read display names inside the run's tenant and its fixed published version."""
+    if run.organization_id != settings.LANGFUSE_ORGANIZATION_ID:
+        return WorkflowTraceNames()
+    project_id = run.project_id
+    if project_id is None and run.source_conversation_id is not None:
+        source = await conversation_repo.get_conversation_by_id(db, run.source_conversation_id)
+        if source is not None and source.organization_id == run.organization_id:
+            project_id = source.project_id
+    project = (
+        await project_repo.get(db, project_id, organization_id=run.organization_id)
+        if project_id is not None
+        else None
+    )
+    workflow = workflow or await workflow_repo.get(
+        db, run.workflow_id, organization_id=run.organization_id
+    )
+    version = (
+        await workflow_repo.get_version(
+            db, run.workflow_version_id, organization_id=run.organization_id
+        )
+        if run.workflow_version_id is not None
+        else None
+    )
+    return WorkflowTraceNames(
+        project_id=project_id,
+        project_name=None if project is None else project.name,
+        workflow_name=None if workflow is None else workflow.name,
+        workflow_version_number=None
+        if version is None or version.workflow_id != run.workflow_id
+        else version.version,
     )
 
 
@@ -1214,10 +1263,15 @@ async def begin_attempt(
     owns_agent = definition.id == "agent.run" or definition.category == "model"
     context_id = uuid5(node.id, alias) if alias is not None and owns_agent else node.id
     await refresh_credentials(db, run.organization_id)
+    names = await trace_names(db, run)
     dispatch_context = context.DispatchContext(
         tracing_context=run.tracing_context,
         workflow_version_id=run.workflow_version_id,
         project_id=run.project_id,
+        trace_project_id=names.project_id,
+        project_name=names.project_name,
+        workflow_name=names.workflow_name,
+        workflow_version_number=names.workflow_version_number,
         node_label=node.label,
         node_definition=definition.id,
         trace_content_allowed=await run_trace_content_allowed(db, run, call.graph, node_id=node.id),

@@ -100,6 +100,15 @@ _SAFE_ATTRIBUTES = frozenset(
         "langfuse.trace.metadata.workflow_run_id",
         "langfuse.trace.metadata.workflow_version_id",
         "langfuse.trace.metadata.project_id",
+        "langfuse.trace.metadata.business_project_id",
+        "langfuse.trace.metadata.business_project_name",
+        "langfuse.trace.metadata.business_project_url",
+        "langfuse.trace.metadata.workflow_id",
+        "langfuse.trace.metadata.workflow_name",
+        "langfuse.trace.metadata.workflow_version_number",
+        "langfuse.trace.metadata.workflow_url",
+        "langfuse.trace.metadata.workflow_run_url",
+        "langfuse.trace.name",
         "langfuse.observation.metadata.node_run_id",
         "langfuse.observation.metadata.attempt",
         "langfuse.user.id",
@@ -124,6 +133,10 @@ def export_scope(
     workflow_version_id: UUID | None = None,
     user_id: UUID | None = None,
     project_id: UUID | None = None,
+    project_name: str | None = None,
+    workflow_id: UUID | None = None,
+    workflow_name: str | None = None,
+    workflow_version_number: int | None = None,
     node_run_id: UUID | None = None,
     attempt_no: int | None = None,
 ) -> Generator[None]:
@@ -135,6 +148,16 @@ def export_scope(
         else {}
     )
     attributes["agenticos.organization_id"] = str(organization_id)
+    _business_attributes(
+        attributes,
+        project_id=project_id,
+        project_name=project_name,
+        workflow_id=workflow_id,
+        workflow_name=workflow_name,
+        workflow_run_id=workflow_run_id,
+        workflow_version_id=workflow_version_id,
+        workflow_version_number=workflow_version_number,
+    )
     if session_id:
         attributes["langfuse.session.id"] = str(session_id)
         # Logfire scrubs keys containing 'session'. This is the same public
@@ -165,6 +188,88 @@ def export_scope(
     finally:
         _scope.reset(token)
         _content_lineage.reset(lineage_token)
+
+
+def _business_attributes(
+    attributes: dict[str, str],
+    *,
+    project_id: UUID | None,
+    project_name: str | None,
+    workflow_id: UUID | None,
+    workflow_name: str | None,
+    workflow_run_id: UUID | None,
+    workflow_version_id: UUID | None,
+    workflow_version_number: int | None,
+) -> None:
+    """Attach trusted business context to every observation, including durable children."""
+    prefix = "langfuse.trace.metadata."
+    if workflow_run_id is not None and attributes.get(prefix + "workflow_run_id") != str(
+        workflow_run_id
+    ):
+        for key in ("workflow_version_id", "workflow_version_number", "workflow_run_url"):
+            attributes.pop(prefix + key, None)
+    for entity, identifier, name in (
+        ("business_project", project_id, project_name),
+        ("workflow", workflow_id, workflow_name),
+    ):
+        if identifier is None:
+            continue
+        if attributes.get(prefix + entity + "_id") != str(identifier):
+            for key in tuple(attributes):
+                if key.startswith(prefix + entity + "_"):
+                    del attributes[key]
+        attributes[prefix + entity + "_id"] = str(identifier)
+        if name is not None:
+            attributes[prefix + entity + "_name"] = str(_scrub_content(name))[:256]
+        else:
+            attributes.pop(prefix + entity + "_name", None)
+        route = "projects" if entity == "business_project" else "workflows"
+        if link := _console_link(f"/{route}/{identifier}"):
+            attributes[prefix + entity + "_url"] = link
+    if workflow_version_id is not None and attributes.get(prefix + "workflow_version_id") != str(
+        workflow_version_id
+    ):
+        attributes.pop(prefix + "workflow_version_number", None)
+    if workflow_id is not None and workflow_version_number is not None:
+        attributes[prefix + "workflow_version_number"] = str(workflow_version_number)
+    if (
+        workflow_id is not None
+        and workflow_run_id is not None
+        and (link := _console_link(f"/workflows/{workflow_id}/runs/{workflow_run_id}"))
+    ):
+        attributes[prefix + "workflow_run_url"] = link
+    title = [
+        attributes[key]
+        for key in (prefix + "business_project_name", prefix + "workflow_name")
+        if key in attributes
+    ]
+    if title:
+        if version := attributes.get(prefix + "workflow_version_number"):
+            title.append(f"v{version}")
+        attributes["langfuse.trace.name"] = " · ".join(title)[:512]
+    else:
+        attributes.pop("langfuse.trace.name", None)
+
+
+def _console_link(path: str) -> str | None:
+    """Only send credential-free console links to the external telemetry store."""
+    base = settings.FRONTEND_URL
+    try:
+        url = urlsplit(base)
+        _ = url.port
+    except ValueError:
+        return None
+    if (
+        url.scheme not in {"http", "https"}
+        or not url.hostname
+        or url.username is not None
+        or url.password is not None
+        or url.query
+        or url.fragment
+        or any(ord(char) <= 32 or char == "\\" for char in base)
+    ):
+        return None
+    return base.rstrip("/") + path
 
 
 @contextmanager

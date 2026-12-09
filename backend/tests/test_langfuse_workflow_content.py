@@ -18,8 +18,10 @@ from app.core.config import settings
 from app.core.langfuse_setup import _FilteredExporter, _ScopedBatchProcessor, content_scope
 from app.core.permissions import AuthContext
 from app.db.models.agent import AgentVersion
-from app.db.models.workflow_run import NodeRun, WorkflowRun
-from app.services.workflow_execution import context, dispatcher
+from app.db.models.project import Project
+from app.db.models.workflow import Workflow, WorkflowVersion
+from app.db.models.workflow_run import NodeRun, WorkflowRun, WorkflowRunMode, WorkflowRunTrigger
+from app.services.workflow_execution import context, dispatcher, facade
 from app.workflows.contracts.definition import NodeDefinition, NodeHandler
 from app.workflows.contracts.io import Binding, NodeOutputRef, TemplateValue
 from app.workflows.contracts.results import (
@@ -129,6 +131,267 @@ async def test_resolved_input_and_actual_output_are_recorded_with_secret_redacti
     assert json.loads(str(span.attributes["langfuse.observation.output"])) == {
         "text": "P1: reproduce restart timing"
     }
+
+
+async def test_admission_uses_trusted_names_and_the_pinned_version(
+    traced: tuple[UUID, TracerProvider, InMemorySpanExporter], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    organization_id, provider, sink = traced
+    workflow = Workflow(
+        id=uuid4(), organization_id=organization_id, name="试玩反馈整理", settings={}
+    )
+    project = Project(id=uuid4(), organization_id=organization_id, name="小球对决")
+    version = WorkflowVersion(
+        id=uuid4(), organization_id=organization_id, workflow_id=workflow.id, version=1
+    )
+    workflow.current_version_id = uuid4()
+    session_id = uuid4()
+    run = WorkflowRun(
+        id=uuid4(),
+        organization_id=organization_id,
+        workflow_id=workflow.id,
+        workflow_version_id=version.id,
+        project_id=project.id,
+        source_conversation_id=session_id,
+    )
+    node = NodeInstance(
+        id=uuid4(),
+        definition_id="debug.echo",
+        definition_version=1,
+        config={},
+        layout=NodePosition(x=0, y=0),
+    )
+    graph = WorkflowGraph(entry_node_id=node.id, nodes=(node,))
+    db = AsyncMock()
+    service = facade.WorkflowExecutionService(db)
+    for owner, name, result in (
+        (facade, "hold_subject", None),
+        (facade, "file_binding_problems", []),
+        (facade.admission, "enforce_admission_quota", None),
+        (facade.admission, "inline_storage_scope", None),
+        (facade.limits, "enforce_workflow_limits", None),
+        (facade, "refresh_credentials", True),
+        (dispatcher, "run_trace_content_allowed", True),
+        (service, "_record_resource_refs", None),
+        (facade.workflow_run_repo, "create_run", run),
+        (facade.workflow_run_repo, "update_run", run),
+        (facade.workflow_run_repo, "create_node_run", NodeRun(id=uuid4())),
+        (facade.dispatch_queue, "queue_dispatch", None),
+        (facade.events, "append", None),
+    ):
+        monkeypatch.setattr(owner, name, AsyncMock(return_value=result))
+    get_project = AsyncMock(return_value=project)
+    get_version = AsyncMock(return_value=version)
+    get_workflow = AsyncMock()
+    monkeypatch.setattr(dispatcher.project_repo, "get", get_project)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get_version", get_version)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get", get_workflow)
+    await service._admit(
+        AuthContext(user_id=uuid4(), organization_id=organization_id, role="member"),
+        workflow,
+        graph=graph,
+        workflow_version_id=version.id,
+        draft_snapshot=None,
+        budget_limit=None,
+        mode=WorkflowRunMode.REAL,
+        triggered_by=WorkflowRunTrigger.CHAT,
+        payload={},
+        deadline_seconds=None,
+        reply_conversation_id=session_id,
+        project_id=project.id,
+    )
+    get_project.assert_awaited_once_with(db, project.id, organization_id=organization_id)
+    get_version.assert_awaited_once_with(db, version.id, organization_id=organization_id)
+    get_workflow.assert_not_awaited()
+    root = next(span for span in _finished(provider, sink) if span.name == "workflow.admission")
+    assert root.attributes["langfuse.trace.metadata.business_project_name"] == "小球对决"
+    assert root.attributes["langfuse.trace.metadata.workflow_name"] == "试玩反馈整理"
+    assert root.attributes["langfuse.trace.metadata.workflow_version_number"] == "1"
+    assert root.attributes["langfuse.session.id"] == str(session_id)
+
+
+async def test_independent_worker_restores_names_from_fixed_run_version(
+    traced: tuple[UUID, TracerProvider, InMemorySpanExporter], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    organization_id, provider, sink = traced
+    workflow = Workflow(
+        id=uuid4(), organization_id=organization_id, name="试玩反馈整理", current_version_id=uuid4()
+    )
+    project = Project(id=uuid4(), organization_id=organization_id, name="小球对决")
+    version = WorkflowVersion(
+        id=uuid4(), workflow_id=workflow.id, organization_id=organization_id, version=1
+    )
+    run = WorkflowRun(
+        id=uuid4(),
+        organization_id=organization_id,
+        workflow_id=workflow.id,
+        workflow_version_id=version.id,
+        project_id=project.id,
+    )
+    get_project = AsyncMock(return_value=project)
+    get_workflow = AsyncMock(return_value=workflow)
+    get_version = AsyncMock(return_value=version)
+    monkeypatch.setattr(dispatcher.project_repo, "get", get_project)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get", get_workflow)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get_version", get_version)
+    db = AsyncMock()
+    names = await dispatcher.trace_names(db, run)
+    get_project.assert_awaited_once_with(db, project.id, organization_id=organization_id)
+    get_workflow.assert_awaited_once_with(db, workflow.id, organization_id=organization_id)
+    get_version.assert_awaited_once_with(db, version.id, organization_id=organization_id)
+    assert version.id != workflow.current_version_id
+
+    async def handler(_config: BaseModel | None, _input: BaseModel | None) -> NodeResult:
+        with provider.get_tracer(__name__).start_as_current_span(
+            "generation", attributes={"gen_ai.operation.name": "chat"}
+        ):
+            return Completed(output=_Output(text="P1"))
+
+    begun = _begun(organization_id, handler)
+    begun = replace(
+        begun,
+        workflow_run_id=run.id,
+        dispatch_context=replace(
+            begun.dispatch_context,
+            workflow_run_id=run.id,
+            workflow_id=workflow.id,
+            workflow_version_id=version.id,
+            project_id=project.id,
+            trace_project_id=names.project_id,
+            project_name=names.project_name,
+            workflow_name=names.workflow_name,
+            workflow_version_number=names.workflow_version_number,
+        ),
+    )
+    await dispatcher.call_handler(begun)
+    for span in _finished(provider, sink):
+        assert span.attributes["langfuse.trace.metadata.workflow_id"] == str(workflow.id)
+        assert span.attributes["langfuse.trace.metadata.workflow_version_number"] == "1"
+        assert span.attributes["langfuse.trace.metadata.business_project_name"] == "小球对决"
+
+
+@pytest.mark.parametrize("mode", ["deleted", "draft", "foreign", "version_mismatch"])
+async def test_trace_name_resolution_preserves_missing_values_without_cross_tenant_reads(
+    traced: tuple[UUID, TracerProvider, InMemorySpanExporter],
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+) -> None:
+    organization_id, _provider, _sink = traced
+    get_project = AsyncMock(return_value=None)
+    get_workflow = AsyncMock(return_value=None)
+    get_version = AsyncMock(return_value=None)
+    monkeypatch.setattr(dispatcher.project_repo, "get", get_project)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get", get_workflow)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get_version", get_version)
+    run = WorkflowRun(
+        id=uuid4(),
+        organization_id=uuid4() if mode == "foreign" else organization_id,
+        project_id=uuid4() if mode != "draft" else None,
+        workflow_id=uuid4(),
+        workflow_version_id=uuid4() if mode != "draft" else None,
+    )
+    if mode == "version_mismatch":
+        get_version.return_value = WorkflowVersion(
+            id=run.workflow_version_id,
+            organization_id=organization_id,
+            workflow_id=uuid4(),
+            version=9,
+        )
+    names = await dispatcher.trace_names(AsyncMock(), run)
+    assert names.project_name is None
+    assert names.workflow_name is None
+    assert names.workflow_version_number is None
+    assert names.project_id == (None if mode == "foreign" else run.project_id)
+    if mode == "foreign":
+        get_project.assert_not_awaited()
+        get_workflow.assert_not_awaited()
+        get_version.assert_not_awaited()
+    elif mode == "draft":
+        get_project.assert_not_awaited()
+        get_version.assert_not_awaited()
+        assert get_workflow.await_args.kwargs["organization_id"] == organization_id
+    else:
+        assert get_project.await_args.kwargs["organization_id"] == organization_id
+        assert get_workflow.await_args.kwargs["organization_id"] == organization_id
+        assert get_version.await_args.kwargs["organization_id"] == organization_id
+
+
+@pytest.mark.parametrize("source_kind", ["project", "foreign", "plain", "missing", "explicit"])
+async def test_source_conversation_project_is_observational_only_and_tenant_checked(
+    traced: tuple[UUID, TracerProvider, InMemorySpanExporter],
+    monkeypatch: pytest.MonkeyPatch,
+    source_kind: str,
+) -> None:
+    organization_id, provider, sink = traced
+    source_project_id = uuid4()
+    explicit_project_id = uuid4() if source_kind == "explicit" else None
+    run = WorkflowRun(
+        id=uuid4(),
+        organization_id=organization_id,
+        workflow_id=uuid4(),
+        workflow_version_id=None,
+        project_id=explicit_project_id,
+        source_conversation_id=uuid4(),
+    )
+    from app.db.models.conversation import Conversation
+
+    source = Conversation(
+        id=run.source_conversation_id,
+        organization_id=uuid4() if source_kind == "foreign" else organization_id,
+        project_id=None if source_kind == "plain" else source_project_id,
+    )
+    get_source = AsyncMock(return_value=None if source_kind == "missing" else source)
+    expected_project_id = explicit_project_id or (
+        source_project_id if source_kind == "project" else None
+    )
+    project = (
+        Project(id=expected_project_id, organization_id=organization_id, name="小球对决")
+        if expected_project_id
+        else None
+    )
+    get_project = AsyncMock(return_value=project)
+    monkeypatch.setattr(dispatcher.conversation_repo, "get_conversation_by_id", get_source)
+    monkeypatch.setattr(dispatcher.project_repo, "get", get_project)
+    monkeypatch.setattr(dispatcher.workflow_repo, "get", AsyncMock(return_value=None))
+    db = AsyncMock()
+    names = await dispatcher.trace_names(db, run)
+    assert names.project_id == expected_project_id
+    assert run.project_id == explicit_project_id
+    if source_kind == "explicit":
+        get_source.assert_not_awaited()
+    else:
+        get_source.assert_awaited_once_with(db, run.source_conversation_id)
+    if expected_project_id:
+        get_project.assert_awaited_once_with(
+            db, expected_project_id, organization_id=organization_id
+        )
+    else:
+        get_project.assert_not_awaited()
+
+    async def handler(_config: BaseModel | None, _input: BaseModel | None) -> NodeResult:
+        return Completed(output=_Output(text="P1"))
+
+    begun = _begun(organization_id, handler)
+    begun = replace(
+        begun,
+        dispatch_context=replace(
+            begun.dispatch_context,
+            project_id=run.project_id,
+            trace_project_id=names.project_id,
+            project_name=names.project_name,
+            source_conversation_id=run.source_conversation_id,
+        ),
+    )
+    await dispatcher.call_handler(begun)
+    span = _finished(provider, sink)[0]
+    assert span.attributes["langfuse.session.id"] == str(run.source_conversation_id)
+    if expected_project_id:
+        assert span.attributes["langfuse.trace.metadata.business_project_id"] == str(
+            expected_project_id
+        )
+        assert span.attributes["langfuse.trace.metadata.business_project_name"] == "小球对决"
+    else:
+        assert "langfuse.trace.metadata.business_project_id" not in span.attributes
 
 
 @pytest.mark.parametrize("denial", ["graph", "nested_agent"])
