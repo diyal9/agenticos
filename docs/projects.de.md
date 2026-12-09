@@ -2,10 +2,15 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "62fae053af3d"
+source_sha: "1d9f801f57e8"
 ---
 
 # Projekte { #projects }
+
+**Alle Projekte** listet standardmäßig aktive Projekte. Unter **Archiviert**
+findest du frühere Projekte. Wer ein Projekt bearbeiten darf, kann es auf der
+Projektkarte archivieren oder wiederherstellen. Links, Dateien, Genehmigungen und der
+Workflow-Verlauf bleiben erhalten.
 
 Ein **Projekt** ist ein Zuhause für laufende Arbeit: einen Launch, einen
 Monatsbericht, ein Kundenmandat. Es hält zwei Dinge, die jeder darin begonnene

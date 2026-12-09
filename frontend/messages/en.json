@@ -7044,7 +7044,7 @@
         "active": "Active (draft and published)",
         "all": "All (including archived)",
         "draft": "Drafts",
-        "published": "Live",
+        "published": "Published",
         "archived": "Archived"
       },
       "status": {
@@ -7598,7 +7598,6 @@
       "importChooseFile": "Choose a workflow file",
       "importDropHint": "Drop a .workflow.json file here or click to browse",
       "templatesNeedTables": "Requires permission to create and edit tables.",
-      "cardNoDescription": "No description.",
       "importPasteTab": "Paste JSON",
       "importFormat": "Format JSON",
       "testSkeletonVerified": "Only the workflow skeleton was tested. No integration actions were executed.",
@@ -7666,7 +7665,10 @@
       "viewExecution": "View this run",
       "noLiveRuns": "No live runs yet",
       "noRunnableFlows": "No workflows available to start",
-      "catalogPurpose": "Open a workflow to edit its steps, or copy it to a separate draft. Test and publish the draft to make the new version available to employees.",
+      "catalogPurpose": "Browse published workflows or switch to drafts and archived workflows.",
+      "productApprovalWorkflows": "Product approval",
+      "otherCatalogWorkflows": "Other workflows",
+      "noWorkflowsInStatus": "There are no workflows in this view.",
       "triggerTableReadFailed": "Could not read the published workflow’s table.",
       "createWorkflowHint": "Choose how this workflow will start. Build and test the draft in the editor, then publish it when it’s ready.",
       "runMore": "More options",
@@ -16858,6 +16860,18 @@
     "failedToLoad": "The remote agents could not be loaded."
   },
   "projects": {
+    "archive": {
+      "listFilter": "Project status",
+      "active": "Active",
+      "archived": "Archived",
+      "empty": "No archived projects",
+      "archive": "Archive",
+      "restore": "Restore",
+      "archiveLabel": "Archive {name}",
+      "restoreLabel": "Restore {name}",
+      "archivedSuccess": "Project archived",
+      "restoredSuccess": "Project restored"
+    },
     "workspaceV2": {
       "roundHistory": "Project rounds",
       "owner": "Owner · {name}",

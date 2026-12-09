@@ -55,6 +55,10 @@ class ProjectUpdate(BaseSchema):
     description: str | None = Field(default=None, max_length=500)
     instructions: str | None = Field(default=None, max_length=MAX_INSTRUCTIONS)
     default_agent_id: UUID | None = None
+    archived: bool | None = Field(
+        default=None,
+        description="Hide the project from active lists or restore it, retaining all of its data",
+    )
     runtime: str | None = Field(
         default=None,
         max_length=64,
@@ -117,6 +121,9 @@ class ProjectRead(BaseSchema):
     can_use: bool = Field(default=False, description="Whether the caller may chat and add files")
     can_edit: bool = Field(
         default=False, description="Whether the caller may change, share or delete it"
+    )
+    archived_at: datetime | None = Field(
+        default=None, description="When this project entered the archive, if it is archived"
     )
     created_at: datetime | None = None
     updated_at: datetime | None = None

@@ -6927,7 +6927,7 @@
       "filter": {
         "all": "Qualquer status",
         "draft": "Rascunhos",
-        "published": "Ativos",
+        "published": "Publicados",
         "archived": "Arquivados",
         "active": "Ativos (rascunhos e publicados)"
       },
@@ -7480,7 +7480,10 @@
       "importChooseFile": "Escolha um arquivo de workflow",
       "importDropHint": "Solte um arquivo .workflow.json aqui ou clique para procurar",
       "templatesNeedTables": "Requer permissão para criar e editar tabelas.",
-      "cardNoDescription": "Sem descrição.",
+      "catalogPurpose": "Consulte os fluxos publicados ou mude para os rascunhos e os fluxos arquivados.",
+      "productApprovalWorkflows": "Aprovação do produto",
+      "otherCatalogWorkflows": "Outros fluxos de trabalho",
+      "noWorkflowsInStatus": "Não há fluxos de trabalho nesta vista.",
       "importPasteTab": "Colar JSON",
       "importFormat": "Formatar JSON",
       "testSkeletonVerified": "Apenas a estrutura do workflow foi testada. Nenhuma ação de integração foi executada.",
@@ -7535,7 +7538,6 @@
       "viewExecution": "Visualizar esta execução",
       "noLiveRuns": "Ainda não há execuções em andamento",
       "noRunnableFlows": "Nenhum fluxo de trabalho disponível para iniciar",
-      "catalogPurpose": "Encontre um fluxo de trabalho aprovado para tarefas repetíveis. Abra um fluxo de trabalho para visualizar suas etapas.",
       "triggerTableReadFailed": "Não foi possível ler a tabela do fluxo de trabalho publicado.",
       "createWorkflowHint": "Escolha como este fluxo de trabalho será iniciado. Crie e teste a versão rascunho no editor e, em seguida, publique-a quando estiver pronta.",
       "runMore": "Mais opções",
@@ -16742,6 +16744,18 @@
     "failedToLoad": "Não foi possível carregar os agentes remotos."
   },
   "projects": {
+    "archive": {
+      "listFilter": "Estado dos projetos",
+      "active": "Ativos",
+      "archived": "Arquivados",
+      "empty": "Nenhum projeto arquivado",
+      "archive": "Arquivar",
+      "restore": "Restaurar",
+      "archiveLabel": "Arquivar {name}",
+      "restoreLabel": "Restaurar {name}",
+      "archivedSuccess": "Projeto arquivado",
+      "restoredSuccess": "Projeto restaurado"
+    },
     "workspaceV2": {
       "roundHistory": "Rodadas do projeto",
       "owner": "Responsável · {name}",

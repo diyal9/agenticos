@@ -6669,7 +6669,7 @@
       "filter": {
         "all": "Tous les statuts",
         "draft": "Brouillons",
-        "published": "En ligne",
+        "published": "Publiés",
         "archived": "Archivés",
         "active": "Actifs (brouillons et publiés)"
       },
@@ -7222,7 +7222,10 @@
       "importChooseFile": "Choisir un fichier de workflow",
       "importDropHint": "Déposez un fichier .workflow.json ici ou cliquez pour parcourir",
       "templatesNeedTables": "Exige la permission de créer et modifier des tables.",
-      "cardNoDescription": "Aucune description.",
+      "catalogPurpose": "Consultez les workflows publiés ou affichez les brouillons et les workflows archivés.",
+      "productApprovalWorkflows": "Validation du produit",
+      "otherCatalogWorkflows": "Autres workflows",
+      "noWorkflowsInStatus": "Aucun workflow dans cette vue.",
       "importPasteTab": "Coller du JSON",
       "importFormat": "Formater le JSON",
       "testSkeletonVerified": "Seul le squelette du workflow a été testé. Aucune action d’intégration n’a été exécutée.",
@@ -15336,6 +15339,18 @@
     "failedToLoad": "Les agents distants n’ont pas pu être chargés."
   },
   "projects": {
+    "archive": {
+      "listFilter": "État des projets",
+      "active": "Actifs",
+      "archived": "Archivés",
+      "empty": "Aucun projet archivé",
+      "archive": "Archiver",
+      "restore": "Restaurer",
+      "archiveLabel": "Archiver {name}",
+      "restoreLabel": "Restaurer {name}",
+      "archivedSuccess": "Projet archivé",
+      "restoredSuccess": "Projet restauré"
+    },
     "workspaceV2": {
       "roundHistory": "Cycles du projet",
       "owner": "Responsable · {name}",

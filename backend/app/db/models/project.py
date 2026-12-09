@@ -11,8 +11,9 @@ and whoever may work in it continues them.
 """
 
 import uuid
+from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -46,6 +47,8 @@ class Project(Base, TimestampMixin):
 
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    """Archived projects leave day-to-day discovery; their records and access remain intact."""
     instructions: Mapped[str] = mapped_column(Text, nullable=False, default="")
     """Told to every agent that answers in the project, after its own instructions."""
 

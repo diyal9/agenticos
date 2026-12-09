@@ -7004,7 +7004,7 @@
       "filter": {
         "all": "Mọi trạng thái",
         "draft": "Bản nháp",
-        "published": "Trực tiếp",
+        "published": "Đã xuất bản",
         "archived": "Đã lưu trữ",
         "active": "Đang hoạt động (bản nháp và đã xuất bản)"
       },
@@ -7557,7 +7557,10 @@
       "importChooseFile": "Chọn một tệp quy trình",
       "importDropHint": "Thả tệp .workflow.json vào đây hoặc nhấp để duyệt",
       "templatesNeedTables": "Cần quyền tạo và chỉnh sửa bảng.",
-      "cardNoDescription": "Không có mô tả.",
+      "catalogPurpose": "Xem các quy trình đã xuất bản hoặc chuyển sang bản nháp và mục lưu trữ.",
+      "productApprovalWorkflows": "Duyệt sản phẩm",
+      "otherCatalogWorkflows": "Quy trình khác",
+      "noWorkflowsInStatus": "Không có quy trình nào trong chế độ xem này.",
       "importPasteTab": "Dán JSON",
       "importFormat": "Định dạng JSON",
       "testSkeletonVerified": "Chỉ khung quy trình được kiểm thử. Không có thao tác tích hợp nào được thực thi.",
@@ -7612,7 +7615,6 @@
       "viewExecution": "Xem lần chạy này",
       "noLiveRuns": "Chưa có lần chạy nào đang hoạt động",
       "noRunnableFlows": "Không có quy trình làm việc nào khả dụng để bắt đầu",
-      "catalogPurpose": "Tìm một quy trình làm việc đã được phê duyệt cho các công việc lặp lại. Mở một quy trình làm việc để xem các bước của nó.",
       "triggerTableReadFailed": "Không thể đọc bảng của quy trình làm việc đã xuất bản.",
       "createWorkflowHint": "Chọn cách quy trình làm việc này sẽ bắt đầu. Xây dựng và kiểm thử bản nháp trong trình soạn thảo, sau đó xuất bản khi sẵn sàng.",
       "runMore": "Thêm tùy chọn",
@@ -16819,6 +16821,18 @@
     "failedToLoad": "Không thể tải các agent từ xa."
   },
   "projects": {
+    "archive": {
+      "listFilter": "Trạng thái dự án",
+      "active": "Đang hoạt động",
+      "archived": "Đã lưu trữ",
+      "empty": "Không có dự án đã lưu trữ",
+      "archive": "Lưu trữ",
+      "restore": "Khôi phục",
+      "archiveLabel": "Lưu trữ {name}",
+      "restoreLabel": "Khôi phục {name}",
+      "archivedSuccess": "Đã lưu trữ dự án",
+      "restoredSuccess": "Đã khôi phục dự án"
+    },
     "workspaceV2": {
       "roundHistory": "Các lượt thực hiện dự án",
       "owner": "Người phụ trách · {name}",

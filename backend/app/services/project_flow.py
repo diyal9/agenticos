@@ -133,6 +133,8 @@ class ProjectFlowService:
                 continue
             try:
                 project = await self.projects.get(ctx, UUID(parts[1]))
+                if project.archived_at is not None:
+                    continue
                 workflow = await registry.get(ctx, UUID(workflow_id))
             except NotFoundError:
                 continue

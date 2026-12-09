@@ -2,10 +2,15 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "62fae053af3d"
+source_sha: "1d9f801f57e8"
 ---
 
 # Proyectos { #projects }
+
+**Todos los proyectos** muestra por defecto el trabajo activo. Abre
+**Archivados** para consultar proyectos anteriores. Quien pueda editar un
+proyecto puede archivarlo o restaurarlo desde su tarjeta. Se conservan los enlaces
+del proyecto, los archivos, las aprobaciones y el historial de workflows.
 
 Un **proyecto** es un hogar para el trabajo en curso: un lanzamiento, un informe
 mensual, un encargo de un cliente. Guarda dos cosas que comparte cada chat

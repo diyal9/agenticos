@@ -9,6 +9,7 @@ the runner's, through :meth:`ProjectService.for_run`.
 import hashlib
 import logging
 import posixpath
+from datetime import UTC, datetime
 from uuid import UUID
 
 from pydantic_ai.workspaces import Workspace
@@ -174,6 +175,7 @@ class ProjectService:
         *,
         search: str | None = None,
         group_id: UUID | None = None,
+        archived: bool = False,
         skip: int = 0,
         limit: int = 50,
     ) -> ProjectList:
@@ -191,6 +193,7 @@ class ProjectService:
             only_ids=await shared_with_group(
                 self.db, ctx, resource_type=PROJECT, group_id=group_id
             ),
+            archived=archived,
             skip=skip,
             limit=limit,
         )
@@ -349,9 +352,11 @@ class ProjectService:
         return project
 
     async def update(self, ctx: AuthContext, project_id: UUID, data: ProjectUpdate) -> Project:
-        """Change a project's name, instructions, default agent or runtime."""
+        """Edit a project's settings or change its catalog archive state."""
         project = await self.get(ctx, project_id, perm=Perm.PROJECTS_EDIT)
-        update_data = writable(data, over=Project)
+        update_data = writable(data, over=Project, exclude={"archived"})
+        if data.archived is not None and data.archived != (project.archived_at is not None):
+            update_data["archived_at"] = datetime.now(UTC) if data.archived else None
         if update_data.get("default_agent_id") is not None:
             await self._check_default_agent(ctx, update_data["default_agent_id"])
         if update_data.get("runtime", project.runtime) != project.runtime:

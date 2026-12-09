@@ -26,11 +26,18 @@ export interface ProjectQuery {
   search: string;
   skip: number;
   limit: number;
+  archived?: boolean;
 }
 
-export async function listProjects({ search, skip, limit }: ProjectQuery): Promise<ProjectList> {
+export async function listProjects({
+  search,
+  skip,
+  limit,
+  archived,
+}: ProjectQuery): Promise<ProjectList> {
   const params = new URLSearchParams({ skip: String(skip), limit: String(limit) });
   if (search) params.set("q", search);
+  if (archived) params.set("archived", "true");
   return apiClient.get<ProjectList>(`${ROOT}?${params}`);
 }
 

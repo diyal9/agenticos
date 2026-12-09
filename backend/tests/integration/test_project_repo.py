@@ -16,11 +16,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.agent_workspace import AgentWorkspace
 from app.db.models.conversation import Conversation
 from app.db.models.organization import Organization, OrganizationMember
+from app.db.models.project_resource import ProjectResourceKind
 from app.db.models.resource_grant import Visibility
 from app.db.models.user import User
 from app.db.models.workflow_run import WorkflowRun
 from app.repositories import agent_workspace as workspace_repo
 from app.repositories import conversation_repo, project_repo, sandbox_connection_repo
+from app.repositories import project_resource as project_resource_repo
 from tests.integration.test_workflow_run_repo import _run, _workflow
 
 pytestmark = pytest.mark.anyio
@@ -117,6 +119,50 @@ async def test_the_chat_count_is_everybodys_and_leaves_archived_out(db) -> None:
     count, last = activity[project.id]
     assert count == 3 and last is not None
     assert await project_repo.chat_activity(db, organization_id=org.id, project_ids=[]) == {}
+
+
+@pytest.mark.security
+async def test_archive_hides_catalog_links_and_keeps_waiting_history(db: AsyncSession) -> None:
+    alice, bob = await _user(db), await _user(db)
+    org = await _org(db, owner=alice)
+    active = await _project(db, org, alice, name="Launch", visibility=Visibility.PRIVATE.value)
+    trial = await _project(db, org, alice, name="Trial", visibility=Visibility.PRIVATE.value)
+    hidden = await _project(db, org, bob, name="Private", visibility=Visibility.PRIVATE.value)
+    workflow = await _workflow(db, org, owner_user_id=alice.id)
+    run = await _run(
+        db, org, workflow, project_id=trial.id, for_app_task=False, status="waiting_approval"
+    )
+    await project_resource_repo.add(
+        db, project_id=trial.id, kind=ProjectResourceKind.WORKFLOW, resource_id=workflow.id
+    )
+    for project in (trial, hidden):
+        await project_repo.update(
+            db, project=project, update_data={"archived_at": datetime.now(UTC)}
+        )
+
+    active_rows, active_total = await project_repo.list_visible(
+        db, organization_id=org.id, user_id=alice.id, see_all=False, shared_ids=[]
+    )
+    archived_rows, archived_total = await project_repo.list_visible(
+        db, organization_id=org.id, user_id=alice.id, see_all=False, shared_ids=[], archived=True
+    )
+    assert ([row.id for row in active_rows], active_total) == ([active.id], 1)
+    assert ([row.id for row in archived_rows], archived_total) == ([trial.id], 1)
+    assert await project_repo.get(db, trial.id, organization_id=org.id) is trial
+    assert await project_repo.get(db, trial.id, organization_id=uuid.uuid4()) is None
+    assert await project_resource_repo.workflow_project_links(db, organization_id=org.id) == []
+    resources = await project_resource_repo.list_resources(
+        db, organization_id=org.id, project_id=trial.id, kind=ProjectResourceKind.WORKFLOW
+    )
+    assert [resource.id for _, resource in resources] == [workflow.id]
+    saved = await db.execute(
+        select(WorkflowRun.project_id, WorkflowRun.status).where(WorkflowRun.id == run.id)
+    )
+    assert saved.one() == (trial.id, "waiting_approval")
+
+    await project_repo.update(db, project=trial, update_data={"archived_at": None})
+    links = await project_resource_repo.workflow_project_links(db, organization_id=org.id)
+    assert [(project.id, row.id) for project, row, _ in links] == [(trial.id, workflow.id)]
 
 
 async def test_deleting_a_project_keeps_its_chats_and_takes_its_container(db) -> None:

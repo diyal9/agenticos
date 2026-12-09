@@ -55,6 +55,7 @@ async def list_visible(
     shared_ids: list[UUID],
     search: str | None = None,
     only_ids: Sequence[UUID] | None = None,
+    archived: bool = False,
     skip: int = 0,
     limit: int = 50,
 ) -> tuple[list[Project], int]:
@@ -64,7 +65,8 @@ async def list_visible(
     that reaches the organization, otherwise their own, the organization's and
     those shared with them.
     """
-    where = [Project.organization_id == organization_id]
+    archive_filter = Project.archived_at.is_not(None) if archived else Project.archived_at.is_(None)
+    where = [Project.organization_id == organization_id, archive_filter]
     if not see_all:
         where.append(
             or_(

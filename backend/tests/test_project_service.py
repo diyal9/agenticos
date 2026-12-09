@@ -58,6 +58,7 @@ def _project(**overrides: Any) -> MagicMock:
         workspace_move_job_id=None,
         runtime=None,
         created_at=datetime(2026, 10, 17, tzinfo=UTC),
+        archived_at=None,
         updated_at=None,
     )
     project.name = "Launch"
@@ -312,6 +313,41 @@ class TestCreatingAndChanging:
             )
         agent_lookup.assert_not_awaited()
 
+    @pytest.mark.parametrize(
+        ("is_archived", "archived", "expects_change"),
+        [(False, True, True), (True, True, False), (True, False, True), (False, False, False)],
+    )
+    async def test_archive_and_restore_only_change_the_catalog_timestamp(
+        self, is_archived: bool, archived: bool, expects_change: bool
+    ) -> None:
+        before = datetime(2026, 10, 17, tzinfo=UTC)
+        project = _project(archived_at=before if is_archived else None)
+        service = _service(project, Perm.PROJECTS_VIEW, Perm.PROJECTS_EDIT)
+        with (
+            patch.object(module.project_repo, "update", AsyncMock(return_value=project)) as update,
+            patch.object(module, "record_audit", AsyncMock()) as audit,
+        ):
+            await service.update(_ctx(), project.id, ProjectUpdate(archived=archived))
+
+        changes = update.await_args.kwargs["update_data"]
+        if expects_change and archived:
+            assert changes["archived_at"].tzinfo is UTC
+            assert changes["archived_at"] > before
+        else:
+            assert changes == ({"archived_at": None} if expects_change else {})
+        assert audit.await_args.kwargs["details"] == {"fields": sorted(changes)}
+        service.workspaces.purge_project.assert_not_awaited()
+
+    async def test_a_reader_cannot_archive_a_project(self) -> None:
+        project = _project()
+        service = _service(project, Perm.PROJECTS_VIEW)
+        with (
+            patch.object(module.project_repo, "update", AsyncMock()) as update,
+            pytest.raises(AuthorizationError),
+        ):
+            await service.update(_ctx(), project.id, ProjectUpdate(archived=True))
+        update.assert_not_awaited()
+
     async def test_deleting_purges_the_container_keeps_the_chats_and_drops_the_grants(self) -> None:
         project = _project()
         service = _service(project, Perm.PROJECTS_VIEW, Perm.PROJECTS_EDIT)
@@ -425,6 +461,7 @@ class TestListing:
             page = await service.list_projects(_ctx(), search="lau")
 
         assert listed.await_args.kwargs["see_all"] is True
+        assert listed.await_args.kwargs["archived"] is False
         first, second, third = page.items
         assert first.has_unread_chats and not second.has_unread_chats
         assert (third.default_agent_id, third.default_agent_name) == (None, None)

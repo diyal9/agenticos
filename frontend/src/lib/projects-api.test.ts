@@ -31,6 +31,10 @@ describe("the projects client", () => {
     expect(apiClient.get).toHaveBeenLastCalledWith("/projects?skip=0&limit=10");
     await api.listProjects({ search: "launch", skip: 10, limit: 10 });
     expect(apiClient.get).toHaveBeenLastCalledWith("/projects?skip=10&limit=10&q=launch");
+    await api.listProjects({ search: "trial", skip: 0, limit: 10, archived: true });
+    expect(apiClient.get).toHaveBeenLastCalledWith(
+      "/projects?skip=0&limit=10&q=trial&archived=true",
+    );
   });
 
   it("reads, creates, changes and deletes one", async () => {

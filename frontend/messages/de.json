@@ -9110,7 +9110,7 @@
       "filter": {
         "all": "Jeder Status",
         "draft": "Entwürfe",
-        "published": "Live",
+        "published": "Veröffentlicht",
         "archived": "Archiviert",
         "active": "Aktiv (Entwurf und veröffentlicht)"
       },
@@ -9503,7 +9503,10 @@
       "importChooseFile": "Workflow-Datei auswählen",
       "importDropHint": ".workflow.json hier ablegen oder zum Auswählen klicken",
       "templatesNeedTables": "Benötigt Rechte zum Erstellen und Bearbeiten von Tabellen.",
-      "cardNoDescription": "Keine Beschreibung.",
+      "catalogPurpose": "Veröffentlichte Workflows ansehen oder zu Entwürfen und archivierten Workflows wechseln.",
+      "productApprovalWorkflows": "Produktfreigabe",
+      "otherCatalogWorkflows": "Weitere Workflows",
+      "noWorkflowsInStatus": "In dieser Ansicht gibt es keine Workflows.",
       "importPasteTab": "JSON einfügen",
       "importFormat": "JSON formatieren",
       "testSkeletonVerified": "Nur das Workflow-Grundgerüst wurde getestet. Es wurden keine Integrationsaktionen ausgeführt.",
@@ -16385,6 +16388,18 @@
     "failedToLoad": "Die Remote Agents konnten nicht geladen werden."
   },
   "projects": {
+    "archive": {
+      "listFilter": "Projektstatus",
+      "active": "Aktiv",
+      "archived": "Archiviert",
+      "empty": "Keine archivierten Projekte",
+      "archive": "Archivieren",
+      "restore": "Wiederherstellen",
+      "archiveLabel": "{name} archivieren",
+      "restoreLabel": "{name} wiederherstellen",
+      "archivedSuccess": "Projekt archiviert",
+      "restoredSuccess": "Projekt wiederhergestellt"
+    },
     "workspaceV2": {
       "roundHistory": "Projektdurchläufe",
       "owner": "Verantwortlich · {name}",

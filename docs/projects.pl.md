@@ -2,10 +2,15 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "62fae053af3d"
+source_sha: "1d9f801f57e8"
 ---
 
 # Projekty { #projects }
+
+**Wszystkie projekty** domyślnie pokazują aktywną pracę. W widoku
+**Zarchiwizowane** znajdziesz wcześniejsze projekty. Osoba z prawem edycji może
+zarchiwizować lub przywrócić projekt na jego karcie. Archiwizacja zachowuje linki,
+pliki, zatwierdzenia i historię przepływów pracy.
 
 **Projekt** to miejsce na bieżącą pracę: premierę, miesięczny raport, obsługę
 klienta. Trzyma dwie rzeczy wspólne dla każdego czatu w nim rozpoczętego:

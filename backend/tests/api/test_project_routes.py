@@ -115,6 +115,18 @@ async def test_an_empty_project_lists_as_the_projects_own_folder(client: OpenCli
     assert (body["items"], body["bytes_total"], body["bytes_limit"]) == ([], 0, None)
 
 
+async def test_archive_listing_and_update_are_exposed(
+    client: OpenClient, service: MagicMock
+) -> None:
+    async with client() as http:
+        listed = await http.get("/api/v1/projects", params={"archived": "true"})
+        changed = await http.patch(f"/api/v1/projects/{PROJECT_ID}", json={"archived": True})
+    assert listed.status_code == 200
+    assert service.list_projects.await_args.kwargs["archived"] is True
+    assert changed.status_code == 200 and "archived_at" in changed.json()
+    assert service.update.await_args.args[2].archived is True
+
+
 async def test_a_listing_names_each_file_and_the_container_holding_them(
     client: OpenClient, service: MagicMock
 ) -> None:

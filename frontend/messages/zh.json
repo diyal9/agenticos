@@ -7482,7 +7482,6 @@
       "importChooseFile": "选择工作流文件",
       "importDropHint": "将 .workflow.json 文件拖至此处，或点击浏览",
       "templatesNeedTables": "需要创建和编辑表格的权限",
-      "cardNoDescription": "没有描述。",
       "importPasteTab": "粘贴JSON",
       "importFormat": "格式化 JSON",
       "testSkeletonVerified": "仅测试了工作流框架。未执行任何集成操作。",
@@ -7550,7 +7549,10 @@
       "viewExecution": "查看本次运行",
       "noLiveRuns": "还没有正式运行记录",
       "noRunnableFlows": "当前没有可发起的流程",
-      "catalogPurpose": "打开流程可编辑步骤，也可以复制为独立草稿。测试通过并发布后，员工就能发起新版本。",
+      "catalogPurpose": "查看已发布的工作流，或切换到草稿和归档。",
+      "productApprovalWorkflows": "产品立项阶段",
+      "otherCatalogWorkflows": "其他流程",
+      "noWorkflowsInStatus": "这个状态下没有工作流。",
       "triggerTableReadFailed": "暂时无法读取已发布版本所用的表。",
       "createWorkflowHint": "先选工作流怎么启动。创建后可在画布添加步骤、测试草稿，确认后再发布。",
       "runMore": "更多操作",
@@ -16743,6 +16745,18 @@
     "failedToLoad": "远程智能体无法加载。"
   },
   "projects": {
+    "archive": {
+      "listFilter": "项目状态",
+      "active": "活跃",
+      "archived": "已归档",
+      "empty": "暂无已归档的项目",
+      "archive": "归档",
+      "restore": "恢复",
+      "archiveLabel": "归档 {name}",
+      "restoreLabel": "恢复 {name}",
+      "archivedSuccess": "项目已归档",
+      "restoredSuccess": "项目已恢复"
+    },
     "workspaceV2": {
       "roundHistory": "项目执行记录",
       "owner": "负责人 · {name}",

@@ -50,6 +50,7 @@ export function ProjectPickerDialog({
   includeReadOnly?: boolean;
 }) {
   const t = useTranslations("projects");
+  const nav = useTranslations("nav");
   const common = useTranslations("common");
   const errors = useTranslations("errors");
   const [query, setQuery] = useState("");
@@ -88,8 +89,8 @@ export function ProjectPickerDialog({
         <ul className={cn(DIALOG_BODY, "min-h-48 min-w-0 space-y-1 overscroll-contain")}>
           <li>
             <PickRow
-              label={t("noProject")}
-              hint={t("noProjectHint")}
+              label={includeReadOnly ? nav("allProjects") : t("noProject")}
+              hint={includeReadOnly ? undefined : t("noProjectHint")}
               selected={selectedId === null}
               onClick={() => choose(null)}
             />
@@ -147,7 +148,7 @@ function PickRow({
 }: {
   projectName?: string;
   label: string;
-  hint: string;
+  hint?: string;
   selected: boolean;
   onClick: () => void;
 }) {
@@ -170,9 +171,11 @@ function PickRow({
       )}
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{label}</span>
-        <span className="text-muted-foreground line-clamp-2 text-xs [overflow-wrap:anywhere]">
-          {hint}
-        </span>
+        {hint && (
+          <span className="text-muted-foreground line-clamp-2 text-xs [overflow-wrap:anywhere]">
+            {hint}
+          </span>
+        )}
       </span>
       {selected && <Check className="h-4 w-4 shrink-0" aria-hidden />}
     </button>

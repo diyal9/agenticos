@@ -17,6 +17,8 @@ export interface ProjectWorkspaceMove {
 
 export interface Project {
   workspace_move?: ProjectWorkspaceMove | null;
+  /** When set, this project appears in the archive instead of the active list. */
+  archived_at?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -62,7 +64,7 @@ export interface ProjectCreate {
 
 export type ProjectUpdate = Partial<
   Pick<Project, "name" | "description" | "instructions" | "default_agent_id">
->;
+> & { archived?: boolean };
 
 export type ProjectExecutionStatus =
   | "ready"

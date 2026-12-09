@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from datetime import UTC, datetime
 from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -63,16 +64,18 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             await self.service.start_discussion_workflow(self.ctx, uuid4(), uuid4(), "Review")
 
     async def test_workflow_links_require_both_resources_in_this_organization(self) -> None:
-        project = SimpleNamespace(id=uuid4(), name="Project")
+        project = SimpleNamespace(id=uuid4(), name="Project", archived_at=None)
+        archived = SimpleNamespace(id=uuid4(), name="Archived", archived_at=datetime.now(UTC))
         workflow = SimpleNamespace(id=uuid4(), name="Workflow")
         hidden, unrelated = uuid4(), uuid4()
         bindings = {
             f"{self.org_id}/{project.id}/production": str(workflow.id),
+            f"{self.org_id}/{archived.id}/production": str(workflow.id),
             f"{self.org_id}/{hidden}/production": str(uuid4()),
             f"{uuid4()}/{unrelated}/production": str(uuid4()),
         }
         self.service.projects.get = AsyncMock(
-            side_effect=[project, NotFoundError(message="Hidden", details={})]
+            side_effect=[project, archived, NotFoundError(message="Hidden", details={})]
         )
         with (
             patch.dict("os.environ", {"AGENTICOS_MILESTONE_WORKFLOWS": json.dumps(bindings)}),
@@ -85,7 +88,7 @@ class ProjectFlowRulesTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(
                 [(row.project_id, row.workflow_id) for row in rows], [(project.id, workflow.id)]
             )
-            self.assertEqual(self.service.projects.get.await_count, 2)
+            self.assertEqual(self.service.projects.get.await_count, 3)
             get.assert_awaited_once_with(self.ctx, workflow.id)
             self.service.projects.get = AsyncMock(return_value=project)
             get.side_effect = NotFoundError(message="Private workflow", details={})

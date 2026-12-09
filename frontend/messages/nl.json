@@ -6927,7 +6927,7 @@
       "filter": {
         "all": "Elke status",
         "draft": "Concepten",
-        "published": "Live",
+        "published": "Gepubliceerd",
         "archived": "Gearchiveerd",
         "active": "Actief (concept en gepubliceerd)"
       },
@@ -7480,7 +7480,10 @@
       "importChooseFile": "Een workflowbestand kiezen",
       "importDropHint": "Zet hier een .workflow.json-bestand neer of klik om te bladeren",
       "templatesNeedTables": "Vereist het recht om tabellen aan te maken en te bewerken.",
-      "cardNoDescription": "Geen beschrijving.",
+      "catalogPurpose": "Bekijk gepubliceerde workflows of ga naar concepten en gearchiveerde workflows.",
+      "productApprovalWorkflows": "Productgoedkeuring",
+      "otherCatalogWorkflows": "Overige workflows",
+      "noWorkflowsInStatus": "Er staan geen workflows in deze weergave.",
       "importPasteTab": "JSON plakken",
       "importFormat": "JSON opmaken",
       "testSkeletonVerified": "Alleen het skelet van de workflow is getest. Er zijn geen integratieacties uitgevoerd.",
@@ -7535,7 +7538,6 @@
       "viewExecution": "Deze uitvoering bekijken",
       "noLiveRuns": "Nog geen actieve uitvoeringen",
       "noRunnableFlows": "Geen workflows beschikbaar om te starten",
-      "catalogPurpose": "Zoek een goedgekeurde workflow voor herhaalbare werkzaamheden. Open een workflow om de stappen te bekijken.",
       "triggerTableReadFailed": "Kan de tabel van de gepubliceerde workflow niet lezen.",
       "createWorkflowHint": "Kies hoe deze workflow wordt gestart. Bouw en test de conceptversie in de editor, en publiceer deze zodra deze klaar is.",
       "runMore": "Meer opties",
@@ -16742,6 +16744,18 @@
     "failedToLoad": "De externe agents konden niet worden geladen."
   },
   "projects": {
+    "archive": {
+      "listFilter": "Projectstatus",
+      "active": "Actief",
+      "archived": "Gearchiveerd",
+      "empty": "Geen gearchiveerde projecten",
+      "archive": "Archiveren",
+      "restore": "Herstellen",
+      "archiveLabel": "{name} archiveren",
+      "restoreLabel": "{name} herstellen",
+      "archivedSuccess": "Project gearchiveerd",
+      "restoredSuccess": "Project hersteld"
+    },
     "workspaceV2": {
       "roundHistory": "Projectrondes",
       "owner": "Verantwoordelijke · {name}",

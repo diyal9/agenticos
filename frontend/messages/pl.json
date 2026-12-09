@@ -4550,7 +4550,7 @@
       "filter": {
         "all": "Dowolny status",
         "draft": "Robocze",
-        "published": "Aktywne",
+        "published": "Opublikowane",
         "archived": "Zarchiwizowane",
         "active": "Aktywne (drafty i opublikowane)"
       },
@@ -4944,7 +4944,10 @@
       "importChooseFile": "Wybierz plik workflow",
       "importDropHint": "Upuść plik .workflow.json lub kliknij, aby go wybrać",
       "templatesNeedTables": "Wymaga uprawnień do tworzenia i edycji tabel.",
-      "cardNoDescription": "Brak opisu.",
+      "catalogPurpose": "Przeglądaj opublikowane przepływy lub przejdź do wersji roboczych i archiwum.",
+      "productApprovalWorkflows": "Zatwierdzenie produktu",
+      "otherCatalogWorkflows": "Pozostałe przepływy",
+      "noWorkflowsInStatus": "Brak przepływów w tym widoku.",
       "importPasteTab": "Wklej JSON",
       "importFormat": "Formatuj JSON",
       "testSkeletonVerified": "Sprawdzono tylko szkielet workflow. Nie wykonano żadnych akcji integracji.",
@@ -12966,6 +12969,18 @@
     "failedToLoad": "Nie udało się wczytać zdalnych agentów."
   },
   "projects": {
+    "archive": {
+      "listFilter": "Stan projektów",
+      "active": "Aktywne",
+      "archived": "Zarchiwizowane",
+      "empty": "Brak zarchiwizowanych projektów",
+      "archive": "Archiwizuj",
+      "restore": "Przywróć",
+      "archiveLabel": "Archiwizuj {name}",
+      "restoreLabel": "Przywróć {name}",
+      "archivedSuccess": "Zarchiwizowano projekt",
+      "restoredSuccess": "Przywrócono projekt"
+    },
     "workspaceV2": {
       "roundHistory": "Rundy projektu",
       "owner": "Osoba odpowiedzialna · {name}",

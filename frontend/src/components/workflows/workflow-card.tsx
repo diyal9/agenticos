@@ -3,12 +3,6 @@
 import { ResourceIcon } from "@/components/ui/resource-icon";
 
 import Link from "next/link";
-import {
-  ResourceCard,
-  ResourceCardHeader,
-  ResourceCardDescription,
-  ResourceCardFooter,
-} from "@/components/ui/resource-card";
 import { useState } from "react";
 import {
   Activity,
@@ -33,7 +27,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 import { ROUTES } from "@/lib/constants";
-import { StatusRing } from "@/components/ui/status-ring";
 import { cn } from "@/lib/utils";
 import type { WorkflowRead } from "@/lib/workflows/types";
 
@@ -42,11 +35,7 @@ const ACTION_CLASS =
   "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex size-8 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2 touch:size-11";
 
 /**
- * One workflow in the catalog - the agents gallery's card, for a workflow.
- *
- * The whole card links to the editor and the actions sit outside that link, for
- * the reason `AgentCard` gives: a button nested in an anchor navigates when you
- * meant to press it, and is invalid to a screen reader besides.
+ * The workflow name opens its definition. Actions stay outside the link.
  */
 export function WorkflowCard({
   workflow,
@@ -82,121 +71,118 @@ export function WorkflowCard({
   const VisibilityIcon = VISIBILITY_ICON[visibility];
 
   return (
-    <div className="h-full rounded-xl">
-      <ResourceCard
+    <div>
+      <article
         className={cn(
-          "min-h-0",
-          archived && "opacity-70",
+          "hover:bg-muted/40 grid min-w-0 gap-x-5 gap-y-2 px-3 py-3 transition-colors sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-4",
           busy && "pointer-events-none opacity-50",
         )}
       >
-        <Link
-          href={ROUTES.WORKFLOW_DETAIL(workflow.id)}
-          className="focus-visible:ring-ring absolute inset-0 rounded-xl outline-none focus-visible:ring-2"
-          aria-label={tc("openNamed", { name: workflow.name })}
-        />
-        <ResourceCardHeader className="pointer-events-none">
-          <StatusRing tone={archived ? "off" : live ? "live" : "draft"} shape="tile">
-            <ResourceIcon kind="workflow" icon={workflow.icon} />
-          </StatusRing>
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <h3 className="text-foreground line-clamp-2 font-semibold break-words">
-              {workflow.name}
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+          <ResourceIcon
+            kind="workflow"
+            icon={workflow.icon}
+            className="mt-0.5 size-8 rounded-md sm:size-8"
+          />
+          <div className="min-w-0 space-y-1">
+            <h3 className="text-foreground text-sm font-semibold break-words">
+              <Link
+                href={ROUTES.WORKFLOW_DETAIL(workflow.id)}
+                className="focus-visible:ring-ring rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                aria-label={tc("openNamed", { name: workflow.name })}
+              >
+                {workflow.name}
+              </Link>
             </h3>
-            <span
-              role="img"
-              aria-label={t(`visibility.${visibility}`)}
-              title={t(`visibility.${visibility}`)}
-              className="text-muted-foreground flex items-center gap-1.5 text-xs"
-            >
-              <VisibilityIcon className="size-3 shrink-0" aria-hidden />
-              <span>{t(`visibility.${visibility}`)}</span>
-            </span>
-          </div>
-        </ResourceCardHeader>
-        <ResourceCardDescription className="pointer-events-none max-sm:my-3">
-          {workflow.description || t("cardNoDescription")}
-        </ResourceCardDescription>
-        <ResourceCardFooter className="pointer-events-none flex-wrap justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground pointer-events-none inline-flex items-center gap-1.5 text-xs">
-              <span
-                aria-hidden
-                className={cn(
-                  "size-1.5 rounded-full",
-                  archived ? "bg-muted-foreground/50" : live ? "bg-success" : "bg-warning",
-                )}
-              />
-              {archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
-            </span>
-            {canRunLive && (
-              <Button
-                asChild
-                size="sm"
-                variant="secondary"
-                className="touch:min-h-11 pointer-events-auto gap-1.5"
-              >
-                <Link
-                  href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
-                  aria-label={t("runPublishedNamed", { name: workflow.name })}
-                >
-                  <Play className="size-3.5" aria-hidden />
-                  {t("runPublished")}
-                </Link>
-              </Button>
+            {workflow.description && (
+              <p className="text-muted-foreground line-clamp-2 text-sm break-words">
+                {workflow.description}
+              </p>
             )}
-          </div>
-          <div className="pointer-events-auto ml-auto flex items-center gap-1">
-            <CardAction
-              href={ROUTES.WORKFLOW_RUNS(workflow.id)}
-              label={t("runsFor", { name: workflow.name })}
-              icon={Activity}
-            />
-
-            {canCreate && (
-              <button
-                type="button"
-                aria-label={t("duplicateWorkflow", { name: workflow.name })}
-                title={t("duplicateWorkflow", { name: workflow.name })}
-                onClick={onDuplicate}
-                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring touch:min-h-11 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
-              >
-                <Copy className="size-3.5" aria-hidden />
-                {t("copyDraft")}
-              </button>
-            )}
-            {canEdit && (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label={t("moreFor", { name: workflow.name })}
-                  className={ACTION_CLASS}
-                >
-                  <MoreHorizontal className="size-4" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {archived ? (
-                    <>
-                      <DropdownMenuItem onSelect={onRestore}>
-                        <ArchiveRestore className="h-4 w-4" /> {t("restore")}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onSelect={() => setDeleting(true)}
-                      >
-                        <Trash2 className="h-4 w-4" /> {t("delete")}
-                      </DropdownMenuItem>
-                    </>
-                  ) : (
-                    <DropdownMenuItem onSelect={onArchive}>
-                      <Archive className="h-4 w-4" /> {t("archive")}
-                    </DropdownMenuItem>
+            <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    archived ? "bg-muted-foreground/50" : live ? "bg-success" : "bg-warning",
                   )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                />
+                {archived ? t("statusArchived") : live ? t("statusLive") : t("statusDraft")}
+              </span>
+              <span
+                role="img"
+                aria-label={t(`visibility.${visibility}`)}
+                className="inline-flex items-center gap-1"
+              >
+                <VisibilityIcon className="size-3 shrink-0" aria-hidden />
+                <span>{t(`visibility.${visibility}`)}</span>
+              </span>
+            </div>
           </div>
-        </ResourceCardFooter>
-      </ResourceCard>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-1">
+          {canRunLive && (
+            <Button asChild size="sm" variant="outline" className="touch:min-h-11 gap-1.5">
+              <Link
+                href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
+                aria-label={t("runPublishedNamed", { name: workflow.name })}
+              >
+                <Play className="size-3.5" aria-hidden />
+                {t("runPublished")}
+              </Link>
+            </Button>
+          )}
+          <CardAction
+            href={ROUTES.WORKFLOW_RUNS(workflow.id)}
+            label={t("runsFor", { name: workflow.name })}
+            icon={Activity}
+          />
+
+          {canCreate && (
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={t("duplicateWorkflow", { name: workflow.name })}
+              title={t("duplicateWorkflow", { name: workflow.name })}
+              onClick={onDuplicate}
+              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring touch:min-h-11 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
+            >
+              <Copy className="size-3.5" aria-hidden />
+              <span className="max-lg:sr-only">{t("copyDraft")}</span>
+            </button>
+          )}
+          {canEdit && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label={t("moreFor", { name: workflow.name })}
+                className={ACTION_CLASS}
+              >
+                <MoreHorizontal className="size-4" aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {archived ? (
+                  <>
+                    <DropdownMenuItem onSelect={onRestore}>
+                      <ArchiveRestore className="h-4 w-4" /> {t("restore")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-destructive"
+                      onSelect={() => setDeleting(true)}
+                    >
+                      <Trash2 className="h-4 w-4" /> {t("delete")}
+                    </DropdownMenuItem>
+                  </>
+                ) : (
+                  <DropdownMenuItem onSelect={onArchive}>
+                    <Archive className="h-4 w-4" /> {t("archive")}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      </article>
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

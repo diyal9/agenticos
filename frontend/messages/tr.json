@@ -4409,7 +4409,7 @@
       "filter": {
         "all": "Tüm durumlar",
         "draft": "Taslaklar",
-        "published": "Yayında",
+        "published": "Yayımlananlar",
         "archived": "Arşivlendi",
         "active": "Etkin (taslak ve yayımlanmış)"
       },
@@ -4972,7 +4972,10 @@
       "importChooseFile": "Workflow dosyası seç",
       "importDropHint": ".workflow.json dosyasını buraya bırakın veya göz atmak için tıklayın",
       "templatesNeedTables": "Tablo oluşturma ve düzenleme izni gerekir.",
-      "cardNoDescription": "Açıklama yok.",
+      "catalogPurpose": "Yayımlanan iş akışlarına göz atın veya taslaklara ve arşivlenen akışlara geçin.",
+      "productApprovalWorkflows": "Ürün onayı",
+      "otherCatalogWorkflows": "Diğer iş akışları",
+      "noWorkflowsInStatus": "Bu görünümde iş akışı yok.",
       "importPasteTab": "JSON yapıştır",
       "importFormat": "JSON’u biçimlendir",
       "testSkeletonVerified": "Yalnızca workflow iskeleti test edildi. Entegrasyon işlemi çalıştırılmadı.",
@@ -14145,6 +14148,18 @@
     }
   },
   "projects": {
+    "archive": {
+      "listFilter": "Proje durumu",
+      "active": "Etkin",
+      "archived": "Arşivlenmiş",
+      "empty": "Arşivlenmiş proje yok",
+      "archive": "Arşivle",
+      "restore": "Geri yükle",
+      "archiveLabel": "{name} projesini arşivle",
+      "restoreLabel": "{name} projesini geri yükle",
+      "archivedSuccess": "Proje arşivlendi",
+      "restoredSuccess": "Proje geri yüklendi"
+    },
     "workspaceV2": {
       "roundHistory": "Proje turları",
       "owner": "Sorumlu · {name}",

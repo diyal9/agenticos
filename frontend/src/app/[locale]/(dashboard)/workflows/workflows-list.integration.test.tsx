@@ -325,21 +325,20 @@ describe("the workflows list", () => {
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
   });
 
-  it("hides archived workflows by default and includes them when All is selected", async () => {
+  it("starts with published workflows and shows all records on request", async () => {
     render(<WorkflowsPage />, { wrapper });
 
     // The name is a link; the status badge beside it can carry the same word.
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open Draft" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open Draft" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Open Old" })).toBeNull();
-    await showFilters();
-    await userEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
-    await userEvent.click(screen.getByRole("option", { name: "All (including archived)" }));
+    await userEvent.click(screen.getByRole("button", { name: "All (including archived)" }));
+    expect(screen.getByRole("link", { name: "Open Draft" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Old" })).toBeInTheDocument();
     expect(new URL(window.location.href).searchParams.get("status")).toBe("all");
   });
 
-  it("opens the archive from an otherwise empty active catalog", async () => {
+  it("opens the archive from an otherwise empty published catalog", async () => {
     serve([workflow("Old", "archived")]);
     render(<WorkflowsPage />, { wrapper });
     await userEvent.click(await screen.findByRole("button", { name: "Archived" }));
@@ -351,13 +350,32 @@ describe("the workflows list", () => {
     render(<WorkflowsPage />, { wrapper });
     await screen.findByRole("link", { name: "Open Live" });
 
-    await showFilters();
-    await userEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
-    await userEvent.click(screen.getByRole("option", { name: "Drafts" }));
+    await userEvent.click(screen.getByRole("button", { name: "Drafts" }));
 
     expect(screen.getByRole("link", { name: "Open Draft" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Open Live" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Open Old" })).toBeNull();
+  });
+
+  it("shows the tagged product phases together in stage order ahead of other workflows", async () => {
+    const phase = (name: string) => ({
+      ...workflow(name, "published"),
+      tags: ["product-approval"],
+    });
+    const phases = ["01 Intake", "02 Playtest", "03 Initiation package", "04 PRD and kickoff"];
+    serve([workflow("Utility", "published"), ...[...phases].reverse().map(phase)]);
+    render(<WorkflowsPage />, { wrapper });
+
+    const product = await screen.findByRole("region", { name: "Product approval" });
+    const other = screen.getByRole("region", { name: "Other workflows" });
+    expect(
+      within(product)
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(phases);
+    expect(product.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(other).getByRole("link", { name: "Open Utility" })).toBeVisible();
+    expect(apiClient.get).not.toHaveBeenCalledWith("/projects/flow/workflow-bindings");
   });
 
   it("offers create and duplicate to a caller who may create", async () => {
@@ -365,7 +383,7 @@ describe("the workflows list", () => {
     await screen.findByRole("link", { name: "Open Live" });
 
     expect(screen.getByRole("button", { name: "New workflow" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(1);
   });
 
   it("loads the list and opens Import on plain HTTP without randomUUID", async () => {
@@ -399,9 +417,8 @@ describe("the workflows list", () => {
     render(<WorkflowsPage />, { wrapper });
 
     // The status filter always renders; the list query, gated on view, never runs.
-    await showFilters();
     await waitFor(() =>
-      expect(screen.getByRole("combobox", { name: "Filter by status" })).toBeInTheDocument(),
+      expect(screen.getByRole("navigation", { name: "Filter by status" })).toBeInTheDocument(),
     );
     expect(apiClient.get).not.toHaveBeenCalledWith("/workflows");
   });
@@ -452,6 +469,7 @@ describe("the workflows list past one page", () => {
   beforeEach(() => serve(MANY));
 
   it("reaches a workflow on a later page through the pager", async () => {
+    params = new URLSearchParams("status=all");
     render(<WorkflowsPage />, { wrapper });
     await screen.findByRole("link", { name: "Open Draft 1" });
 
@@ -464,15 +482,14 @@ describe("the workflows list past one page", () => {
   });
 
   it("finds a status match that is not on the first page", async () => {
+    params = new URLSearchParams("status=all");
     render(<WorkflowsPage />, { wrapper });
     await screen.findByRole("link", { name: "Open Draft 1" });
 
     // Filtering to Published surfaces the one match even though it sat past the
     // first page — the false negative Codex flagged, now fixed by filtering the
     // whole walked registry rather than one page of it.
-    await showFilters();
-    await userEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
-    await userEvent.click(screen.getByRole("option", { name: "Live" }));
+    await userEvent.click(screen.getByRole("button", { name: "Published" }));
 
     expect(await screen.findByRole("link", { name: "Open FindMe" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Open Draft 1" })).toBeNull();
@@ -544,12 +561,16 @@ describe("the workflows list past one page", () => {
       expect(new URL(window.location.href).searchParams.get("sort")).toBeNull();
     });
 
-    it("narrows to a tag, and clears every filter from the empty state", async () => {
+    it("narrows to a tag, then clears an empty keyword without changing the status", async () => {
       serve(ROWS);
-      params = new URLSearchParams("status=draft");
+      params = new URLSearchParams({ status: "published", q: "no match" });
       render(<WorkflowsPage />, { wrapper });
       await userEvent.click(await screen.findByRole("button", { name: "Clear filters" }));
       await screen.findByRole("link", { name: "Open Beta" });
+      expect(screen.getByRole("button", { name: "Published" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
 
       await showFilters();
       await userEvent.click(screen.getByRole("combobox", { name: "Filter by tag" }));

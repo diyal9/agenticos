@@ -41,6 +41,7 @@ export interface ProjectsQuery {
   skip?: number;
   limit?: number;
   enabled?: boolean;
+  archived?: boolean;
 }
 
 /**
@@ -55,15 +56,18 @@ export function useProjects({
   skip = 0,
   limit = PAGE_SIZE,
   enabled = true,
+  archived = false,
 }: ProjectsQuery = {}) {
   const t = useTranslations("projects");
   const queryClient = useQueryClient();
 
+  const query = archived ? { search, skip, limit, archived } : { search, skip, limit };
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: qk.projects.list({ search, skip, limit }),
-    queryFn: () => listProjects({ search, skip, limit }),
+    queryKey: qk.projects.list(query),
+    queryFn: () => listProjects(query),
     enabled,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      Boolean(previousQuery?.queryKey[2].archived) === archived ? previous : undefined,
   });
 
   const create = useMutation({
@@ -82,6 +86,25 @@ export function useProjects({
     refetch,
     create,
   };
+}
+
+/** Change catalog visibility while keeping the existing project and its runs. */
+export function useProjectArchive(projectId: string, onSuccess?: () => void) {
+  const t = useTranslations("projects.archive");
+  const tErrors = useTranslations("errors");
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (archived: boolean) => updateProject(projectId, { archived }),
+    onSuccess: async (project) => {
+      onSuccess?.();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: qk.projects.all() }),
+        queryClient.invalidateQueries({ queryKey: qk.workflows.launchCatalog() }),
+      ]);
+      toast.success(project.archived_at ? t("archivedSuccess") : t("restoredSuccess"));
+    },
+    onError: (failure) => toast.error(getErrorMessage(failure, tErrors)),
+  });
 }
 
 /** One project, and what its editor may change about it. */

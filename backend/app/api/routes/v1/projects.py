@@ -69,11 +69,14 @@ async def list_projects(
     ctx: Auth,
     q: str | None = Query(None, max_length=100, description="Match on name or description"),
     group_id: UUID | None = Query(None, description="Only what is shared with this group"),
+    archived: bool = Query(False, description="List archived projects instead of active projects"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
 ) -> Any:
     """The projects the caller may see, most recently changed first."""
-    return await service.list_projects(ctx, search=q, group_id=group_id, skip=skip, limit=limit)
+    return await service.list_projects(
+        ctx, search=q, group_id=group_id, archived=archived, skip=skip, limit=limit
+    )
 
 
 @router.post(

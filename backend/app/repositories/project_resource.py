@@ -78,14 +78,16 @@ async def member_ids(
 async def workflow_project_links(
     db: AsyncSession, *, organization_id: UUID
 ) -> list[tuple[Project, Workflow, bool]]:
-    """Read the two access-control subjects without loading versioned workflow graphs."""
+    """Read active catalog links without loading versioned workflow graphs."""
     result = await db.execute(
         select(Project, Workflow, ProjectResource.is_entrypoint)
         .select_from(ProjectResource)
         .join(Project, Project.id == ProjectResource.project_id)
         .join(Workflow, Workflow.id == ProjectResource.workflow_id)
         .where(
-            Project.organization_id == organization_id, Workflow.organization_id == organization_id
+            Project.organization_id == organization_id,
+            Project.archived_at.is_(None),
+            Workflow.organization_id == organization_id,
         )
         .options(
             load_only(

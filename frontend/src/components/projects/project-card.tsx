@@ -6,6 +6,7 @@ import { ChatIcon as MessageSquare } from "@/components/icons/product-icons";
 import { ArrowUpRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { AudienceChip } from "@/components/sharing/audience-chip";
 import {
@@ -31,7 +32,7 @@ import type { Project } from "@/types/projects";
 /**
  * Game projects open at the current milestone. Other workspaces keep their own entry point.
  */
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({ project, actions }: { project: Project; actions?: ReactNode }) {
   const format = useFormatter();
   const t = useTranslations("projects");
   const stage = useTranslations("projects.production");
@@ -135,6 +136,7 @@ export function ProjectCard({ project }: { project: Project }) {
           </span>
         </ResourceCardFooter>
       </Link>
+      {actions}
     </ResourceCard>
   );
 }

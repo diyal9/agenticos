@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/dashboard/page-header";
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
+import { ProjectArchiveAction } from "@/components/projects/project-archive-action";
 import { ProjectCard } from "@/components/projects/project-card";
 import { CatalogLoading } from "@/components/states/catalog-loading";
 import { ErrorState } from "@/components/states";
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui";
 import { usePermissions } from "@/hooks";
 import { useProjects } from "@/hooks/use-projects";
+import { useUrlState } from "@/hooks/use-url-state";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import { useRouter } from "@/lib/locale-navigation";
@@ -34,6 +36,7 @@ import { Perm } from "@/types/permissions";
  */
 export default function ProjectsPage() {
   const t = useTranslations("projects");
+  const archive = useTranslations("projects.archive");
   const tc = useTranslations("common");
   const tErrors = useTranslations("errors");
   const router = useRouter();
@@ -41,12 +44,16 @@ export default function ProjectsPage() {
   const [page, setPage] = useState(0);
   const search = useDebounced(query);
   const [createOpen, setCreateOpen] = useState(false);
+  const [status, setStatus] = useUrlState("status");
+  const archived = status === "archived";
+  const { can, isLoading: isLoadingPermissions } = usePermissions();
   const { projects, total, isLoading, error, refetch } = useProjects({
+    archived,
     search,
     skip: page * PAGE_SIZE,
     limit: PAGE_SIZE,
+    enabled: can(Perm.projectsView),
   });
-  const { can, isLoading: isLoadingPermissions } = usePermissions();
   const canCreate = can(Perm.projectsEdit);
   const isSearching = search.trim() !== "";
 
@@ -56,7 +63,7 @@ export default function ProjectsPage() {
       description={t("catalogPurpose")}
       descriptionMode="summary"
       actions={
-        canCreate ? (
+        canCreate && !archived ? (
           <Button data-tour="projects-new" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
             {t("newProject")}
@@ -87,19 +94,44 @@ export default function ProjectsPage() {
         namedByPage
         title={t("title")}
         counted={error || isLoading ? null : t("projectCount", { count: total })}
-        empty={!isLoading && !error && !isSearching && total === 0}
         controls={
-          isSearching || total > 0 ? (
-            <SearchInput
-              value={query}
-              onChange={(next) => {
-                setQuery(next);
-                setPage(0);
-              }}
-              placeholder={t("search")}
-              className="sm:w-56"
-            />
-          ) : undefined
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label={archive("listFilter")} className="flex gap-1">
+              <Button
+                size="sm"
+                variant={archived ? "ghost" : "secondary"}
+                aria-pressed={!archived}
+                onClick={() => {
+                  setStatus(null);
+                  setPage(0);
+                }}
+              >
+                {archive("active")}
+              </Button>
+              <Button
+                size="sm"
+                variant={archived ? "secondary" : "ghost"}
+                aria-pressed={archived}
+                onClick={() => {
+                  setStatus("archived");
+                  setPage(0);
+                }}
+              >
+                {archive("archived")}
+              </Button>
+            </div>
+            {(isSearching || total > 0) && (
+              <SearchInput
+                value={query}
+                onChange={(next) => {
+                  setQuery(next);
+                  setPage(0);
+                }}
+                placeholder={t("search")}
+                className="sm:w-56"
+              />
+            )}
+          </div>
         }
       >
         {isLoading || isLoadingPermissions ? (
@@ -120,14 +152,29 @@ export default function ProjectsPage() {
                 : undefined
             }
             icon={FolderKanban}
-            title={isSearching ? t("noMatches") : t("noProjectsYet")}
-            description={isSearching ? t("searchedNames") : t("noProjectsHint")}
+            title={isSearching ? t("noMatches") : archived ? archive("empty") : t("noProjectsYet")}
+            description={
+              isSearching ? t("searchedNames") : archived ? undefined : t("noProjectsHint")
+            }
           />
         ) : (
           <>
             <div className="rise-in grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  actions={
+                    project.can_edit && (
+                      <ProjectArchiveAction
+                        project={project}
+                        onSuccess={() => {
+                          if (projects.length === 1 && page > 0) setPage(page - 1);
+                        }}
+                      />
+                    )
+                  }
+                />
               ))}
             </div>
             <Pager

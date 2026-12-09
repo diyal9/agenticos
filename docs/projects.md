@@ -6,6 +6,10 @@ description: A project gives ongoing work one container of files and one set of 
 
 # Projects
 
+**All projects** lists active work by default. Open **Archived** to find past
+projects. A project editor can archive or restore a project from its card.
+Archiving preserves project links, files, approvals, and workflow history.
+
 A **project** is a home for ongoing work: a launch, a monthly report, a client
 engagement. It holds two things every chat started in it shares:
 

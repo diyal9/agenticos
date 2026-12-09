@@ -31,7 +31,6 @@ import {
   useListControls,
 } from "@/components/ui";
 import { WorkflowCard } from "@/components/workflows/workflow-card";
-import { ProjectPlaytests } from "@/components/workflows/project-playtests";
 import { WorkflowImportEntryDialog } from "@/components/workflows/bundle-import-dialog";
 import { WorkflowTemplateDialog } from "@/components/workflows/workflow-template-dialog";
 import { WorkflowCreateDialog } from "@/components/workflows/workflow-create-dialog";
@@ -48,23 +47,30 @@ type Filter = "active" | "all" | WorkflowStatus;
 type Sort = "edited" | "name" | "created";
 
 const FILTERS: readonly Filter[] = ["active", "all", "draft", "published", "archived"];
+const STATUS_VIEWS = ["published", "draft", "archived", "all"] as const;
 const SORTS: readonly Sort[] = ["edited", "name", "created"];
 const ALL_TAGS = "__all__";
 
 function parseFilter(value: string | null): Filter {
-  return FILTERS.includes(value as Filter) ? (value as Filter) : "active";
+  return FILTERS.includes(value as Filter) ? (value as Filter) : "published";
 }
 
 function parseSort(value: string | null): Sort {
   return SORTS.includes(value as Sort) ? (value as Sort) : "edited";
 }
 
-/** Newest first for the two times, A to Z for the name. */
+function formal(workflow: WorkflowRead): boolean {
+  return workflow.status === "published" && workflow.tags.includes("product-approval");
+}
+
+/** Published product phases keep their authored order; sort the other entries normally. */
 function compare(sort: Sort): (a: WorkflowRead, b: WorkflowRead) => number {
-  if (sort === "name") return (a, b) => a.name.localeCompare(b.name);
   const at = (workflow: WorkflowRead) =>
     (sort === "created" ? workflow.created_at : (workflow.updated_at ?? workflow.created_at)) ?? "";
-  return (a, b) => at(b).localeCompare(at(a));
+  return (a, b) => {
+    if (formal(a) !== formal(b)) return formal(a) ? -1 : 1;
+    return formal(a) || sort === "name" ? a.name.localeCompare(b.name) : at(b).localeCompare(at(a));
+  };
 }
 
 /**
@@ -140,19 +146,15 @@ export default function WorkflowsPage() {
       (workflow.description ?? "").toLowerCase().includes(needle) ||
       workflow.tags.some((tag) => tag.includes(needle)),
   });
-  const filtersActive =
-    projectId !== null || filter !== "active" || tagParam !== null || (queryParam ?? "") !== "";
-
-  const onlyArchived =
-    !filtersActive && workflows.length > 0 && workflows.every((w) => w.status === "archived");
+  const filtersActive = projectId !== null || tagParam !== null || (queryParam ?? "") !== "";
+  const otherPublished = narrowed.some(formal);
 
   const onFilter = (value: Filter) => {
-    setFilterParam(value === "active" ? null : value);
+    setFilterParam(value);
     list.setPage(0);
   };
   const clearFilters = () => {
     setProjectId(null);
-    setFilterParam(null);
     setTagParam(null);
     setQueryParam(null);
     list.setPage(0);
@@ -172,9 +174,16 @@ export default function WorkflowsPage() {
       { onSuccess: (created) => router.push(ROUTES.WORKFLOW_DETAIL(created.id)) },
     );
 
-  const statusControls = (
+  const searchControls = (
     <div data-tour="workflows-list" className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-      <ProjectFilter value={projectId} onChange={setProjectId} />
+      <ProjectFilter
+        value={projectId}
+        onChange={(id) => {
+          setProjectId(id);
+          list.setPage(0);
+        }}
+        fullLabel
+      />
       <SearchInput
         className="min-w-0 flex-1 sm:flex-none"
         value={queryParam ?? ""}
@@ -184,22 +193,7 @@ export default function WorkflowsPage() {
         }}
         placeholder={t("searchPlaceholder")}
       />
-      <ListFilters
-        compact
-        active={Number(filter !== "active") + Number(tagParam !== null) + Number(sort !== "edited")}
-      >
-        <Select value={filter} onValueChange={(value) => onFilter(value as Filter)}>
-          <SelectTrigger size="sm" className="w-36" aria-label={t("filterByStatus")}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {FILTERS.map((value) => (
-              <SelectItem key={value} value={value}>
-                {t(`filter.${value}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <ListFilters compact active={Number(tagParam !== null) + Number(sort !== "edited")}>
         {tags.length > 0 && (
           <Select
             value={tagParam ?? ALL_TAGS}
@@ -223,7 +217,10 @@ export default function WorkflowsPage() {
         )}
         <Select
           value={sort}
-          onValueChange={(value) => setSortParam(value === "edited" ? null : value)}
+          onValueChange={(value) => {
+            setSortParam(value === "edited" ? null : value);
+            list.setPage(0);
+          }}
         >
           <SelectTrigger
             size="sm"
@@ -245,6 +242,23 @@ export default function WorkflowsPage() {
     </div>
   );
 
+  const renderRow = (workflow: WorkflowRead) => (
+    <li key={workflow.id}>
+      <WorkflowCard
+        workflow={workflow}
+        canCreate={canCreate}
+        canEdit={canEdit}
+        canRunLive={can(Perm.workflowsRun) && hasPublishedManualEntry(workflow)}
+        busy={duplicate.isPending && duplicate.variables?.sourceId === workflow.id}
+        onDuplicate={() => onDuplicate(workflow)}
+        onArchive={() => actions.archive.mutate(workflow.id)}
+        onRestore={() => actions.unarchive.mutate(workflow.id)}
+        onDelete={() => actions.remove.mutateAsync(workflow.id)}
+      />
+    </li>
+  );
+  const publishedPhases = list.visible.filter(formal);
+  const otherWorkflows = list.visible.filter((workflow) => !formal(workflow));
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PageHeader
@@ -294,9 +308,6 @@ export default function WorkflowsPage() {
         }
       />
 
-      {can(Perm.workflowsView) && (filter === "active" || filter === "all") && !tagParam && (
-        <ProjectPlaytests projectId={projectId} search={queryParam} />
-      )}
       <ListCard
         ref={galleryRef}
         fill
@@ -312,7 +323,7 @@ export default function WorkflowsPage() {
             : undefined
         }
         namedByPage
-        layout="grid"
+        layout="panel"
         title={t("catalog")}
         counted={
           loading
@@ -323,7 +334,7 @@ export default function WorkflowsPage() {
         }
         controls={
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {statusControls}
+            {searchControls}
             <WorkspaceFullscreenButton
               expanded={galleryFullscreen}
               onToggle={toggleGalleryFullscreen}
@@ -331,6 +342,29 @@ export default function WorkflowsPage() {
           </div>
         }
       >
+        <nav
+          aria-label={t("filterByStatus")}
+          className="border-border flex flex-wrap items-center gap-x-4 gap-y-1 border-b pb-1 sm:gap-x-6"
+        >
+          {(filter === "active" ? (["active", ...STATUS_VIEWS] as const) : STATUS_VIEWS).map(
+            (value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                className={cn(
+                  "focus-visible:ring-ring -mb-1 min-h-10 border-b-2 border-transparent px-1 text-sm font-medium outline-none focus-visible:ring-2",
+                  filter === value
+                    ? "border-brand text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+                onClick={() => onFilter(value)}
+              >
+                {t(`filter.${value}`)}
+              </button>
+            ),
+          )}
+        </nav>
         {loading ? (
           <CatalogLoading kind="resource" />
         ) : error && workflows.length === 0 ? (
@@ -339,38 +373,47 @@ export default function WorkflowsPage() {
           <ListCardEmpty
             onClearFilters={filtersActive ? clearFilters : undefined}
             icon={Workflow}
-            title={filtersActive || onlyArchived ? t("nothingMatches") : t("noWorkflowsYet")}
-            cta={
-              onlyArchived
-                ? { label: t("filter.archived"), onClick: () => onFilter("archived") }
-                : undefined
+            title={
+              filtersActive
+                ? t("nothingMatches")
+                : workflows.length === 0
+                  ? t("noWorkflowsYet")
+                  : t("noWorkflowsInStatus")
             }
             description={
-              filtersActive || onlyArchived
+              filtersActive
                 ? tRunList("noMatchesHint")
-                : canCreate
-                  ? t("createFirst")
-                  : t("nobodyHasShared")
+                : workflows.length !== 0
+                  ? undefined
+                  : canCreate
+                    ? t("createFirst")
+                    : t("nobodyHasShared")
             }
           />
         ) : (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {list.visible.map((workflow) => (
-                <WorkflowCard
-                  key={workflow.id}
-                  workflow={workflow}
-                  canCreate={canCreate}
-                  canEdit={canEdit}
-                  canRunLive={can(Perm.workflowsRun) && hasPublishedManualEntry(workflow)}
-                  busy={duplicate.isPending && duplicate.variables?.sourceId === workflow.id}
-                  onDuplicate={() => onDuplicate(workflow)}
-                  onArchive={() => actions.archive.mutate(workflow.id)}
-                  onRestore={() => actions.unarchive.mutate(workflow.id)}
-                  onDelete={() => actions.remove.mutateAsync(workflow.id)}
-                />
-              ))}
-            </div>
+          <div className="space-y-5 pt-4">
+            {publishedPhases.length > 0 && (
+              <section aria-labelledby="workflow-catalog-product" className="space-y-2">
+                <h2 id="workflow-catalog-product" className="px-1 text-sm font-semibold">
+                  {t("productApprovalWorkflows")}
+                </h2>
+                <ul className="border-border divide-border divide-y overflow-hidden rounded-lg border">
+                  {publishedPhases.map(renderRow)}
+                </ul>
+              </section>
+            )}
+            {otherWorkflows.length > 0 && (
+              <section aria-label={t("otherCatalogWorkflows")} className="space-y-2">
+                {otherPublished && (
+                  <h2 className="text-muted-foreground px-1 text-sm font-medium">
+                    {t("otherCatalogWorkflows")}
+                  </h2>
+                )}
+                <ul className="border-border divide-border divide-y overflow-hidden rounded-lg border">
+                  {otherWorkflows.map(renderRow)}
+                </ul>
+              </section>
+            )}
             {list.pageCount > 1 && (
               <Pager
                 page={list.page}
