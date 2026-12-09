@@ -29,7 +29,7 @@ function activeRun(runs: ProjectWorkflowRun[], selectedId: string | null) {
 /** The project's native flow: one root and its real child runs, approvals and files. */
 export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
   const t = useTranslations("projects.workflow");
-  const tRuns = useTranslations("pages.runs");
+  const runLabels = useTranslations("pages.runs");
   const errors = useTranslations("errors");
   const binding = useProjectWorkflow(project.id);
   const resources = useProjectResources(project.id);
@@ -121,7 +121,7 @@ export function ProjectWorkflowWorkspace({ project }: { project: Project }) {
                   >
                     <span className="block font-medium">{item.name}</span>
                     <div className="flex flex-wrap gap-1">
-                      <Badge variant="outline">{tRuns("previousRun")}</Badge>
+                      <Badge variant="outline">{runLabels("previousRun")}</Badge>
                       <WorkflowRunStatusBadge status={previous.status} />
                     </div>
                   </Link>
