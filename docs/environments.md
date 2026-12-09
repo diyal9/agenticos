@@ -317,6 +317,7 @@ session. Metadata includes `business_project_id`, `business_project_name`,
 `business_project_url`, `workflow_id`, `workflow_name`, `workflow_version_id`,
 `workflow_version_number`, `workflow_run_id`, `workflow_url` and
 `workflow_run_url` when those resources exist. Console links use `FRONTEND_URL`.
+
 Names are resolved within the run's organization and reflect the current display
 name; the workflow version number always comes from the run's pinned version,
 not the latest publication. A renamed resource can therefore show a new name
@@ -324,6 +325,8 @@ without changing the executed version. Ordinary chats are not assigned a project
 or workflow based on their text. The conversation UUID remains the session ID.
 These metadata fields and a readable trace title support navigation and filtering;
 they do not add a custom column to Langfuse's session table.
+
+These association fields do not enable content capture.
 
 Create an HTTP credential in the existing Vault with the public key as username, the private key as token and the Langfuse HTTPS origin as its allowed origin. Set `LANGFUSE_CREDENTIAL_SECRET_ID` to that credential ID. API and worker resolve the latest value for each operation, so replacing the value in the Vault takes effect on the next operation. The explicit deployment binding authorizes service use within the configured organization. Private visibility controls who can manage the credential. `LANGFUSE_PROXY_URL` optionally supplies a deployment-owned CONNECT proxy for Docker hosts whose internal network is reachable only from the host. TLS verification remains enabled.
 

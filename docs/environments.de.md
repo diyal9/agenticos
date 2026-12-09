@@ -1,5 +1,5 @@
 ---
-source_sha: "b9265bb80054"
+source_sha: "d902cf42f9ba"
 ---
 
 # Umgebungen { #environments }
@@ -369,6 +369,8 @@ Version zu ändern. Normale Chats erhalten keine Projekt- oder Workflow-Zuordnun
 aus ihrem Text. Die Gesprächs-UUID bleibt die Sitzungs-ID. Die Metadaten und ein
 lesbarer Trace-Titel helfen bei Navigation und Filterung; sie ergänzen keine
 benutzerdefinierte Spalte in der Sitzungstabelle von Langfuse.
+
+Diese Zuordnungsfelder aktivieren keine Inhaltserfassung.
 
 Erstellen Sie im vorhandenen Vault eine HTTP-Zugangsdatenressource mit dem öffentlichen Schlüssel als Benutzername, dem privaten Schlüssel als Token und dem HTTPS-Ursprung von Langfuse als erlaubtem Ziel. Setzen Sie `LANGFUSE_CREDENTIAL_SECRET_ID` auf deren ID. API und Worker lesen den aktuellen Wert bei jedem Vorgang. Ein Austausch im Vault wirkt ab dem nächsten Vorgang. Die explizite Bereitstellungsbindung autorisiert die Nutzung durch den Dienst innerhalb der konfigurierten Organisation. Private Sichtbarkeit begrenzt die Verwaltung. Optional verweist `LANGFUSE_PROXY_URL` auf einen CONNECT-Proxy für interne Netze, die nur der Host erreicht. Die TLS-Prüfung bleibt aktiv.
 

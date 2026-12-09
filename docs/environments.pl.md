@@ -1,5 +1,5 @@
 ---
-source_sha: "b9265bb80054"
+source_sha: "d902cf42f9ba"
 ---
 
 # Środowiska { #environments }
@@ -348,6 +348,8 @@ wykonywanej wersji. Zwykły czat nie otrzymuje projektu ani przepływu na podsta
 swojej treści. UUID rozmowy pozostaje identyfikatorem sesji. Metadane i czytelny
 tytuł śladu ułatwiają nawigację i filtrowanie; nie dodają własnej kolumny do tabeli
 sesji Langfuse.
+
+Te pola powiązań nie włączają przechwytywania treści.
 
 Utwórz w istniejącym sejfie poświadczenie HTTP z kluczem publicznym jako nazwą użytkownika, kluczem prywatnym jako tokenem i adresem HTTPS Langfuse jako dozwolonym origin. Ustaw `LANGFUSE_CREDENTIAL_SECRET_ID` na jego identyfikator. API i worker odczytują bieżącą wartość przy każdej operacji. Zastąpienie wartości działa od następnej operacji. Jawne powiązanie wdrożenia upoważnia usługę w obrębie wskazanej organizacji. Prywatna widoczność ogranicza zarządzanie poświadczeniem. Opcjonalne `LANGFUSE_PROXY_URL` wskazuje proxy CONNECT, gdy sieć wewnętrzna jest dostępna wyłącznie z hosta. Weryfikacja TLS pozostaje włączona.
 

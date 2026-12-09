@@ -1,5 +1,5 @@
 ---
-source_sha: "b9265bb80054"
+source_sha: "d902cf42f9ba"
 ---
 
 # Entornos { #environments }
@@ -341,13 +341,17 @@ de la sesión. Los metadatos incluyen, cuando existen los recursos,
 `workflow_id`, `workflow_name`, `workflow_version_id`, `workflow_version_number`,
 `workflow_run_id`, `workflow_url` y `workflow_run_url`. Los enlaces a la consola
 usan `FRONTEND_URL`. Los nombres se resuelven dentro de la organización de la
-ejecución y reflejan el nombre visible actual. El número de versión del flujo
+ejecución y reflejan el nombre visible actual.
+
+El número de versión del flujo
 siempre procede de la versión fijada para esa ejecución, no de la última
 publicación. Cambiar el nombre de un recurso no cambia la versión ejecutada.
 Los chats normales no reciben un proyecto ni un flujo basándose en su texto.
 El UUID de la conversación sigue siendo el identificador de sesión. Estos
 metadatos y un título legible facilitan la navegación y los filtros; no añaden
 una columna personalizada a la tabla de sesiones de Langfuse.
+
+Estos campos de asociación no activan la captura de contenido.
 
 Cree una credencial HTTP en el Vault existente con la clave pública como usuario, la privada como token y el origen HTTPS de Langfuse como destino permitido. Configure `LANGFUSE_CREDENTIAL_SECRET_ID` con su ID. API y worker leen el valor vigente en cada operación. Sustituirlo en el Vault surte efecto en la siguiente operación. La vinculación explícita del despliegue autoriza el uso por el servicio dentro de la organización configurada. La visibilidad privada limita su administración. `LANGFUSE_PROXY_URL` permite indicar un proxy CONNECT cuando solo el host alcanza la red interna. La verificación TLS sigue activa.
 

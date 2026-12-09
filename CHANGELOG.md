@@ -42,7 +42,9 @@ Two things are versioned separately from this file and worth knowing about:
 - Workflow runs can link to tenant-scoped Langfuse traces across API and worker
   execution. AI steps can pin managed prompt versions, and durable jobs project
   rule, LLM judge and human scores. Deployment bindings can read replaceable
-  credentials from the existing Vault.
+  credentials from the existing Vault. Opt-in, redacted model, tool and workflow
+  inputs and outputs retain agent content restrictions. Sessions carry authorized
+  business project and workflow links with each run's pinned version.
 
 - Recent project chats appear beneath their projects in the sidebar, four at
   a time. The Chat section keeps ordinary and shared conversations outside
