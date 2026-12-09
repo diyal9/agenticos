@@ -294,7 +294,7 @@ describe("SidebarNav", () => {
     );
     expect(screen.getByRole("link", { name: /treasury/ })).toHaveAttribute("aria-current", "page");
     // The list entry lights on its own page only, not under every project.
-    expect(screen.getByRole("link", { name: "projects" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "allProjects" })).not.toHaveAttribute("aria-current");
     expect(screen.getByText("T")).toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
@@ -327,11 +327,31 @@ describe("SidebarNav", () => {
     expect(screen.getByRole("link", { name: /Newest/ })).toBeInTheDocument();
     expect(screen.queryByText("Older")).toBeNull();
     expect(screen.getByRole("img", { name: "unread" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "projects" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "allProjects" })).toBeInTheDocument();
     unmount();
     render(<SidebarNav collapsed />);
     expect(screen.getByRole("link", { name: "Newest · unread" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "unread" })).toBeInTheDocument();
+    recentProjects.mockReturnValue([]);
+  });
+
+  it("folds recent projects even on a project page and keeps navigation on the rail", () => {
+    can.mockReturnValue(true);
+    currentPath.mockReturnValue("/projects/p-1");
+    recentProjects.mockReturnValue([{ id: "p-1", name: "Q3 launch" }]);
+    const view = renderNav();
+    const root = screen.getByRole("button", { name: "projects" });
+    expect(root).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(root);
+    expect(sidebar.toggleGroup).toHaveBeenCalledWith("allProjects");
+    sidebar.closedGroups = ["allProjects"];
+    view.rerender(<SidebarNav />);
+    expect(root).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Q3 launch" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "allProjects" })).not.toBeInTheDocument();
+    view.rerender(<SidebarNav collapsed />);
+    expect(screen.getByRole("link", { name: "projects" })).toHaveAttribute("href", "/projects");
+    expect(screen.queryByRole("link", { name: "Q3 launch" })).not.toBeInTheDocument();
     recentProjects.mockReturnValue([]);
   });
 
@@ -374,7 +394,7 @@ describe("SidebarNav", () => {
     const onNavigate = vi.fn();
 
     render(<SidebarNav onNavigate={onNavigate} />);
-    screen.getByRole("link", { name: "projects" }).click();
+    screen.getByRole("link", { name: "allProjects" }).click();
 
     expect(onNavigate).toHaveBeenCalled();
   });

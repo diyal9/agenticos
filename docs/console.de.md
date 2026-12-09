@@ -1,5 +1,5 @@
 ---
-source_sha: "47e9ce667d25"
+source_sha: "cd8982a3320c"
 ---
 
 **Refresh models** im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -14,13 +14,13 @@ Seitentitel, Listensteuerung und Tabellenköpfe verwenden eine kompakte Hierarch
 
 # Die Konsole { #the-console }
 
-Unter der Marke beginnt die Seitenleiste mit **Neuer Chat**. Der Bereich
-**Projekte** öffnet kürzlich genutzte Projekte oder die vollständige, durchsuchbare
-Projektseite. Projektchats und gewöhnliche Chats stehen im selben Seitenmenü;
-Projektgespräche sind nach Projektnamen gruppiert. Eine Projektseite oder ein
-Projektchat zeigt seinen Kontext, ein gewöhnlicher Chat hat keinen Projektkontext.
-Wenn du mehreren Organisationen angehörst, wechsle im Kontomenü. Beides nutzt
-dasselbe Konto und dieselbe Sitzung.
+**Neuer Chat** unter der Marke startet einen Chat ohne Projekt. Für einen
+Projektchat öffne das Projekt und wähle **Neuer Chat** in seiner Kopfzeile.
+Die Zeile **Projekte** klappt die zuletzt verwendeten Projekte und den Link
+**Alle Projekte** ein oder aus. Der Browser merkt sich die Einstellung. Im
+**Chat**-Verlauf stehen Projektgespräche eingerückt unter dem Projektnamen,
+neben den übrigen für dich zugänglichen letzten Gesprächen. Wenn du mehreren
+Organisationen angehörst, wechsle im Kontomenü.
 
 Neue generierte Inbox-Vorschläge enthalten eine direkt verwendbare Handlungsanfrage statt einer Frage mit einer Eintrags-ID. Bei wiederkehrender Arbeit bleiben die zugrunde liegenden Anfragen mit lokalem Datum, Wochentag und Zeitzone erhalten, damit ein vorgeschlagener Zeitplan auf Belegen beruht. Die Auswahl erstellt einen bearbeitbaren Entwurf und sendet ihn niemals automatisch. Auf dem Telefon zeigt der Chat zwei Startvorschläge, auf breiteren Bildschirmen weiterhin vier.
 

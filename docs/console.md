@@ -1,11 +1,12 @@
 # The console
 
-The sidebar starts with **New chat** below the brand. Its **Projects** section
-opens recent projects or the full searchable Projects page. Project and ordinary
-chat history share this sidebar; project conversations appear under their project
-names. A project page or chat shows its own context, while an ordinary chat has
-no project. Switch organizations from the account menu when you belong to more
-than one. The same account and session serve both actions.
+**New chat** below the brand starts a chat without a project. To start a
+project chat, open the project and select **New chat** in its header. The
+**Projects** row expands or collapses recent projects and the **All projects**
+link. The browser remembers that choice. In **Chat** history, project
+conversations are indented under the project name alongside the other recent
+conversations you can access. Switch organizations from the account menu when
+you belong to more than one.
 
 The model picker keeps its header, provider tabs and search in place while the model and provider lists scroll independently. Dashboard tab changes retain their short transition; entering the dashboard or restoring browser history does not animate the entire panel. The avatar carousel remains available beside an uploaded photo, with a hint that color changes affect the avatar shown when the photo is unavailable.
 

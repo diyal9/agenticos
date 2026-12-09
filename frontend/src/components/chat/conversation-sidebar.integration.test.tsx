@@ -175,44 +175,58 @@ function list(): HTMLElement {
 
 afterEach(() => vi.useRealTimers());
 
-it("keeps navigation records single-line and reveals their details on keyboard focus", async () => {
-  const title = "Review the full project conversation title";
-  const onSelect = vi.fn();
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
-    <QueryClientProvider client={client}>
-      <TooltipProvider>
-        <ConversationList
-          embedded
-          flat
-          conversations={[{ ...conversation("review", title), work_status: "done" }]}
-          total={1}
-          view="active"
-          onViewChange={vi.fn()}
-          isFiltered={false}
-          onClearFilters={vi.fn()}
-          currentConversationId={null}
-          isLoading={false}
-          onSelect={onSelect}
-          onDelete={vi.fn()}
-          onArchive={vi.fn()}
-          onUnarchive={vi.fn()}
-          onFavourite={vi.fn()}
-          onRename={vi.fn()}
-          datedOrder
-        />
-      </TooltipProvider>
-    </QueryClientProvider>,
-  );
-  expect(screen.queryByText("Done")).not.toBeInTheDocument();
-  const row = screen.getByRole("button", { name: title });
-  await userEvent.tab();
-  expect(row).toHaveFocus();
-  expect(await screen.findByRole("tooltip")).toHaveTextContent(title);
-  expect(screen.getByRole("tooltip")).toHaveTextContent("Done");
-  await userEvent.keyboard("{Enter}");
-  expect(onSelect).toHaveBeenCalledWith("review");
-});
+it.each([true, false])(
+  "reveals navigation record details on keyboard focus (flat: %s)",
+  async (flat) => {
+    const title = "Review the full project conversation title";
+    const onSelect = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <ConversationList
+            embedded
+            flat={flat}
+            conversations={[
+              {
+                ...conversation("review", title),
+                project_id: flat ? null : "example",
+                work_status: "done",
+              },
+            ]}
+            total={1}
+            view="active"
+            onViewChange={vi.fn()}
+            isFiltered={false}
+            onClearFilters={vi.fn()}
+            currentConversationId={null}
+            isLoading={false}
+            onSelect={onSelect}
+            onDelete={vi.fn()}
+            onArchive={vi.fn()}
+            onUnarchive={vi.fn()}
+            onFavourite={vi.fn()}
+            onRename={vi.fn()}
+            datedOrder
+          />
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByText("Done")).not.toBeInTheDocument();
+    const rows = flat ? screen : within(screen.getByRole("group", { name: "A project" }));
+    const row = rows.getByRole("button", { name: title });
+    if (!flat) {
+      await userEvent.tab();
+      expect(rows.getByRole("button", { name: "A project" })).toHaveFocus();
+    }
+    await userEvent.tab();
+    expect(row).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(title);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Done");
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledWith("review");
+  },
+);
 
 beforeEach(() => {
   vi.clearAllMocks();

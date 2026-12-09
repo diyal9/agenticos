@@ -23,12 +23,19 @@ import { useMenuSidebarToggle } from "@/hooks/use-menu-sidebar-toggle";
  */
 
 import { useConsolePresentation } from "@/components/settings/console-experience-provider";
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { scrollWithin } from "@/lib/scroll-within";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Ellipsis, Loader2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  ChevronRight,
+  Ellipsis,
+  FolderOpen,
+  Loader2,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 
 import { ProjectRows } from "@/components/layout/project-rows";
 import { SidebarRecentConversations } from "@/components/layout/sidebar-recent-conversations";
@@ -69,13 +76,13 @@ function NavLink({
   const pathname = usePathname();
   const t = useTranslations("nav");
   const active = item.exact ? stripLocale(pathname) === item.href : isActive(pathname, item.href);
-  const label = t(item.labelKey === "allProjects" ? "projects" : item.labelKey);
+  const label = t(collapsed && item.labelKey === "allProjects" ? "projects" : item.labelKey);
 
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
-      data-tour={item.dataTour}
+      data-tour={item.labelKey !== "allProjects" || collapsed ? item.dataTour : undefined}
       aria-current={active ? "page" : undefined}
       // On the rail the label is the only thing naming this destination, so it
       // moves to `title` and `aria-label` rather than disappearing - a column
@@ -130,6 +137,64 @@ function NavIcon({ icon: Icon }: { icon: NavItem["icon"] }) {
     <Loader2 className="size-[18px] shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
   ) : (
     <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+  );
+}
+
+function ProjectNavigation({
+  item,
+  onNavigate,
+  collapsed,
+}: {
+  item: NavItem;
+  onNavigate?: () => void;
+  collapsed: boolean;
+}) {
+  const t = useTranslations("nav");
+  const mounted = useMounted();
+  const listId = useId();
+  const closed = useSidebarStore((state) => state.closedGroups.includes(item.labelKey));
+  const toggle = useSidebarStore((state) => state.toggleGroup);
+  const open = !mounted || !closed;
+  const Icon = open ? FolderOpen : item.icon;
+
+  if (collapsed) {
+    return (
+      <>
+        <NavLink item={item} onNavigate={onNavigate} collapsed />
+        {open && <ProjectRows onNavigate={onNavigate} collapsed />}
+      </>
+    );
+  }
+
+  return (
+    <div className="min-w-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        data-tour={item.dataTour}
+        onClick={() => toggle(item.labelKey)}
+        className={cn(SIDEBAR_NAV_LINK, "w-full gap-2.5 px-2.5 text-start")}
+      >
+        <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+        <span className="min-w-0 truncate">{t("projects")}</span>
+        <ChevronRight
+          className={cn(
+            "text-muted-foreground ms-auto size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
+            open && "rotate-90",
+          )}
+          aria-hidden
+        />
+      </button>
+      <div id={listId} hidden={!open} className="ms-3 min-w-0 space-y-0.5">
+        {open && (
+          <>
+            <ProjectRows onNavigate={onNavigate} collapsed={false} />
+            <NavLink item={item} onNavigate={onNavigate} />
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -299,13 +364,15 @@ function NavGroupBlock({
               >
                 {collapsed && <NavLink item={item} onNavigate={onNavigate} collapsed />}
               </SidebarRecentConversations>
+            ) : item.labelKey === "allProjects" ? (
+              <ProjectNavigation
+                key={item.href}
+                item={item}
+                onNavigate={onNavigate}
+                collapsed={collapsed}
+              />
             ) : (
-              <Fragment key={item.href}>
-                <NavLink item={item} onNavigate={onNavigate} collapsed={collapsed} />
-                {item.labelKey === "allProjects" && (
-                  <ProjectRows onNavigate={onNavigate} collapsed={collapsed} />
-                )}
-              </Fragment>
+              <NavLink key={item.href} item={item} onNavigate={onNavigate} collapsed={collapsed} />
             ),
           )}
         </div>

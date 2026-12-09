@@ -1,5 +1,5 @@
 ---
-source_sha: "47e9ce667d25"
+source_sha: "cd8982a3320c"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -14,12 +14,13 @@ Tytuły stron, kontrolki list i nagłówki tabel mają wspólną, zwartą hierar
 
 # Konsola { #the-console }
 
-Pod logo w panelu bocznym znajduje się **Nowy czat**. Sekcja **Projekty** otwiera
-ostatnie projekty lub pełną stronę projektów z wyszukiwarką. Historia czatów
-projektowych i zwykłych znajduje się w tym samym panelu; rozmowy projektowe
-są grupowane pod nazwą projektu. Strona projektu lub czat pokazuje swój kontekst,
-a zwykły czat nie ma projektu. Jeśli należysz do kilku organizacji, zmienisz
-ją w menu konta. Obie czynności używają tego samego konta i sesji.
+**Nowy czat** pod logo rozpoczyna rozmowę bez projektu. Aby rozpocząć
+rozmowę projektową, otwórz projekt i wybierz **Nowy czat** w jego nagłówku.
+Wiersz **Projekty** rozwija lub zwija ostatnie projekty i link **Wszystkie
+projekty**. Przeglądarka zapamiętuje ten wybór. W historii **Czat** rozmowy
+projektowe są wcięte pod nazwą projektu, obok pozostałych dostępnych
+ostatnich rozmów. Jeśli należysz do kilku organizacji, zmienisz ją w menu
+konta.
 
 Nowe generowane propozycje Inbox zawierają gotową prośbę o konkretne działanie zamiast pytania z identyfikatorem wpisu. Powtarzalna praca zachowuje źródłowe prośby oraz ich lokalne daty, dni tygodnia i strefę czasową, dzięki czemu sugerowany harmonogram może wynikać z dowodów. Wybór propozycji przygotowuje edytowalny szkic i nigdy nie wysyła go automatycznie. Chat na telefonie pokazuje dwa startery; szersze ekrany zachowują cztery.
 

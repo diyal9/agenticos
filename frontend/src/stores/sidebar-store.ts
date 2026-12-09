@@ -47,7 +47,7 @@ export const useSidebarStore = create<SidebarState>()(
         set((state) => {
           const wasOpen =
             state.openGroups.includes(key) ||
-            (key === "knowledge" && !state.closedGroups.includes(key));
+            ((key === "knowledge" || key === "allProjects") && !state.closedGroups.includes(key));
           return {
             openGroups: wasOpen
               ? state.openGroups.filter((open) => open !== key)
