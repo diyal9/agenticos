@@ -23,7 +23,7 @@ import { useMenuSidebarToggle } from "@/hooks/use-menu-sidebar-toggle";
  */
 
 import { useConsolePresentation } from "@/components/settings/console-experience-provider";
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { scrollWithin } from "@/lib/scroll-within";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
@@ -41,6 +41,7 @@ import {
 import { ProjectRows } from "@/components/layout/project-rows";
 import { SidebarRecentConversations } from "@/components/layout/sidebar-recent-conversations";
 import { SidebarMore } from "@/components/layout/sidebar-more";
+import { WorkshopMenu } from "@/components/layout/workshop-menu";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { stripLocale } from "@/lib/active-route";
@@ -419,13 +420,12 @@ function NavGroupBlock({
         >
           {group.items.map((item) =>
             item.labelKey === "chat" ? (
-              <SidebarRecentConversations
-                key={item.href}
-                onNavigate={onNavigate}
-                collapsed={collapsed}
-              >
-                {collapsed && <NavLink item={item} onNavigate={onNavigate} collapsed />}
-              </SidebarRecentConversations>
+              <Fragment key={item.href}>
+                <SidebarRecentConversations onNavigate={onNavigate} collapsed={collapsed}>
+                  {collapsed && <NavLink item={item} onNavigate={onNavigate} collapsed />}
+                </SidebarRecentConversations>
+                <WorkshopMenu onNavigate={onNavigate} collapsed={collapsed} />
+              </Fragment>
             ) : item.labelKey === "allProjects" ? (
               <ProjectNavigation
                 key={item.href}
