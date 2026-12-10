@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
-import WorkflowsPage from "./manage/page";
-import EmployeeHome from "./page";
+import WorkflowsPage from "./page";
+import { EmployeeWorkflowActivity as EmployeeHome } from "@/components/workflows/employee-workflow-activity";
 import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
 import { apiClient } from "@/lib/api-client";
 import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
@@ -150,7 +150,7 @@ beforeEach(() => {
   serve(WORKFLOWS);
 });
 
-describe("employee workflow home", () => {
+describe("legacy launch activity component", () => {
   const linked = {
     ...workflow("Review", "published"),
     tags: ["project-continuation"],
@@ -611,14 +611,44 @@ describe("employee workflow home", () => {
       "href",
       "/workflows/Live-id/runs?start=published",
     );
-    expect(screen.getByRole("link", { name: "Manage workflows" })).toHaveAttribute(
-      "href",
-      "/workflows/manage",
-    );
     expect(screen.queryByText("Draft")).toBeNull();
   });
 });
 describe("the workflows list", () => {
+  it("opens the team template library from the design directory without creating a workflow", async () => {
+    vi.mocked(apiClient.post).mockClear();
+    render(<WorkflowsPage />, { wrapper });
+    await screen.findByRole("link", { name: "Open Live" });
+    await userEvent.click(screen.getByRole("button", { name: "Workflow templates" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Team templates/ }));
+    expect(
+      await screen.findByText(
+        "No team templates yet. Save a published workflow as a template from its menu.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: "Show archived templates" })).toBeVisible();
+    expect(apiClient.get).toHaveBeenCalledWith("/workflow-templates", expect.anything());
+    expect(apiClient.post).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Categories" }));
+    expect(screen.getByRole("button", { name: /^Team templates/ })).toBeVisible();
+  });
+
+  it("defaults to definition management without fetching execution tasks", async () => {
+    render(<WorkflowsPage />, { wrapper });
+    expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open a conversation" })).toHaveAttribute(
+      "href",
+      "/chat",
+    );
+    expect(screen.queryByRole("region", { name: "My latest run" })).not.toBeInTheDocument();
+    expect(
+      vi
+        .mocked(apiClient.get)
+        .mock.calls.some(
+          ([path]) => path === "/workflow-runs" || path === "/projects/flow/workflow-bindings",
+        ),
+    ).toBe(false);
+  });
   it("offers a separate action only for manually runnable published workflows", async () => {
     serve([...WORKFLOWS, { ...workflow("Chat only", "published"), live_trigger: "trigger.chat" }]);
     render(<WorkflowsPage />, { wrapper });
@@ -638,13 +668,22 @@ describe("the workflows list", () => {
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
   });
 
-  it("starts with published workflows and shows all records on request", async () => {
+  it("starts with drafts and publications while hiding archived workflows until requested", async () => {
     render(<WorkflowsPage />, { wrapper });
 
     // The name is a link; the status badge beside it can carry the same word.
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Open Draft" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Open Draft" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Open Old" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Active (draft and published)" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Published", exact: true }));
+    expect(screen.queryByRole("link", { name: "Open Draft" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Active (draft and published)" }));
+    expect(screen.getByRole("link", { name: "Open Draft" })).toBeVisible();
+    expect(new URL(window.location.href).searchParams.get("status")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "All (including archived)" }));
     expect(screen.getByRole("link", { name: "Open Draft" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Old" })).toBeInTheDocument();
@@ -720,7 +759,7 @@ describe("the workflows list", () => {
     await screen.findByRole("link", { name: "Open Live" });
 
     expect(screen.getByRole("button", { name: "New workflow" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(2);
   });
 
   it("loads the list and opens Import on plain HTTP without randomUUID", async () => {
@@ -848,6 +887,7 @@ describe("the workflows list past one page", () => {
     const order = () =>
       screen
         .getAllByRole("link", { name: /^Open / })
+        .filter((link) => link.hasAttribute("aria-label"))
         .map((link) => link.getAttribute("aria-label"));
 
     it("searches by name, description or tag, starting from the URL", async () => {

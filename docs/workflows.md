@@ -1,12 +1,8 @@
 # Workflows
 
-On the workflow home, choose an active project under **Project progress** to see its product approval and game development stages. Each stage shows the status of its run in the current attempt. **Awaiting my approval** marks a pending request you can decide. Select a stage to open that run, its outputs and any approval available to you. Linked continuations appear when the project has no native run, or after an older entrypoint run ends. A current run always shows its own chain. Older HTML playtest links open a read-only preview of the verified project file.
+Workflows opens the design catalog: build definitions, maintain templates and publish versions. Draft and node debugging remain in the editor. The catalog initially hides archived definitions; choose **Archived** or **All** to inspect them.
 
-Open **Project workflows and history** for linked continuations, **Available workflows** for tools you can start, and **Rehearsals and validation** for isolated runs. **Runs** shows the full history. Workflows with a `product-stage-01` through `product-stage-05` tag fill the stage catalog. For older project flows use `project-stage-01` through `project-stage-05`.
-
-Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
-
-**Manage workflows** opens the design catalog. It initially shows drafts and published workflows. Choose **Archived** or **All** to inspect archived definitions; clearing filters restores the default that hides archived workflows. Archiving keeps existing records.
+Use the workflow picker in a conversation for a one-time launch, or keep using a workflow’s existing manual or form start links. Existing run details and project workflow views remain available. This catalog manages definitions and templates; technical draft and node tests stay in the editor.
 
 Choose a workflow’s icon beside its name in the editor. The same neutral tile appears in the catalog. A selected mark survives reload; **Use default icon** resets it. This changes presentation metadata, not the draft revision or published graph.
 
@@ -1544,3 +1540,9 @@ Table bindings with selected columns are omitted for manual selection at the des
 Python action bindings use each bound action’s resource schema. Reusing a destination remaps table IDs and schema versions together. Omitting an action dependency removes its entire binding; review the Python code before publishing. Exports with column-specific table selections are rejected: clear the selection before exporting, then choose the destination columns again.
 
 Reusable event-source subscriptions do not travel with a workflow bundle. Export and import remove the source ID, report its omitted binding path, and leave the webhook step requiring a source. Select an authorized source again in the private draft before publishing; importing never activates a dedicated endpoint as a fallback.
+
+## Team templates
+
+Save a published workflow from its catalog menu as a team template. Template visibility follows access to the source workflow. Maintainers can save a new publication as the next immutable template version, archive it or restore it. Creating from a chosen version makes an independent unpublished draft; later template updates never change that draft. Resource bindings and test samples are omitted, and unresolved bindings must be configured before publishing. A source workflow referenced by a template can be archived but cannot be deleted.
+
+New template instances are private to their creator by default.

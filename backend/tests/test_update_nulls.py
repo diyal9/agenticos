@@ -75,6 +75,7 @@ from app.db.models.watch import Watch
 from app.db.models.workflow import Workflow
 from app.db.models.workflow_exposure import WorkflowExposure
 from app.db.models.workflow_log_alert import WorkflowLogAlertRule
+from app.db.models.workflow_template import WorkflowTemplate
 from app.db.updates import cleared, writable
 from app.schemas.agent import AgentDraftUpdate, ApplyShippedAgentUpdate, ShippedAgentUpdate
 from app.schemas.agent_embed import EmbedUpdate
@@ -139,6 +140,7 @@ from app.schemas.watch import WatchUpdate
 from app.schemas.workflow import WorkflowActiveUpdate, WorkflowDraftUpdate, WorkflowUpdate
 from app.schemas.workflow_exposure import WorkflowExposureUpdate
 from app.schemas.workflow_log_alert import WorkflowLogAlertUpdate
+from app.schemas.workflow_template import WorkflowTemplateUpdate
 
 # Which row each `*Update` schema writes, and `None` where it writes no single
 # one. Declared by hand because nothing in the code says it: the pairing lives in
@@ -246,6 +248,7 @@ UPDATE_TARGETS: dict[type[BaseModel], type[DeclarativeBase] | None] = {
     WorkflowUpdate: Workflow,
     WorkflowExposureUpdate: WorkflowExposure,
     WorkflowLogAlertUpdate: WorkflowLogAlertRule,
+    WorkflowTemplateUpdate: WorkflowTemplate,
     WatchUpdate: Watch,
 }
 

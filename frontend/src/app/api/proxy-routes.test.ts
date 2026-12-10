@@ -114,6 +114,7 @@ import * as users from "./users/[userId]/route";
 import * as workflowApprovals from "./workflow-approvals/[[...path]]/route";
 import * as workflowLogs from "./workflow-logs/[[...path]]/route";
 import * as workflowRuns from "./workflow-runs/[[...path]]/route";
+import * as workflowTemplates from "./workflow-templates/[[...path]]/route";
 import * as workflows from "./workflows/[[...path]]/route";
 import * as userLocale from "./users/me/locale/route";
 import * as userPreferences from "./users/me/preferences/route";
@@ -230,6 +231,7 @@ const MOUNTED: [string, Record<string, unknown>][] = [
   ["users/[userId]", users],
   ["workflow-approvals", workflowApprovals],
   ["workflow-runs", workflowRuns],
+  ["workflow-templates", workflowTemplates],
   ["workflows", workflows],
   ["users/me/locale", userLocale],
   ["voice", voice],

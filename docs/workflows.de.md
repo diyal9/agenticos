@@ -1,16 +1,12 @@
 ---
-source_sha: "ceb1f7758fd6"
+source_sha: "6f3e9d252517"
 ---
 
 # Workflows { #workflows }
 
-Wählen Sie auf der Workflow-Startseite unter **Projektfortschritt** ein aktives Projekt aus. Jede Phase der Produktfreigabe und Spielentwicklung zeigt den Ausführungsstatus des aktuellen Versuchs. **Wartet auf meine Freigabe** kennzeichnet eine Anfrage, über die Sie entscheiden können. Öffnen Sie eine Phase, um ihre Ausführung, Ergebnisse und verfügbaren Freigaben zu sehen. Verknüpfte Fortsetzungen werden angezeigt, wenn das Projekt keinen nativen Lauf hat oder ein älterer Einstiegslauf beendet ist. Ein laufender Durchlauf zeigt seine eigene Kette. Ältere HTML-Links öffnen eine schreibgeschützte Vorschau der geprüften Projektdatei.
+Workflows öffnet den Entwurfskatalog: Definitionen erstellen, Vorlagen pflegen und Versionen veröffentlichen. Entwurfs- und Knotentests bleiben im Editor. Archivierte Definitionen sind zunächst ausgeblendet; **Archiviert** oder **Alle** zeigt sie an.
 
-**Projektworkflows und Verlauf** zeigt verknüpfte Fortsetzungen, **Verfügbare Workflows** startbare Werkzeuge und **Probeläufe und Validierung** isolierte Läufe. **Ausführungen** zeigt den gesamten Verlauf. Die Tags `product-stage-01` bis `product-stage-05` bestimmen den Phasenkatalog. Für ältere Projektworkflows gelten `project-stage-01` bis `project-stage-05`.
-
-Projektfortsetzungen öffnen zuerst einen zugänglichen, noch nicht abgeschlossenen Produktionslauf. Tests verdrängen diesen Lauf nicht. Ergebnisse haben einen eigenen Link zur Ausgabe-Registerkarte, auch bei reiner Textausgabe. Ältere Läufe ohne Projekt bleiben als Workflow-Verlauf gekennzeichnet. Ein Start aus einem Projekt speichert dessen Identität und erfordert die Nutzungsberechtigung für Projekt und Workflow.
-
-**Workflows verwalten** öffnet den Entwurfskatalog mit Entwürfen und veröffentlichten Workflows. Über **Archiviert** oder **Alle** sehen Sie archivierte Definitionen. Das Zurücksetzen der Filter stellt die Voreinstellung mit ausgeblendetem Archiv wieder her. Archivieren bewahrt bestehende Datensätze.
+Starten Sie einen Workflow einmalig über die Auswahl im Gespräch oder weiterhin über vorhandene manuelle und formularbasierte Startlinks. Ausführungsdetails und Workflow-Ansichten im Projekt bleiben verfügbar. Dieser Katalog verwaltet Definitionen und Vorlagen; technische Entwurfs- und Knotentests bleiben im Editor.
 
 Das Workflow-Symbol wählen Sie neben dem Namen im Editor. Dieselbe neutrale Kachel erscheint im Katalog. Die Auswahl bleibt nach dem Neuladen erhalten; **Standardsymbol verwenden** setzt sie zurück. Dies ändert Darstellungsmetadaten, weder die Entwurfsrevision noch den veröffentlichten Graphen.
 
@@ -1707,3 +1703,9 @@ Tabellenbindungen mit ausgewählten Spalten werden zur manuellen Auswahl am Ziel
 Python-Aktionsbindungen verwenden das Ressourcenschema der jeweiligen Aktion. Bei Wiederverwendung eines Ziels werden Tabellen-ID und Schemaversion gemeinsam ersetzt. Wird eine Aktionsabhängigkeit ausgelassen, entfällt ihre gesamte Bindung; prüfen Sie den Python-Code vor der Veröffentlichung. Exporte mit einer Auswahl bestimmter Tabellenspalten werden abgelehnt: entfernen Sie die Auswahl vor dem Export und wählen Sie die Zielspalten erneut.
 
 Abonnements wiederverwendbarer Ereignisquellen werden nicht mit Workflow-Paketen übertragen. Export und Import entfernen die Quellen-ID, melden den ausgelassenen Bindungspfad und lassen den Webhook-Schritt eine Quelle verlangen. Wählen Sie vor der Veröffentlichung im privaten Entwurf erneut eine berechtigte Quelle; der Import aktiviert keinen eigenen Endpunkt als Ersatz.
+
+## Teamvorlagen { #team-templates }
+
+Speichern Sie einen veröffentlichten Workflow über sein Katalogmenü als Teamvorlage. Ihre Sichtbarkeit folgt dem Zugriff auf den Quellworkflow. Verantwortliche können eine neue Veröffentlichung als nächste unveränderliche Vorlagenversion speichern, archivieren oder wiederherstellen. Eine gewählte Version erzeugt einen unabhängigen, unveröffentlichten Entwurf; spätere Änderungen wirken sich darauf nicht aus. Ressourcenbindungen und Testbeispiele werden entfernt. Fehlende Bindungen müssen vor Veröffentlichung eingerichtet werden. Der referenzierte Quellworkflow kann archiviert, aber nicht gelöscht werden.
+
+Neue Vorlageninstanzen sind standardmäßig nur für ihre Ersteller sichtbar.
