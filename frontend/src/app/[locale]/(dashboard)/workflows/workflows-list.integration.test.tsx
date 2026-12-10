@@ -500,6 +500,74 @@ describe("employee workflow home", () => {
     );
   });
 
+  it("finds scoped legacy continuations after an older entrypoint failed", async () => {
+    const entry = {
+      ...workflow("Legacy intake", "published"),
+      tags: ["main-entry", "project-stage-01"],
+    };
+    const prototype = { ...workflow("Prototype", "published"), tags: ["project-stage-02"] };
+    const kickoff = { ...workflow("Kickoff", "published"), tags: ["project-stage-04"] };
+    const exercise = { ...workflow("Exercise", "published"), tags: ["project-stage-04"] };
+    const retest = { ...workflow("Retest", "published"), tags: ["project-stage-05"] };
+    const root: ProjectWorkflowRun = {
+      id: "intake-run",
+      workflow_id: entry.id,
+      workflow_version_id: "v1",
+      root_run_id: "intake-run",
+      retry_of_run_id: null,
+      causation_run_id: null,
+      depth: 0,
+      status: "failed",
+      triggered_by: "api",
+      created_at: "2026-12-01T12:00:00Z",
+    };
+    const terminal = (
+      flow: WorkflowRead,
+      id: string,
+      status: ProjectWorkflowRun["status"],
+      day: string,
+    ) => ({
+      ...binding,
+      workflow_id: flow.id,
+      latest_result: { id, mode: "real" as const, status, created_at: `2026-12-${day}T12:00:00Z` },
+    });
+    serve(
+      [entry, prototype, kickoff, exercise, retest],
+      [
+        { ...binding, workflow_id: entry.id, is_entrypoint: true, latest_result: null },
+        terminal(prototype, "prototype-result", "succeeded", "02"),
+        terminal(kickoff, "signed-run", "failed", "03"),
+        terminal(exercise, "cancelled-exercise", "cancelled", "08"),
+        terminal(retest, "producer-confirmed-run", "succeeded", "04"),
+      ],
+      [],
+      {
+        p1: [
+          root,
+          {
+            ...root,
+            id: "failed-prototype",
+            workflow_id: prototype.id,
+            causation_run_id: root.id,
+            depth: 1,
+          },
+        ],
+      },
+    );
+    render(<EmployeeHome />, { wrapper });
+    const stages = within(await screen.findByRole("region", { name: "Project workflows" }));
+    expect(
+      await stages.findByRole("link", { name: /Prototype and playtest.*Succeeded/ }),
+    ).toHaveAttribute("href", "/workflows/Prototype-id/runs/prototype-result?tab=output");
+    expect(stages.getByRole("link", { name: /PRD and kickoff.*Failed/ })).toHaveAttribute(
+      "href",
+      "/workflows/Kickoff-id/runs/signed-run",
+    );
+    expect(
+      stages.getByRole("link", { name: /Implement, retest and confirm.*Succeeded/ }),
+    ).toHaveAttribute("href", "/workflows/Retest-id/runs/producer-confirmed-run?tab=output");
+  });
+
   it("offers published chat and manual entries apart from the design catalog", async () => {
     serve([...WORKFLOWS, { ...workflow("Feedback", "published"), live_trigger: "trigger.chat" }]);
     render(<EmployeeHome />, { wrapper });

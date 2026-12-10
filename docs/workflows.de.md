@@ -1,10 +1,10 @@
 ---
-source_sha: "47644ee18c67"
+source_sha: "ceb1f7758fd6"
 ---
 
 # Workflows { #workflows }
 
-Wählen Sie auf der Workflow-Startseite unter **Projektfortschritt** ein aktives Projekt aus. Jede Phase der Produktfreigabe und Spielentwicklung zeigt den Ausführungsstatus des aktuellen Versuchs. **Wartet auf meine Freigabe** kennzeichnet eine Anfrage, über die Sie entscheiden können. Öffnen Sie eine Phase, um ihre Ausführung, Ergebnisse und verfügbaren Freigaben zu sehen. Ältere Fortsetzungen erscheinen in der Phasenansicht, wenn sie dem ausgewählten Projekt zugeordnet sind und es dort noch keinen nativen Lauf gibt.
+Wählen Sie auf der Workflow-Startseite unter **Projektfortschritt** ein aktives Projekt aus. Jede Phase der Produktfreigabe und Spielentwicklung zeigt den Ausführungsstatus des aktuellen Versuchs. **Wartet auf meine Freigabe** kennzeichnet eine Anfrage, über die Sie entscheiden können. Öffnen Sie eine Phase, um ihre Ausführung, Ergebnisse und verfügbaren Freigaben zu sehen. Verknüpfte Fortsetzungen werden angezeigt, wenn das Projekt keinen nativen Lauf hat oder ein älterer Einstiegslauf beendet ist. Ein laufender Durchlauf zeigt seine eigene Kette. Ältere HTML-Links öffnen eine schreibgeschützte Vorschau der geprüften Projektdatei.
 
 **Projektworkflows und Verlauf** zeigt verknüpfte Fortsetzungen, **Verfügbare Workflows** startbare Werkzeuge und **Probeläufe und Validierung** isolierte Läufe. **Ausführungen** zeigt den gesamten Verlauf. Die Tags `product-stage-01` bis `product-stage-05` bestimmen den Phasenkatalog. Für ältere Projektworkflows gelten `project-stage-01` bis `project-stage-05`.
 

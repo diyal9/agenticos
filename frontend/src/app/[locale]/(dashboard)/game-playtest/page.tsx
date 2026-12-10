@@ -11,6 +11,7 @@ export default async function GamePlaytestPage({
   const value = (key: string) => (typeof query[key] === "string" ? query[key] : "");
   return (
     <PrototypePlaytest
+      archive={query.archive === "1"}
       projectId={value("project")}
       organizationId={value("org")}
       version={value("version")}

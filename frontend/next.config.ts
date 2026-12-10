@@ -59,6 +59,9 @@ const MOVED_ROUTES: readonly { from: string; to: string }[] = [
   // looked for them as documents, and a workspace meant something else to them.
   { from: "/workspaces", to: "/documents" },
   { from: "/workspaces/:id", to: "/documents/:id" },
+  // Older workflow receipts point to the archived project file, without a
+  // modern Workbench node's frame-admission evidence.
+  { from: "/game-playtest.html", to: "/game-playtest?archive=1" },
 ];
 
 const nextConfig: NextConfig = {

@@ -1,10 +1,10 @@
 ---
-source_sha: "47644ee18c67"
+source_sha: "ceb1f7758fd6"
 ---
 
 # Workflows { #workflows }
 
-Na stronie głównej workflow wybierz aktywny projekt w sekcji **Postęp projektu**, by zobaczyć etapy zatwierdzania produktu i produkcji gry. Każdy etap pokazuje stan uruchomienia w bieżącej próbie. **Czeka na moją akceptację** oznacza wniosek, o którym możesz zdecydować. Otwórz etap, aby zobaczyć uruchomienie, wyniki i dostępne zatwierdzenia. Starsze kontynuacje pojawiają się, gdy są powiązane z wybranym projektem i nie ma on natywnego uruchomienia.
+Na stronie głównej workflow wybierz aktywny projekt w sekcji **Postęp projektu**, by zobaczyć etapy zatwierdzania produktu i produkcji gry. Każdy etap pokazuje stan uruchomienia w bieżącej próbie. **Czeka na moją akceptację** oznacza wniosek, o którym możesz zdecydować. Otwórz etap, aby zobaczyć uruchomienie, wyniki i dostępne zatwierdzenia. Powiązane kontynuacje pojawiają się, gdy projekt nie ma natywnego uruchomienia albo gdy starsze uruchomienie punktu wejścia się zakończyło. Bieżące uruchomienie pokazuje własny łańcuch. Starsze odnośniki HTML otwierają podgląd zweryfikowanego pliku projektu w trybie tylko do odczytu.
 
 Rozwiń **Przepływy projektu i historia**, aby zobaczyć kontynuacje, **Dostępne workflow**, aby zobaczyć narzędzia do uruchomienia, lub **Próby i weryfikacja**, aby zobaczyć przebiegi izolowane. **Uruchomienia** pokazują całą historię. Tagi `product-stage-01` do `product-stage-05` określają katalog etapów. Dla starszych workflow projektu użyj tagów `project-stage-01` do `project-stage-05`.
 

@@ -79,6 +79,19 @@ it("refuses a candidate URL pasted against another run in the same project", () 
   expect(screen.getByRole("alert")).toBeVisible();
 });
 
+it("opens an archived project original in a read-only frame", () => {
+  const { container } = render(
+    <PrototypePlaytest archive {...{ projectId, organizationId, version, runId, workflowId }} />,
+  );
+  expect(usePrototypeRunEvidence).toHaveBeenCalledWith(runId, false);
+  expect(usePrototypePlaytest).toHaveBeenCalledWith(projectId, version, true);
+  const frame = container.querySelector("iframe");
+  expect(frame).toHaveAttribute("sandbox", "");
+  expect(frame).toHaveAttribute("srcdoc", "<!doctype html><title>Prototype</title>");
+  expect(frame).not.toHaveAttribute("src");
+  expect(screen.queryByRole("link", { name: "Record playtest feedback" })).not.toBeInTheDocument();
+});
+
 it("withholds feedback and retries only the candidate read after its bytes fail verification", async () => {
   const refetch = vi.fn();
   vi.mocked(usePrototypePlaytest).mockReturnValue({

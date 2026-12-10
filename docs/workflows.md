@@ -1,6 +1,6 @@
 # Workflows
 
-On the workflow home, choose an active project under **Project progress** to see its product approval and game development stages. Each stage shows the status of its run in the current attempt. **Awaiting my approval** marks a pending request you can decide. Select a stage to open that run, its outputs and any approval available to you. Older continuations appear in the stage view when they are linked to the selected project and it has no native flow run.
+On the workflow home, choose an active project under **Project progress** to see its product approval and game development stages. Each stage shows the status of its run in the current attempt. **Awaiting my approval** marks a pending request you can decide. Select a stage to open that run, its outputs and any approval available to you. Linked continuations appear when the project has no native run, or after an older entrypoint run ends. A current run always shows its own chain. Older HTML playtest links open a read-only preview of the verified project file.
 
 Open **Project workflows and history** for linked continuations, **Available workflows** for tools you can start, and **Rehearsals and validation** for isolated runs. **Runs** shows the full history. Workflows with a `product-stage-01` through `product-stage-05` tag fill the stage catalog. For older project flows use `project-stage-01` through `project-stage-05`.
 

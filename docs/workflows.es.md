@@ -1,10 +1,10 @@
 ---
-source_sha: "47644ee18c67"
+source_sha: "ceb1f7758fd6"
 ---
 
 # Workflows { #workflows }
 
-En la página de workflows, elige un proyecto activo en **Avance del proyecto** para ver las etapas de aprobación del producto y de desarrollo del juego. Cada etapa muestra el estado de su ejecución en el intento actual. **Pendiente de mi aprobación** indica una solicitud que puedes resolver. Abre una etapa para ver su ejecución, sus resultados y las aprobaciones disponibles. Las continuaciones antiguas aparecen si están vinculadas al proyecto seleccionado y aún no hay una ejecución nativa.
+En la página de workflows, elige un proyecto activo en **Avance del proyecto** para ver las etapas de aprobación del producto y de desarrollo del juego. Cada etapa muestra el estado de su ejecución en el intento actual. **Pendiente de mi aprobación** indica una solicitud que puedes resolver. Abre una etapa para ver su ejecución, sus resultados y las aprobaciones disponibles. Las continuaciones vinculadas aparecen si el proyecto no tiene una ejecución nativa o si ha terminado una ejecución con un punto de entrada antiguo. Una ejecución activa muestra su propia cadena. Los enlaces HTML antiguos abren una vista previa de solo lectura del archivo de proyecto verificado.
 
 Abre **Workflows del proyecto e historial** para ver las continuaciones, **Workflows disponibles** para ver las herramientas que puedes iniciar y **Ensayos y validación** para ver las ejecuciones aisladas. **Ejecuciones** muestra todo el historial. Las etiquetas `product-stage-01` a `product-stage-05` definen el catálogo de etapas. Para los workflows antiguos de proyecto, usa `project-stage-01` a `project-stage-05`.
 

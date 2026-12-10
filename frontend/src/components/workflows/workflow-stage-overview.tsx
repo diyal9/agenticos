@@ -54,6 +54,12 @@ function stageExecutions(
   byId: Map<string, WorkflowRead>,
 ) {
   const stages = new Map<string, StageExecution>();
+  // Legacy projects used separate continuations after their original entrypoint failed.
+  // During a live or modern attempt, show its own chain and retry lineage only.
+  const legacyHistory =
+    root &&
+    isRunTerminal(root.status) &&
+    byId.get(root.workflow_id)?.tags.includes("project-stage-01");
   if (root) {
     const seen = new Set<string>();
     let attempt: ProjectWorkflowRun | undefined = root;
@@ -83,24 +89,31 @@ function stageExecutions(
         ? runs.find((run) => run.id === retryId && run.id === run.root_run_id)
         : undefined;
     }
-    return stages;
+    if (!legacyHistory) return stages;
   }
 
-  // Older project continuations can be scoped to the project without a native root.
+  // The catalog has already scoped these runs to the project and the caller.
   const scoped = bindings
     .filter((binding) => binding.project_id === projectId)
     .flatMap((binding) => {
       const slot = projectStage(byId.get(binding.workflow_id));
       const run = binding.active_run ?? binding.latest_result;
-      return slot && run ? [{ slot, workflowId: binding.workflow_id, run }] : [];
+      if (!slot || !run) return [];
+      if (root && (!run.created_at || Date.parse(run.created_at) < Date.parse(root.created_at))) {
+        return [];
+      }
+      return [{ slot, workflowId: binding.workflow_id, run }];
     })
     .sort(
       (left, right) =>
         Number(isRunTerminal(left.run.status)) - Number(isRunTerminal(right.run.status)) ||
+        Number(right.run.status === "succeeded") - Number(left.run.status === "succeeded") ||
+        Number(left.run.status === "cancelled") - Number(right.run.status === "cancelled") ||
         (right.run.created_at ?? "").localeCompare(left.run.created_at ?? ""),
     );
   for (const { slot, workflowId, run } of scoped) {
-    if (!stages.has(slot)) {
+    const prior = stages.get(slot);
+    if (!prior || (prior.status !== "succeeded" && run.status === "succeeded")) {
       stages.set(slot, {
         id: run.id,
         status: run.status,
