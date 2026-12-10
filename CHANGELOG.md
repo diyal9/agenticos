@@ -21,10 +21,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
-- Projects share one durable task record between compact progress and the task
-  execution workspace. Stable working conversations and explicit workflow runs
-  stay linked to that task; project execution shows stages, a frozen run graph
-  and node details without replacing the workflow editor draft.
+- Projects share one durable task record between table, Kanban and list progress
+  views and task conversations. The task workspace keeps real workflow nodes,
+  discussion and expandable deliverables together. Project stages sit beside
+  their published workflows and frozen execution graphs; native outputs and
+  approvals retain their original authority without replacing editor drafts.
 
 - Workflows opens its definition and template catalog. Team templates retain
   immutable published snapshots and create independent private drafts; template

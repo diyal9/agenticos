@@ -2,18 +2,18 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "de7f859b19a3"
+source_sha: "c35142da8979"
 ---
 
 # Projekte { #projects }
 
 ## Arbeitsbereich für Projektaufgaben { #project-task-workspace }
 
-Fortschritt und Aufgaben verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt zeigt eine kompakte Liste; eine Zeile öffnet die Aufgabe innerhalb der Projektnavigation. Die Aufgabenoptionen erhalten die erweiterte Tabelle und Nachverfolgung. Vorhandene Gespräche bleiben über **Frühere Projektgespräche** in den Projektoptionen zugänglich und werden nicht stillschweigend in Aufgaben umgewandelt.
+Fortschritt und Aufgabengespräche verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt erhält die verwaltete Tabelle, Kanban und Listenansicht einschließlich Filtern und Bearbeitungswerkzeugen. Eine geöffnete Aufgabe bleibt derselbe Datensatz innerhalb der Projektnavigation. Vorhandene Gespräche bleiben über **Frühere Projektgespräche** in den Projektoptionen zugänglich und werden nicht stillschweigend in Aufgaben umgewandelt.
 
-Jede Aufgabe hat ein dauerhaftes Arbeitsgespräch und kann mehrere ausdrücklich gestartete Workflow-Ausführungen referenzieren. Aktualisieren oder erneutes Öffnen startet keine Arbeit. Eine Modellantwort oder erfolgreiche Ausführung schließt die Aufgabe nicht automatisch ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
+Aufgabengespräche zeigen links echte Workflow-Knoten, in der Mitte ein dauerhaftes Arbeitsgespräch und rechts Ergebnisse. Das Aufklappen öffnet tatsächliche Ausgaben, Fragen und Genehmigungen. Aktualisieren startet keine Arbeit. Eine Antwort oder erfolgreiche Ausführung schließt die Aufgabe nicht ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
 
-Der Workflow-Arbeitsbereich zeigt links die Projektphasen, in der Mitte den gespeicherten Graphen der gewählten Ausführung und rechts Knotendetails und Ergebnisse. Konfiguration und Bindungen sind von tatsächlichen Laufzeiteingaben getrennt. Historische Ergebnisse werden gesondert von der aktuellen Ausführung gekennzeichnet.
+Der Workflow-Arbeitsbereich zeigt rechts Projektphasen und links den Workflow der gewählten Phase. Vor einer Ausführung zeigt er die veröffentlichte Definition; eine gewählte Ausführung verwendet ihren gespeicherten Graphen und tatsächlichen Status. Konfiguration und Bindungen sind von Laufzeiteingaben getrennt. Historische Ergebnisse werden gesondert gekennzeichnet.
 
 **Alle Projekte** listet standardmäßig aktive Projekte. Unter **Archiviert**
 findest du frühere Projekte. Wer ein Projekt bearbeiten darf, kann es auf der
@@ -271,7 +271,7 @@ Das Verzeichnis `.agenticos` und die eigenen Ordner der Plattform sind hier nich
 beschreibbar; ein Pfad außerhalb des Projekts wird abgelehnt, bevor etwas
 geschrieben wird.
 
-Ein Projekt öffnet sich mit **Fortschritt**. Die vier Hauptansichten sind **Fortschritt**, **Gespräche**, **Workflows** und **Materialien**. Fortschritt führt zur aktuellen Arbeit und zu Aufgaben. Gespräche enthält die Projektgespräche. Workflows vereint aktuelle Ausführungen und Verlauf; eine weitere Runde beginnt über ein ausdrücklich geöffnetes Formular. Materialien enthält Dateien und Apps. Projekteinstellungen enthält verknüpfte Ressourcen, Anweisungen und Zugriffssteuerung. Bestehende Tab-Links öffnen weiterhin die passende Ansicht.
+Ein Projekt öffnet sich mit **Fortschritt**. Die vier Hauptansichten sind **Fortschritt**, **Aufgabengespräche**, **Workflows** und **Materialien**. Fortschritt bearbeitet die verwaltete Tabelle; Aufgabengespräche führen dieselben Aufgaben fort. Workflows verbindet Phasen und Verlauf. Materialien enthält Dateien und Apps. Projektoptionen enthalten Ressourcen, Anweisungen und Zugriff. Bestehende Links behalten ihr Ziel.
 
 Lassen Sie externe Dateien auf einem Ordner fallen, um sie dort hochzuladen, oder anderswo im Reiter Dateien für das Projektstammverzeichnis. Ein kurzer Halt über einem geschlossenen Ordner öffnet ihn. Der Hinweis bleibt im Dateibereich, Zeilenaktionen behalten ihren Platz, und Ordner zeigen keine Anzahlen. Lange Upload-Warteschlangen zeigen die ersten drei Einträge und die Anzahl der übrigen. Dateitypsymbole unterscheiden Quellcode, JSON, Markup, Dokumente, Tabellen und Medien in Projekten, Chat-Anhängen, RAG und Skill-Dateien.
 
@@ -431,7 +431,7 @@ erreicht die Dateien des Projekts ab dem nächsten Zug nicht mehr.
 darf, liest jeden Chat darin, und wer darin arbeiten darf (`use`), setzt sie fort:
 Seine Nachrichten tragen seinen Namen und sein Gesicht, sodass ein Thread, an dem
 mehrere gearbeitet haben, sagt, wer was gefragt hat. Umbenennen, Archivieren und
-Löschen bleibt bei der Person, die den Chat begonnen hat. Auf dem Tab **Chats**
+Löschen bleibt bei der Person, die den Chat begonnen hat. In der Liste **Frühere Projektgespräche**
 sagt jede Zeile, wessen Chat es ist, welche Agents darin antworten, wann sich
 zuletzt etwas getan hat oder wer gerade darin arbeitet, und wer ihn geöffnet hat - die letzten Gesichter, alle Namen beim Darüberfahren; wer ihn gerade
 offen hat, steht vorn, mit einem grünen Punkt. Ein Chat
@@ -462,9 +462,8 @@ mit ihm.
 
 - **Projekte** zeigt die drei zuletzt verwendeten Projekte. Das Drei-Punkte-Menü
   öffnet **Alle Projekte**. Ein Symbol markiert Projekte mit ungelesener Antwort.
-- Der Name öffnet das Projekt. Der Pfeil zeigt seine vier neuesten Chats,
-  einschließlich lesbarer Chats von Teammitgliedern. **Mehr anzeigen** fügt
-  vier weitere hinzu. Der Browser merkt sich, welche Listen geöffnet sind.
+- Der Name öffnet das Projekt. Aufgabengespräche bleiben im Projekt.
+  Der Browser merkt sich eingeklappte Navigationsbereiche.
 - **Chats** zeigt Gespräche ohne Projekt, einschließlich geteilter Chats. Der
   vollständige Verlauf ist über das Drei-Punkte-Menü erreichbar.
 - Die Karte **Projekte** im Dashboard zeigt eine Reihe davon, mit den Chats in
@@ -501,7 +500,7 @@ Runs wird der Zugriff erneut geprüft. Prüfe in organisationsweit zugänglichen
 Projekten die vorgesehenen Beteiligten, wenn sie hinzukommen: Eine einzelne
 Prüfung garantiert keinen Zugriff für künftige Mitglieder.
 
-Ein Projekt öffnet **Fortschritt**. Unter **Aufgaben** erstellst du Aufgaben oder setzt sie innerhalb des Projekts fort. Explizite Links wählen weiterhin die Zielansicht; vor Inhalten und Aktionen wird der Zugriff geprüft.
+Ein Projekt öffnet **Fortschritt**. Unter **Aufgabengespräche** erstellst du Aufgaben oder setzt sie innerhalb des Projekts fort. Explizite Links wählen weiterhin die Zielansicht; vor Inhalten und Aktionen wird der Zugriff geprüft.
 
 ## Gemeinsame Arbeitsmappe mit privatem Skill { #private-skill-workbook }
 

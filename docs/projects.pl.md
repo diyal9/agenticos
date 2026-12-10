@@ -2,18 +2,18 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "de7f859b19a3"
+source_sha: "c35142da8979"
 ---
 
 # Projekty { #projects }
 
 ## Obszar pracy zadania projektu { #project-task-workspace }
 
-Postęp i Zadania korzystają z tych samych współdzielonych rekordów zadań. Postęp pokazuje zwartą listę; otwarcie wiersza pozwala kontynuować zadanie z zachowaniem nawigacji projektu. Opcje zadania udostępniają zaawansowaną tabelę i śledzenie. Dotychczasowe rozmowy pozostają dostępne przez **Historyczne rozmowy projektu** w opcjach projektu i nie są po cichu zamieniane w zadania.
+Postęp i Rozmowy o zadaniach korzystają z tych samych współdzielonych rekordów zadań. Postęp zachowuje tabelę zarządzaną, Kanban i listę oraz filtry i narzędzia edycji. Otwarcie zadania pozwala kontynuować ten sam rekord w nawigacji projektu. Dotychczasowe rozmowy pozostają dostępne przez **Historyczne rozmowy projektu** w opcjach projektu i nie są po cichu zamieniane w zadania.
 
-Zadanie ma stałą rozmowę roboczą i może wskazywać kilka jawnie uruchomionych przebiegów workflow. Odświeżenie lub ponowne otwarcie nie rozpoczyna pracy. Odpowiedź modelu ani udany przebieg nie oznaczają automatycznie ukończenia zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
+Rozmowy o zadaniach pokazują rzeczywiste węzły workflow po lewej, stałą rozmowę roboczą w środku i rezultaty po prawej. Rozwinięcie rezultatu otwiera rzeczywiste wyniki, pytania i zatwierdzenia. Odświeżenie nie rozpoczyna pracy. Odpowiedź ani udany przebieg nie kończą zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
 
-Obszar workflow pokazuje etapy projektu po lewej, utrwalony graf wybranego przebiegu w środku oraz szczegóły i wyniki węzła po prawej. Konfiguracja i wiązania są odróżniane od rzeczywistych danych wejściowych wykonania. Wyniki historyczne są oznaczone oddzielnie od bieżącego wykonania.
+Obszar workflow pokazuje etapy projektu po prawej i workflow wybranego etapu po lewej. Przed uruchomieniem wyświetla opublikowaną definicję; wybrane wykonanie używa utrwalonego grafu i rzeczywistego stanu. Konfiguracja i wiązania są odróżniane od rzeczywistych danych wejściowych wykonania. Wyniki historyczne są oznaczone oddzielnie od bieżącego wykonania.
 
 **Wszystkie projekty** domyślnie pokazują aktywną pracę. W widoku
 **Zarchiwizowane** znajdziesz wcześniejsze projekty. Osoba z prawem edycji może
@@ -256,7 +256,7 @@ który otwiera Markdown, PDF-y, obrazy, arkusze i kod na miejscu.
 Katalog `.agenticos` i własne foldery platformy nie są stąd zapisywalne; ścieżka
 poza projektem jest odrzucana, zanim cokolwiek zostanie zapisane.
 
-Projekt otwiera się w widoku **Postęp**. Cztery główne widoki to **Postęp**, **Rozmowy**, **Przepływy pracy** i **Materiały**. Postęp prowadzi do bieżącej pracy i zadań. Rozmowy zawierają dyskusje projektu. Przepływy pracy łączą bieżące wykonanie z historią; rozpoczęcie kolejnej rundy otwiera osobny formularz. Materiały zawierają pliki i aplikacje. Ustawienia projektu zawierają powiązane zasoby, instrukcje i kontrolę dostępu. Dotychczasowe odnośniki do kart otwierają odpowiedni widok.
+Projekt otwiera się w widoku **Postęp**. Cztery główne widoki to **Postęp**, **Rozmowy o zadaniach**, **Przepływy pracy** i **Materiały**. Postęp udostępnia zarządzaną tabelę; rozmowy kontynuują te same zadania. Workflow łączy etapy i historię. Materiały zawierają pliki i aplikacje. Opcje projektu zawierają zasoby, instrukcje i dostęp. Istniejące odnośniki zachowują swoje cele.
 
 Upuść pliki z komputera na folder, aby przesłać je do niego, albo w innym miejscu zakładki Pliki, aby dodać je do głównego katalogu projektu. Zatrzymanie przeciąganego elementu nad zwiniętym folderem rozwija go po krótkiej chwili. Podpowiedź pozostaje w obszarze plików, akcje wiersza mają stałe miejsce, a foldery nie pokazują liczników. Długa kolejka przesyłania pokazuje pierwsze trzy pozycje i liczbę oczekujących. Ikony rozróżniają kod, JSON, markup, dokumenty, arkusze i multimedia w projektach, załącznikach czatu, RAG oraz plikach skilli.
 
@@ -406,7 +406,7 @@ kolejnej turze.
 w nim, a kto może w nim pracować (`use`), kontynuuje je: jego wiadomości niosą
 jego imię i twarz, więc wątek, nad którym pracowało kilka osób, mówi, kto o co
 pytał. Zmiana nazwy, archiwizacja i usunięcie czatu zostają przy osobie, która go
-zaczęła. Na zakładce **Czaty** każdy wiersz mówi, czyj jest czat, którzy agenci w
+zaczęła. Na liście **Historyczne rozmowy projektu** każdy wiersz mówi, czyj jest czat, którzy agenci w
 nim odpowiadają, kiedy ostatnio coś się w nim działo albo kto teraz w nim pracuje,
 i kto go otwierał - ostatnie twarze, a wszystkie imiona po najechaniu;
 kto ma go otwartego w tej chwili, jest pierwszy, z zieloną kropką.
@@ -435,9 +435,8 @@ sięgał do niego już tylko projekt, więc znika razem z nim.
 
 - **Projekty** pokazują trzy ostatnie projekty. Menu z trzema kropkami otwiera
   **Wszystkie projekty**. Ikona oznacza nieprzeczytaną odpowiedź.
-- Nazwa otwiera projekt. Strzałka pokazuje cztery najnowsze rozmowy projektu,
-  także dostępne rozmowy współpracowników. **Pokaż więcej** dodaje kolejne
-  cztery. Przeglądarka zapamiętuje, które listy są otwarte.
+- Nazwa otwiera projekt. Rozmowy o zadaniach pozostają wewnątrz projektu.
+  Przeglądarka pamięta zwinięte sekcje nawigacji.
 - **Czaty** pokazują rozmowy poza projektami, także udostępnione. Pełna historia
   jest dostępna z menu z trzema kropkami.
 - Karta **Projekty** na dashboardzie pokazuje ich rząd, z czatami w każdym.
@@ -471,7 +470,7 @@ sprawdzany ponownie przy rozpoczęciu chatu lub uruchomieniu workflow. W
 projekcie dostępnym całej organizacji sprawdzaj uczestników w miarę dołączania;
 jedno sprawdzenie nie gwarantuje dostępu przyszłym członkom.
 
-Projekt otwiera się w widoku **Postęp**. Wybierz **Zadania**, aby utworzyć lub kontynuować zadanie w obszarze projektu. Jawne łącza nadal wybierają właściwy widok; dostęp jest sprawdzany przed pokazaniem treści i działań.
+Projekt otwiera się w widoku **Postęp**. Wybierz **Rozmowy o zadaniach**, aby utworzyć lub kontynuować zadanie w obszarze projektu. Jawne łącza nadal wybierają właściwy widok; dostęp jest sprawdzany przed pokazaniem treści i działań.
 
 ## Wspólny skoroszyt z prywatną umiejętnością { #private-skill-workbook }
 

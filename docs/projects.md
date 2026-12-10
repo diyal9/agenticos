@@ -8,11 +8,11 @@ description: A project gives ongoing work one container of files and one set of 
 
 ## Project task workspace { #project-task-workspace }
 
-Progress and Tasks use the same shared task records. Progress shows a compact list; opening a row continues that task inside the project navigation. Task options retain the advanced table and tracking controls. Existing discussions remain available from **Historical project discussions** in the project options, without being silently converted into tasks.
+Progress and Task conversations use the same shared task records. Progress retains the managed data table, Kanban and list views, including filters and editing tools. Opening a task continues the same record inside the project navigation. Existing discussions remain available from **Historical project discussions** in project options, without being silently converted into tasks.
 
-Each task has a stable working conversation and can reference several explicitly started workflow runs. Refreshing or reopening it does not start work. A model reply or a successful run does not itself mark the task done. Project, table, conversation and workflow permissions are checked separately.
+Task conversations show real workflow nodes on the left, a stable working discussion in the middle, and deliverables on the right. Expand a deliverable to inspect actual outputs, questions and approvals. Refreshing or reopening does not start work. A reply or successful run does not mark the task done. Project, table, conversation and workflow permissions are checked separately.
 
-The workflow workspace shows project stages on the left, the selected run's frozen graph in the middle, and node details and results on the right. Configuration and bindings are distinguished from actual runtime inputs. Historical results are labelled separately from the current execution.
+The workflow workspace puts project stages on the right and the selected stage's workflow on the left. Before a run, it displays the published definition; a selected execution uses its frozen graph and real status. Configuration and bindings are distinguished from actual runtime inputs. Historical results are labelled separately from the current execution.
 
 **All projects** lists active work by default. Open **Archived** to find past
 projects. A project editor can archive or restore a project from its card.
@@ -253,7 +253,7 @@ that opens Markdown, PDFs, images, spreadsheets and code in place.
 The `.agenticos` directory and the platform's own folders are not writable from
 here; a path outside the project is refused before anything is written.
 
-A project opens on **Progress**. Its four primary views are **Progress**, **Conversations**, **Workflows** and **Materials**. Progress links to current work and tasks. Conversations holds project discussions. Workflows brings current execution and history together; starting another round opens an explicit form. Materials holds files and applications. Project settings contains linked resources, instructions and access controls. Existing tab links still open the matching view.
+A project opens on **Progress**. Its four primary views are **Progress**, **Task conversations**, **Workflows** and **Materials**. Progress edits the managed task table; Task conversations continues the same tasks. Workflows combines stage execution and history. Materials holds files and applications. Project options contain linked resources, instructions and access controls. Existing links still open the matching view.
 
 Drop external files onto a folder to upload into it, or elsewhere on the Files tab to upload at the project root. Holding a drag over a collapsed folder opens it after a short delay. The drop hint stays within the file area, row actions keep their space, and folders show no item counts. Large upload queues show the first three entries and the number waiting. File-type icons distinguish source code, JSON, markup, documents, spreadsheets and media across projects, chat attachments, RAG and skill files.
 
@@ -399,7 +399,7 @@ loses `projects:use` stops reaching the project's files on its next turn.
 chat in it, and whoever may work in it (`use`) continues them: their turns carry
 their own name and face, so a thread several people worked on says who asked
 what. Renaming, archiving or deleting a chat stays with whoever started it. On
-the **Chats** tab each row says whose the chat is, which agents answer in it, when
+the **Historical project discussions** list each row says whose the chat is, which agents answer in it, when
 it last moved or who is at work in it right now, and who has had it open - the
 latest faces, with every name on hover; whoever has it open right now comes
 first, with a green dot. A chat
@@ -428,9 +428,8 @@ was deleted, which only the project still reached and which goes with it.
 
 - **Projects** lists your three most recent projects. The three-dot menu opens
   **All projects**. An icon marks projects with an unread chat answer.
-- A project's name opens its page. Its arrow reveals its four most recent
-  chats, including teammates' chats you can read. **Show more** adds another
-  four in place. The browser remembers which lists are open.
+- A project's name opens its page. Task conversations stay inside the project.
+  The browser remembers collapsed navigation sections.
 - **Chats** shows conversations outside projects, including shared chats. Its
   complete history remains available from its three-dot menu.
 - The dashboard's **Projects** card shows a row of them, with the chats in each.
@@ -464,7 +463,7 @@ when a member starts a chat or workflow run. For a project open to the whole
 organization, check the intended participants as they join rather than treating
 one check as a permanent guarantee for future members.
 
-A project opens on **Progress**. Open **Tasks** to create or continue a task inside the project workspace. Explicit links still select their target view; access is checked before showing its content or actions.
+A project opens on **Progress**. Open **Task conversations** to create or continue a task inside the project workspace. Explicit links still select their target view; access is checked before showing its content or actions.
 
 ## Generate a shared workbook with a private skill { #private-skill-workbook }
 

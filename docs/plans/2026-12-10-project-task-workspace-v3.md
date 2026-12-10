@@ -1,4 +1,17 @@
-# 统一项目任务工作区 v3
+# 统一项目任务工作区 v3 / v4
+
+## Current iteration v4 · 2026-12-11
+
+User feedback supersedes the v3 presentation choice: Progress restores the existing managed task table with grid/Kanban/list and its search/filter/sort/view/column/trigger controls. It still shares the same durable task records with execution. The project Tasks label becomes Task conversations; its workspace has a real workflow node list on the left, stable task discussion in the middle, and actual deliverable/confirmation summaries on the right that expand for inspection. The workflow page follows the user's written direction: execution graph on the left and clickable project stages on the right, retaining native execution, history, questions and approvals. Existing task/conversation/run authority and history remain unchanged. No3000 update is authorized.
+
+| ID | Owner | Dependency | Criterion | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V4-1 | Console | durable table contract | Progress actual grid/Kanban/list; rows/new task open same task conversation; ordinary table default unchanged | implementing | focused table/task tests pending |
+| V4-2 | Console | native run selection contract | task conversation left nodes / middle chat / right expandable deliverables, stable taskRun/node context, no parallel conversations | planning | pending |
+| V4-3 | Console | original stage binding/runtime | right stage selection changes left real workflow/run, native start/approval/error/history preserved | implementing | pending |
+| V4-4 | QA/Lead | V4-1–3 | isolated browser paths, native run/outputs, expanded deliverables, refresh and 390px; zero daily changes | pending | pending |
+
+The existing13170/18170 isolated DB/cache/media and same synthetic fixtures are retained; no data reset or inferred legacy conversion. Only the isolated candidate will be replaced after focused checks/build and actual right-side IAB testing. Existing approved v3 evidence below remains historical and is not proof of this iteration.
 
 用户已确认统一任务主记录，规划后直接开发、先隔离体验及右侧IAB验收，禁止更新3000。基线749df620fc7cd126e8c41ea8d23ed4bcddd7f0ff，保留已合入的构建目录/团队模板、侧栏/Workshop与所有已有权限。
 
