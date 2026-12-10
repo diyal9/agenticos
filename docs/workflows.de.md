@@ -1,16 +1,16 @@
 ---
-source_sha: "ceb1f7758fd6"
+source_sha: "5cf7e8f46699"
 ---
 
 # Workflows { #workflows }
 
-Wählen Sie auf der Workflow-Startseite unter **Projektfortschritt** ein aktives Projekt aus. Jede Phase der Produktfreigabe und Spielentwicklung zeigt den Ausführungsstatus des aktuellen Versuchs. **Wartet auf meine Freigabe** kennzeichnet eine Anfrage, über die Sie entscheiden können. Öffnen Sie eine Phase, um ihre Ausführung, Ergebnisse und verfügbaren Freigaben zu sehen. Verknüpfte Fortsetzungen werden angezeigt, wenn das Projekt keinen nativen Lauf hat oder ein älterer Einstiegslauf beendet ist. Ein laufender Durchlauf zeigt seine eigene Kette. Ältere HTML-Links öffnen eine schreibgeschützte Vorschau der geprüften Projektdatei.
+Öffnen Sie **Erstellen und verwalten → Workflows**, um Workflow-Definitionen zu erstellen und zu bearbeiten. Der Katalog zeigt zunächst nicht archivierte Entwürfe und veröffentlichte Workflows. Öffnen Sie eine Definition, um Schritte, Bindungen und Einstellungen zu bearbeiten. Integrierte Vorlagen und Import bleiben verfügbar.
 
-**Projektworkflows und Verlauf** zeigt verknüpfte Fortsetzungen, **Verfügbare Workflows** startbare Werkzeuge und **Probeläufe und Validierung** isolierte Läufe. **Ausführungen** zeigt den gesamten Verlauf. Die Tags `product-stage-01` bis `product-stage-05` bestimmen den Phasenkatalog. Für ältere Projektworkflows gelten `project-stage-01` bis `project-stage-05`.
+Der Editor vereint Konfiguration, Ein- und Ausgabeansicht, Knoten-Debugging, Entwurfstests und Veröffentlichung. Knoten- und Entwurfstests bleiben technische Prüfungen; **Startmethoden und Links** führt zu den vorhandenen Startmethoden veröffentlichter Versionen.
 
-Projektfortsetzungen öffnen zuerst einen zugänglichen, noch nicht abgeschlossenen Produktionslauf. Tests verdrängen diesen Lauf nicht. Ergebnisse haben einen eigenen Link zur Ausgabe-Registerkarte, auch bei reiner Textausgabe. Ältere Läufe ohne Projekt bleiben als Workflow-Verlauf gekennzeichnet. Ein Start aus einem Projekt speichert dessen Identität und erfordert die Nutzungsberechtigung für Projekt und Workflow.
+Starten Sie Projektarbeit in der vorhandenen Workflow-Ansicht des Projekts. Normale Gespräche behalten ihren bisherigen Workflow-Modus. Manuelle und formularbasierte Workflows behalten ihre eigenen Startseiten sowie Links zur veröffentlichten Version im Zusatzmenü der Definition.
 
-**Workflows verwalten** öffnet den Entwurfskatalog mit Entwürfen und veröffentlichten Workflows. Über **Archiviert** oder **Alle** sehen Sie archivierte Definitionen. Das Zurücksetzen der Filter stellt die Voreinstellung mit ausgeblendetem Archiv wieder her. Archivieren bewahrt bestehende Datensätze.
+Der zusätzliche Link **Workflow-Ausführungen** im Katalog öffnet den vorhandenen übergreifenden Verlauf; das Menü einer Definition führt zu deren eigenen Läufen. Diese Seiten bewahren native Datensätze und Details geplanter, per Webhook gestarteter und anderer Ausführungen. Der Definitionskatalog zeigt weder Aufgabenboard noch Zusammenfassung letzter Läufe oder Projektausführungsfortschritt.
 
 Das Workflow-Symbol wählen Sie neben dem Namen im Editor. Dieselbe neutrale Kachel erscheint im Katalog. Die Auswahl bleibt nach dem Neuladen erhalten; **Standardsymbol verwenden** setzt sie zurück. Dies ändert Darstellungsmetadaten, weder die Entwurfsrevision noch den veröffentlichten Graphen.
 

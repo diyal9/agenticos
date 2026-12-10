@@ -104,6 +104,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Changed
 
+- Workflows lives under Build and manage and opens the definition editor catalog.
+  Published starts and run history are secondary actions; project and conversation
+  execution keep their existing entry points and runtime behavior.
+
 - The sidebar shows the active organization without a second project picker;
   projects stay in the Projects section and organization switching moves to the
   account menu. Project and resource permissions remain independent.

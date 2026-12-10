@@ -27,3 +27,16 @@ it("keeps Documents visible without a collapsed builder section in the simple pr
   expect(knowledge?.collapsible).toBe(false);
   expect(knowledge?.items.map((item) => item.labelKey)).toEqual(["documents"]);
 });
+
+it("keeps the existing workflow selection once, under collapsible construction", () => {
+  const groups = presentedNavigation(NAV_GROUPS, ["chat", "allProjects", "workflows"]);
+  const build = groups.find((group) => group.labelKey === "build");
+  expect(build?.collapsible).toBe(true);
+  expect(build?.items.map((item) => item.labelKey)).toEqual(["workflows"]);
+  expect(
+    groups.flatMap((group) => group.items).filter((item) => item.href === "/workflows"),
+  ).toHaveLength(1);
+  expect(
+    groups.find((group) => group.labelKey === null)?.items.map((item) => item.labelKey),
+  ).toEqual(["chat", "allProjects"]);
+});

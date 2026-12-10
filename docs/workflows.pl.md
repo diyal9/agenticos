@@ -1,16 +1,16 @@
 ---
-source_sha: "ceb1f7758fd6"
+source_sha: "5cf7e8f46699"
 ---
 
 # Workflows { #workflows }
 
-Na stronie głównej workflow wybierz aktywny projekt w sekcji **Postęp projektu**, by zobaczyć etapy zatwierdzania produktu i produkcji gry. Każdy etap pokazuje stan uruchomienia w bieżącej próbie. **Czeka na moją akceptację** oznacza wniosek, o którym możesz zdecydować. Otwórz etap, aby zobaczyć uruchomienie, wyniki i dostępne zatwierdzenia. Powiązane kontynuacje pojawiają się, gdy projekt nie ma natywnego uruchomienia albo gdy starsze uruchomienie punktu wejścia się zakończyło. Bieżące uruchomienie pokazuje własny łańcuch. Starsze odnośniki HTML otwierają podgląd zweryfikowanego pliku projektu w trybie tylko do odczytu.
+Otwórz **Tworzenie i zarządzanie → Workflow**, aby tworzyć i edytować definicje workflow. Katalog domyślnie pokazuje niezarchiwizowane wersje robocze i opublikowane workflow. Otwórz definicję, aby edytować kroki, powiązania i ustawienia. Wbudowane szablony i import pozostają dostępne.
 
-Rozwiń **Przepływy projektu i historia**, aby zobaczyć kontynuacje, **Dostępne workflow**, aby zobaczyć narzędzia do uruchomienia, lub **Próby i weryfikacja**, aby zobaczyć przebiegi izolowane. **Uruchomienia** pokazują całą historię. Tagi `product-stage-01` do `product-stage-05` określają katalog etapów. Dla starszych workflow projektu użyj tagów `project-stage-01` do `project-stage-05`.
+Edytor łączy konfigurację, podgląd wejść i wyjść, debugowanie węzłów, testy wersji roboczych i publikowanie. Testy węzłów i wersji roboczych służą sprawdzeniu technicznemu; **Sposoby uruchamiania i linki** prowadzą do istniejących metod uruchamiania opublikowanej wersji.
 
-Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
+Pracę projektową uruchamiaj w istniejącym widoku workflow projektu. Zwykłe rozmowy zachowują obecny tryb workflow. Workflow ręczne i formularzowe zachowują osobne strony uruchamiania oraz linki do opublikowanej wersji w menu dodatkowym definicji.
 
-**Zarządzaj workflow** otwiera katalog projektowania, domyślnie z draftami i opublikowanymi workflow. Wybierz **Zarchiwizowane** lub **Wszystkie**, aby zobaczyć archiwum. Wyczyszczenie filtrów przywraca domyślne ukrywanie archiwum. Archiwizacja zachowuje istniejące rekordy.
+Dodatkowy link **Uruchomienia workflow** w katalogu otwiera istniejącą historię wszystkich workflow, a menu definicji — jej własne uruchomienia. Strony te zachowują natywne rekordy i szczegóły uruchomień z harmonogramu, webhooków i innych źródeł. Katalog definicji nie pokazuje tablicy zadań, podsumowania ostatniego uruchomienia ani postępu wykonania projektu.
 
 Ikonę workflow wybierasz obok jego nazwy w edytorze. Ten sam neutralny kafelek pojawia się w katalogu. Wybór pozostaje po odświeżeniu; **Użyj domyślnej ikony** go resetuje. Zmieniają się metadane wyglądu, a nie rewizja draftu ani opublikowany graf.
 

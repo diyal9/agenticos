@@ -1,12 +1,12 @@
 # Workflows
 
-On the workflow home, choose an active project under **Project progress** to see its product approval and game development stages. Each stage shows the status of its run in the current attempt. **Awaiting my approval** marks a pending request you can decide. Select a stage to open that run, its outputs and any approval available to you. Linked continuations appear when the project has no native run, or after an older entrypoint run ends. A current run always shows its own chain. Older HTML playtest links open a read-only preview of the verified project file.
+Open **Build & manage → Workflows** to create and edit workflow definitions. The catalog initially shows unarchived drafts and published workflows. Open a definition to edit its steps, bindings and settings. Built-in templates and import remain available.
 
-Open **Project workflows and history** for linked continuations, **Available workflows** for tools you can start, and **Rehearsals and validation** for isolated runs. **Runs** shows the full history. Workflows with a `product-stage-01` through `product-stage-05` tag fill the stage catalog. For older project flows use `project-stage-01` through `project-stage-05`.
+The editor keeps configuration, input/output inspection, node debugging, draft testing and publishing together. Node and draft tests remain technical checks; **Start methods and links** leads to the existing published launch methods.
 
-Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
+Run project work from the project's existing workflow view. Ordinary conversations retain their current workflow mode. Manual and form workflows keep their separate start pages and published-version links in each definition's secondary menu.
 
-**Manage workflows** opens the design catalog. It initially shows drafts and published workflows. Choose **Archived** or **All** to inspect archived definitions; clearing filters restores the default that hides archived workflows. Archiving keeps existing records.
+Use the catalog's secondary **Workflow runs** link for the existing cross-workflow history, or a definition's menu for its own runs. These pages retain scheduled, webhook and other native run records and details. The definition catalog does not display a task board, recent-run summary or project execution progress.
 
 Choose a workflow’s icon beside its name in the editor. The same neutral tile appears in the catalog. A selected mark survives reload; **Use default icon** resets it. This changes presentation metadata, not the draft revision or published graph.
 

@@ -9510,7 +9510,7 @@
       "importChooseFile": "Workflow-Datei auswählen",
       "importDropHint": ".workflow.json hier ablegen oder zum Auswählen klicken",
       "templatesNeedTables": "Benötigt Rechte zum Erstellen und Bearbeiten von Tabellen.",
-      "catalogPurpose": "Veröffentlichte Workflows ansehen oder zu Entwürfen und archivierten Workflows wechseln.",
+      "catalogPurpose": "Workflow-Definitionen erstellen und pflegen. Schritte bearbeiten, Entwürfe debuggen und Versionen veröffentlichen. Projektarbeit im jeweiligen Projekt starten oder den Workflow-Modus in einem Gespräch wählen.",
       "productApprovalWorkflows": "Produktfreigabe",
       "otherCatalogWorkflows": "Weitere Workflows",
       "noWorkflowsInStatus": "In dieser Ansicht gibt es keine Workflows.",
@@ -9585,7 +9585,7 @@
       "appTaskRuns": "App-Aufgaben",
       "noAppTaskRuns": "Noch keine App-Aufgaben",
       "bindingError": "Projektverknüpfungen konnten nicht geladen werden.",
-      "designLibrary": "Workflows verwalten"
+      "designLibrary": "Workflow-Editor"
     },
     "adminApns": {
       "title": "iPhone-Benachrichtigungen",

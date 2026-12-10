@@ -48,7 +48,7 @@ function card(overrides: Partial<CardProps> = {}) {
 }
 
 describe("WorkflowCard", () => {
-  it("shows identity, publication and access with a direct route to run history", () => {
+  it("opens the definition first and keeps run history in a secondary menu", async () => {
     card();
     expect(screen.getByText("Lead follow-up")).toBeTruthy();
     expect(screen.queryByText("Webhook · 3 steps")).toBeNull();
@@ -56,7 +56,13 @@ describe("WorkflowCard", () => {
     expect(screen.getByRole("img", { name: "Organization" })).toBeTruthy();
     expect(screen.getByText("Scores new leads")).toBeTruthy();
     expect(screen.queryByText(/^Not run yet · edited/)).toBeNull();
-    expect(screen.getByRole("link", { name: "Runs of Lead follow-up" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Open Lead follow-up" })).toHaveAttribute(
+      "href",
+      "/workflows/wf",
+    );
+    expect(screen.queryByRole("link", { name: "Runs of Lead follow-up" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "More for Lead follow-up" }));
+    expect(screen.getByRole("menuitem", { name: "Runs of Lead follow-up" })).toHaveAttribute(
       "href",
       "/workflows/wf/runs",
     );
@@ -108,15 +114,13 @@ describe("WorkflowCard", () => {
     });
     const row = screen.getByRole("article");
     const open = within(row).getByRole("link", { name: "Open Lead follow-up" });
-    const runs = within(row).getByRole("link", { name: "Runs of Lead follow-up" });
+    expect(within(row).queryByRole("link", { name: "Runs of Lead follow-up" })).toBeNull();
     const duplicate = within(row).getByRole("button", {
       name: "Duplicate Lead follow-up",
     });
     const more = within(row).getByRole("button", { name: "More for Lead follow-up" });
     expect(within(row).getByText("Draft")).toBeVisible();
     expect(open).toHaveAttribute("href", "/workflows/wf");
-    expect(runs).toHaveAttribute("href", "/workflows/wf/runs");
-    expect(runs).not.toBe(open);
     expect(duplicate.closest("a")).toBeNull();
     expect(more.closest("a")).toBeNull();
     expect(open.contains(duplicate)).toBe(false);
@@ -125,6 +129,10 @@ describe("WorkflowCard", () => {
     expect(props.onDuplicate).toHaveBeenCalledOnce();
     expect(props.onArchive).not.toHaveBeenCalled();
     await user.click(more);
+    expect(screen.getByRole("menuitem", { name: "Runs of Lead follow-up" })).toHaveAttribute(
+      "href",
+      "/workflows/wf/runs",
+    );
     expect(screen.getByRole("menuitem", { name: "Archive" })).toBeVisible();
     expect(props.onDuplicate).toHaveBeenCalledOnce();
     await user.click(screen.getByRole("menuitem", { name: "Archive" }));
@@ -170,9 +178,37 @@ describe("WorkflowCard", () => {
     expect(screen.queryByText("Paused")).toBeNull();
   });
 
-  it("offers no management menu without the role to edit", () => {
-    card();
-    expect(screen.queryByRole("button", { name: "More for Lead follow-up" })).toBeNull();
+  it("keeps run history available to a viewer without offering management or launch", async () => {
+    card({ canCreate: false, canEdit: false });
+    await userEvent.click(screen.getByRole("button", { name: "More for Lead follow-up" }));
+    expect(screen.getByRole("menuitem", { name: "Runs of Lead follow-up" })).toHaveAttribute(
+      "href",
+      "/workflows/wf/runs",
+    );
+    expect(screen.queryByRole("menuitem", { name: "Archive" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Restore" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Run the published version/ })).toBeNull();
+  });
+
+  it("preserves the manual start URL for a runner without edit permission", async () => {
+    card({ canCreate: false, canEdit: false, canRunLive: true });
+    expect(screen.queryByRole("link", { name: /Run the published version/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "More for Lead follow-up" }));
+    expect(
+      screen.getByRole("menuitem", { name: "Run the published version of Lead follow-up" }),
+    ).toHaveAttribute("href", "/workflows/wf/runs?start=published");
+    expect(screen.queryByRole("menuitem", { name: "Archive" })).toBeNull();
+  });
+
+  it.each([
+    { status: "draft" as const, current_version_id: null },
+    { status: "archived" as const, current_version_id: "v1" },
+  ])("does not offer formal launch for a $status definition", async (state) => {
+    card({ workflow: workflow(state), canRunLive: true });
+    await userEvent.click(screen.getByRole("button", { name: "More for Lead follow-up" }));
+    expect(screen.queryByRole("menuitem", { name: /Run the published version/ })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Runs of Lead follow-up" })).toBeVisible();
   });
 
   it("archives a live workflow from its menu", async () => {

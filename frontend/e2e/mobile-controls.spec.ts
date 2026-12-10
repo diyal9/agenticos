@@ -265,22 +265,28 @@ test("phone catalog filters leave room for search and keep their accessible stat
 test("phone workflow cards and canvas give actions separate touch targets", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/workflows");
-  await page.getByRole("link", { name: "Manage workflows", exact: true }).click();
   const drafts = page.getByRole("button", { name: "Drafts", exact: true });
   await drafts.click();
   await expect(drafts).toHaveAttribute("aria-pressed", "true");
   const card = page.locator("article").filter({
     has: page.getByRole("link", { name: `Open ${PYTHON_EDITOR_WORKFLOW}`, exact: true }),
   });
-  const actions = [
-    card.getByRole("link", { name: `Runs of ${PYTHON_EDITOR_WORKFLOW}` }),
-    card.getByRole("button", { name: `Duplicate ${PYTHON_EDITOR_WORKFLOW}` }),
-    card.getByRole("button", { name: `More for ${PYTHON_EDITOR_WORKFLOW}` }),
-  ];
-  for (const action of actions) await expectTouchTarget(action);
-  const [runs, duplicate, more] = await Promise.all(actions.map((action) => action.boundingBox()));
-  expect(runs!.x + runs!.width).toBeLessThanOrEqual(duplicate!.x);
-  expect(duplicate!.x + duplicate!.width).toBeLessThanOrEqual(more!.x);
+  const duplicateAction = card.getByRole("button", {
+    name: `Duplicate ${PYTHON_EDITOR_WORKFLOW}`,
+  });
+  const moreAction = card.getByRole("button", { name: `More for ${PYTHON_EDITOR_WORKFLOW}` });
+  for (const action of [duplicateAction, moreAction]) await expectTouchTarget(action);
+  const [duplicate, more] = await Promise.all([
+    duplicateAction.boundingBox(),
+    moreAction.boundingBox(),
+  ]);
+  if (!duplicate || !more) throw new Error("Workflow actions must have visible bounds");
+  expect(duplicate.x + duplicate.width).toBeLessThanOrEqual(more.x);
+  await moreAction.click();
+  await expectTouchTarget(
+    page.getByRole("menuitem", { name: `Runs of ${PYTHON_EDITOR_WORKFLOW}` }),
+  );
+  await page.keyboard.press("Escape");
   await card.getByRole("link", { name: `Open ${PYTHON_EDITOR_WORKFLOW}`, exact: true }).click();
   await expectTouchTarget(page.locator('[data-tour="workflow-add-step"]'));
   await expectTouchTarget(page.getByRole("button", { name: "Canvas options", exact: true }));

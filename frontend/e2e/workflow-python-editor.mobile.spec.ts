@@ -20,14 +20,13 @@ async function openStep(page: Page): Promise<Locator> {
   const path = "/api/workflows";
   // Let the browser's API client refresh an expired shared session. A direct
   // page.request GET bypasses that refresh and can replay the seed's old cookie.
-  await page.goto("/workflows");
   const listing = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === path &&
       response.request().method() === "GET" &&
       response.status() !== 401,
   );
-  await page.getByRole("link", { name: "Manage workflows", exact: true }).click();
+  await page.goto("/workflows");
   const listed = await listing;
   expect(listed.ok(), `${path} answered ${listed.status()}`).toBe(true);
   const workflows: WorkflowList = await listed.json();

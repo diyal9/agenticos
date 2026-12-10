@@ -19,7 +19,6 @@ import {
 import { useTranslations } from "next-intl";
 
 import {
-  Button,
   ConfirmDialog,
   DropdownMenu,
   DropdownMenuContent,
@@ -50,7 +49,7 @@ export function WorkflowCard({
 }: {
   workflow: WorkflowRead;
   canCreate: boolean;
-  /** Whether the member's role edits workflows: the menu to archive, restore or delete. */
+  /** Edit permission gates management actions, independently of history and launch access. */
   canEdit: boolean;
   canRunLive?: boolean;
   busy?: boolean;
@@ -122,23 +121,6 @@ export function WorkflowCard({
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1">
-          {canRunLive && (
-            <Button asChild size="sm" variant="outline" className="touch:min-h-11 gap-1.5">
-              <Link
-                href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
-                aria-label={t("runPublishedNamed", { name: workflow.name })}
-              >
-                <Play className="size-3.5" aria-hidden />
-                {t("runPublished")}
-              </Link>
-            </Button>
-          )}
-          <CardAction
-            href={ROUTES.WORKFLOW_RUNS(workflow.id)}
-            label={t("runsFor", { name: workflow.name })}
-            icon={Activity}
-          />
-
           {canCreate && (
             <button
               type="button"
@@ -152,35 +134,53 @@ export function WorkflowCard({
               <span className="max-lg:sr-only">{t("copyDraft")}</span>
             </button>
           )}
-          {canEdit && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                aria-label={t("moreFor", { name: workflow.name })}
-                className={ACTION_CLASS}
-              >
-                <MoreHorizontal className="size-4" aria-hidden />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {archived ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              disabled={busy}
+              aria-label={t("moreFor", { name: workflow.name })}
+              className={ACTION_CLASS}
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild className="touch:min-h-11">
+                <Link
+                  href={ROUTES.WORKFLOW_RUNS(workflow.id)}
+                  aria-label={t("runsFor", { name: workflow.name })}
+                >
+                  <Activity className="size-4" aria-hidden /> {t("runsTitle")}
+                </Link>
+              </DropdownMenuItem>
+              {canRunLive && live && !archived && (
+                <DropdownMenuItem asChild className="touch:min-h-11">
+                  <Link
+                    href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published`}
+                    aria-label={t("runPublishedNamed", { name: workflow.name })}
+                  >
+                    <Play className="size-4" aria-hidden /> {t("runPublished")}
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              {canEdit &&
+                (archived ? (
                   <>
-                    <DropdownMenuItem onSelect={onRestore}>
+                    <DropdownMenuItem className="touch:min-h-11" onSelect={onRestore}>
                       <ArchiveRestore className="h-4 w-4" /> {t("restore")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      className="text-destructive"
+                      className="touch:min-h-11 text-destructive"
                       onSelect={() => setDeleting(true)}
                     >
                       <Trash2 className="h-4 w-4" /> {t("delete")}
                     </DropdownMenuItem>
                   </>
                 ) : (
-                  <DropdownMenuItem onSelect={onArchive}>
+                  <DropdownMenuItem className="touch:min-h-11" onSelect={onArchive}>
                     <Archive className="h-4 w-4" /> {t("archive")}
                   </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </article>
       <ConfirmDialog
@@ -198,21 +198,5 @@ export function WorkflowCard({
         }
       />
     </div>
-  );
-}
-
-function CardAction({
-  href,
-  label,
-  icon: Icon,
-}: {
-  href: string;
-  label: string;
-  icon: typeof Activity;
-}) {
-  return (
-    <Link href={href} aria-label={label} title={label} className={ACTION_CLASS}>
-      <Icon className="size-4" aria-hidden />
-    </Link>
   );
 }

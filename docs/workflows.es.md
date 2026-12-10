@@ -1,16 +1,16 @@
 ---
-source_sha: "ceb1f7758fd6"
+source_sha: "5cf7e8f46699"
 ---
 
 # Workflows { #workflows }
 
-En la página de workflows, elige un proyecto activo en **Avance del proyecto** para ver las etapas de aprobación del producto y de desarrollo del juego. Cada etapa muestra el estado de su ejecución en el intento actual. **Pendiente de mi aprobación** indica una solicitud que puedes resolver. Abre una etapa para ver su ejecución, sus resultados y las aprobaciones disponibles. Las continuaciones vinculadas aparecen si el proyecto no tiene una ejecución nativa o si ha terminado una ejecución con un punto de entrada antiguo. Una ejecución activa muestra su propia cadena. Los enlaces HTML antiguos abren una vista previa de solo lectura del archivo de proyecto verificado.
+Abre **Construir y gestionar → Workflows** para crear y editar definiciones de workflows. El catálogo muestra inicialmente borradores y workflows publicados sin archivar. Abre una definición para editar pasos, vinculaciones y ajustes. Las plantillas integradas y la importación siguen disponibles.
 
-Abre **Workflows del proyecto e historial** para ver las continuaciones, **Workflows disponibles** para ver las herramientas que puedes iniciar y **Ensayos y validación** para ver las ejecuciones aisladas. **Ejecuciones** muestra todo el historial. Las etiquetas `product-stage-01` a `product-stage-05` definen el catálogo de etapas. Para los workflows antiguos de proyecto, usa `project-stage-01` a `project-stage-05`.
+El editor reúne configuración, inspección de entradas y salidas, depuración de nodos, pruebas de borradores y publicación. Las pruebas de nodos y borradores siguen siendo comprobaciones técnicas; **Métodos de inicio y enlaces** lleva a los métodos existentes de inicio de versiones publicadas.
 
-Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado que abre la pestaña de salida, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
+Inicia el trabajo del proyecto desde su vista de workflows existente. Las conversaciones normales conservan su modo de workflow actual. Los workflows manuales y de formulario conservan sus páginas de inicio independientes y los enlaces a la versión publicada en el menú secundario de cada definición.
 
-**Gestionar workflows** abre el catálogo de diseño con borradores y workflows publicados. Selecciona **Archivados** o **Todos** para consultar el archivo. Restablecer los filtros vuelve a ocultar los archivados por defecto. Archivar conserva los registros existentes.
+El enlace secundario **Ejecuciones de workflows** del catálogo abre el historial existente de todos los workflows; el menú de una definición lleva a sus propias ejecuciones. Estas páginas conservan registros y detalles nativos de ejecuciones programadas, por webhook y de otros tipos. El catálogo de definiciones no muestra un tablero de tareas, un resumen de ejecuciones recientes ni el progreso de ejecución del proyecto.
 
 Elige el icono del workflow junto a su nombre en el editor. El catálogo muestra la misma ficha neutra. La selección se conserva al recargar; **Usar icono predeterminado** la restablece. Solo cambia metadatos de presentación, no la revisión del borrador ni el grafo publicado.
 

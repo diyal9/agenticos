@@ -585,13 +585,14 @@ describe("the inbox count (#2301)", () => {
 });
 
 describe("daily-work navigation", () => {
-  it("shows the five employee destinations with management folded", () => {
+  it("keeps daily work outside folded construction", () => {
     can.mockReturnValue(true);
     currentPath.mockReturnValue("/chat");
     sidebar.openGroups = [];
     renderNav();
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/dashboard", "/inbox", "/workflows"]);
+    expect(hrefs).toEqual(["/dashboard", "/inbox"]);
+    expect(screen.queryByRole("link", { name: "workflows" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "projects" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "chat" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "backgroundWork" })).not.toBeInTheDocument();
@@ -604,6 +605,44 @@ describe("daily-work navigation", () => {
       "false",
     );
     expect(screen.getByRole("button", { name: "build" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it.each(["/workflows", "/zh/workflows/flow-1", "/workflows/flow-1/runs/run-1"])(
+    "reveals workflow construction for %s on the column, rail and shared mobile list",
+    (path) => {
+      can.mockReturnValue(true);
+      currentPath.mockReturnValue(path);
+      sidebar.openGroups = [];
+      const onNavigate = vi.fn();
+      const view = render(<SidebarNav onNavigate={onNavigate} />);
+      const workflow = screen.getByRole("link", { name: "workflows" });
+      expect(workflow).toHaveAttribute("href", "/workflows");
+      expect(workflow).toHaveAttribute("data-tour", "nav-workflows");
+      expect(workflow).toHaveAttribute("aria-current", "page");
+      expect(screen.getAllByRole("link", { name: "workflows" })).toHaveLength(1);
+      expect(screen.getByRole("button", { name: "build" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      expect(screen.getByRole("button", { name: "build" })).toBeDisabled();
+      fireEvent.click(workflow);
+      expect(onNavigate).toHaveBeenCalledOnce();
+      view.rerender(<SidebarNav collapsed onNavigate={onNavigate} />);
+      expect(screen.getAllByRole("link", { name: "workflows" })).toHaveLength(1);
+      expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute("title", "workflows");
+      expect(screen.getByRole("button", { name: "build" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+    },
+  );
+
+  it("keeps the workflow link hidden when its existing permission is denied", () => {
+    currentPath.mockReturnValue("/workflows");
+    sidebar.openGroups = ["build"];
+    can.mockImplementation((permission) => permission !== Perm.workflowsView);
+    renderNav();
+    expect(screen.queryByRole("link", { name: "workflows", hidden: true })).toBeNull();
   });
 
   it("folds knowledge until opened and always reveals its active destination", () => {

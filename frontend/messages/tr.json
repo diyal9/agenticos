@@ -5056,7 +5056,7 @@
       "importChooseFile": "Workflow dosyası seç",
       "importDropHint": ".workflow.json dosyasını buraya bırakın veya göz atmak için tıklayın",
       "templatesNeedTables": "Tablo oluşturma ve düzenleme izni gerekir.",
-      "catalogPurpose": "Yayımlanan iş akışlarına göz atın veya taslaklara ve arşivlenen akışlara geçin.",
+      "catalogPurpose": "İş akışı tanımları oluşturun ve yönetin. Adımları düzenleyin, taslaklarda hata ayıklayın ve sürümleri yayımlayın. Proje işini projesinden başlatın veya bir görüşmede iş akışı modunu seçin.",
       "productApprovalWorkflows": "Ürün onayı",
       "otherCatalogWorkflows": "Diğer iş akışları",
       "noWorkflowsInStatus": "Bu görünümde iş akışı yok.",
@@ -5109,7 +5109,7 @@
       "appTaskRuns": "Uygulama görevleri",
       "noAppTaskRuns": "Henüz uygulama görevi yok",
       "bindingError": "Proje bağlantıları yüklenemedi.",
-      "designLibrary": "İş akışlarını yönet"
+      "designLibrary": "İş akışı düzenleyicisi"
     },
     "runs": {
       "aParkedRunIsStill": "Beklemeye alınmış run hâlâ beklemede. Hiçbir karar verilmedi ve hiçbir şeyin süresi dolmadı.",

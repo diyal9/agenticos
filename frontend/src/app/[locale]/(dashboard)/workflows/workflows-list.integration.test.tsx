@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import WorkflowsPage from "./manage/page";
-import EmployeeHome from "./page";
+import EditorHome from "./page";
+import { EmployeeWorkflowActivity as EmployeeHome } from "@/components/workflows/employee-workflow-activity";
 import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
 import { apiClient } from "@/lib/api-client";
 import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
@@ -150,7 +151,7 @@ beforeEach(() => {
   serve(WORKFLOWS);
 });
 
-describe("employee workflow home", () => {
+describe("existing execution entry components", () => {
   const linked = {
     ...workflow("Review", "published"),
     tags: ["project-continuation"],
@@ -611,21 +612,46 @@ describe("employee workflow home", () => {
       "href",
       "/workflows/Live-id/runs?start=published",
     );
-    expect(screen.getByRole("link", { name: "Manage workflows" })).toHaveAttribute(
-      "href",
-      "/workflows/manage",
-    );
     expect(screen.queryByText("Draft")).toBeNull();
   });
 });
 describe("the workflows list", () => {
-  it("offers a separate action only for manually runnable published workflows", async () => {
+  it("keeps workflow editing as the root entry without querying execution tasks", async () => {
+    render(<EditorHome />, { wrapper });
+    expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Workflow editor" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Workflow runs" })).toHaveAttribute(
+      "href",
+      "/workflows/runs",
+    );
+    expect(screen.queryByRole("region", { name: "Workflow stages" })).toBeNull();
+    expect(screen.queryByText("My recent run")).toBeNull();
+    expect(
+      vi
+        .mocked(apiClient.get)
+        .mock.calls.some(
+          ([path]) => path === "/workflows/launch-catalog" || path === "/workflow-runs",
+        ),
+    ).toBe(false);
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  it("keeps manual launch discoverable in the row menu but not as the editing action", async () => {
     serve([...WORKFLOWS, { ...workflow("Chat only", "published"), live_trigger: "trigger.chat" }]);
     render(<WorkflowsPage />, { wrapper });
-    const run = await screen.findByRole("link", { name: "Run the published version of Live" });
-    expect(run).toHaveAttribute("href", "/workflows/Live-id/runs?start=published");
-    expect(screen.getAllByRole("link", { name: /Run the published version/ })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Open Chat only" })).toBeInTheDocument();
+    await screen.findByRole("link", { name: "Open Live" });
+    expect(screen.queryByRole("link", { name: /Run the published version/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "More for Live" }));
+    expect(
+      screen.getByRole("menuitem", { name: "Run the published version of Live" }),
+    ).toHaveAttribute("href", "/workflows/Live-id/runs?start=published");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "More for Chat only" }));
+    expect(screen.queryByRole("menuitem", { name: /Run the published version/ })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Runs of Chat only" })).toHaveAttribute(
+      "href",
+      "/workflows/Chat only-id/runs",
+    );
   });
 
   it("shows a load failure with retry instead of an empty catalog", async () => {
@@ -638,17 +664,29 @@ describe("the workflows list", () => {
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
   });
 
-  it("starts with published workflows and shows all records on request", async () => {
+  it("starts with unarchived drafts and published definitions and shows archived records on request", async () => {
     render(<WorkflowsPage />, { wrapper });
 
     // The name is a link; the status badge beside it can carry the same word.
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Open Draft" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Open Draft" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Open Old" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "All (including archived)" }));
     expect(screen.getByRole("link", { name: "Open Draft" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open Old" })).toBeInTheDocument();
     expect(new URL(window.location.href).searchParams.get("status")).toBe("all");
+  });
+
+  it("returns from Published to all unarchived definitions and restores the default URL", async () => {
+    render(<WorkflowsPage />, { wrapper });
+    await screen.findByRole("link", { name: "Open Draft" });
+    await userEvent.click(screen.getByRole("button", { name: /^Published$/ }));
+    expect(screen.queryByRole("link", { name: "Open Draft" })).toBeNull();
+    expect(new URL(window.location.href).searchParams.get("status")).toBe("published");
+    await userEvent.click(screen.getByRole("button", { name: "Active (draft and published)" }));
+    expect(screen.getByRole("link", { name: "Open Draft" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Open Old" })).toBeNull();
+    expect(new URL(window.location.href).searchParams.has("status")).toBe(false);
   });
 
   it("opens the archive from an otherwise empty published catalog", async () => {
@@ -720,7 +758,9 @@ describe("the workflows list", () => {
     await screen.findByRole("link", { name: "Open Live" });
 
     expect(screen.getByRole("button", { name: "New workflow" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Duplicate / })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Duplicate Live" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Duplicate Draft" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Duplicate Old" })).toBeNull();
   });
 
   it("loads the list and opens Import on plain HTTP without randomUUID", async () => {
@@ -959,12 +999,22 @@ describe("the workflows list past one page", () => {
       await waitFor(() => expect(apiClient.delete).toHaveBeenCalledWith("/workflows/Old-id"));
     });
 
-    it("hides the menu from a member whose role does not edit workflows", async () => {
+    it("keeps history and launch permissions separate from definition management", async () => {
       serve(WORKFLOWS);
       perms.can = (permission) => permission !== "workflows:edit";
       render(<WorkflowsPage />, { wrapper });
       await screen.findByRole("link", { name: "Open Live" });
-      expect(screen.queryByRole("button", { name: "More for Live" })).toBeNull();
+      await userEvent.click(screen.getByRole("button", { name: "More for Live" }));
+      expect(screen.getByRole("menuitem", { name: "Runs of Live" })).toHaveAttribute(
+        "href",
+        "/workflows/Live-id/runs",
+      );
+      expect(
+        screen.getByRole("menuitem", { name: "Run the published version of Live" }),
+      ).toHaveAttribute("href", "/workflows/Live-id/runs?start=published");
+      expect(screen.queryByRole("menuitem", { name: "Archive" })).toBeNull();
+      expect(screen.queryByRole("menuitem", { name: "Restore" })).toBeNull();
+      expect(screen.queryByRole("menuitem", { name: "Delete" })).toBeNull();
     });
   });
 });

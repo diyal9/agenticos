@@ -104,13 +104,6 @@ export const NAV_GROUPS: NavGroup[] = [
         dataTour: "nav-projects",
         exact: true,
       },
-      {
-        labelKey: "workflows",
-        href: ROUTES.WORKFLOWS,
-        icon: Workflow,
-        permission: Perm.workflowsView,
-        dataTour: "nav-workflows",
-      },
     ],
   },
   {
@@ -118,6 +111,13 @@ export const NAV_GROUPS: NavGroup[] = [
     domain: "build",
     collapsible: true,
     items: [
+      {
+        labelKey: "workflows",
+        href: ROUTES.WORKFLOWS,
+        icon: Workflow,
+        permission: Perm.workflowsView,
+        dataTour: "nav-workflows",
+      },
       {
         labelKey: "agents",
         href: ROUTES.AGENTS,
