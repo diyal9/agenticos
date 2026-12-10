@@ -49,6 +49,7 @@ const currentUser = vi.fn<() => { is_app_admin?: boolean } | null>(() => ({}));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => currentPath(),
+  useSearchParams: () => new URLSearchParams(),
   // next-intl's createNavigation wraps these at module scope; see `vitest.setup.ts`.
   redirect: vi.fn(),
   permanentRedirect: vi.fn(),
@@ -62,6 +63,7 @@ const recentProjects = vi.fn<() => { id: string; name: string; has_unread_chats?
 );
 vi.mock("@/hooks/use-projects", () => ({
   useProjects: () => ({ projects: recentProjects() }),
+  useProjectOfConversation: () => ({ data: null }),
 }));
 vi.mock("@/components/layout/sidebar-recent-conversations", () => ({
   SidebarRecentConversations: ({

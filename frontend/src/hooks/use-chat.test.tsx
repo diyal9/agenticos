@@ -8775,3 +8775,24 @@ it("refuses the old composer's send between a New chat click and route consumpti
   const message = sent.mock.calls.map(([frame]) => frame).find((frame) => frame.message);
   expect(message).toMatchObject({ conversation_id: null, project_id: "p-next" });
 });
+
+it("restores a queued prompt if navigation begins while persisting its dequeue", async () => {
+  vi.useFakeTimers();
+  try {
+    const { result } = renderHook(() => useChat(), { wrapper });
+    act(() => result.current.sendMessage("first"));
+    act(() => result.current.sendMessage("waiting"));
+    receive("complete", {});
+    receive("session_ready", {});
+    keepOutbox.mockImplementationOnce(() => {
+      useConversationStore.getState().beginChatNavigation("/chat?project=p-next");
+      return Promise.resolve();
+    });
+    await act(async () => vi.advanceTimersByTimeAsync(100));
+    expect(result.current.queuedMessages.map((message) => message.content)).toEqual(["waiting"]);
+    expect(sent.mock.calls.filter(([frame]) => frame.message)).toHaveLength(1);
+    expect(useConversationStore.getState().chatNavigationPending).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});

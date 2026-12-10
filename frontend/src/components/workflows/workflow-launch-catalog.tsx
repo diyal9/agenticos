@@ -30,7 +30,6 @@ function startHref(workflow: WorkflowRead) {
 export function ContinuationActions({
   workflow,
   binding,
-  canRun,
   showStart = true,
 }: {
   workflow: WorkflowRead;
@@ -42,7 +41,8 @@ export function ContinuationActions({
   const active = binding.active_run ?? binding.unscoped_active_run;
   const result = binding.latest_result ?? binding.unscoped_result;
   const status = active ?? result;
-  const canStart = showStart && canRun && binding.can_start && hasPublishedManualEntry(workflow);
+  // The catalog already resolves project-use and workflow-run resource grants.
+  const canStart = showStart && binding.can_start && hasPublishedManualEntry(workflow);
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {status && (

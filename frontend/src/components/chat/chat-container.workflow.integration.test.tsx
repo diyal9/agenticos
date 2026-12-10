@@ -130,6 +130,8 @@ describe("the chat with a workflow picked to answer", () => {
   it("makes selecting a single workflow run a separate action in the web composer", async () => {
     useAgentSelectionStore.setState({ selectedAgentId: null, selectedWorkflowId: null });
     mount(true);
+    expect(screen.queryByRole("button", { name: "Use a workflow once" })).toBeNull();
+    await userEvent.click(await screen.findByRole("button", { name: "Add to message" }));
     await userEvent.click(await screen.findByRole("button", { name: "Use a workflow once" }));
     await userEvent.click(await screen.findByRole("button", { name: "Lead triage" }));
     expect(await screen.findByText("For this run · Lead triage")).toBeVisible();

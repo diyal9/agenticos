@@ -89,5 +89,15 @@ export function useChatWith(): void {
           // only the person can choose to start outside the project.
         },
       );
-  }, [request, agentId, projectId, select, startNewChat, conversationApi, queryClient, params, navigationRequest]);
+  }, [
+    request,
+    agentId,
+    projectId,
+    select,
+    startNewChat,
+    conversationApi,
+    queryClient,
+    params,
+    navigationRequest,
+  ]);
 }

@@ -197,3 +197,14 @@ it("clears the inherited folder when a desktop draft has no project", async () =
   await waitFor(() => expect(useWorkOnStore.getState().draftProjectKey).toBeNull());
   expect(useWorkOnStore.getState().targetFor(null)).toBeNull();
 });
+
+it("retries unreadable project metadata without dropping its selected scope", async () => {
+  vi.mocked(getProject).mockRejectedValueOnce(new Error("Temporary failure"));
+  useConversationStore.getState().setPendingProjectId("p-1");
+  chip(null);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Project discussion");
+  await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByRole("link", { name: "Launch" })).toBeVisible();
+  expect(useConversationStore.getState().pendingProjectId).toBe("p-1");
+  expect(getProject).toHaveBeenCalledTimes(2);
+});

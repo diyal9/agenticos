@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import WorkflowsPage from "./manage/page";
 import EmployeeHome from "./page";
+import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
 import { apiClient } from "@/lib/api-client";
 import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
 import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
@@ -319,9 +320,40 @@ describe("employee workflow home", () => {
     expect(screen.getByText("Pending run without a project")).toBeVisible();
   });
 
+  it("honors the catalog's project run grant without general launch permission", async () => {
+    perms.can = (permission) => permission !== "workflows:run";
+    serve([linked, ...WORKFLOWS], [{ ...binding, latest_result: null }]);
+    render(<EmployeeHome />, { wrapper });
+    const projects = await openWorkflowGroup("Project workflows and history");
+    expect(projects.getByRole("link", { name: "Start run" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs?start=published&project=p1",
+    );
+    expect(screen.queryByRole("region", { name: "Available workflows" })).toBeNull();
+  });
+
+  it("refuses a project launch denied by the catalog despite general run permission", async () => {
+    serve([linked], [{ ...binding, can_start: false, latest_result: null }]);
+    render(<EmployeeHome />, { wrapper });
+    const projects = await openWorkflowGroup("Project workflows and history");
+    expect(projects.getByRole("link", { name: "Launch team" })).toHaveAttribute(
+      "href",
+      "/projects/p1",
+    );
+    expect(projects.queryByRole("link", { name: "Start run" })).toBeNull();
+  });
+
+  it("keeps history-only actions from starting a new run even with an allowed binding", () => {
+    render(<ContinuationActions workflow={linked} binding={binding} canRun showStart={false} />);
+    expect(screen.queryByRole("link", { name: "Start run" })).toBeNull();
+    expect(screen.getByRole("link", { name: "View result" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs/r1?tab=output",
+    );
+  });
   it("offers the result to a viewer without showing a launch action", async () => {
     perms.can = (permission) => permission !== "workflows:run";
-    serve([linked, ...WORKFLOWS], [binding]);
+    serve([linked, ...WORKFLOWS], [{ ...binding, can_start: false }]);
     render(<EmployeeHome />, { wrapper });
     const projects = await openWorkflowGroup("Project workflows and history");
     expect(projects.getByRole("link", { name: "View result" })).toHaveAttribute(

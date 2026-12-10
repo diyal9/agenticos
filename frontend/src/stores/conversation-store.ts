@@ -94,9 +94,18 @@ const conversationState: StateCreator<ConversationState> = (set) => ({
   beginChatNavigation: (href) => {
     const target = chatNavigationKey(new URL(href, "http://localhost").searchParams);
     if (target === null) return;
-    set((state) => ({ chatNavigationPending: true, chatNavigationRequest: state.chatNavigationRequest + 1, chatNavigationTarget: target }));
+    set((state) => ({
+      chatNavigationPending: true,
+      chatNavigationRequest: state.chatNavigationRequest + 1,
+      chatNavigationTarget: target,
+    }));
   },
-  finishChatNavigation: (request) => set((state) => state.chatNavigationRequest === request ? { chatNavigationPending: false, chatNavigationTarget: null } : state),
+  finishChatNavigation: (request) =>
+    set((state) =>
+      state.chatNavigationRequest === request
+        ? { chatNavigationPending: false, chatNavigationTarget: null }
+        : state,
+    ),
 
   setCurrentConversationId: (id) =>
     set((state) => ({

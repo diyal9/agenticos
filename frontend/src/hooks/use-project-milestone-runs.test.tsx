@@ -47,11 +47,33 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 let flowData: ProjectFlow;
 function useFlowMock(projectId: string, enabled = true) {
-  return useQuery<ProjectFlow | null>({ queryKey: ["test-flow", projectId], queryFn: async () => flowData, initialData: flowData, enabled, staleTime: Infinity });
+  return useQuery<ProjectFlow | null>({
+    queryKey: ["test-flow", projectId],
+    queryFn: async () => flowData,
+    initialData: flowData,
+    enabled,
+    staleTime: Infinity,
+  });
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  flowData = { id: "flow", project_id: "project", template_key: "test", template_version: 1, nodes: [{ id: "node", key: "production", required_inputs: [], required_outputs: [], conversation_id: null, revision: 0, deliverables: [] }] };
+  flowData = {
+    id: "flow",
+    project_id: "project",
+    template_key: "test",
+    template_version: 1,
+    nodes: [
+      {
+        id: "node",
+        key: "production",
+        required_inputs: [],
+        required_outputs: [],
+        conversation_id: null,
+        revision: 0,
+        deliverables: [],
+      },
+    ],
+  };
   vi.mocked(useProjectFlowDetails).mockImplementation(useFlowMock);
 });
 it("keeps readable project runs when another run is denied and excludes mismatched workflow data", async () => {
@@ -117,3 +139,23 @@ it.each(["run", "binding"])(
     if (scope === "binding") expect(result.current.workflow).toBeNull();
   },
 );
+
+it("orders authorized milestone history newest first and keeps only unfinished runs active", async () => {
+  vi.mocked(projectFlowApi.milestoneWorkflow).mockResolvedValue({
+    id: "wf",
+    name: "Review",
+    run_ids: ["older", "newer", "active"],
+  });
+  vi.mocked(getWorkflowRun).mockImplementation(async (id) =>
+    milestoneRun({
+      id,
+      status: id === "active" ? "running" : "succeeded",
+      created_at: id === "older" ? "2026-12-01T00:00:00Z" : "2026-12-10T00:00:00Z",
+    }),
+  );
+  const { result } = renderHook(() => useProjectMilestoneRuns("project", true), { wrapper });
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  expect(result.current.runs.map((run) => run.id)).toEqual(["newer", "active", "older"]);
+  expect(result.current.active.map((run) => run.id)).toEqual(["active"]);
+  expect(result.current.error).toBeUndefined();
+});

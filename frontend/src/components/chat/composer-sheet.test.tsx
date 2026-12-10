@@ -181,7 +181,6 @@ describe("the call row", () => {
   });
 });
 
-
 it("keeps one-off workflows inside the main chat tool menu", async () => {
   render(
     <MainChatContext.Provider value>

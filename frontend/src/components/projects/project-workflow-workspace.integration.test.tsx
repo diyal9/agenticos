@@ -434,3 +434,30 @@ it("prioritizes an approval over a deeper running descendant and returns to curr
   expect(screen.queryByRole("textbox", { name: /Game idea/ })).not.toBeInTheDocument();
   expect(screen.getByText("Results child-2 note true")).toBeVisible();
 });
+
+it("opens the deepest most recent completed stage when the selected round has no active work", () => {
+  const completed = runs
+    .filter((run) => run.root_run_id === "root-1")
+    .map((run) => ({
+      ...run,
+      status: "succeeded",
+    }));
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: {
+      id: "main",
+      name: "Game development",
+      can_start: true,
+      supports_brief_form: true,
+      run_ids: ["root-1"],
+      runs: completed,
+      truncated: false,
+    },
+    isLoading: false,
+    error: null,
+    start,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectWorkflowWorkspace project={project} />);
+  expect(screen.getByText("Execution child-2")).toBeVisible();
+  expect(screen.getByText("Results child-2 note true")).toBeVisible();
+  expect(screen.queryByText("Execution root-1")).not.toBeInTheDocument();
+});

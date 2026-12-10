@@ -1,19 +1,13 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import { useSidebarStore } from "@/stores";
-import type { ProjectChat } from "@/types";
 import { ProjectRows } from "./project-rows";
 
 const state = vi.hoisted(() => ({
   pathname: "/projects",
   projectId: null as string | null,
   id: "",
-  chats: [] as ProjectChat[],
-  hasMore: false,
-  loadingMore: false,
-  loadMore: vi.fn(),
-  read: vi.fn(),
+  readChats: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -31,104 +25,51 @@ vi.mock("@/hooks/use-projects", () => ({
       { id: "b", name: "Beta" },
     ],
   }),
-  useProjectChats: (projectId: string) => {
-    state.read(projectId);
-    return {
-      chats: projectId === "a" ? state.chats : [],
-      isLoading: false,
-      error: null,
-      hasMore: state.hasMore,
-      loadingMore: state.loadingMore,
-      loadMore: state.loadMore,
-    };
-  },
+  useProjectChats: state.readChats,
 }));
 
-function chat(index: number): ProjectChat {
-  return {
-    id: `chat-${index}`,
-    title: `Topic ${index}`,
-    created_at: "2026-12-09T04:00:00Z",
-    updated_at: null,
-    is_archived: false,
-    owner: null,
-    seen_by: [],
-    working: null,
-    here: [],
-  };
-}
-
 beforeEach(() => {
-  useSidebarStore.setState({ openGroups: [], closedGroups: [] });
   state.pathname = "/projects";
   state.projectId = null;
   state.id = "";
-  state.chats = Array.from({ length: 9 }, (_, index) => chat(index));
-  state.hasMore = false;
-  state.loadingMore = false;
   vi.clearAllMocks();
 });
 
-it("keeps project navigation and disclosure separate, and reveals the next four chats in place", () => {
+it("opens project homes directly without loading or expanding project conversations", () => {
   const navigation = vi.fn();
   render(<ProjectRows collapsed={false} onNavigate={navigation} />);
-  const alpha = within(screen.getByRole("group", { name: "Alpha" }));
-  const beta = within(screen.getByRole("group", { name: "Beta" }));
-  const toggle = alpha.getByRole("button", { name: /Expand.*Alpha/ });
-  expect(alpha.getByRole("link", { name: "Alpha" })).toHaveAttribute("href", "/projects/a");
-  expect(toggle).toHaveAttribute("aria-expanded", "false");
-  expect(state.read).not.toHaveBeenCalled();
-
-  fireEvent.click(toggle);
-  expect(toggle).toHaveAttribute("aria-expanded", "true");
-  expect(state.read.mock.calls).toEqual([["a"]]);
-  expect(beta.queryByRole("link", { name: /Topic/ })).not.toBeInTheDocument();
-  expect(alpha.getAllByRole("link", { name: /Topic/ })).toHaveLength(4);
-  fireEvent.click(alpha.getByRole("button", { name: "More" }));
-  expect(alpha.getAllByRole("link", { name: /Topic/ })).toHaveLength(8);
-  fireEvent.click(alpha.getByRole("button", { name: "More" }));
-  expect(alpha.getAllByRole("link", { name: /Topic/ })).toHaveLength(9);
-  expect(alpha.queryByRole("button", { name: "More" })).not.toBeInTheDocument();
-  const topic = alpha.getByRole("link", { name: "Topic 0" });
-  expect(topic).toHaveAttribute("href", "/chat?id=chat-0");
-  fireEvent.click(topic);
+  const alpha = screen.getByRole("link", { name: "Alpha" });
+  expect(alpha).toHaveAttribute("href", "/projects/a");
+  expect(screen.getByRole("link", { name: "Beta" })).toHaveAttribute("href", "/projects/b");
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  expect(state.readChats).not.toHaveBeenCalled();
+  fireEvent.click(alpha);
   expect(navigation).toHaveBeenCalledOnce();
 });
 
-it("restores a saved fold on remount and marks a selected project chat", async () => {
-  state.pathname = "/chat";
-  state.id = "chat-2";
-  const first = render(<ProjectRows collapsed={false} />);
-  const toggle = screen.getByRole("button", { name: /Expand.*Alpha/ });
-  fireEvent.click(toggle);
-  expect(screen.getByRole("link", { name: "Topic 2" })).toHaveAttribute("aria-current", "page");
-  fireEvent.click(toggle);
-  first.unmount();
-
-  await act(() => useSidebarStore.persist.rehydrate());
-  render(<ProjectRows collapsed={false} />);
-  expect(screen.getByRole("button", { name: /Expand.*Alpha/ })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
-  expect(screen.queryByRole("link", { name: "Topic 2" })).not.toBeInTheDocument();
+it("keeps accessible project shortcuts in the collapsed rail", () => {
+  const navigation = vi.fn();
+  render(<ProjectRows collapsed onNavigate={navigation} />);
+  const alpha = screen.getByRole("link", { name: "Alpha" });
+  expect(alpha).toHaveAttribute("href", "/projects/a");
+  expect(alpha).toHaveAttribute("title", "Alpha");
+  expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Beta" })).toHaveAttribute("title", "Beta");
+  fireEvent.click(alpha);
+  expect(navigation).toHaveBeenCalledOnce();
+  expect(state.readChats).not.toHaveBeenCalled();
 });
 
-it("fetches another server page when the next four are not cached", () => {
-  state.chats = state.chats.slice(0, 4);
-  state.hasMore = true;
+it("updates the active project when moving between project pages", () => {
+  state.pathname = "/zh/projects/a";
   const view = render(<ProjectRows collapsed={false} />);
-  fireEvent.click(screen.getByRole("button", { name: /Expand.*Alpha/ }));
-  fireEvent.click(screen.getByRole("button", { name: "More" }));
-  expect(state.loadMore).toHaveBeenCalledOnce();
-  state.loadingMore = true;
+  expect(screen.getByRole("link", { name: "Alpha" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Beta" })).not.toHaveAttribute("aria-current");
+  state.pathname = "/projects/b/files";
   view.rerender(<ProjectRows collapsed={false} />);
-  expect(screen.getByRole("button", { name: "More" })).toBeDisabled();
-  state.loadingMore = false;
-  state.hasMore = false;
-  state.chats.push(chat(4));
-  view.rerender(<ProjectRows collapsed={false} />);
-  expect(screen.getAllByRole("link", { name: /Topic/ })).toHaveLength(5);
+  expect(screen.getByRole("link", { name: "Alpha" })).not.toHaveAttribute("aria-current");
+  expect(screen.getByRole("link", { name: "Beta" })).toHaveAttribute("aria-current", "page");
+  expect(state.readChats).not.toHaveBeenCalled();
 });
 
 it("marks the project containing the opened conversation", () => {

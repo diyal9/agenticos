@@ -150,7 +150,11 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                   <Button asChild>
                     <Link
                       href={ROUTES.PROJECT_CHAT(project.id)}
-                      onNavigate={() => useConversationStore.getState().beginChatNavigation(ROUTES.PROJECT_CHAT(project.id))}
+                      onNavigate={() =>
+                        useConversationStore
+                          .getState()
+                          .beginChatNavigation(ROUTES.PROJECT_CHAT(project.id))
+                      }
                       title={t("newChatIn", { name: project.name })}
                       data-tour="project-new-chat"
                     >

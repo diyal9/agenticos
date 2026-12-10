@@ -363,3 +363,36 @@ it("offers the in-flight milestone run even when the project has no resource ent
     screen.queryByText("This project has no workflows waiting or running."),
   ).not.toBeInTheDocument();
 });
+
+it("retries the project journey independently when its loader refuses", () => {
+  const refetch = vi.fn();
+  vi.mocked(useProjectWorkflow).mockReturnValue({
+    data: null,
+    isLoading: false,
+    error: new Error("Journey unavailable"),
+    refetch,
+  } as unknown as ReturnType<typeof useProjectWorkflow>);
+  render(<ProjectProgressOverview project={{ ...project, can_use: true }} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Journey unavailable");
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(refetch).toHaveBeenCalledOnce();
+  expect(retryEntries).not.toHaveBeenCalled();
+});
+
+it("lists a milestone execution only once when the resource catalog contains that same run", () => {
+  const run = milestoneRun({ id: "shared-run", workflow_id: "review" });
+  entries([{ workflow: { id: "review", name: "Shared review" }, binding: { active_run: run } }]);
+  vi.mocked(useProjectMilestoneRuns).mockReturnValue({
+    runs: [run],
+    active: [run],
+    workflow: { id: "review", name: "Milestone duplicate", run_ids: [run.id] },
+    isLoading: false,
+    error: null,
+    truncated: false,
+  });
+  render(<ProjectProgressOverview project={{ ...project, can_use: true }} />);
+  const work = within(screen.getByRole("region", { name: "Project work in progress" }));
+  expect(work.getAllByRole("listitem")).toHaveLength(1);
+  expect(work.getByText("Shared review")).toBeVisible();
+  expect(work.queryByText("Milestone duplicate")).not.toBeInTheDocument();
+});

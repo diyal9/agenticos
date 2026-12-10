@@ -5,7 +5,7 @@ import {
   useChatBandsStore,
   useChatSidebarStore,
 } from "./chat-sidebar-store";
-import { useConversationStore } from "./conversation-store";
+import { chatNavigationKey, useConversationStore } from "./conversation-store";
 import { useFilePreviewStore } from "./file-preview-store";
 import { useOrgStore } from "./org-store";
 import { useSidebarStore } from "./sidebar-store";
@@ -191,6 +191,43 @@ describe("the conversation selection", () => {
   const message = { id: "m-1", role: "user", content: "hi" } as ConversationMessage;
 
   beforeEach(() => useConversationStore.getState().reset());
+
+  it.each([
+    ["project=p&new=fresh&with=a", "project:p"],
+    ["project=&new=fresh&with=a", "new:fresh"],
+    ["new=&with=a", "agent:a"],
+    ["conversation=c", null],
+  ])("identifies an explicit fresh-chat destination (%s)", (query, expected) => {
+    expect(chatNavigationKey(new URLSearchParams(query))).toBe(expected);
+  });
+
+  it("ignores destinations without a fresh-chat intent and keeps the active lock", () => {
+    useConversationStore.getState().beginChatNavigation("/chat?project=p");
+    const request = useConversationStore.getState().chatNavigationRequest;
+    useConversationStore.getState().beginChatNavigation("/projects/p");
+    expect(useConversationStore.getState()).toMatchObject({
+      chatNavigationPending: true,
+      chatNavigationTarget: "project:p",
+      chatNavigationRequest: request,
+    });
+  });
+
+  it("allows only the latest navigation request to release sending", () => {
+    useConversationStore.getState().beginChatNavigation("/chat?project=first");
+    const previousRequest = useConversationStore.getState().chatNavigationRequest;
+    useConversationStore.getState().beginChatNavigation("/chat?new=workspace");
+    const currentRequest = useConversationStore.getState().chatNavigationRequest;
+    useConversationStore.getState().finishChatNavigation(previousRequest);
+    expect(useConversationStore.getState()).toMatchObject({
+      chatNavigationPending: true,
+      chatNavigationTarget: "new:workspace",
+    });
+    useConversationStore.getState().finishChatNavigation(currentRequest);
+    expect(useConversationStore.getState()).toMatchObject({
+      chatNavigationPending: false,
+      chatNavigationTarget: null,
+    });
+  });
 
   it("holds the selection, its messages and the state of the fetch", () => {
     useConversationStore.getState().setCurrentConversationId("c-1");

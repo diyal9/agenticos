@@ -50,7 +50,10 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
     enabled: project.can_use && can(Perm.workflowsView),
   });
   const rows = [...entries.entries.values()];
-  const milestones = useProjectMilestoneRuns(project.id, project.can_use && can(Perm.workflowsView));
+  const milestones = useProjectMilestoneRuns(
+    project.id,
+    project.can_use && can(Perm.workflowsView),
+  );
   const journeyRuns = journey.data?.runs ?? [];
   const stage = currentProjectStage(journeyRuns);
   const currentChain = new Set(
@@ -65,7 +68,10 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
     );
   const results = rows.filter(({ binding }) => binding.latest_result);
   const stageName = rows.find(({ workflow }) => workflow.id === stage?.workflow_id)?.workflow.name;
-  const milestoneActive = milestones.active.filter((run) => !currentChain.has(run.id) && !active.some(({ binding }) => binding.active_run?.id === run.id));
+  const milestoneActive = milestones.active.filter(
+    (run) =>
+      !currentChain.has(run.id) && !active.some(({ binding }) => binding.active_run?.id === run.id),
+  );
   const hasActive = Boolean(stage || active.length > 0 || milestoneActive.length > 0);
   if (entries.isLoading) return <LoadingState variant="skeleton-list" rows={3} />;
   if (entries.error)
@@ -107,9 +113,12 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
               <li key={run.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span className="font-medium">{milestones.workflow?.name}</span>
                 <WorkflowRunStatusBadge status={run.status} />
-                <Button asChild size="sm"><Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>
-                  {tw("viewExecution")}<ArrowRight aria-hidden />
-                </Link></Button>
+                <Button asChild size="sm">
+                  <Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>
+                    {tw("viewExecution")}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
               </li>
             ))}
             {active.map(({ workflow, binding }) => (
@@ -135,7 +144,8 @@ export function ProjectProgressOverview({ project }: { project: Project }) {
         ) : journey.isLoading || milestones.isLoading ? (
           <LoadingState variant="skeleton-list" rows={1} />
         ) : (
-          !journey.error && !milestones.error && (
+          !journey.error &&
+          !milestones.error && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
               <p className="text-muted-foreground text-sm">{t("noPending")}</p>
               {journey.data && (

@@ -1,8 +1,29 @@
+// Keep Next's anchor rendering, and invoke its client-navigation boundary explicitly:
+// jsdom has no App Router to complete a real same-tab navigation.
+const clientNavigations = vi.hoisted(() => new Map<string, (() => void) | undefined>());
+vi.mock("next/link", async (importOriginal) => {
+  const original = await importOriginal<typeof import("next/link")>();
+  return {
+    default: (props: import("react").ComponentProps<typeof original.default>) => {
+      clientNavigations.set(String(props.href), () =>
+        props.onNavigate?.({ preventDefault: () => {} }),
+      );
+      return <original.default {...props} />;
+    },
+  };
+});
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SidebarShell } from "./sidebar-shell";
+import { useConversationStore } from "@/stores";
 import { version } from "../../../package.json";
+
+const location = vi.hoisted(() => ({ pathname: "/zh/projects/p", search: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => location.pathname,
+  useSearchParams: () => new URLSearchParams(location.search),
+}));
 
 const auth = vi.hoisted(() => ({ user: { is_app_admin: false } }));
 vi.mock("@/stores/auth-store", () => ({
@@ -10,6 +31,10 @@ vi.mock("@/stores/auth-store", () => ({
 }));
 beforeEach(() => {
   auth.user.is_app_admin = false;
+  location.pathname = "/zh/projects/p";
+  location.search = "";
+  clientNavigations.clear();
+  useConversationStore.getState().reset();
 });
 
 vi.mock("@/components/settings/console-navigation-dialog", () => ({
@@ -61,6 +86,55 @@ function follows(earlier: HTMLElement, later: HTMLElement): boolean {
 }
 
 describe("SidebarShell", () => {
+  it("keeps a pending project transition locked while the old location is still mounted", () => {
+    useConversationStore.getState().beginChatNavigation("/chat?project=p");
+    const view = renderShell();
+    view.rerender(
+      <SidebarShell>
+        <nav>updated destinations</nav>
+      </SidebarShell>,
+    );
+    expect(useConversationStore.getState().chatNavigationPending).toBe(true);
+  });
+
+  it.each(["project=p", "new=workspace", "with=agent"])(
+    "leaves an explicit chat transition locked until its scope is applied (%s)",
+    (search) => {
+      useConversationStore.getState().beginChatNavigation(`/chat?${search}`);
+      const view = renderShell();
+      location.pathname = "/zh/chat";
+      location.search = search;
+      view.rerender(
+        <SidebarShell>
+          <nav>destinations</nav>
+        </SidebarShell>,
+      );
+      expect(useConversationStore.getState().chatNavigationPending).toBe(true);
+    },
+  );
+
+  it.each([
+    ["/zh/projects/other", ""],
+    ["/zh/chat", "conversation=existing"],
+  ])(
+    "releases an abandoned transition when the actual location changes to %s",
+    (pathname, search) => {
+      useConversationStore.getState().beginChatNavigation("/chat?project=p");
+      const view = renderShell();
+      location.pathname = pathname;
+      location.search = search;
+      view.rerender(
+        <SidebarShell>
+          <nav>destinations</nav>
+        </SidebarShell>,
+      );
+      expect(useConversationStore.getState()).toMatchObject({
+        chatNavigationPending: false,
+        chatNavigationTarget: null,
+      });
+    },
+  );
+
   it("starts with new chat rather than a duplicate organization label", () => {
     renderShell();
     expect(screen.queryByRole("status", { name: /organization/i })).not.toBeInTheDocument();
@@ -171,6 +245,13 @@ it.each([false, true])(
       expect(shortcut).toHaveAttribute("title", "New chat");
       expect(shortcut.textContent).toBe("");
     }
+
+    expect(useConversationStore.getState().chatNavigationPending).toBe(false);
+    clientNavigations.get("/chat?new=workspace")?.();
+    expect(useConversationStore.getState()).toMatchObject({
+      chatNavigationPending: true,
+      chatNavigationTarget: "new:workspace",
+    });
     fireEvent.click(shortcut);
     expect(onNavigate).toHaveBeenCalledOnce();
   },
