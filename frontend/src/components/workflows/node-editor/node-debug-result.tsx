@@ -228,12 +228,12 @@ export function NodeDebugResult({
         {terminal ? (
           <>
             {onEditConfig && (
-              <Button size="sm" variant="outline" className="min-h-10" onClick={onEditConfig}>
+              <Button size="sm" variant="outline" className="min-h-11" onClick={onEditConfig}>
                 <ArrowLeft aria-hidden />
                 {t("nodeDebug.editConfig")}
               </Button>
             )}
-            <Button size="sm" className="min-h-10" onClick={() => onAgain(actualInput ?? input)}>
+            <Button size="sm" className="min-h-11" onClick={() => onAgain(actualInput ?? input)}>
               {stepProblem ? <RotateCcw aria-hidden /> : <ArrowRight aria-hidden />}
               {t("nodeDebug.again")}
             </Button>

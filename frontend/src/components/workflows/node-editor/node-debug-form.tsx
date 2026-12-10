@@ -249,32 +249,6 @@ export function NodeDebugForm({
             {t("historyUnavailable")}
           </p>
         )}
-        <NodeDebugSources
-          samples={samples}
-          onSource={(id) => {
-            setRefusedSource(false);
-            debug.setSourceRunId(id);
-          }}
-          disabled={Boolean(pending)}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={pending || !canPrefill}
-            onClick={() => applySample(false)}
-          >
-            {t("useMapped")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={pending || !canPrefill || input === null}
-            onClick={() => applySample(true)}
-          >
-            {t("fillMissing")}
-          </Button>
-        </div>
         <p className="text-muted-foreground text-xs">
           {t(debug.session.inputText === undefined && canPrefill ? "sample" : "manualInputHint")}
         </p>
@@ -291,6 +265,34 @@ export function NodeDebugForm({
           onMode={debug.setInputMode}
           onFieldDrafts={debug.setFieldDrafts}
         />
+        <div className="space-y-3 border-t pt-4">
+          <NodeDebugSources
+            samples={samples}
+            onSource={(id) => {
+              setRefusedSource(false);
+              debug.setSourceRunId(id);
+            }}
+            disabled={Boolean(pending)}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending || !canPrefill}
+              onClick={() => applySample(false)}
+            >
+              {t("useMapped")}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending || !canPrefill || input === null}
+              onClick={() => applySample(true)}
+            >
+              {t("fillMissing")}
+            </Button>
+          </div>
+        </div>
         {attempted && !input && (
           <p role="alert" className="text-destructive text-xs">
             {tw("stepPinNotObject")}
@@ -344,7 +346,7 @@ export function NodeDebugForm({
         <Button
           type="button"
           size="sm"
-          className="min-h-10 max-sm:w-full"
+          className="min-h-11 max-sm:w-full"
           onClick={() => void submit()}
           disabled={
             saving ||

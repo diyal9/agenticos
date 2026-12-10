@@ -312,7 +312,7 @@ export function QuickStepEditor({
               <p className="text-muted-foreground text-xs leading-relaxed">
                 {t("nodeDebug.nextHint")}
               </p>
-              <Button size="sm" className="shrink-0" onClick={() => selectTab("debug")}>
+              <Button size="sm" className="min-h-11 shrink-0" onClick={() => selectTab("debug")}>
                 {t("nodeDebug.prepareTest")}
                 <ArrowRight className="size-3.5" aria-hidden />
               </Button>
