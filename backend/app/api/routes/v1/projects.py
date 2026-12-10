@@ -6,7 +6,7 @@ would refuse a member a project somebody shared with them.
 """
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
@@ -50,6 +50,7 @@ from app.schemas.project_resource import (
     ProjectResourcesAdd,
     ProjectWorkflowRead,
     ProjectWorkflowStart,
+    ProjectWorkflowTaskList,
 )
 from app.schemas.project_tracking import (
     ProjectTrackingCreate,
@@ -387,6 +388,23 @@ async def set_project_entrypoint(
 async def read_project_workflow(project_id: UUID, service: ProjectResourceSvc, ctx: Auth) -> Any:
     """The linked manual entrypoint and its project-scoped run chains, if available."""
     return await service.project_workflow(ctx, project_id)
+
+
+@router.get("/{project_id}/workflow-runs", response_model=ProjectWorkflowTaskList)
+async def list_project_workflow_runs(
+    project_id: UUID,
+    service: ProjectResourceSvc,
+    ctx: Auth,
+    view: Literal["current", "history"] = "current",
+    skip: int = Query(0, ge=0),
+    limit: int = Query(25, ge=1, le=100),
+) -> Any:
+    """Formal native runs for this project; current includes unfinished child calls.
+
+    The same run IDs back conversation cards and execution details. Draft tests
+    are excluded. Source conversations are linked only when readable by the caller.
+    """
+    return await service.project_workflow_runs(ctx, project_id, view=view, skip=skip, limit=limit)
 
 
 @router.post(

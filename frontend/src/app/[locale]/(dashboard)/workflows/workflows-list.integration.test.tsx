@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
-import WorkflowsPage from "./manage/page";
-import EmployeeHome from "./page";
+import WorkflowsPage from "./page";
+import { EmployeeWorkflowActivity as EmployeeHome } from "@/components/workflows/employee-workflow-activity";
 import { apiClient } from "@/lib/api-client";
 import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
 import { useAuthStore, useOrgStore } from "@/stores";
@@ -130,7 +130,7 @@ beforeEach(() => {
   serve(WORKFLOWS);
 });
 
-describe("employee workflow home", () => {
+describe("legacy launch activity component", () => {
   const linked = {
     ...workflow("Review", "published"),
     tags: ["project-continuation"],
@@ -298,14 +298,26 @@ describe("employee workflow home", () => {
       "href",
       "/workflows/Live-id/runs?start=published",
     );
-    expect(screen.getByRole("link", { name: "Manage workflows" })).toHaveAttribute(
-      "href",
-      "/workflows/manage",
-    );
     expect(screen.queryByText("Draft")).toBeNull();
   });
 });
 describe("the workflows list", () => {
+  it("defaults to definition management without fetching execution tasks", async () => {
+    render(<WorkflowsPage />, { wrapper });
+    expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open a conversation" })).toHaveAttribute(
+      "href",
+      "/chat",
+    );
+    expect(screen.queryByRole("region", { name: "My latest run" })).not.toBeInTheDocument();
+    expect(
+      vi
+        .mocked(apiClient.get)
+        .mock.calls.some(
+          ([path]) => path === "/workflow-runs" || path === "/projects/flow/workflow-bindings",
+        ),
+    ).toBe(false);
+  });
   it("offers a separate action only for manually runnable published workflows", async () => {
     serve([...WORKFLOWS, { ...workflow("Chat only", "published"), live_trigger: "trigger.chat" }]);
     render(<WorkflowsPage />, { wrapper });
@@ -494,6 +506,7 @@ describe("the workflows list past one page", () => {
     const order = () =>
       screen
         .getAllByRole("link", { name: /^Open / })
+        .filter((link) => link.hasAttribute("aria-label"))
         .map((link) => link.getAttribute("aria-label"));
 
     it("searches by name, description or tag, starting from the URL", async () => {

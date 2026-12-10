@@ -63,6 +63,10 @@ export function useDecideWorkflowApproval() {
     }) => decideWorkflowApproval(id, approved, final, choice, note),
     onSuccess: async (approval) => {
       await queryClient.invalidateQueries({ queryKey: qk.workflows.all() });
+      await queryClient.invalidateQueries({
+        queryKey: qk.projects.all(),
+        predicate: ({ queryKey }) => queryKey[2] === "workflow" || queryKey[2] === "workflow-runs",
+      });
       toast.success(approval.status === "approved" ? t("decisionApproved") : t("decisionRejected"));
     },
     onError: (failure) => toast.error(getErrorMessage(failure, tErrors)),

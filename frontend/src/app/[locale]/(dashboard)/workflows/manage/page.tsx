@@ -12,7 +12,7 @@ import { useMemo, useState } from "react";
 import { ListFilters } from "@/components/ui/list-filters";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import Link from "next/link";
-import { ArrowDownWideNarrow, Activity, Library, Plus, Upload } from "lucide-react";
+import { ArrowDownWideNarrow, MessageSquare, Library, Plus, Upload } from "lucide-react";
 import { WorkflowIcon as Workflow } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
@@ -31,9 +31,9 @@ import {
   useListControls,
 } from "@/components/ui";
 import { WorkflowCard } from "@/components/workflows/workflow-card";
-import { ProjectPlaytests } from "@/components/workflows/project-playtests";
 import { WorkflowImportEntryDialog } from "@/components/workflows/bundle-import-dialog";
 import { WorkflowTemplateDialog } from "@/components/workflows/workflow-template-dialog";
+import { SaveTeamWorkflowTemplateDialog } from "@/components/workflows/save-team-workflow-template-dialog";
 import { WorkflowCreateDialog } from "@/components/workflows/workflow-create-dialog";
 import type { WorkflowCreateChoice } from "@/components/workflows/workflow-create-dialog";
 import { usePermissions, useWorkflowActions, useWorkflows } from "@/hooks";
@@ -106,6 +106,7 @@ export default function WorkflowsPage() {
   const sort = parseSort(sortParam);
   const [createOpen, setCreateOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [templateSource, setTemplateSource] = useState<WorkflowRead | null>(null);
   const [initial, setInitial] = useState<WorkflowCreateChoice>();
   const [importOpen, setImportOpen] = useState(false);
 
@@ -254,9 +255,9 @@ export default function WorkflowsPage() {
         secondaryActions={
           <>
             <Button variant="outline" asChild>
-              <Link href={ROUTES.WORKFLOWS}>
-                <Activity className="h-4 w-4" />
-                {t("availableFlows")}
+              <Link href={ROUTES.CHAT}>
+                <MessageSquare className="h-4 w-4" />
+                {t("openConversation")}
               </Link>
             </Button>
             {canCreate && (
@@ -294,9 +295,6 @@ export default function WorkflowsPage() {
         }
       />
 
-      {can(Perm.workflowsView) && (filter === "active" || filter === "all") && !tagParam && (
-        <ProjectPlaytests projectId={projectId} search={queryParam} />
-      )}
       <ListCard
         ref={galleryRef}
         fill
@@ -368,6 +366,7 @@ export default function WorkflowsPage() {
                   onArchive={() => actions.archive.mutate(workflow.id)}
                   onRestore={() => actions.unarchive.mutate(workflow.id)}
                   onDelete={() => actions.remove.mutateAsync(workflow.id)}
+                  onSaveTemplate={() => setTemplateSource(workflow)}
                 />
               ))}
             </div>
@@ -386,10 +385,23 @@ export default function WorkflowsPage() {
       </ListCard>
 
       <WorkflowImportEntryDialog open={importOpen} onOpenChange={setImportOpen} />
+      {templateSource && (
+        <SaveTeamWorkflowTemplateDialog
+          key={templateSource.id}
+          workflow={templateSource}
+          onOpenChange={(open) => {
+            if (!open) setTemplateSource(null);
+          }}
+        />
+      )}
       <WorkflowTemplateDialog
         open={templatesOpen}
         onOpenChange={setTemplatesOpen}
         canProvisionTables={can(Perm.tablesCreate) && can(Perm.tablesView) && can(Perm.tablesEdit)}
+        onCreated={(result) => {
+          setTemplatesOpen(false);
+          router.push(ROUTES.WORKFLOW_DETAIL(result.workflow.id));
+        }}
         onChoose={(choice) => {
           setInitial(choice);
           setTemplatesOpen(false);

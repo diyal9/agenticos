@@ -127,6 +127,7 @@ class WorkflowApprovalService:
         oldest_first: bool = True,
         decidable: bool = False,
         workflow_run_id: UUID | None = None,
+        workflow_run_ids: frozenset[UUID] | None = None,
     ) -> WorkflowApprovalList:
         """The caller's visible requests in `statuses` - pending when none.
 
@@ -158,6 +159,7 @@ class WorkflowApprovalService:
             through_groups=my_groups,
             workflow_run_id=workflow_run_id,
             include_unassigned=organization_decider,
+            **({"workflow_run_ids": workflow_run_ids} if workflow_run_ids is not None else {}),
         )
         items = [
             _read(

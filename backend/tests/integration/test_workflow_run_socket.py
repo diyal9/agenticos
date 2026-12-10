@@ -22,6 +22,7 @@ from app.core.exceptions import AuthenticationError
 from app.core.permissions import AuthContext, Perm
 from app.db.models.conversation import Conversation, Message
 from app.db.models.organization import Organization, OrganizationMember
+from app.db.models.project import Project
 from app.db.models.resource_grant import Visibility
 from app.db.models.user import User
 from app.db.models.workflow import Workflow, WorkflowStatus, WorkflowVersion
@@ -273,6 +274,108 @@ async def _starts_from_chat(factory: async_sessionmaker[AsyncSession], workflow:
 
 
 class TestTheChatsDoor:
+    @pytest.mark.parametrize("project_index", [None, 0, 1])
+    async def test_chat_ownership_comes_from_the_authorized_conversation(
+        self, factory, project_index
+    ):
+        owner, org, workflow = await _tenant(factory)
+        await _starts_from_chat(factory, workflow)
+        async with factory() as db:
+            projects = [
+                Project(
+                    id=uuid.uuid4(),
+                    organization_id=org.id,
+                    owner_user_id=owner.id,
+                    name=f"Game {index}",
+                    backend="state",
+                    visibility="private",
+                )
+                for index in range(2)
+            ]
+            db.add_all(projects)
+            await db.flush()
+            project_id = None if project_index is None else projects[project_index].id
+            conversation = Conversation(
+                id=uuid.uuid4(), organization_id=org.id, user_id=owner.id, project_id=project_id
+            )
+            db.add(conversation)
+            await db.commit()
+        socket = _Socket()
+        session = _session(socket, org)
+        with _signed_in(owner):
+            await session.handle_frame(
+                {
+                    "type": "start",
+                    "workflow_id": str(workflow.id),
+                    "conversation_id": str(conversation.id),
+                    "message": "Synthetic trial",
+                    "project_id": str(uuid.uuid4()),
+                }
+            )
+            await _until(socket, "run")
+            await session.stop()
+        run_id = uuid.UUID(socket.of("run")[0]["run"]["id"])
+        async with factory() as db:
+            run = await db.get(WorkflowRun, run_id)
+            assert run is not None
+            assert (run.project_id, run.source_conversation_id, run.reply_conversation_id) == (
+                project_id,
+                conversation.id,
+                conversation.id,
+            )
+            source = await db.get(Message, run.source_message_id)
+            assert source is not None and source.author_user_id == owner.id
+
+    @pytest.mark.security
+    @pytest.mark.parametrize("blocked", ["archived", "foreign-tenant", "lost-project-use"])
+    async def test_unwritable_project_chat_admits_no_turn_or_run(self, factory, blocked):
+        owner, org, workflow = await _tenant(factory)
+        await _starts_from_chat(factory, workflow)
+        async with factory() as db:
+            project = Project(
+                id=uuid.uuid4(),
+                organization_id=org.id,
+                owner_user_id=owner.id,
+                name="Game",
+                backend="state",
+                visibility="private",
+            )
+            db.add(project)
+            await db.flush()
+            conversation = Conversation(
+                id=uuid.uuid4(),
+                organization_id=org.id,
+                user_id=owner.id,
+                project_id=project.id,
+                is_archived=blocked == "archived",
+            )
+            db.add(conversation)
+            if blocked == "lost-project-use":
+                await db.execute(
+                    update(OrganizationMember)
+                    .where(OrganizationMember.user_id == owner.id)
+                    .values(role="viewer")
+                )
+            if blocked == "foreign-tenant":
+                _, other_org, _ = await _tenant(factory)
+                conversation.organization_id = other_org.id
+                conversation.project_id = None
+            await db.commit()
+        socket = _Socket()
+        with _signed_in(owner):
+            await _session(socket, org).handle_frame(
+                {
+                    "type": "start",
+                    "workflow_id": str(workflow.id),
+                    "conversation_id": str(conversation.id),
+                    "message": "Refused",
+                }
+            )
+        assert socket.of("error")
+        async with factory() as db:
+            assert (await db.execute(select(WorkflowRun))).scalars().all() == []
+            assert (await db.execute(select(Message))).scalars().all() == []
+
     async def test_a_chat_turn_writes_the_message_and_freezes_the_reply_destination(self, factory):
         owner, org, workflow = await _tenant(factory)
         await _starts_from_chat(factory, workflow)

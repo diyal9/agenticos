@@ -20,8 +20,10 @@ import { listWorkflowRunNodes } from "@/lib/workflows/runs-api";
 import { pythonCallOf, stepsTaken } from "@/lib/workflows/step-data";
 import { isRunTerminal } from "@/lib/workflows/types";
 import { ROUTES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import type { WorkflowRunStatus } from "@/lib/workflows/types";
 import type { WorkflowRunPart } from "@/types";
+import { useChatWorkspace } from "./chat-workspace-context";
 
 /**
  * A workflow answering a chat turn: which workflow, how its run is going or
@@ -78,13 +80,7 @@ function CompletedResultHeader({ run, runId }: { run: WorkflowRunPart; runId: st
         <WorkflowRunStatusBadge status="succeeded" />
       )}
       {conversationId && <RunMilestoneLink conversationId={conversationId} runId={runId} />}
-      <Link
-        className="ml-auto inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
-        href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflowId, runId)}
-      >
-        {t("viewSteps")}
-        <ArrowUpRight aria-hidden className="size-3" />
-      </Link>
+      <RunExecutionLink run={run} runId={runId} className="ml-auto" />
     </div>
   );
 }
@@ -98,6 +94,7 @@ function LiveWorkflowRunCard({
   runId: string;
   resultHeader: boolean;
 }) {
+  const workspace = useChatWorkspace();
   const { data } = useWorkflowChatRun(runId);
   const status = data?.status ?? run.status;
   const error = data?.error?.message ?? run.error;
@@ -106,7 +103,9 @@ function LiveWorkflowRunCard({
   return (
     <WorkflowRunCardView run={{ ...run, status, error }}>
       <RunHandoff runId={runId} status={status as WorkflowRunStatus} />
-      {!isRunTerminal(status as WorkflowRunStatus) && <WorkflowRunQuestions runId={runId} />}
+      {!workspace?.shared && !isRunTerminal(status as WorkflowRunStatus) && (
+        <WorkflowRunQuestions runId={runId} />
+      )}
     </WorkflowRunCardView>
   );
 }
@@ -154,16 +153,43 @@ function WorkflowRunCardView({ run, children }: { run: WorkflowRunPart; children
         </div>
         {children}
         {run.error && <p className="text-destructive text-xs">{run.error}</p>}
-        {run.runId && (
-          <Link
-            href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflowId, run.runId)}
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline"
-          >
-            {t("viewSteps")}
-            <ArrowUpRight aria-hidden="true" className="size-3" />
-          </Link>
-        )}
+        {run.runId && <RunExecutionLink run={run} runId={run.runId} />}
       </div>
     </div>
+  );
+}
+
+function RunExecutionLink({
+  run,
+  runId,
+  className = "",
+}: {
+  run: WorkflowRunPart;
+  runId: string;
+  className?: string;
+}) {
+  const t = useTranslations("chat.workflowRun");
+  const workspace = useChatWorkspace();
+  const style = cn(
+    "text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline",
+    className,
+  );
+  if (workspace?.shared)
+    return (
+      <button
+        type="button"
+        className={style}
+        onClick={(event) => workspace.showWorkflow(runId, event.currentTarget)}
+        aria-pressed={workspace.activePanel === "workflow" && workspace.workflowRunId === runId}
+      >
+        {t("viewExecution")}
+        <ArrowUpRight aria-hidden className="size-3" />
+      </button>
+    );
+  return (
+    <Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflowId, runId)} className={style}>
+      {t("viewSteps")}
+      <ArrowUpRight aria-hidden className="size-3" />
+    </Link>
   );
 }

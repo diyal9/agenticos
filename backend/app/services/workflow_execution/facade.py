@@ -381,6 +381,32 @@ class WorkflowExecutionService:
                         message="Milestone workflow no longer linked", details={"node_key": key}
                     )
                 return
+            origin = await workflow_run_repo.get_run(
+                self.db, origin_run_id, organization_id=ctx.organization_id
+            )
+            if (
+                origin is not None
+                and origin.triggered_by == WorkflowRunTrigger.CHAT
+                and origin.source_conversation_id is not None
+            ):
+                from app.services.conversation import ConversationService
+
+                if ctx.user_id is None or ctx.api_key_id is not None:
+                    raise NotFoundError(message="Project discussion not found", details={})
+                conversation = await ConversationService(self.db).get_conversation(
+                    origin.source_conversation_id,
+                    organization_id=ctx.organization_id,
+                    user_id=ctx.user_id,
+                    for_write=True,
+                    turn=True,
+                    include_favourite=False,
+                    ctx=ctx,
+                )
+                if conversation.project_id != project_id or conversation.is_archived:
+                    raise NotFoundError(
+                        message="Project discussion no longer available", details={}
+                    )
+                return
         linked = await project_resource_repo.member_ids(
             self.db,
             organization_id=ctx.organization_id,

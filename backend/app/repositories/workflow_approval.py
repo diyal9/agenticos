@@ -135,6 +135,7 @@ async def list_with_workflow(
     decidable_by: UUID | None = None,
     through_groups: Collection[str] = (),
     workflow_run_id: UUID | None = None,
+    workflow_run_ids: frozenset[UUID] | None = None,
     include_unassigned: bool = True,
 ) -> tuple[list[tuple[WorkflowApproval, str]], int]:
     """One organization's requests in `statuses`, each with its workflow's name.
@@ -151,6 +152,8 @@ async def list_with_workflow(
     ]
     if workflow_run_id is not None:
         where.append(WorkflowApproval.workflow_run_id == workflow_run_id)
+    if workflow_run_ids is not None:
+        where.append(WorkflowApproval.workflow_run_id.in_(workflow_run_ids))
     if created_from is not None:
         where.append(WorkflowApproval.created_at >= created_from)
     if created_to is not None:

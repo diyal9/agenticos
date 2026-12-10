@@ -1,10 +1,10 @@
 # Workflows
 
-The workflow home puts entries tagged `main-entry` first. Continuations tagged `project-continuation` appear under projects that explicitly link the workflow as a resource. Other runnable workflows remain available. A completed recent run uses a compact row; an unfinished run keeps its progress visible.
+Workflows opens the design catalog: build definitions, maintain templates and publish versions. Draft and node debugging remain in the editor. The catalog initially hides archived definitions; choose **Archived** or **All** to inspect them.
 
-Project continuations open an accessible, unfinished production run before offering a new run. Tests do not replace that pending run. Results have a separate link that opens the Output tab, including text-only output. Older runs without a project remain labelled as workflow history. Starting from a project records its identity and requires permission to use both the project and workflow.
+Start formal work from an ordinary or project conversation using its workflow picker. Selection applies to the next message only. A run card opens **View execution** in the conversation’s right panel, showing state, current steps, questions, approvals and outputs. Each card selects its own run. Reloading restores that selection without starting again. Full run details and existing manual/form launch links remain available.
 
-**Manage workflows** opens the design catalog. It initially shows drafts and published workflows. Choose **Archived** or **All** to inspect archived definitions; clearing filters restores the default that hides archived workflows. Archiving keeps existing records.
+A workflow started in a project conversation inherits that authorized project. Project **Workflows** lists formal native roots with their child executions, placing actions for the current viewer first and separating completed chains into history. Tests remain in the editor. An accessible source conversation links back to that exact run.
 
 Choose a workflow’s icon beside its name in the editor. The same neutral tile appears in the catalog. A selected mark survives reload; **Use default icon** resets it. This changes presentation metadata, not the draft revision or published graph.
 
@@ -1542,3 +1542,7 @@ Table bindings with selected columns are omitted for manual selection at the des
 Python action bindings use each bound action’s resource schema. Reusing a destination remaps table IDs and schema versions together. Omitting an action dependency removes its entire binding; review the Python code before publishing. Exports with column-specific table selections are rejected: clear the selection before exporting, then choose the destination columns again.
 
 Reusable event-source subscriptions do not travel with a workflow bundle. Export and import remove the source ID, report its omitted binding path, and leave the webhook step requiring a source. Select an authorized source again in the private draft before publishing; importing never activates a dedicated endpoint as a fallback.
+
+## Team templates
+
+Save a published workflow from its catalog menu as a team template. Template visibility follows access to the source workflow. Maintainers can save a new publication as the next immutable template version, archive it or restore it. Creating from a chosen version makes an independent unpublished draft; later template updates never change that draft. Resource bindings and test samples are omitted, and unresolved bindings must be configured before publishing. A source workflow referenced by a template can be archived but cannot be deleted.

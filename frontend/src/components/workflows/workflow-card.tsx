@@ -16,6 +16,7 @@ import {
   ArchiveRestore,
   Building2,
   Copy,
+  Library,
   Lock,
   MoreHorizontal,
   Play,
@@ -58,6 +59,7 @@ export function WorkflowCard({
   onArchive,
   onRestore,
   onDelete,
+  onSaveTemplate,
 }: {
   workflow: WorkflowRead;
   canCreate: boolean;
@@ -70,6 +72,7 @@ export function WorkflowCard({
   onRestore: () => void;
   /** Resolves once deleted; a refusal rejects, and the card stays. */
   onDelete: () => Promise<unknown>;
+  onSaveTemplate?: () => void;
 }) {
   const t = useTranslations("pages.workflows");
   const tc = useTranslations("common");
@@ -174,6 +177,11 @@ export function WorkflowCard({
                   <MoreHorizontal className="size-4" aria-hidden />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  {live && !archived && onSaveTemplate && (
+                    <DropdownMenuItem onSelect={onSaveTemplate}>
+                      <Library className="h-4 w-4" /> {t("teamTemplates.saveTitle")}
+                    </DropdownMenuItem>
+                  )}
                   {archived ? (
                     <>
                       <DropdownMenuItem onSelect={onRestore}>

@@ -21,6 +21,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflows opens the design directory, while conversation run cards open a
+  shared execution panel and project conversations retain project ownership.
+  Project tasks group native run chains, prioritize the viewer's pending actions
+  before pagination and separate completed chains from ongoing work. Team
+  templates retain immutable portable versions and create independent drafts.
+
 - Workflow node editing shares one configuration and debugging workspace across
   compact and expanded views. Field inputs, selected full-run samples and debug
   result references survive refresh within the current account and organization;

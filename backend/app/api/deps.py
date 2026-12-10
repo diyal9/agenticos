@@ -2998,3 +2998,12 @@ ProjectFilesystemGatewaySvc = Annotated[
     ProjectFilesystemGateway, Depends(get_project_filesystem_gateway)
 ]
 ProjectFilesystemToken = Annotated[SecretStr | None, Depends(get_project_filesystem_token)]
+
+from app.services.workflow_template import WorkflowTemplateService
+
+
+def get_workflow_template_service(db: DBSession) -> WorkflowTemplateService:
+    return WorkflowTemplateService(db)
+
+
+WorkflowTemplateSvc = Annotated[WorkflowTemplateService, Depends(get_workflow_template_service)]

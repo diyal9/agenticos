@@ -1,14 +1,14 @@
 ---
-source_sha: "e2942b64898d"
+source_sha: "46b3e09860e7"
 ---
 
 # Workflows { #workflows }
 
-Strona główna workflow pokazuje najpierw pozycje z tagiem `main-entry`. Kontynuacje z tagiem `project-continuation` znajdują się pod projektami, które jawnie łączą workflow jako zasób. Pozostałe dostępne workflow nadal można uruchomić. Ostatni zakończony przebieg zajmuje zwarty wiersz; niezakończony nadal pokazuje postęp.
+Workflows otwiera katalog projektowania: buduj definicje, utrzymuj szablony i publikuj wersje. Debugowanie draftu i węzłów pozostaje w edytorze. Archiwum jest domyślnie ukryte; wybierz **Zarchiwizowane** lub **Wszystkie**.
 
-Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
+Pracę uruchamiaj z wyboru workflow w rozmowie zwykłej lub projektowej. Wybór dotyczy następnej wiadomości. Karta przebiegu otwiera jego stan, kroki, pytania, zatwierdzenia i wyniki w prawym panelu. Każda karta wybiera własny przebieg. Odświeżenie przywraca widok bez nowego uruchomienia. Pełne szczegóły i istniejące wejścia ręczne oraz formularze pozostają dostępne.
 
-**Zarządzaj workflow** otwiera katalog projektowania, domyślnie z draftami i opublikowanymi workflow. Wybierz **Zarchiwizowane** lub **Wszystkie**, aby zobaczyć archiwum. Wyczyszczenie filtrów przywraca domyślne ukrywanie archiwum. Archiwizacja zachowuje istniejące rekordy.
+Workflow uruchomiony w rozmowie projektu dziedziczy jego uprawniony projekt. Widok **Workflows** projektu grupuje przebiegi główne i potomne, pokazuje najpierw działania bieżącego użytkownika i oddziela zakończone łańcuchy w historii. Testy pozostają w edytorze. Link do dostępnej rozmowy źródłowej otwiera dokładnie ten przebieg.
 
 Ikonę workflow wybierasz obok jego nazwy w edytorze. Ten sam neutralny kafelek pojawia się w katalogu. Wybór pozostaje po odświeżeniu; **Użyj domyślnej ikony** go resetuje. Zmieniają się metadane wyglądu, a nie rewizja draftu ani opublikowany graf.
 
@@ -1581,3 +1581,7 @@ Powiązania wybranych kolumn tabel są pomijane do ręcznego wyboru na miejscu; 
 Powiązania akcji Pythona korzystają ze schematu zasobów wybranej akcji. Ponowne użycie zasobu docelowego zmienia razem ID tabeli i wersję schematu. Pominięcie zależności akcji usuwa całe jej powiązanie; przed publikacją sprawdź kod Pythona. Eksport z wyborem konkretnych kolumn tabeli jest odrzucany: wyczyść wybór przed eksportem i wybierz kolumny ponownie w miejscu docelowym.
 
 Subskrypcje współdzielonych źródeł zdarzeń nie są przenoszone w pakiecie workflow. Eksport i import usuwają identyfikator źródła, pokazują ścieżkę pominiętego powiązania i pozostawiają krok webhook wymagający źródła. Przed publikacją wybierz ponownie dostępne źródło w prywatnym szkicu; import nie włącza osobnego endpointu jako zastępstwa.
+
+## Szablony zespołu { #team-templates }
+
+Z menu opublikowanego workflow zapisz szablon zespołu. Widoczność zależy od dostępu do źródłowego workflow. Opiekunowie mogą zapisać nową publikację jako kolejną niezmienną wersję, zarchiwizować szablon lub go przywrócić. Wybrana wersja tworzy niezależny, nieopublikowany draft; późniejsze zmiany szablonu go nie zmieniają. Powiązania zasobów i próbki testowe są pomijane. Przed publikacją skonfiguruj brakujące powiązania. Źródłowy workflow można zarchiwizować, ale nie usunąć.

@@ -194,6 +194,7 @@ from app.db.models.voice_call import VoiceCall, VoiceEndReason
 from app.db.models.generated_media import GeneratedMedia, GeneratedMediaReservation
 from app.db.models.visual import Visual
 from app.db.models.workflow import Workflow, WorkflowStatus, WorkflowVersion
+from app.db.models.workflow_template import WorkflowTemplate, WorkflowTemplateVersion
 from app.db.models.workflow_run import (
     DispatchOutbox,
     DispatchOutboxStatus,
@@ -465,6 +466,8 @@ __all__ = [
     "Workflow",
     "WorkflowStatus",
     "WorkflowVersion",
+    "WorkflowTemplate",
+    "WorkflowTemplateVersion",
     "DispatchOutbox",
     "DispatchOutboxStatus",
     "NodeAttempt",

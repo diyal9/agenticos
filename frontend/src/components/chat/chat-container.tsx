@@ -69,6 +69,7 @@ import { useWorkOnStore } from "@/stores/work-on-store";
 import type { WorkspaceEnvironment } from "./chat-workspace-context";
 import type { EnvironmentExecutionTarget } from "@/lib/conversation-environments-api";
 import { SourcesPanel } from "./sources-panel";
+import { WorkflowExecutionPanel } from "./workflow-execution-panel";
 import type { ComposerCall } from "./composer-sheet";
 import { useConsoleRouter } from "@/hooks/use-console-router";
 import { MessageList, coalesceActivity } from "./message-list";
@@ -2390,6 +2391,7 @@ function ChatUIContent({
           />
         )}
         <VisualWorkspaceSlot />
+        <WorkflowExecutionPanel contained={compact} />
       </div>
       {/* Docked panels must be direct children of the chat row: both the percentage
           width and pointer resize measure that parent. Embedded Files stays contained. */}

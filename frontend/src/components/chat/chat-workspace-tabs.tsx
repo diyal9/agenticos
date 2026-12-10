@@ -1,13 +1,19 @@
 "use client";
 
-import { FolderOpen, Globe, Monitor, Shapes, X } from "lucide-react";
+import { FolderOpen, Globe, Monitor, Shapes, Workflow, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useChatWorkspace, type WorkspacePanel } from "./chat-workspace-context";
 
-const PANELS = ["visuals", "browser", "desktop", "files"] as const;
-const ICONS = { visuals: Shapes, browser: Globe, desktop: Monitor, files: FolderOpen };
+const PANELS = ["workflow", "visuals", "browser", "desktop", "files"] as const;
+const ICONS = {
+  workflow: Workflow,
+  visuals: Shapes,
+  browser: Globe,
+  desktop: Monitor,
+  files: FolderOpen,
+};
 
 /** One tab contract across the visual's top layer and the mounted browser/file panes. */
 export function ChatWorkspaceTabs({ panel }: { panel: WorkspacePanel }) {
@@ -15,13 +21,15 @@ export function ChatWorkspaceTabs({ panel }: { panel: WorkspacePanel }) {
   const workspace = useChatWorkspace();
   if (!workspace?.shared || workspace.activePanel !== panel) return null;
   const available = PANELS.filter((one) =>
-    one === "visuals"
-      ? workspace.selection !== null
-      : one === "browser"
-        ? workspace.browserId !== null || workspace.environmentPanels.includes("browser")
-        : one === "desktop"
-          ? workspace.environmentPanels.includes("desktop")
-          : true,
+    one === "workflow"
+      ? workspace.workflowRunId !== null
+      : one === "visuals"
+        ? workspace.selection !== null
+        : one === "browser"
+          ? workspace.browserId !== null || workspace.environmentPanels.includes("browser")
+          : one === "desktop"
+            ? workspace.environmentPanels.includes("desktop")
+            : true,
   );
   return (
     <header className="bg-muted/25 flex min-w-0 shrink-0 items-center gap-1 border-b px-1.5">

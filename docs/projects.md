@@ -509,3 +509,9 @@ real PostgreSQL, an HTTPS gateway and Linux NFS: imported private assets, Unicod
 XLSX input, formulas, shared downloads, new versions, overwrite refusal and
 revoked/expired access. This deterministic command proof does not claim that a
 particular model selected the correct tool.
+
+## Workflow tasks in conversations
+
+A workflow started in a project conversation inherits that authorized project. Project **Workflows** lists formal native roots with their child executions, placing actions for the current viewer first and separating completed chains into history. Tests remain in the editor. An accessible source conversation links back to that exact run.
+
+Start formal work from an ordinary or project conversation using its workflow picker. Selection applies to the next message only. A run card opens **View execution** in the conversation’s right panel, showing state, current steps, questions, approvals and outputs. Each card selects its own run. Reloading restores that selection without starting again. Full run details and existing manual/form launch links remain available.

@@ -60,7 +60,13 @@ function workflowsOf(tasks: AppTaskSummary[], chosen: Workflow | null): Workflow
  * (#3712): who started each, how it went, what it was given and what it delivered.
  * Only work kept in this Project is listed - never a member's personal task.
  */
-export function ProjectWorkflowRuns({ project }: { project: Project }) {
+export function ProjectWorkflowRuns({
+  project,
+  includeNative = true,
+}: {
+  project: Project;
+  includeNative?: boolean;
+}) {
   const t = useTranslations("projects.runs");
   const tTasks = useTranslations("artifacts.tasks");
   const tErrors = useTranslations("errors");
@@ -83,7 +89,7 @@ export function ProjectWorkflowRuns({ project }: { project: Project }) {
   );
   const { tasks, total, isLoading, error } = useProjectTasks(project.id, filters);
   const { can } = usePermissions();
-  const launches = useProjectWorkflowEntries(project.id, can(Perm.workflowsView));
+  const launches = useProjectWorkflowEntries(project.id, includeNative && can(Perm.workflowsView));
   // The project runs tab records scoped work only. Older runs without a project stay in the workflow's history.
   const native = [...launches.entries.values()].filter(
     ({ binding }) => binding.active_run || binding.latest_result,

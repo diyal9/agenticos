@@ -43,6 +43,7 @@ from app.repositories import resource_grant_repo, virtual_table_repo
 from app.repositories import workflow as workflow_repo
 from app.repositories import workflow_file as workflow_file_repo
 from app.repositories import workflow_run as workflow_run_repo
+from app.repositories import workflow_template as workflow_template_repo
 from app.schemas.currency import NodeMonetaryConfig
 from app.schemas.reply_expectation import ReplyDraftSelection, ReplyMailboxSelection
 from app.schemas.resource_grant import as_visibility
@@ -1299,6 +1300,13 @@ class WorkflowRegistryService:
                 descend from this one's.
         """
         workflow = await self._load(ctx, workflow_id, Perm.WORKFLOWS_EDIT, lock=True)
+        if await workflow_template_repo.count_for_workflow(
+            self.db, organization_id=ctx.organization_id, workflow_id=workflow.id
+        ):
+            raise WorkflowInUseError(
+                message="A team template retains this workflow. Archive the workflow to keep its template history.",
+                details={"workflow_id": workflow.id},
+            )
         unfinished = await workflow_run_repo.count_unfinished_runs(
             self.db, workflow_id=workflow.id, organization_id=ctx.organization_id
         )

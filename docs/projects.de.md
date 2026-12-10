@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "62fae053af3d"
+source_sha: "00360da839f3"
 ---
 
 # Projekte { #projects }
@@ -544,3 +544,9 @@ echtem PostgreSQL, HTTPS-Gateway und Linux-NFS private importierte Ressourcen,
 Unicode-XLSX, Formeln, gemeinsame Downloads, neue Versionen, Überschreibungsverweigerung
 sowie widerrufenen und abgelaufenen Zugriff. Dieser deterministische Befehlsnachweis
 behauptet nicht, dass ein bestimmtes Modell das richtige Werkzeug gewählt hat.
+
+## Workflow-Aufgaben in Chats { #workflow-tasks-in-conversations }
+
+Ein Workflow aus einem Projektchat übernimmt dessen autorisiertes Projekt. **Workflows** im Projekt gruppiert Haupt- und Kindläufe, zeigt eigene ausstehende Aktionen zuerst und abgeschlossene Ketten im Verlauf. Tests bleiben im Editor. Ein zugänglicher Quellchat öffnet genau diesen Lauf.
+
+Formale Arbeit starten Sie über die Workflow-Auswahl eines gewöhnlichen oder projektbezogenen Chats. Die Auswahl gilt für die nächste Nachricht. Die Laufkarte öffnet im rechten Bereich Status, Schritte, Fragen, Freigaben und Ergebnisse dieses Laufs. Jede Karte wählt ihren eigenen Lauf. Neuladen stellt die Auswahl wieder her, ohne einen Lauf zu starten. Vollständige Details sowie bestehende manuelle und Formulareinstiege bleiben verfügbar.

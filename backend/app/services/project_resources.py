@@ -1,18 +1,19 @@
 """Group existing resources without changing their permissions, versions or schedules."""
 
-from typing import cast
+from datetime import UTC, datetime
+from typing import Literal, cast
 from uuid import UUID
 
 from pydantic import JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import BadRequestError, NotFoundError
+from app.core.exceptions import AuthorizationError, BadRequestError, NotFoundError
 from app.core.permissions import AuthContext, Perm
 from app.db.models.agent import Agent
 from app.db.models.artifact import Artifact
 from app.db.models.project_resource import ProjectResourceKind
 from app.db.models.workflow import Workflow, WorkflowStatus
-from app.db.models.workflow_run import WorkflowRunStatus
+from app.db.models.workflow_run import WorkflowRun, WorkflowRunStatus
 from app.repositories import agent as agent_repo
 from app.repositories import project_resource as resource_repo
 from app.repositories import workflow as workflow_repo
@@ -28,6 +29,9 @@ from app.schemas.project_resource import (
     ProjectWorkflowRead,
     ProjectWorkflowRunRead,
     ProjectWorkflowStart,
+    ProjectWorkflowTask,
+    ProjectWorkflowTaskList,
+    ProjectWorkflowTaskRun,
     WorkflowLaunchCatalog,
     WorkflowProjectLink,
 )
@@ -46,6 +50,7 @@ from app.services.access import (
     member_context,
     resolve_access,
 )
+from app.services.conversation import ConversationService
 from app.services.project import ProjectService
 from app.services.workflow_execution import WorkflowExecutionService
 from app.workflows.graph.model import NodeInstance, WorkflowGraph
@@ -64,6 +69,157 @@ class ProjectResourceService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.projects = ProjectService(db)
+
+    async def project_workflow_runs(
+        self,
+        ctx: AuthContext,
+        project_id: UUID,
+        *,
+        view: Literal["current", "history"] = "current",
+        skip: int = 0,
+        limit: int = 25,
+    ) -> ProjectWorkflowTaskList:
+        """Formal project runs, grouped by their native root without copying task state.
+
+        Project view and each workflow's own visibility are required. A successful
+        root remains current while a visible descendant is waiting or running.
+        Draft tests and step probes never appear here. Source links are exposed
+        only when the caller can open that conversation through its own service.
+        """
+        if ctx.user_id is None:
+            raise NotFoundError(message="Project not found", details={"project_id": project_id})
+        await self.projects.get(ctx, project_id, perm=Perm.PROJECTS_VIEW)
+        workflows = await workflow_run_repo.project_workflows(
+            self.db, organization_id=ctx.organization_id, project_id=project_id
+        )
+        visible = await accessible_ids(
+            self.db, ctx, workflows, Perm.WORKFLOWS_VIEW, resource_type=WORKFLOW
+        )
+        candidates = (
+            await workflow_run_repo.project_action_candidates(
+                self.db,
+                organization_id=ctx.organization_id,
+                project_id=project_id,
+                visible_workflow_ids=visible,
+                public_only=ctx.api_key_id is not None,
+            )
+            if view == "current"
+            else []
+        )
+        actions = await self._task_pending_actions(ctx, candidates)
+        roots, runs, total = await workflow_run_repo.list_project_runs(
+            self.db,
+            organization_id=ctx.organization_id,
+            project_id=project_id,
+            view=view,
+            visible_workflow_ids=visible,
+            priority_run_ids=set(actions),
+            public_only=ctx.api_key_id is not None,
+            skip=skip,
+            limit=limit,
+        )
+        if not roots:
+            return ProjectWorkflowTaskList(items=[], total=total)
+        workflows = await workflow_run_repo.workflows_for_runs(
+            self.db,
+            run_ids={run.id for run in runs},
+            organization_id=ctx.organization_id,
+            public_only=ctx.api_key_id is not None,
+        )
+        conversations = ConversationService(self.db)
+        readable_sources: set[UUID] = set()
+        if ctx.user_id is not None and ctx.api_key_id is None:
+            for source_id in {
+                run.source_conversation_id for run in runs if run.source_conversation_id is not None
+            }:
+                try:
+                    await conversations.get_conversation(
+                        source_id,
+                        organization_id=ctx.organization_id,
+                        user_id=ctx.user_id,
+                        ctx=ctx,
+                        include_favourite=False,
+                    )
+                except NotFoundError:
+                    continue
+                readable_sources.add(source_id)
+        run_ids = {run.id for run in runs}
+        summaries: dict[UUID, ProjectWorkflowTaskRun] = {}
+        for run in runs:
+            workflow = workflows[run.id]
+            readable = run.source_conversation_id in readable_sources
+            summaries[run.id] = ProjectWorkflowTaskRun(
+                **ProjectWorkflowRunRead.model_validate(run).model_dump(
+                    exclude={"retry_of_run_id"}
+                ),
+                workflow_name=workflow.name,
+                mode=run.mode,
+                retry_of_run_id=run.retry_of_run_id if run.retry_of_run_id in run_ids else None,
+                source_conversation_id=run.source_conversation_id if readable else None,
+                source_message_id=run.source_message_id if readable else None,
+                can_open_conversation=readable,
+                started_at=run.started_at,
+                ended_at=run.ended_at,
+                pending_action=actions.get(run.id),
+            )
+        items: list[ProjectWorkflowTask] = []
+        for root in roots:
+            children = [
+                summaries[run.id]
+                for run in runs
+                if run.root_run_id == root.id and run.id != root.id
+            ]
+            summary = summaries[root.id]
+            items.append(
+                ProjectWorkflowTask(
+                    **summary.model_dump(exclude={"pending_action", "children"}),
+                    pending_action=summary.pending_action
+                    or next(
+                        (child.pending_action for child in children if child.pending_action), None
+                    ),
+                    children=children,
+                )
+            )
+        return ProjectWorkflowTaskList(items=items, total=total)
+
+    async def _task_pending_actions(
+        self, ctx: AuthContext, runs: list[WorkflowRun]
+    ) -> dict[UUID, Literal["approval", "input"]]:
+        actions: dict[UUID, Literal["approval", "input"]] = {}
+        for run in runs:
+            if run.status == WorkflowRunStatus.WAITING_FOR_USER and await WorkflowExecutionService(
+                self.db
+            ).questions(ctx, run.id):
+                actions[run.id] = "input"
+        approval_runs = frozenset(
+            run.id for run in runs if run.status == WorkflowRunStatus.WAITING_APPROVAL
+        )
+        if not approval_runs:
+            return actions
+        from app.services.workflow_execution.approvals import WorkflowApprovalService
+
+        skip = 0
+        while True:
+            try:
+                approvals = await WorkflowApprovalService(self.db).queue(
+                    ctx,
+                    statuses=[],
+                    decidable=True,
+                    workflow_run_ids=approval_runs,
+                    skip=skip,
+                    limit=50,
+                )
+            except AuthorizationError:
+                # Seeing a run does not grant the right to read its approval queue.
+                return actions
+            for item in approvals.items:
+                if item.can_decide and (
+                    item.expires_at is None or item.expires_at > datetime.now(UTC)
+                ):
+                    actions[item.workflow_run_id] = "approval"
+            skip += len(approvals.items)
+            if not approvals.items or skip >= approvals.total:
+                return actions
 
     async def workflow_launch_catalog(self, ctx: AuthContext) -> WorkflowLaunchCatalog:
         from app.services.workflow_execution.facade import workflow_task_reader

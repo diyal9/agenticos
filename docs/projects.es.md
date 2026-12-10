@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "62fae053af3d"
+source_sha: "00360da839f3"
 ---
 
 # Proyectos { #projects }
@@ -539,3 +539,9 @@ pasarela HTTPS y NFS de Linux: recursos privados importados, entrada XLSX Unicod
 fórmulas, descargas compartidas, versiones nuevas, rechazo de sobrescritura y acceso
 revocado o caducado. Esta prueba determinista del comando no afirma que un modelo
 concreto haya elegido la herramienta correcta.
+
+## Tareas de workflow en conversaciones { #workflow-tasks-in-conversations }
+
+Un workflow iniciado desde una conversación de proyecto hereda ese proyecto autorizado. **Workflows** del proyecto agrupa ejecuciones raíz e hijas, muestra primero las acciones del usuario actual y separa las cadenas terminadas en el historial. Las pruebas permanecen en el editor. Un enlace a una conversación de origen accesible abre esa ejecución exacta.
+
+Inicia trabajo formal desde el selector de workflow de una conversación normal o de proyecto. La selección se aplica al siguiente mensaje. Cada tarjeta abre su propia ejecución en el panel derecho con estado, pasos, preguntas, aprobaciones y resultados. Recargar restaura la selección sin iniciar otra ejecución. Los detalles completos y las entradas manuales y de formulario existentes siguen disponibles.

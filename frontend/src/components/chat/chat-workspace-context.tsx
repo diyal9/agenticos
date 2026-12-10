@@ -18,8 +18,11 @@ import { useMainChat } from "./main-chat-context";
 import { CHAT_PANEL_INITIAL_WIDTH } from "./chat-panel-resize";
 import { useBrowserPanelStore } from "@/stores/browser-panel-store";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
+import { useSearchParams } from "next/navigation";
+import { useOrgStore } from "@/stores/org-store";
+import { setUrlParam } from "@/lib/utils";
 
-export type WorkspacePanel = "visuals" | "browser" | "desktop" | "files";
+export type WorkspacePanel = "visuals" | "browser" | "desktop" | "files" | "workflow";
 export type WorkspaceEnvironment = "browser" | "desktop";
 const NO_ENVIRONMENTS: readonly WorkspaceEnvironment[] = [];
 type Selection = { id: string } | null;
@@ -37,6 +40,8 @@ interface Workspace {
   browserId: string | null;
   selection: Selection;
   showVisual: (id: string) => void;
+  workflowRunId: string | null;
+  showWorkflow: (runId: string, from?: HTMLElement | null) => void;
   release: (id: string) => void;
   slot: HTMLElement | null;
   setSlot: (slot: HTMLElement | null) => void;
@@ -60,6 +65,22 @@ export function ChatWorkspaceProvider({
 }) {
   const id = useId();
   const mainChat = useMainChat();
+  const params = useSearchParams();
+  const orgId = useOrgStore((state) => state.activeOrgId);
+  const workflowOrg = useRef(orgId);
+  const [selectedOrg, setSelectedOrg] = useState(orgId);
+  const requestedRun =
+    mainChat && conversationId !== null && params.get("id") === conversationId
+      ? params.get("workflowRun")
+      : null;
+  const [workflowRunId, setWorkflowRunId] = useState<string | null>(requestedRun);
+  const [previousRequestedRun, setPreviousRequestedRun] = useState(requestedRun);
+  const writeWorkflowSelection = useCallback(
+    (runId: string | null) => {
+      if (mainChat) setUrlParam("workflowRun", runId);
+    },
+    [mainChat],
+  );
   const shell = useResponsiveChatShell();
   const setWorkspaceOpen = shell?.setWorkspaceOpen;
   const opener = useRef<HTMLElement | null>(null);
@@ -95,23 +116,28 @@ export function ChatWorkspaceProvider({
     }
   }, [conversationId, closeBrowser]);
   const sourcesOpen = useSourcesPanelStore((state) => state.isOpen);
+  const sourcesWereOpen = useRef(sourcesOpen);
   const closeSources = useSourcesPanelStore((state) => state.close);
   const [activePanel, setActivePanel] = useState<WorkspacePanel | null>(
-    browserId ? "browser" : null,
+    requestedRun ? "workflow" : browserId ? "browser" : null,
   );
-  const [lastPanel, setLastPanel] = useState<WorkspacePanel | null>(null);
+  const [lastPanel, setLastPanel] = useState<WorkspacePanel | null>(
+    requestedRun ? "workflow" : null,
+  );
   const close = useCallback(() => {
     setActivePanel(null);
+    writeWorkflowSelection(null);
     requestAnimationFrame(() => {
       if (opener.current?.isConnected) opener.current.focus();
     });
-  }, []);
+  }, [writeWorkflowSelection]);
   const openPanel = useCallback(
     (panel: WorkspacePanel, from?: HTMLElement | null) => {
       rememberOpener(from);
       closeSources();
       setActivePanel(panel);
       setLastPanel(panel);
+      writeWorkflowSelection(panel === "workflow" ? workflowRunId : null);
       if (panel === "desktop" && environmentPanels.includes(panel)) setEnvironment(panel);
       else if (panel === "browser") {
         if (environmentPanels.includes(panel) && (browserEnvironment || browserId === null))
@@ -119,7 +145,15 @@ export function ChatWorkspaceProvider({
         else setEnvironment(null);
       }
     },
-    [closeSources, rememberOpener, environmentPanels, browserEnvironment, browserId],
+    [
+      closeSources,
+      rememberOpener,
+      environmentPanels,
+      browserEnvironment,
+      browserId,
+      workflowRunId,
+      writeWorkflowSelection,
+    ],
   );
   const openEnvironment = useCallback(
     (kind: WorkspaceEnvironment, from?: HTMLElement | null) => {
@@ -129,8 +163,9 @@ export function ChatWorkspaceProvider({
       if (kind === "browser") setBrowserEnvironment(true);
       setActivePanel(kind);
       setLastPanel(kind);
+      writeWorkflowSelection(null);
     },
-    [rememberOpener, closeSources],
+    [rememberOpener, closeSources, writeWorkflowSelection],
   );
   const showVisual = useCallback(
     (id: string) => {
@@ -139,9 +174,43 @@ export function ChatWorkspaceProvider({
       setSelection({ id });
       setActivePanel("visuals");
       setLastPanel("visuals");
+      writeWorkflowSelection(null);
     },
-    [closeSources, rememberOpener],
+    [closeSources, rememberOpener, writeWorkflowSelection],
   );
+  const showWorkflow = useCallback(
+    (runId: string, from?: HTMLElement | null) => {
+      rememberOpener(from);
+      closeSources();
+      setWorkflowRunId(runId);
+      setActivePanel("workflow");
+      setLastPanel("workflow");
+      writeWorkflowSelection(runId);
+    },
+    [rememberOpener, closeSources, writeWorkflowSelection],
+  );
+  useLayoutEffect(() => {
+    if (workflowOrg.current !== orgId) {
+      workflowOrg.current = orgId;
+      writeWorkflowSelection(null);
+    }
+  }, [orgId, writeWorkflowSelection]);
+  if (selectedOrg !== orgId) {
+    setSelectedOrg(orgId);
+    setPreviousRequestedRun(requestedRun);
+    setWorkflowRunId(null);
+    setActivePanel(null);
+    setLastPanel(null);
+  } else if (previousRequestedRun !== requestedRun) {
+    setPreviousRequestedRun(requestedRun);
+    if (requestedRun) {
+      setWorkflowRunId(requestedRun);
+      setActivePanel("workflow");
+      setLastPanel("workflow");
+    } else if (previousRequestedRun !== null && activePanel === "workflow") {
+      setActivePanel(null);
+    }
+  }
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const release = useCallback((id: string) => {
     setSelection((current) => (current?.id === id ? null : current));
@@ -170,15 +239,23 @@ export function ChatWorkspaceProvider({
     setPreviousConversation(conversationId);
     if (previousConversation !== null) {
       setSelection(null);
-      setLastPanel(null);
+      setWorkflowRunId(requestedRun);
+      setLastPanel(requestedRun ? "workflow" : null);
       setEnvironment(null);
       setBrowserEnvironment(false);
-      setActivePanel(null);
+      setActivePanel(requestedRun ? "workflow" : null);
     }
   }
   useEffect(() => {
     if (activePanel !== null) closeSources();
   }, [activePanel, closeSources]);
+  useEffect(() => {
+    const wasOpen = sourcesWereOpen.current;
+    sourcesWereOpen.current = sourcesOpen;
+    // A stale source pane can still be open while a deep link selects a run.
+    // Only a new source-opening gesture replaces the URL's execution selection.
+    if (sourcesOpen && !wasOpen) writeWorkflowSelection(null);
+  }, [sourcesOpen, writeWorkflowSelection]);
   useLayoutEffect(() => {
     if (!mainChat || !setWorkspaceOpen) return;
     setWorkspaceOpen(activePanel !== null);
@@ -199,6 +276,8 @@ export function ChatWorkspaceProvider({
         browserId,
         selection,
         showVisual,
+        workflowRunId,
+        showWorkflow,
         release,
         slot,
         setSlot,

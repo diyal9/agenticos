@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "62fae053af3d"
+source_sha: "00360da839f3"
 ---
 
 # Projekty { #projects }
@@ -514,3 +514,9 @@ i linuksowego NFS: prywatne importowane zasoby, wejście XLSX Unicode, formuły,
 współdzielone pobieranie, nowe wersje, odmowa nadpisania oraz cofnięty i wygasły
 dostęp. Ten deterministyczny dowód polecenia nie oznacza, że konkretny model wybrał
 właściwe narzędzie.
+
+## Zadania workflow w rozmowach { #workflow-tasks-in-conversations }
+
+Workflow uruchomiony w rozmowie projektu dziedziczy jego uprawniony projekt. Widok **Workflows** projektu grupuje przebiegi główne i potomne, pokazuje najpierw działania bieżącego użytkownika i oddziela zakończone łańcuchy w historii. Testy pozostają w edytorze. Link do dostępnej rozmowy źródłowej otwiera dokładnie ten przebieg.
+
+Pracę uruchamiaj z wyboru workflow w rozmowie zwykłej lub projektowej. Wybór dotyczy następnej wiadomości. Karta przebiegu otwiera jego stan, kroki, pytania, zatwierdzenia i wyniki w prawym panelu. Każda karta wybiera własny przebieg. Odświeżenie przywraca widok bez nowego uruchomienia. Pełne szczegóły i istniejące wejścia ręczne oraz formularze pozostają dostępne.

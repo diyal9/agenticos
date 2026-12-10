@@ -2549,7 +2549,8 @@
       "allFiles": "Back to all files",
       "close": "Close workspace",
       "desktop": "Desktop",
-      "open": "Open workspace"
+      "open": "Open workspace",
+      "workflow": "Workflow execution"
     },
     "visuals": {
       "drawing": "Drawing…",
@@ -2815,7 +2816,16 @@
       "operator": "Workflow operator",
       "respondent": "Requested participant",
       "automatic": "Workflow engine",
-      "kind": "Workflow run"
+      "kind": "Workflow run",
+      "viewExecution": "View execution",
+      "executionTitle": "Workflow execution",
+      "closeExecution": "Close workflow execution",
+      "retryRead": "Read again",
+      "executionId": "Run {id}",
+      "executionOutput": "Output",
+      "noExecutionOutput": "No output yet. Results appear here as this run progresses.",
+      "executionDecisions": "Decisions",
+      "executionSteps": "Execution steps"
     },
     "extras": {
       "remembered": "Remembered: {note}",
@@ -7669,11 +7679,41 @@
       "viewExecution": "View this run",
       "noLiveRuns": "No live runs yet",
       "noRunnableFlows": "No workflows available to start",
-      "catalogPurpose": "Open a workflow to edit its steps, or copy it to a separate draft. Test and publish the draft to make the new version available to employees.",
+      "catalogPurpose": "Build and maintain workflows, published versions and reusable templates. Start work in a conversation or a project; technical tests remain in the editor.",
       "triggerTableReadFailed": "Could not read the published workflow’s table.",
       "createWorkflowHint": "Choose how this workflow will start. Build and test the draft in the editor, then publish it when it’s ready.",
       "runMore": "More options",
-      "copyDraft": "Copy to draft"
+      "copyDraft": "Copy to draft",
+      "openConversation": "Open a conversation",
+      "teamTemplates": {
+        "saveTitle": "Save as team template",
+        "sourceHint": "Published versions only. Visibility follows source workflow access. Resource bindings and test samples are omitted; configure each independent draft before publishing.",
+        "name": "Template name",
+        "description": "Description",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "save": "Save template",
+        "showArchived": "Show archived templates",
+        "loading": "Loading templates…",
+        "retry": "Retry",
+        "empty": "No team templates yet. Save a published workflow as a template from its menu.",
+        "archivedVersion": "Archived · v{version}",
+        "latestVersion": "Latest · v{version}",
+        "version": "Version",
+        "versionNumber": "v{version}",
+        "draftName": "New workflow name",
+        "creating": "Creating…",
+        "createDraft": "Create independent draft",
+        "needsConfiguration": "Draft created. Choose {count} resource bindings before publishing.",
+        "draftCreated": "Independent draft created. Publication remains explicit.",
+        "openDraft": "Open draft",
+        "updateFromPublished": "Save latest publication as next version",
+        "restore": "Restore template",
+        "archive": "Archive template"
+      },
+      "teamTemplatesHeading": "Team templates",
+      "teamTemplatesHint": "Reuse your team’s published processes as independent drafts.",
+      "teamTemplatesMaintained": "Maintained by your team"
     },
     "retention": {
       "organizations": "Organizations",
@@ -17513,7 +17553,24 @@
     "openWorkspace": "Open project",
     "standaloneDiscussion": "General chat",
     "projectDiscussion": "Project discussion",
-    "milestoneDiscussion": "Node discussion · {stage}"
+    "milestoneDiscussion": "Node discussion · {stage}",
+    "nativeRuns": {
+      "tasks": "Workflow tasks",
+      "pendingMe": "Waiting for me",
+      "ongoing": "In progress",
+      "history": "Execution history",
+      "retry": "Try again",
+      "noCurrent": "No ongoing workflow tasks",
+      "noHistory": "No completed workflow tasks",
+      "ownershipHint": "Workflows started in this project’s conversations appear here. Editor tests stay in the editor.",
+      "sourceConversation": "Source conversation",
+      "handle": "Take action",
+      "viewExecution": "View execution",
+      "count": "{count, plural, one {# execution} other {# executions}}",
+      "mainFlow": "Main workflow and stages",
+      "mainFlowHint": "Start a project round or inspect its stage details.",
+      "appSubmissions": "Application submissions and files"
+    }
   },
   "voiceGlow": {
     "title": "Voice glow",

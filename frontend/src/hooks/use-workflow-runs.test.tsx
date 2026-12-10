@@ -258,15 +258,18 @@ describe("useWorkflowRuns", () => {
       const { result } = renderHook(() => useWorkflowRun("r", projectId), { wrapper: wrap });
       const own = qk.projects.workflow("p");
       const other = qk.projects.workflow("other");
+      const native = qk.projects.workflowRuns("p", "current", 0);
       const resources = qk.projects.resources("p", "");
       const nestedWorkflow = qk.projects.milestoneWorkflow("p", "production");
       for (const mutate of [
         () => result.current.cancel.mutateAsync(),
         () => result.current.retry.mutateAsync(),
       ]) {
-        for (const key of [own, other, resources, nestedWorkflow]) client.setQueryData(key, null);
+        for (const key of [own, other, native, resources, nestedWorkflow])
+          client.setQueryData(key, null);
         await act(mutate);
         expect(client.getQueryState(own)?.isInvalidated).toBe(true);
+        expect(client.getQueryState(native)?.isInvalidated).toBe(true);
         expect(client.getQueryState(other)?.isInvalidated).toBe(projectId === null);
         expect(client.getQueryState(resources)?.isInvalidated).toBe(false);
         expect(client.getQueryState(nestedWorkflow)?.isInvalidated).toBe(false);

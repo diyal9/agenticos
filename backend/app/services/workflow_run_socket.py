@@ -40,10 +40,11 @@ from app.core.exceptions import AppException, AuthenticationError, NotFoundError
 from app.core.permissions import AuthContext
 from app.db.models.workflow_run import WorkflowRunTrigger
 from app.db.session import get_db_context
-from app.repositories import conversation as conversation_repo
 from app.repositories import member_repo
+from app.schemas.conversation import MessageCreate
 from app.schemas.workflow_run import WorkflowRunRead
 from app.services import rate_limit
+from app.services.conversation import ConversationService
 from app.services.project_flow import ProjectFlowService
 from app.services.workflow_execution import WorkflowExecutionService, delivery, events
 from app.services.ws_auth import authenticate_socket_key, authenticate_socket_token
@@ -144,32 +145,25 @@ class WorkflowRunSocket:
                     triggered_by=WorkflowRunTrigger.WEBSOCKET,
                     run_input=frame.input,
                 )
-            # The chat's door: the reply destination is the member's own
-            # conversation, checked here and frozen on the run - never a field
-            # a caller could point at someone else's thread.
-            if ctx.api_key_id is not None:
+            # Derive project ownership from the writable conversation. A client
+            # cannot choose a project independently of the turn it is sending.
+            if ctx.api_key_id is not None or ctx.user_id is None or frame.message is None:
                 raise NotFoundError(message="Conversation not found")
-            conversation = await conversation_repo.get_conversation_by_id(db, frame.conversation_id)
-            if (
-                conversation is None
-                or conversation.organization_id != ctx.organization_id
-                or conversation.user_id != ctx.user_id
-                or frame.message is None
-            ):
-                raise NotFoundError(
-                    message="Conversation not found",
-                    details={"conversation_id": str(frame.conversation_id)},
-                )
-            message = await conversation_repo.create_message(
-                db, conversation_id=conversation.id, role="user", content=frame.message
-            )
-            from app.services.change_feed import announce_conversation
-
-            announce_conversation(
-                db,
+            conversations = ConversationService(db)
+            conversation = await conversations.get_conversation(
+                frame.conversation_id,
                 organization_id=ctx.organization_id,
-                conversation_id=conversation.id,
-                actor_user_id=ctx.user_id,
+                user_id=ctx.user_id,
+                for_write=True,
+                turn=True,
+                include_favourite=False,
+                ctx=ctx,
+            )
+            message = await conversations.add_message(
+                conversation.id,
+                MessageCreate(role="user", content=frame.message),
+                organization_id=ctx.organization_id,
+                user_id=ctx.user_id,
             )
             run = await runs.start(
                 ctx,
@@ -182,6 +176,7 @@ class WorkflowRunSocket:
                 },
                 reply_conversation_id=conversation.id,
                 source_message_id=message.id,
+                project_id=conversation.project_id,
             )
             await delivery.deliver_started(
                 db,

@@ -50,14 +50,17 @@ export function refreshRunLists(
     client.invalidateQueries({ queryKey: qk.workflows.list() }),
   ];
   if (projectId) {
-    refreshes.push(client.invalidateQueries({ queryKey: qk.projects.workflow(projectId) }));
+    refreshes.push(
+      client.invalidateQueries({ queryKey: qk.projects.workflow(projectId) }),
+      client.invalidateQueries({ queryKey: qk.projects.workflowRunsAll(projectId) }),
+    );
   } else if (projectId === null) {
     // Cancel/retry responses do not name the owning project. Refresh workspace
     // queries without refetching unrelated project files or metadata.
     refreshes.push(
       client.invalidateQueries({
         queryKey: qk.projects.all(),
-        predicate: ({ queryKey }) => queryKey.length === 3 && queryKey[2] === "workflow",
+        predicate: ({ queryKey }) => queryKey[2] === "workflow" || queryKey[2] === "workflow-runs",
       }),
     );
   }

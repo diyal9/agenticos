@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple
 from uuid import UUID, uuid4
 
 from pydantic import JsonValue
@@ -572,6 +572,8 @@ async def list_project_entrypoint_runs(
             WorkflowRun.organization_id == organization_id,
             WorkflowRun.project_id == project_id,
             WorkflowRun.workflow_id == workflow_id,
+            WorkflowRun.mode == WorkflowRunMode.REAL.value,
+            WorkflowRun.tested_step_node_id.is_(None),
             WorkflowRun.causation_run_id.is_(None),
             WorkflowRun.root_run_id == WorkflowRun.id,
         )
@@ -587,11 +589,160 @@ async def list_project_entrypoint_runs(
             WorkflowRun.organization_id == organization_id,
             WorkflowRun.project_id == project_id,
             WorkflowRun.root_run_id.in_([run.id for run in roots]),
+            WorkflowRun.mode == WorkflowRunMode.REAL.value,
+            WorkflowRun.tested_step_node_id.is_(None),
         )
         .order_by(WorkflowRun.created_at.desc(), WorkflowRun.id.desc())
     )
     runs = list(chain_result.scalars().all())
     return roots, runs, False
+
+
+async def list_project_runs(
+    db: AsyncSession,
+    *,
+    organization_id: UUID,
+    project_id: UUID,
+    view: Literal["current", "history"],
+    visible_workflow_ids: set[UUID],
+    priority_run_ids: set[UUID],
+    public_only: bool,
+    skip: int,
+    limit: int,
+) -> tuple[list[WorkflowRun], list[WorkflowRun], int]:
+    """Page formal project roots and their visible same-project descendants.
+
+    Count roots after workflow visibility filtering, so pagination never reveals
+    an inaccessible workflow. Tests and individual-step probes are not tasks.
+    """
+    where = [
+        WorkflowRun.organization_id == organization_id,
+        WorkflowRun.project_id == project_id,
+        WorkflowRun.mode == WorkflowRunMode.REAL.value,
+        WorkflowRun.tested_step_node_id.is_(None),
+        WorkflowRun.workflow_id.in_(visible_workflow_ids),
+    ]
+    if public_only:
+        where.append(WorkflowRun.public_origin.is_(True))
+    eligible = (
+        select(
+            WorkflowRun.id,
+            WorkflowRun.root_run_id,
+            WorkflowRun.causation_run_id,
+            WorkflowRun.status,
+        )
+        .where(*where)
+        .cte("eligible_project_runs")
+    )
+    chain = (
+        select(
+            eligible.c.id.label("run_id"),
+            eligible.c.id.label("root_id"),
+            eligible.c.status,
+        )
+        .where(eligible.c.causation_run_id.is_(None), eligible.c.root_run_id == eligible.c.id)
+        .cte("project_run_chain", recursive=True)
+    )
+    chain = chain.union_all(
+        select(eligible.c.id, chain.c.root_id, eligible.c.status)
+        .join(chain, eligible.c.causation_run_id == chain.c.run_id)
+        .where(eligible.c.root_run_id == chain.c.root_id)
+    )
+    terminal = [status.value for status in WorkflowRunStatus if status.is_terminal]
+    active_roots = select(chain.c.root_id).where(chain.c.status.not_in(terminal))
+    roots_where = [
+        *where,
+        WorkflowRun.causation_run_id.is_(None),
+        WorkflowRun.root_run_id == WorkflowRun.id,
+        WorkflowRun.id.not_in(active_roots)
+        if view == "history"
+        else WorkflowRun.id.in_(active_roots),
+    ]
+    total = await db.scalar(select(func.count()).select_from(WorkflowRun).where(*roots_where)) or 0
+    roots_result = await db.execute(
+        select(WorkflowRun)
+        .where(*roots_where)
+        .order_by(
+            case(
+                (
+                    WorkflowRun.id.in_(
+                        select(chain.c.root_id).where(chain.c.run_id.in_(priority_run_ids))
+                    ),
+                    0,
+                ),
+                else_=1,
+            ),
+            WorkflowRun.created_at.desc(),
+            WorkflowRun.id.desc(),
+        )
+        .offset(skip)
+        .limit(limit)
+    )
+    roots = list(roots_result.scalars().all())
+    if not roots:
+        return [], [], total
+    result = await db.execute(
+        select(WorkflowRun)
+        .where(
+            WorkflowRun.id.in_(
+                select(chain.c.run_id).where(chain.c.root_id.in_([run.id for run in roots]))
+            )
+        )
+        .order_by(WorkflowRun.created_at, WorkflowRun.id)
+    )
+    return roots, list(result.scalars().all()), total
+
+
+async def project_action_candidates(
+    db: AsyncSession,
+    *,
+    organization_id: UUID,
+    project_id: UUID,
+    visible_workflow_ids: set[UUID],
+    public_only: bool,
+) -> list[WorkflowRun]:
+    """Possible actions before pagination; actual question/approval authority is service-owned."""
+    query = select(WorkflowRun).where(
+        WorkflowRun.organization_id == organization_id,
+        WorkflowRun.project_id == project_id,
+        WorkflowRun.mode == WorkflowRunMode.REAL.value,
+        WorkflowRun.tested_step_node_id.is_(None),
+        WorkflowRun.workflow_id.in_(visible_workflow_ids),
+        WorkflowRun.status.in_(
+            (WorkflowRunStatus.WAITING_APPROVAL, WorkflowRunStatus.WAITING_FOR_USER)
+        ),
+    )
+    if public_only:
+        query = query.where(WorkflowRun.public_origin.is_(True))
+    return list((await db.execute(query)).scalars().all())
+
+
+async def project_workflows(
+    db: AsyncSession, *, organization_id: UUID, project_id: UUID
+) -> list[Workflow]:
+    """Metadata to resolve real workflow permissions before counting a project's runs."""
+    result = await db.execute(
+        select(Workflow)
+        .join(WorkflowRun, WorkflowRun.workflow_id == Workflow.id)
+        .where(
+            Workflow.organization_id == organization_id,
+            WorkflowRun.organization_id == organization_id,
+            WorkflowRun.project_id == project_id,
+            WorkflowRun.mode == WorkflowRunMode.REAL.value,
+            WorkflowRun.tested_step_node_id.is_(None),
+        )
+        .options(
+            load_only(
+                Workflow.id,
+                Workflow.organization_id,
+                Workflow.owner_user_id,
+                Workflow.visibility,
+                Workflow.name,
+            )
+        )
+        .distinct()
+    )
+    return list(result.scalars().all())
 
 
 async def update_run(

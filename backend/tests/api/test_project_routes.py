@@ -115,6 +115,64 @@ async def test_an_empty_project_lists_as_the_projects_own_folder(client: OpenCli
     assert (body["items"], body["bytes_total"], body["bytes_limit"]) == ([], 0, None)
 
 
+async def test_project_native_runs_read_the_requested_page_without_creating_work(
+    client: OpenClient,
+) -> None:
+    run_id, workflow_id = uuid.uuid4(), uuid.uuid4()
+    resources = MagicMock(
+        project_workflow_runs=AsyncMock(
+            return_value={
+                "items": [
+                    {
+                        "id": run_id,
+                        "workflow_id": workflow_id,
+                        "workflow_name": "Trial feedback",
+                        "workflow_version_id": None,
+                        "root_run_id": run_id,
+                        "causation_run_id": None,
+                        "depth": 0,
+                        "status": "waiting_approval",
+                        "mode": "real",
+                        "triggered_by": "chat",
+                        "created_at": datetime.now(UTC),
+                        "pending_action": "approval",
+                        "children": [],
+                        "input": {"private": "not part of a task summary"},
+                    }
+                ],
+                "total": 8,
+            }
+        )
+    )
+    app.dependency_overrides[deps.get_project_resource_service] = lambda: resources
+    async with client() as http:
+        response = await http.get(
+            f"/api/v1/projects/{PROJECT_ID}/workflow-runs",
+            params={"view": "current", "skip": 2, "limit": 1},
+        )
+        again = await http.get(
+            f"/api/v1/projects/{PROJECT_ID}/workflow-runs", params={"view": "history"}
+        )
+        invalid = await http.get(
+            f"/api/v1/projects/{PROJECT_ID}/workflow-runs", params={"view": "unknown", "limit": 101}
+        )
+    assert response.status_code == 200 and again.status_code == 200
+    (task,) = response.json()["items"]
+    assert (task["id"], task["workflow_id"], task["pending_action"]) == (
+        str(run_id),
+        str(workflow_id),
+        "approval",
+    )
+    assert "input" not in task and response.json()["total"] == 8
+    assert invalid.status_code == 422
+    assert resources.project_workflow_runs.await_count == 2
+    assert resources.project_workflow_runs.await_args_list[0].kwargs == {
+        "view": "current",
+        "skip": 2,
+        "limit": 1,
+    }
+
+
 async def test_a_listing_names_each_file_and_the_container_holding_them(
     client: OpenClient, service: MagicMock
 ) -> None:

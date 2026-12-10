@@ -1,14 +1,14 @@
 ---
-source_sha: "e2942b64898d"
+source_sha: "46b3e09860e7"
 ---
 
 # Workflows { #workflows }
 
-La página de workflows muestra primero las entradas con la etiqueta `main-entry`. Las continuaciones con `project-continuation` aparecen bajo los proyectos que vinculan explícitamente el workflow como recurso. Los demás workflows ejecutables siguen disponibles. Una ejecución reciente terminada ocupa una fila compacta; una pendiente mantiene visible su progreso.
+Workflows abre el catálogo de diseño: construir definiciones, mantener plantillas y publicar versiones. Las pruebas del borrador y de nodos permanecen en el editor. Los archivados se ocultan por defecto; **Archivados** o **Todos** permite consultarlos.
 
-Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado que abre la pestaña de salida, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
+Inicia trabajo formal desde el selector de workflow de una conversación normal o de proyecto. La selección se aplica al siguiente mensaje. Cada tarjeta abre su propia ejecución en el panel derecho con estado, pasos, preguntas, aprobaciones y resultados. Recargar restaura la selección sin iniciar otra ejecución. Los detalles completos y las entradas manuales y de formulario existentes siguen disponibles.
 
-**Gestionar workflows** abre el catálogo de diseño con borradores y workflows publicados. Selecciona **Archivados** o **Todos** para consultar el archivo. Restablecer los filtros vuelve a ocultar los archivados por defecto. Archivar conserva los registros existentes.
+Un workflow iniciado desde una conversación de proyecto hereda ese proyecto autorizado. **Workflows** del proyecto agrupa ejecuciones raíz e hijas, muestra primero las acciones del usuario actual y separa las cadenas terminadas en el historial. Las pruebas permanecen en el editor. Un enlace a una conversación de origen accesible abre esa ejecución exacta.
 
 Elige el icono del workflow junto a su nombre en el editor. El catálogo muestra la misma ficha neutra. La selección se conserva al recargar; **Usar icono predeterminado** la restablece. Solo cambia metadatos de presentación, no la revisión del borrador ni el grafo publicado.
 
@@ -1629,3 +1629,7 @@ Los vínculos con columnas seleccionadas se omiten para elegirlas manualmente en
 Los vínculos de acciones Python usan el esquema de recursos de cada acción. Al reutilizar un destino, se sustituyen juntos el ID de tabla y la versión del esquema. Omitir una dependencia de acción elimina su vínculo completo; revisa el código Python antes de publicar. Se rechazan las exportaciones con una selección de columnas concretas: borra la selección antes de exportar y vuelve a elegir las columnas en el destino.
 
 Las suscripciones a fuentes de eventos reutilizables no se transfieren en paquetes de workflows. La exportación e importación eliminan el ID de la fuente, muestran la ruta del vínculo omitido y dejan el paso webhook requiriendo una fuente. Antes de publicar, vuelve a elegir una fuente autorizada en el borrador privado; importar no activa un endpoint dedicado como alternativa.
+
+## Plantillas del equipo { #team-templates }
+
+Guarda un workflow publicado como plantilla desde su menú del catálogo. La visibilidad depende del acceso al workflow de origen. Los responsables pueden guardar una nueva publicación como siguiente versión inmutable, archivar la plantilla o restaurarla. Una versión elegida crea un borrador independiente sin publicar; las actualizaciones posteriores no lo modifican. Se omiten las vinculaciones de recursos y las muestras de prueba. Configura los recursos pendientes antes de publicar. El workflow de origen puede archivarse, pero no eliminarse.

@@ -243,6 +243,10 @@ export const qk = {
     // The system variables instructions may use; fixed for the deployment.
     promptVariables: () => ["agents", "prompt-variables"] as const,
   },
+  workflowTemplates: {
+    all: () => ["workflow-templates"] as const,
+    list: (includeArchived: boolean) => ["workflow-templates", { includeArchived }] as const,
+  },
   workflows: {
     launchCatalog: () => ["workflows", "launch-catalog"] as const,
     runApprovals: (id: string) => ["workflows", "run-approvals", id] as const,
@@ -1016,6 +1020,9 @@ export const qk = {
     bytes: (taskId: string, path: string) => ["app-tasks", taskId, "bytes", path] as const,
   },
   projects: {
+    workflowRunsAll: (id: string) => ["projects", id, "workflow-runs"] as const,
+    workflowRuns: (id: string, view: string, page: number) =>
+      ["projects", id, "workflow-runs", view, page] as const,
     flow: (id: string) => ["projects", id, "flow"] as const,
     executions: (id: string, node: string) => ["projects", id, "flow", node, "executions"] as const,
     milestoneWorkflow: (id: string, node: string) =>

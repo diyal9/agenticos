@@ -16,6 +16,10 @@ vi.mock("./project-workflow-runs", () => ({
   ProjectWorkflowRuns: () => <div>Scoped run history</div>,
 }));
 
+vi.mock("./project-native-runs", () => ({
+  ProjectNativeRuns: () => <div>Native workflow tasks</div>,
+}));
+
 const setView = vi.fn();
 const project = { id: "project-1", can_use: true } as Project;
 
@@ -26,7 +30,7 @@ beforeEach(() => {
 
 it("opens current execution and stores an explicit history selection in the URL", async () => {
   render(<ProjectWorkflowPanel project={project} />);
-  expect(screen.getByText("Project execution")).toBeVisible();
+  expect(screen.getByText("Native workflow tasks")).toBeVisible();
   await userEvent.click(screen.getByRole("tab", { name: "History" }));
   expect(setView).toHaveBeenCalledWith("history");
 });
@@ -36,7 +40,7 @@ it("opens the legacy run history destination and respects explicit URL selection
   expect(screen.getByText("Scoped run history")).toBeVisible();
   vi.mocked(useUrlState).mockReturnValue(["current", setView]);
   view.rerender(<ProjectWorkflowPanel project={project} initialView="history" />);
-  expect(screen.getByText("Project execution")).toBeVisible();
+  expect(screen.getByText("Native workflow tasks")).toBeVisible();
 });
 
 it("does not load the project start workspace without permission to use the project", () => {
@@ -50,4 +54,11 @@ it("falls back to the selected destination when a stale view value is in the URL
   render(<ProjectWorkflowPanel project={project} initialView="history" />);
   expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("aria-selected", "true");
   expect(screen.getByText("Scoped run history")).toBeVisible();
+});
+
+it("opens the main-flow stage workspace explicitly without duplicating tasks on first load", async () => {
+  render(<ProjectWorkflowPanel project={project} />);
+  expect(screen.queryByText("Project execution")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Main workflow and stages" }));
+  expect(screen.getByText("Project execution")).toBeVisible();
 });

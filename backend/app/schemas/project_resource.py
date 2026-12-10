@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 
 from app.db.models.project_resource import ProjectResourceKind
-from app.db.models.workflow_run import WorkflowRunStatus
+from app.db.models.workflow_run import WorkflowRunMode, WorkflowRunStatus
 from app.schemas.base import BaseSchema
 from app.schemas.workflow import WorkflowLastRun
 
@@ -83,6 +83,29 @@ class ProjectWorkflowRead(BaseSchema):
     run_ids: list[UUID]
     runs: list[ProjectWorkflowRunRead]
     truncated: bool = False
+
+
+class ProjectWorkflowTaskRun(ProjectWorkflowRunRead):
+    """A native run summary; content is read through the run's own authorized API."""
+
+    workflow_name: str
+    mode: WorkflowRunMode
+    source_conversation_id: UUID | None = None
+    source_message_id: UUID | None = None
+    can_open_conversation: bool = False
+    started_at: datetime | None = None
+    ended_at: datetime | None = None
+    pending_action: Literal["approval", "input"] | None = None
+    children: list[ProjectWorkflowTaskRun] = Field(default_factory=list)
+
+
+class ProjectWorkflowTask(ProjectWorkflowTaskRun):
+    children: list[ProjectWorkflowTaskRun] = Field(default_factory=list)
+
+
+class ProjectWorkflowTaskList(BaseSchema):
+    items: list[ProjectWorkflowTask]
+    total: int
 
 
 class ProjectResourceReadiness(BaseSchema):

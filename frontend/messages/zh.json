@@ -2549,7 +2549,8 @@
       "allFiles": "返回所有文件",
       "close": "关闭工作区",
       "desktop": "桌面",
-      "open": "开放工作区"
+      "open": "开放工作区",
+      "workflow": "流程执行"
     },
     "visuals": {
       "drawing": "正在绘图…",
@@ -2815,7 +2816,16 @@
       "operator": "工作流维护人",
       "respondent": "待回复的参与者",
       "automatic": "系统自动执行",
-      "kind": "工作流运行"
+      "kind": "工作流运行",
+      "viewExecution": "查看执行",
+      "executionTitle": "流程执行",
+      "closeExecution": "关闭流程执行",
+      "retryRead": "重新读取",
+      "executionId": "运行 {id}",
+      "executionOutput": "产出",
+      "noExecutionOutput": "暂无产出，运行产生结果后会显示在这里。",
+      "executionDecisions": "待办与审批",
+      "executionSteps": "执行步骤"
     },
     "extras": {
       "remembered": "记住：{note}",
@@ -7553,11 +7563,41 @@
       "viewExecution": "查看本次运行",
       "noLiveRuns": "还没有正式运行记录",
       "noRunnableFlows": "当前没有可发起的流程",
-      "catalogPurpose": "打开流程可编辑步骤，也可以复制为独立草稿。测试通过并发布后，员工就能发起新版本。",
+      "catalogPurpose": "构建工作流、维护发布版本与复用模板。任务在对话或项目中发起；节点调试和草稿测试保留在编辑器。",
       "triggerTableReadFailed": "暂时无法读取已发布版本所用的表。",
       "createWorkflowHint": "先选工作流怎么启动。创建后可在画布添加步骤、测试草稿，确认后再发布。",
       "runMore": "更多操作",
-      "copyDraft": "复制为草稿"
+      "copyDraft": "复制为草稿",
+      "openConversation": "前往对话",
+      "teamTemplates": {
+        "saveTitle": "保存为团队模板",
+        "sourceHint": "仅保存已发布版本；可见范围沿用源工作流权限。资源绑定和测试样本不会复制，请为独立草稿重新配置后再发布。",
+        "name": "模板名称",
+        "description": "说明",
+        "cancel": "取消",
+        "saving": "保存中…",
+        "save": "保存模板",
+        "showArchived": "显示已归档模板",
+        "loading": "正在加载模板…",
+        "retry": "重试",
+        "empty": "暂无团队模板，可从已发布工作流菜单保存。",
+        "archivedVersion": "已归档 · v{version}",
+        "latestVersion": "最新版本 · v{version}",
+        "version": "模板版本",
+        "versionNumber": "v{version}",
+        "draftName": "新工作流名称",
+        "creating": "创建中…",
+        "createDraft": "创建独立草稿",
+        "needsConfiguration": "草稿已创建，发布前还需配置 {count} 个资源绑定。",
+        "draftCreated": "已创建独立草稿，需手动发布。",
+        "openDraft": "打开草稿",
+        "updateFromPublished": "将最新发布版保存为下一版",
+        "restore": "恢复模板",
+        "archive": "归档模板"
+      },
+      "teamTemplatesHeading": "团队模板",
+      "teamTemplatesHint": "将团队已发布流程复用为独立草稿。",
+      "teamTemplatesMaintained": "由团队维护版本"
     },
     "retention": {
       "organizations": "组织",
@@ -17398,6 +17438,23 @@
       "openResource": "打开资源",
       "askResourceOwner": "请资源所有者授权。若您有管理权限，可在资源页面使用“分享”。",
       "checkAvailability": "请检查此资源是否已发布并启用。若您无管理权限，请联系资源所有者核查。"
+    },
+    "nativeRuns": {
+      "tasks": "工作流任务",
+      "pendingMe": "待我处理",
+      "ongoing": "进行中",
+      "history": "运行历史",
+      "retry": "重试",
+      "noCurrent": "暂无进行中的工作流任务",
+      "noHistory": "暂无已结束的工作流任务",
+      "ownershipHint": "从本项目对话发起的工作流会显示在这里。编辑器中的测试仍在编辑器查看。",
+      "sourceConversation": "来源对话",
+      "handle": "去处理",
+      "viewExecution": "查看执行",
+      "count": "{count} 次运行",
+      "mainFlow": "项目主流程与阶段",
+      "mainFlowHint": "发起项目新一轮流程，或展开查看阶段详情。",
+      "appSubmissions": "应用提交与文件"
     }
   },
   "voiceGlow": {
