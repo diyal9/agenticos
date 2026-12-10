@@ -2,7 +2,11 @@ import { ChevronRight, Flame, FolderOpen, WandSparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
-import { SIDEBAR_CHEVRON, SIDEBAR_DISCLOSURE, SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import {
+  SIDEBAR_CHEVRON,
+  SIDEBAR_DISCLOSURE,
+  SIDEBAR_NAV_LINK,
+} from "@/components/ui/control-styles";
 import { cn } from "@/lib/utils";
 
 const workshopItems = [
@@ -36,16 +40,16 @@ export function WorkshopMenu({
         aria-label={collapsed ? label : undefined}
         title={collapsed ? label : undefined}
         onClick={() => setOpen((current) => !current)}
-        className={cn(collapsed ? cn(SIDEBAR_NAV_LINK, row) : cn(SIDEBAR_DISCLOSURE, "pe-8"), "text-start")}
+        className={cn(
+          collapsed ? cn(SIDEBAR_NAV_LINK, row) : cn(SIDEBAR_DISCLOSURE, "pe-8"),
+          "text-start",
+        )}
       >
         <Flame className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
         {!collapsed && (
           <>
             <span className="truncate">{label}</span>
-            <ChevronRight
-              className={cn(SIDEBAR_CHEVRON, open && "rotate-90")}
-              aria-hidden
-            />
+            <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
           </>
         )}
       </button>

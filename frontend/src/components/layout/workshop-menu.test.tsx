@@ -41,7 +41,11 @@ it.each([false, true])("toggles both workshop links with collapsed=%s", (collaps
 });
 
 it("uses one workshop disclosure for its label, blank area and arrow", () => {
-  render(<NextIntlClientProvider locale="zh" messages={messages}><WorkshopMenu collapsed={false} /></NextIntlClientProvider>);
+  render(
+    <NextIntlClientProvider locale="zh" messages={messages}>
+      <WorkshopMenu collapsed={false} />
+    </NextIntlClientProvider>,
+  );
   const toggle = screen.getByRole("button", { name: "炼丹炉" });
   fireEvent.click(screen.getByText("炼丹炉"));
   expect(toggle).toHaveAttribute("aria-expanded", "true");
