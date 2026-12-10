@@ -272,11 +272,11 @@ it("copies the current script and reports clipboard refusal", async () => {
   const copy = vi.spyOn(navigator.clipboard, "writeText");
   copy.mockResolvedValueOnce();
   render(<Harness initial="args" />);
-  await user.click(screen.getByRole("button", { name: "Copy", exact: true }));
+  await user.click(screen.getByRole("button", { name: /^Copy$/ }));
   expect(copy).toHaveBeenCalledWith("args");
-  expect(screen.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Copied$/ })).toBeVisible();
   copy.mockRejectedValueOnce(new Error("Clipboard refused"));
-  await user.click(screen.getByRole("button", { name: "Copied", exact: true }));
+  await user.click(screen.getByRole("button", { name: /^Copied$/ }));
   expect(screen.getByRole("status")).toHaveTextContent("Copy failed");
 });
 
