@@ -679,7 +679,7 @@ describe("the workflows list", () => {
       "aria-pressed",
       "true",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Published", exact: true }));
+    await userEvent.click(screen.getByRole("button", { name: /^Published$/ }));
     expect(screen.queryByRole("link", { name: "Open Draft" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Active (draft and published)" }));
     expect(screen.getByRole("link", { name: "Open Draft" })).toBeVisible();
