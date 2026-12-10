@@ -1,16 +1,12 @@
 ---
-source_sha: "ceb1f7758fd6"
+source_sha: "6f3e9d252517"
 ---
 
 # Workflows { #workflows }
 
-Na stronie głównej workflow wybierz aktywny projekt w sekcji **Postęp projektu**, by zobaczyć etapy zatwierdzania produktu i produkcji gry. Każdy etap pokazuje stan uruchomienia w bieżącej próbie. **Czeka na moją akceptację** oznacza wniosek, o którym możesz zdecydować. Otwórz etap, aby zobaczyć uruchomienie, wyniki i dostępne zatwierdzenia. Powiązane kontynuacje pojawiają się, gdy projekt nie ma natywnego uruchomienia albo gdy starsze uruchomienie punktu wejścia się zakończyło. Bieżące uruchomienie pokazuje własny łańcuch. Starsze odnośniki HTML otwierają podgląd zweryfikowanego pliku projektu w trybie tylko do odczytu.
+Workflows otwiera katalog projektowania: buduj definicje, utrzymuj szablony i publikuj wersje. Debugowanie draftu i węzłów pozostaje w edytorze. Archiwum jest domyślnie ukryte; wybierz **Zarchiwizowane** lub **Wszystkie**.
 
-Rozwiń **Przepływy projektu i historia**, aby zobaczyć kontynuacje, **Dostępne workflow**, aby zobaczyć narzędzia do uruchomienia, lub **Próby i weryfikacja**, aby zobaczyć przebiegi izolowane. **Uruchomienia** pokazują całą historię. Tagi `product-stage-01` do `product-stage-05` określają katalog etapów. Dla starszych workflow projektu użyj tagów `project-stage-01` do `project-stage-05`.
-
-Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
-
-**Zarządzaj workflow** otwiera katalog projektowania, domyślnie z draftami i opublikowanymi workflow. Wybierz **Zarchiwizowane** lub **Wszystkie**, aby zobaczyć archiwum. Wyczyszczenie filtrów przywraca domyślne ukrywanie archiwum. Archiwizacja zachowuje istniejące rekordy.
+Użyj wyboru workflow w rozmowie do jednorazowego uruchomienia albo istniejących odnośników uruchomienia ręcznego lub formularza. Szczegóły uruchomień i widoki workflow w projekcie pozostają dostępne. Ten katalog służy do zarządzania definicjami i szablonami; testy wersji roboczych i węzłów pozostają w edytorze.
 
 Ikonę workflow wybierasz obok jego nazwy w edytorze. Ten sam neutralny kafelek pojawia się w katalogu. Wybór pozostaje po odświeżeniu; **Użyj domyślnej ikony** go resetuje. Zmieniają się metadane wyglądu, a nie rewizja draftu ani opublikowany graf.
 
@@ -1583,3 +1579,9 @@ Powiązania wybranych kolumn tabel są pomijane do ręcznego wyboru na miejscu; 
 Powiązania akcji Pythona korzystają ze schematu zasobów wybranej akcji. Ponowne użycie zasobu docelowego zmienia razem ID tabeli i wersję schematu. Pominięcie zależności akcji usuwa całe jej powiązanie; przed publikacją sprawdź kod Pythona. Eksport z wyborem konkretnych kolumn tabeli jest odrzucany: wyczyść wybór przed eksportem i wybierz kolumny ponownie w miejscu docelowym.
 
 Subskrypcje współdzielonych źródeł zdarzeń nie są przenoszone w pakiecie workflow. Eksport i import usuwają identyfikator źródła, pokazują ścieżkę pominiętego powiązania i pozostawiają krok webhook wymagający źródła. Przed publikacją wybierz ponownie dostępne źródło w prywatnym szkicu; import nie włącza osobnego endpointu jako zastępstwa.
+
+## Szablony zespołu { #team-templates }
+
+Z menu opublikowanego workflow zapisz szablon zespołu. Widoczność zależy od dostępu do źródłowego workflow. Opiekunowie mogą zapisać nową publikację jako kolejną niezmienną wersję, zarchiwizować szablon lub go przywrócić. Wybrana wersja tworzy niezależny, nieopublikowany draft; późniejsze zmiany szablonu go nie zmieniają. Powiązania zasobów i próbki testowe są pomijane. Przed publikacją skonfiguruj brakujące powiązania. Źródłowy workflow można zarchiwizować, ale nie usunąć.
+
+Nowe instancje szablonów są domyślnie prywatne dla ich twórcy.

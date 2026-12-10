@@ -122,6 +122,7 @@ class TestImporting:
         imported = await WorkflowPortableService(db).import_(elsewhere, exported)
 
         assert imported.workflow.status == "draft"
+        assert imported.workflow.visibility == "org"
         assert imported.workflow.name.startswith("Lead intake")
         assert imported.workflow.tags == ["sales"]
         assert [item.field for item in imported.unresolved] == ["auth.secret_id"]

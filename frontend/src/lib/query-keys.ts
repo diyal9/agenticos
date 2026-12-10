@@ -243,6 +243,10 @@ export const qk = {
     // The system variables instructions may use; fixed for the deployment.
     promptVariables: () => ["agents", "prompt-variables"] as const,
   },
+  workflowTemplates: {
+    all: () => ["workflow-templates"] as const,
+    list: (includeArchived: boolean) => ["workflow-templates", { includeArchived }] as const,
+  },
   workflows: {
     launchCatalog: () => ["workflows", "launch-catalog"] as const,
     runApprovals: (id: string) => ["workflows", "run-approvals", id] as const,

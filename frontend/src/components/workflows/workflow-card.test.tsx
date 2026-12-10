@@ -185,6 +185,23 @@ describe("WorkflowCard", () => {
     expect(props.onArchive).toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    "requires template creation permission in addition to source editing: %s",
+    async (canCreate) => {
+      const save = vi.fn();
+      card({ canCreate, canEdit: true, onSaveTemplate: save });
+      await userEvent.click(screen.getByRole("button", { name: "More for Lead follow-up" }));
+      if (canCreate) {
+        await userEvent.click(screen.getByRole("menuitem", { name: "Save as team template" }));
+        expect(save).toHaveBeenCalledOnce();
+      } else {
+        expect(
+          screen.queryByRole("menuitem", { name: "Save as team template" }),
+        ).not.toBeInTheDocument();
+      }
+    },
+  );
+
   it("restores an archived workflow, or deletes it after asking", async () => {
     const user = userEvent.setup();
     const props = card({

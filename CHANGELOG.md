@@ -21,6 +21,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflows opens its definition and template catalog. Team templates retain
+  immutable published snapshots and create independent private drafts; template
+  versions can be updated, archived and restored.
+
 - Workflow node editing shares one configuration and debugging workspace across
   compact and expanded views. Field inputs, selected full-run samples and debug
   result references survive refresh within the current account and organization;

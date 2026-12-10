@@ -12,7 +12,7 @@ import { useMemo, useState } from "react";
 import { ListFilters } from "@/components/ui/list-filters";
 import { useConsoleRouter as useRouter } from "@/hooks/use-console-router";
 import Link from "next/link";
-import { ArrowDownWideNarrow, Activity, Library, Plus, Upload } from "lucide-react";
+import { ArrowDownWideNarrow, MessageSquare, Library, Plus, Upload } from "lucide-react";
 import { WorkflowIcon as Workflow } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
@@ -33,6 +33,7 @@ import {
 import { WorkflowCard } from "@/components/workflows/workflow-card";
 import { WorkflowImportEntryDialog } from "@/components/workflows/bundle-import-dialog";
 import { WorkflowTemplateDialog } from "@/components/workflows/workflow-template-dialog";
+import { SaveTeamWorkflowTemplateDialog } from "@/components/workflows/save-team-workflow-template-dialog";
 import { WorkflowCreateDialog } from "@/components/workflows/workflow-create-dialog";
 import type { WorkflowCreateChoice } from "@/components/workflows/workflow-create-dialog";
 import { usePermissions, useWorkflowActions, useWorkflows } from "@/hooks";
@@ -47,12 +48,12 @@ type Filter = "active" | "all" | WorkflowStatus;
 type Sort = "edited" | "name" | "created";
 
 const FILTERS: readonly Filter[] = ["active", "all", "draft", "published", "archived"];
-const STATUS_VIEWS = ["published", "draft", "archived", "all"] as const;
+const STATUS_VIEWS = ["active", "published", "draft", "archived", "all"] as const;
 const SORTS: readonly Sort[] = ["edited", "name", "created"];
 const ALL_TAGS = "__all__";
 
 function parseFilter(value: string | null): Filter {
-  return FILTERS.includes(value as Filter) ? (value as Filter) : "published";
+  return FILTERS.includes(value as Filter) ? (value as Filter) : "active";
 }
 
 function parseSort(value: string | null): Sort {
@@ -112,6 +113,7 @@ export default function WorkflowsPage() {
   const sort = parseSort(sortParam);
   const [createOpen, setCreateOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [templateSource, setTemplateSource] = useState<WorkflowRead | null>(null);
   const [initial, setInitial] = useState<WorkflowCreateChoice>();
   const [importOpen, setImportOpen] = useState(false);
 
@@ -150,7 +152,7 @@ export default function WorkflowsPage() {
   const otherPublished = narrowed.some(formal);
 
   const onFilter = (value: Filter) => {
-    setFilterParam(value);
+    setFilterParam(value === "active" ? null : value);
     list.setPage(0);
   };
   const clearFilters = () => {
@@ -267,6 +269,7 @@ export default function WorkflowsPage() {
         onArchive={() => actions.archive.mutate(workflow.id)}
         onRestore={() => actions.unarchive.mutate(workflow.id)}
         onDelete={() => actions.remove.mutateAsync(workflow.id)}
+        onSaveTemplate={() => setTemplateSource(workflow)}
       />
     </li>
   );
@@ -281,9 +284,9 @@ export default function WorkflowsPage() {
         secondaryActions={
           <>
             <Button variant="outline" asChild>
-              <Link href={ROUTES.WORKFLOWS}>
-                <Activity className="h-4 w-4" />
-                {t("availableFlows")}
+              <Link href={ROUTES.CHAT}>
+                <MessageSquare className="h-4 w-4" />
+                {t("openConversation")}
               </Link>
             </Button>
             {canCreate && (
@@ -351,24 +354,22 @@ export default function WorkflowsPage() {
           aria-label={t("filterByStatus")}
           className="border-border flex flex-wrap items-center gap-x-4 gap-y-1 border-b pb-1 sm:gap-x-6"
         >
-          {(filter === "active" ? (["active", ...STATUS_VIEWS] as const) : STATUS_VIEWS).map(
-            (value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={filter === value}
-                className={cn(
-                  "focus-visible:ring-ring -mb-1 min-h-10 border-b-2 border-transparent px-1 text-sm font-medium outline-none focus-visible:ring-2",
-                  filter === value
-                    ? "border-brand text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-                onClick={() => onFilter(value)}
-              >
-                {t(`filter.${value}`)}
-              </button>
-            ),
-          )}
+          {STATUS_VIEWS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              className={cn(
+                "focus-visible:ring-ring -mb-1 min-h-10 border-b-2 border-transparent px-1 text-sm font-medium outline-none focus-visible:ring-2",
+                filter === value
+                  ? "border-brand text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+              onClick={() => onFilter(value)}
+            >
+              {t(`filter.${value}`)}
+            </button>
+          ))}
         </nav>
         {loading ? (
           <CatalogLoading kind="resource" />
@@ -434,10 +435,23 @@ export default function WorkflowsPage() {
       </ListCard>
 
       <WorkflowImportEntryDialog open={importOpen} onOpenChange={setImportOpen} />
+      {templateSource && (
+        <SaveTeamWorkflowTemplateDialog
+          key={templateSource.id}
+          workflow={templateSource}
+          onOpenChange={(open) => {
+            if (!open) setTemplateSource(null);
+          }}
+        />
+      )}
       <WorkflowTemplateDialog
         open={templatesOpen}
         onOpenChange={setTemplatesOpen}
         canProvisionTables={can(Perm.tablesCreate) && can(Perm.tablesView) && can(Perm.tablesEdit)}
+        onCreated={(result) => {
+          setTemplatesOpen(false);
+          router.push(ROUTES.WORKFLOW_DETAIL(result.workflow.id));
+        }}
         onChoose={(choice) => {
           setInitial(choice);
           setTemplatesOpen(false);

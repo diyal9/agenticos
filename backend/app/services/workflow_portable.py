@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.field_errors import field_problems
 from app.core.permissions import AuthContext
+from app.db.models.resource_grant import Visibility
 from app.schemas.workflow import (
     WorkflowCreate,
     WorkflowDraftUpdate,
@@ -62,7 +63,13 @@ class WorkflowPortableService:
             unresolved=_listed(unresolved),
         )
 
-    async def import_(self, ctx: AuthContext, data: WorkflowExport) -> WorkflowImported:
+    async def import_(
+        self,
+        ctx: AuthContext,
+        data: WorkflowExport,
+        *,
+        visibility: Visibility = Visibility.ORG,
+    ) -> WorkflowImported:
         """A new draft workflow from an exported file, and every pin to choose again:
         the ones the file lists as left out, and any it still named.
 
@@ -92,7 +99,7 @@ class WorkflowPortableService:
             stripped, unresolved = portable(graph)
 
         created = await self.registry.create(
-            ctx, WorkflowCreate(name=data.name, description=data.description)
+            ctx, WorkflowCreate(name=data.name, description=data.description, visibility=visibility)
         )
         if data.tags:
             await self.registry.update(ctx, created.id, WorkflowUpdate(tags=data.tags))
