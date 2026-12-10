@@ -8,7 +8,10 @@ import { Button, Skeleton } from "@/components/ui";
 import { ErrorState } from "@/components/states";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { RunHandoff } from "@/components/workflows/runs/run-handoff";
-import { WorkflowStageOverview } from "@/components/workflows/workflow-stage-overview";
+import {
+  ProjectWorkflowStages,
+  WorkflowStageOverview,
+} from "@/components/workflows/workflow-stage-overview";
 import { usePermissions, useWorkflows } from "@/hooks";
 import { useRunHistory } from "@/hooks/use-workflow-runs";
 import { useProjectWorkflow } from "@/hooks/use-project-workflow";
@@ -102,21 +105,29 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
   const hasContinuations = !home && visible.some(isProjectContinuation);
   const bindings = useWorkflowLaunchCatalog(!home);
   const visibleBindings = bindings.error ? [] : (bindings.data?.bindings ?? []);
-  const entrypoints = visibleBindings.filter(
-    (binding) => binding.is_entrypoint && visible.some((w) => w.id === binding.workflow_id),
-  );
+  const entrypoints = [
+    ...new Map(
+      visibleBindings
+        .filter(
+          (binding) => binding.is_entrypoint && visible.some((w) => w.id === binding.workflow_id),
+        )
+        .map((binding) => [binding.project_id, binding] as const),
+    ).values(),
+  ];
+  const [firstProject, ...otherProjects] = entrypoints;
+  const projectStages = !home && firstProject;
   const entryIds = new Set(entrypoints.map((binding) => binding.workflow_id));
   const main = home
     ? []
     : visible.filter(
         (workflow) =>
-          entryIds.has(workflow.id) ||
-          (canRun &&
-            bindings.data &&
-            !bindings.error &&
-            workflow.tags.includes("main-entry") &&
-            !workflow.tags.includes("product-approval-entry") &&
-            !isValidationWorkflow(workflow)),
+          !entryIds.has(workflow.id) &&
+          canRun &&
+          bindings.data &&
+          !bindings.error &&
+          workflow.tags.includes("main-entry") &&
+          !workflow.tags.includes("product-approval-entry") &&
+          !isValidationWorkflow(workflow),
       );
   const { projects, ordinary } = groupLaunchEntries(visible, visibleBindings);
   const isValidationRun = (run: WorkflowRunRead) => {
@@ -129,7 +140,16 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
   const validation = ordinary.filter(
     (workflow) => !entryIds.has(workflow.id) && isValidationWorkflow(workflow),
   );
+  const boardProjects = new Set(entrypoints.map((binding) => binding.project_id));
+  const boardRuns = new Set(
+    visibleBindings.flatMap((binding) =>
+      boardProjects.has(binding.project_id) && binding.active_run && binding.is_entrypoint
+        ? [binding.active_run.id]
+        : [],
+    ),
+  );
   const taskRuns = pending.runs
+    .filter((run) => !projectStages || !boardRuns.has(run.id))
     .filter((run) => !isValidationRun(run) || entryIds.has(run.workflow_id))
     .slice(0, home ? 1 : 5);
   const validationRuns = pending.runs.filter(
@@ -161,52 +181,71 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
   );
   const latestName = latest && workflowById.get(latest.workflow_id)?.name;
   const locale = useLocale();
+  const workLinks = !home && (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <Link href={ROUTES.INBOX} className="text-muted-foreground text-sm hover:underline">
+        {inbox("title")}
+      </Link>
+      <Link
+        href={ROUTES.WORKFLOW_ALL_RUNS}
+        className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
+      >
+        {t("allRuns")} <ChevronRight aria-hidden className="size-4" />
+      </Link>
+    </div>
+  );
+  const showActive = !projectStages || !!(taskRuns.length || pending.error || pending.isLoading);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-5">
-        <section aria-labelledby="workflow-active-title" className="min-w-0 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="workflow-active-title" className="text-lg font-semibold">
-              {t("activeExecution")}
-            </h2>
-            {!home && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <Link href={ROUTES.INBOX} className="text-muted-foreground text-sm hover:underline">
-                  {inbox("title")}
-                </Link>
-                <Link
-                  href={ROUTES.WORKFLOW_ALL_RUNS}
-                  className="text-muted-foreground inline-flex items-center gap-1 text-sm hover:underline"
-                >
-                  {t("allRuns")} <ChevronRight aria-hidden className="size-4" />
-                </Link>
-              </div>
-            )}
+        {projectStages && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">{t("stageProjectProgress")}</h2>
+              {workLinks}
+            </div>
+            <ProjectWorkflowStages
+              projects={[projectStages, ...otherProjects]}
+              workflows={catalog.workflows}
+              bindings={visibleBindings}
+            />
           </div>
-          {pending.error ? (
-            <ErrorState cta={{ label: tc("retry"), onClick: () => void pending.refetch() }} />
-          ) : pending.isLoading || catalog.isLoading || (!home && bindings.isLoading) ? (
-            <Skeleton className="h-14 w-full" />
-          ) : taskRuns.length ? (
-            <ul className="bg-card divide-y rounded-xl border">
-              {taskRuns.map((run) => (
-                <ActiveExecution
-                  key={run.id}
-                  run={run}
-                  name={stageNames.get(run.workflow_id) ?? t("title")}
-                  project={projectByRun.get(run.id)}
-                  stageNames={stageNames}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground bg-card rounded-xl border px-4 py-3.5 text-sm">
-              {t("noActiveExecution")}
-            </p>
-          )}
-        </section>
-        {!home && <WorkflowStageOverview workflows={catalog.workflows} />}
-        {main.length > 0 && <MainEntries workflows={main} projects={entrypoints} />}
+        )}
+        {showActive && (
+          <section aria-labelledby="workflow-active-title" className="min-w-0 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="workflow-active-title" className="text-lg font-semibold">
+                {t("activeExecution")}
+              </h2>
+              {!projectStages && workLinks}
+            </div>
+            {pending.error ? (
+              <ErrorState cta={{ label: tc("retry"), onClick: () => void pending.refetch() }} />
+            ) : pending.isLoading || catalog.isLoading || (!home && bindings.isLoading) ? (
+              <Skeleton className="h-14 w-full" />
+            ) : taskRuns.length ? (
+              <ul className="bg-card divide-y rounded-xl border">
+                {taskRuns.map((run) => (
+                  <ActiveExecution
+                    key={run.id}
+                    run={run}
+                    name={stageNames.get(run.workflow_id) ?? t("title")}
+                    project={projectByRun.get(run.id)}
+                    stageNames={stageNames}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground bg-card rounded-xl border px-4 py-3.5 text-sm">
+                {t("noActiveExecution")}
+              </p>
+            )}
+          </section>
+        )}
+        {!home && !projectStages && !bindings.isLoading && (
+          <WorkflowStageOverview workflows={catalog.workflows} />
+        )}
+        {main.length > 0 && <MainEntries workflows={main} />}
       </div>
       {hasContinuations && bindings.isLoading && <Skeleton className="h-16 w-full" />}
       {hasContinuations && bindings.error && (
@@ -215,7 +254,12 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
           cta={{ label: tc("retry"), onClick: () => void bindings.refetch() }}
         />
       )}
-      {showGeneral && (
+      {projectStages && general.length > 0 && (
+        <LaunchDisclosure title={t("availableFlows")}>
+          <OrdinaryEntries embedded workflows={general} />
+        </LaunchDisclosure>
+      )}
+      {!projectStages && showGeneral && (
         <section aria-label={t("availableFlows")} className="space-y-3">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-lg font-semibold">{t("availableFlows")}</h2>
@@ -264,7 +308,8 @@ export function EmployeeWorkflowActivity({ home = false }: { home?: boolean }) {
           )}
         </LaunchDisclosure>
       )}
-      {(home || latest || history.isLoading || history.error) &&
+      {!projectStages &&
+        (home || latest || history.isLoading || history.error) &&
         (!latest || isRunTerminal(latest.status) || history.error) && (
           <section
             aria-label={t("latestExecution")}
