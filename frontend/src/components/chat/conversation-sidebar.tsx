@@ -667,6 +667,8 @@ export interface ConversationListProps {
   /** Fit the main navigation's own scroller; paging is controlled by its More button. */
   embedded?: boolean;
   flat?: boolean;
+  /** Keep the caller's merged order when drawing a flat navigation list. */
+  preserveOrder?: boolean;
   layout?: SidebarLayout;
   conversations: Conversation[];
   total: number;
@@ -808,6 +810,7 @@ function useBands(
   shared: Conversation[] = [],
   groupProjects = true,
   flat = false,
+  preserveOrder = false,
 ): Band[] {
   const t = useTranslations("chat");
   const ts = useTranslations("chat.sidebar");
@@ -823,11 +826,13 @@ function useBands(
       const unique = new Map(
         [...conversations, ...(isArchivedView ? [] : shared)].map((row) => [row.id, row]),
       );
-      const rows = [...unique.values()].sort(
-        (a, b) =>
-          Date.parse(b.updated_at ?? b.created_at) - Date.parse(a.updated_at ?? a.created_at) ||
-          a.id.localeCompare(b.id),
-      );
+      const rows = [...unique.values()];
+      if (!preserveOrder)
+        rows.sort(
+          (a, b) =>
+            Date.parse(b.updated_at ?? b.created_at) - Date.parse(a.updated_at ?? a.created_at) ||
+            a.id.localeCompare(b.id),
+        );
       return rows.length ? [{ key: "flat", heading: null, icon: null, rows }] : [];
     }
     // Channel participation can also put a direct share in the ordinary list.
@@ -920,6 +925,7 @@ function useBands(
     ts,
     groupProjects,
     flat,
+    preserveOrder,
   ]);
 }
 
@@ -993,6 +999,7 @@ export function ConversationList({
   shared,
   onLeaveShared,
   flat = false,
+  preserveOrder = false,
 }: ConversationListProps) {
   const t = useTranslations("chat");
   const ts = useTranslations("chat.sidebar");
@@ -1020,6 +1027,7 @@ export function ConversationList({
     shared,
     layout === "workspace",
     flat,
+    preserveOrder,
   );
   const ambiguousTitles = useMemo(() => {
     const seen = new Set<string>();

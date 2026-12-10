@@ -83,18 +83,29 @@ vi.mock("@/components/chat/conversation-sidebar", () => ({
     shared,
     onSelect,
     embedded,
+    flat,
+    preserveOrder,
   }: {
     conversations: Array<{ id: string; title: string }>;
     shared: Array<{ id: string; title: string }>;
     onSelect: (id: string) => void;
     embedded: boolean;
+    flat: boolean;
+    preserveOrder: boolean;
   }) => (
-    <div data-testid="history-rows" data-embedded={embedded}>
-      {[...conversations, ...shared].map((row) => (
-        <button key={row.id} onClick={() => onSelect(row.id)}>
-          {row.title}
-        </button>
-      ))}
+    <div
+      data-testid="history-rows"
+      data-embedded={embedded}
+      data-flat={flat}
+      data-preserve-order={preserveOrder}
+    >
+      {[...new Map([...conversations, ...shared].map((row) => [row.id, row])).values()].map(
+        (row) => (
+          <button key={row.id} onClick={() => onSelect(row.id)}>
+            {row.title}
+          </button>
+        ),
+      )}
     </div>
   ),
 }));
@@ -278,9 +289,22 @@ it("keeps an older favourite ahead of newer ordinary chats in the first eight", 
 });
 
 it("sorts ordinary and shared rows in the selected title order", () => {
-  state.shared = [row("shared-z", "Zeta", null, 9)];
-  state.ordinary = [row("ordinary-a", "Alpha", null, 1)];
+  state.shared = [row("shared-z", "Zeta", null, 9), row("shared-b", "Beta", null, 7)];
+  state.ordinary = [row("ordinary-a", "Alpha", null, 1), row("ordinary-c", "Charlie", null, 2)];
   render(<ChatSection collapsed={false} />);
   act(() => state.filters.mock.lastCall?.[0].onSortChange("title:asc"));
-  expect(screen.getByTestId("history-rows").textContent).toBe("AlphaZeta");
+  expect(screen.getByTestId("history-rows").textContent).toBe("AlphaBetaCharlieZeta");
+});
+
+it("uses a single flat list in the caller's merged order", () => {
+  state.ordinary = [
+    row("recent", "Recent", null, 9),
+    { ...row("favorite", "Favorite", null, 1), is_favourite: true },
+  ];
+  state.shared = [row("shared-middle", "Shared middle", null, 5)];
+  render(<ChatSection collapsed={false} />);
+  const list = screen.getByTestId("history-rows");
+  expect(list).toHaveAttribute("data-flat", "true");
+  expect(list).toHaveAttribute("data-preserve-order", "true");
+  expect(list.textContent).toBe("FavoriteRecentShared middle");
 });

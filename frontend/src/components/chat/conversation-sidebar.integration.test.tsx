@@ -1678,3 +1678,84 @@ describe("a chat's work status", () => {
     ).toBe(false);
   });
 });
+
+it.each([true, false])(
+  "keeps cross-day records in one flat band (preserve order: %s)",
+  async (preserveOrder) => {
+    const now = Date.now();
+    const old = {
+      ...conversation("old-favorite", "Old favorite", true),
+      updated_at: new Date(now - 30 * 86400000).toISOString(),
+    };
+    const today = {
+      ...conversation("today-shared", "Shared today"),
+      updated_at: new Date(now).toISOString(),
+      work_status: "todo" as const,
+    };
+    const yesterday = {
+      ...conversation("yesterday-done", "Yesterday done"),
+      updated_at: new Date(now - 86400000).toISOString(),
+      work_status: "done" as const,
+    };
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const onLeaveShared = vi.fn();
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <ConversationList
+            embedded
+            flat
+            preserveOrder={preserveOrder}
+            conversations={[old, today, yesterday]}
+            shared={[today]}
+            total={3}
+            view="active"
+            onViewChange={vi.fn()}
+            isFiltered={false}
+            onClearFilters={vi.fn()}
+            currentConversationId={null}
+            isLoading={false}
+            onSelect={vi.fn()}
+            onDelete={vi.fn()}
+            onArchive={vi.fn()}
+            onUnarchive={vi.fn()}
+            onFavourite={vi.fn()}
+            onRename={vi.fn()}
+            onLeaveShared={onLeaveShared}
+            datedOrder
+          />
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+    const expected = preserveOrder
+      ? ["Old favorite", "Shared today", "Yesterday done"]
+      : ["Shared today", "Yesterday done", "Old favorite"];
+    expect(
+      Array.from(document.querySelectorAll("[data-conversation-layout]")).map((row) =>
+        expected.find((title) => row.textContent?.includes(title)),
+      ),
+    ).toEqual(expected);
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    for (const name of [
+      "Today",
+      "Yesterday",
+      "Previous 7 days",
+      "Favourites",
+      "Shared with me",
+      "Done",
+    ]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    const oldButton = screen.getByRole("button", { name: "Old favorite" });
+    act(() => oldButton.focus());
+    const tips = await screen.findByRole("tooltip");
+    expect(tips).toHaveTextContent("Old favorite");
+    expect(tips.querySelector(".whitespace-nowrap")?.textContent).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    const sharedRow = screen.getByText("Shared today").closest(".group") as HTMLElement;
+    await userEvent.click(within(sharedRow).getByRole("button", { name: "Conversation actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Rename" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Remove from my chats" }));
+    expect(onLeaveShared).toHaveBeenCalledWith("today-shared");
+  },
+);

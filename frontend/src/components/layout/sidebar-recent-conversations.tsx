@@ -123,7 +123,6 @@ function RecentHistory({
   const rows = allRows.slice(0, visible);
   const sharedIds = new Set(shared.items.map((row) => row.id));
   const shownShared = rows.filter((row) => sharedIds.has(row.id));
-  const shownListed = rows.filter((row) => !sharedIds.has(row.id));
   const hasMore = visible < allRows.length || list.hasMore;
   const change = (update: () => void) => {
     setVisible(PAGE);
@@ -240,7 +239,9 @@ function RecentHistory({
       {open && (
         <ConversationList
           embedded
-          conversations={shownListed}
+          flat
+          preserveOrder
+          conversations={rows}
           total={list.total}
           view={view}
           onViewChange={(value) => change(() => setView(value))}

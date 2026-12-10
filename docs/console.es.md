@@ -1,5 +1,5 @@
 ---
-source_sha: "95fe1c65a873"
+source_sha: "3e1570e997f7"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -61,7 +61,7 @@ panel permite abrir proyectos y chats sin reducir el espacio de la conversación
 
 La sección **Chats** muestra el título en una sola línea y un punto para indicar
 si hay novedades. Al pasar el puntero o enfocar la fila con el teclado, aparecen
-el título completo, el avatar, el agente, la última actividad y el estado disponible. Los grupos por fecha mantienen sus títulos, y el chat activo queda señalado.
+el título completo, el avatar, el agente, la última actividad y el estado disponible. La barra lateral de la aplicación muestra una lista continua sin títulos por fecha ni estado; el chat activo queda señalado. La hora de actividad sigue en la vista previa de la fila.
 
 La fila **Chat** despliega
 o pliega el historial. Selecciona una conversación para reabrirla o pulsa **Nuevo chat**

@@ -53,7 +53,7 @@ to reach projects and chats without reducing the conversation width.
 
 The **Chats** section shows each conversation title on one line with a dot for
 unread state. Hover over a row or focus it with the keyboard to see its full
-title, avatar, agent, latest activity and available status. Date groups keep their headings and the active chat stays marked.
+title, avatar, agent, latest activity and available status. The application sidebar uses one continuous list without date or status headings; the active chat stays marked. Activity time remains in the row preview.
 
 The **Chat** navigation row expands
 or collapses the history. Select a conversation to reopen it, or use **New chat**
