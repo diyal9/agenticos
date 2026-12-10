@@ -74,6 +74,9 @@
     "logout": "Wyloguj"
   },
   "nav": {
+    "workshop": "Pracownia",
+    "creativeWorkshop": "Pracownia twórcza",
+    "workshopProjects": "Prace",
     "accountActivity": "Aktywność kont",
     "members": "Członkowie",
     "roles": "Role",

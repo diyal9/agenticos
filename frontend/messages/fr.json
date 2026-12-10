@@ -5072,6 +5072,9 @@
     "you": "(vous)"
   },
   "nav": {
+    "workshop": "Atelier",
+    "creativeWorkshop": "Atelier créatif",
+    "workshopProjects": "Créations",
     "accountActivity": "Activité des comptes",
     "members": "Membres",
     "roles": "Rôles",

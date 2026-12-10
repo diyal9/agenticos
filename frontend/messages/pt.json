@@ -5293,6 +5293,9 @@
     "you": "(você)"
   },
   "nav": {
+    "workshop": "Oficina",
+    "creativeWorkshop": "Oficina criativa",
+    "workshopProjects": "Criações",
     "accountActivity": "Atividade das contas",
     "members": "Membros",
     "roles": "Funções",

@@ -5266,6 +5266,9 @@
     "you": "(ти)"
   },
   "nav": {
+    "workshop": "Майстерня",
+    "creativeWorkshop": "Творча майстерня",
+    "workshopProjects": "Роботи",
     "accountActivity": "Активність облікових записів",
     "members": "Учасники",
     "roles": "Ролі",
