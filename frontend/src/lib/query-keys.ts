@@ -1020,6 +1020,10 @@ export const qk = {
     bytes: (taskId: string, path: string) => ["app-tasks", taskId, "bytes", path] as const,
   },
   projects: {
+    projectTasks: (scope: string, id: string) => ["projects", "task-board", scope, id] as const,
+    projectTaskPage: (scope: string, id: string, skip: number) =>
+      ["projects", "task-board", scope, id, skip] as const,
+    taskWorkspace: (scope: string, id: string) => ["tasks", "workspace", scope, id] as const,
     flow: (id: string) => ["projects", id, "flow"] as const,
     executions: (id: string, node: string) => ["projects", id, "flow", node, "executions"] as const,
     milestoneWorkflow: (id: string, node: string) =>

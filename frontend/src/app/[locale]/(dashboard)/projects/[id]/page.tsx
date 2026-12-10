@@ -2,11 +2,9 @@
 
 import { ProjectAvatar } from "@/components/projects/project-avatar";
 
-import { use, useId } from "react";
-import Link from "next/link";
-import { useConversationStore } from "@/stores";
-import { Plus, Network, MoreHorizontal } from "lucide-react";
-import { DocumentIcon as Files, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
+import { use } from "react";
+import { ListTodo, Network, MoreHorizontal } from "lucide-react";
+import { DocumentIcon as Files } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -15,9 +13,9 @@ import { ProjectResources } from "@/components/projects/project-resources";
 import { ProjectInviteButton } from "@/components/projects/project-invite-button";
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
+import { ProjectTaskSurface } from "@/components/projects/project-task-surface";
 import { ProductionWorkbench } from "@/components/projects/production-workbench";
 import { ProjectWorkflowPanel } from "@/components/projects/project-workflow-panel";
-import { ProjectProgressOverview } from "@/components/projects/project-progress-overview";
 import {
   projectSection,
   resolveProjectView,
@@ -44,7 +42,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui";
 import { useUrlState } from "@/hooks";
-import { useProject, useProjectChatCount } from "@/hooks/use-projects";
+import { useProject } from "@/hooks/use-projects";
 
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
@@ -57,13 +55,12 @@ import { ROUTES } from "@/lib/constants";
  */
 export default function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const chatCountId = useId();
   const t = useTranslations("projects");
   const tErrors = useTranslations("errors");
+  const taskLabels = useTranslations("durableTasks");
   const tNav = useTranslations("nav");
   const tw = useTranslations("projects.workspaceV2");
   const { project, isLoading, error } = useProject(id);
-  const chatCount = useProjectChatCount(id) ?? project?.chat_count;
   const [tabParam, setTabParam] = useUrlState("tab");
   const canUseProjectWorkflow = project?.can_use === true;
   const tab = resolveProjectView(tabParam, project?.can_use === true);
@@ -139,30 +136,20 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                   >
                     {t("resources.title")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate("legacyChats")}>
+                    {t("taskWorkspace.legacyChats")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate("taskTable")}>
+                    {taskLabels("openTable")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => navigate("production")}>
+                    {tw("milestones")}
+                  </DropdownMenuItem>{" "}
                   <DropdownMenuItem onSelect={() => navigate("settings")}>
                     {tNav("settings")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              {tab === "chats" &&
-                project.can_use &&
-                !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
-                  <Button asChild>
-                    <Link
-                      href={ROUTES.PROJECT_CHAT(project.id)}
-                      onNavigate={() =>
-                        useConversationStore
-                          .getState()
-                          .beginChatNavigation(ROUTES.PROJECT_CHAT(project.id))
-                      }
-                      title={t("newChatIn", { name: project.name })}
-                      data-tour="project-new-chat"
-                    >
-                      <Plus className="h-4 w-4" />
-                      {t("newChat")}
-                    </Link>
-                  </Button>
-                )}
             </>
           ) : (
             <Skeleton className="h-9 w-28" />
@@ -175,7 +162,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           {(
             [
               ["progress", Network, tw("progress")],
-              ["chats", MessageSquare, tw("conversations")],
+              ["chats", ListTodo, taskLabels("tasks")],
               ["workflow", Network, tw("workflows")],
               ["files", Files, tw("materials")],
             ] as const
@@ -186,37 +173,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
               value={value}
               data-tour={value === "files" ? "project-materials" : undefined}
               aria-label={label}
-              aria-describedby={value === "chats" && project ? chatCountId : undefined}
             >
               <Icon className="size-4 shrink-0" aria-hidden />
               {label}
-              {value === "chats" && project && (
-                <>
-                  <span aria-hidden className="text-muted-foreground text-xs">
-                    {chatCount ?? 0}
-                  </span>
-                  <span id={chatCountId} className="sr-only">
-                    {t("chatCount", { count: chatCount ?? 0 })}
-                  </span>
-                </>
-              )}
             </TabsTrigger>
           ))}
         </TabsList>
-        {project && section === "progress" && (
-          <nav aria-label={tw("progressNavigation")} className="flex shrink-0 gap-2 py-3">
-            {(["progress", "production", "tasks"] as const).map((view) => (
-              <Button
-                key={view}
-                variant={tab === view ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => navigate(view)}
-              >
-                {tw(view === "production" ? "milestones" : view === "tasks" ? "tasks" : "overview")}
-              </Button>
-            ))}
-          </nav>
-        )}
         {project && section === "files" && (
           <nav aria-label={tw("materials")} className="flex shrink-0 gap-2 py-3">
             {(["files", "apps"] as const).map((view) => (
@@ -252,7 +214,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         {tab === "progress" && (
           <TabsContent value="progress" className="min-h-0 flex-1 overflow-auto">
             {project ? (
-              <ProjectProgressOverview project={project} />
+              <ProjectTaskSurface project={project} listOnly />
             ) : (
               <LoadingState variant="skeleton-list" rows={3} />
             )}
@@ -290,7 +252,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             <ProjectWorkflowPanel project={project} initialView="current" />
           </TabsContent>
         )}
-        {tab === "tasks" && (
+        {tab === "taskTable" && (
           <TabsContent value="progress" className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {project ? (
               <>
@@ -321,10 +283,15 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             )}
           </TabsContent>
         )}
+        {tab === "legacyChats" && project && (
+          <TabsContent value="chats" className="min-h-0 flex-1 overflow-auto">
+            <ProjectChats project={project} />
+          </TabsContent>
+        )}
         {tab === "chats" && (
           <TabsContent value="chats" className="flex min-h-0 flex-1 flex-col overflow-auto">
             {project ? (
-              <ProjectChats project={project} />
+              <ProjectTaskSurface project={project} />
             ) : (
               <LoadingState variant="skeleton-list" rows={3} />
             )}

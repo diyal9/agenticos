@@ -14280,6 +14280,47 @@
     }
   },
   "projects": {
+    "taskWorkspace": {
+      "legacyChats": "Önceki proje konuşmaları",
+      "milestoneOnly": "Aşama kontrolleri ve onayları korumak için bu iş akışını proje aşamasından başlatın.",
+      "openMilestone": "Proje aşamasını aç",
+      "back": "Görevlere dön",
+      "search": "Görev ara",
+      "filterStatus": "Görev durumu filtresi",
+      "allStatuses": "Tüm durumlar",
+      "noMatches": "Eşleşen görev yok.",
+      "createHint": "Projede görüşmesi ve iş akışı çalıştırmalarıyla birlikte bir görev oluşturun.",
+      "status": "Görev durumu",
+      "completionHint": "Yanıtlar ve başarılı çalıştırmalar görevi tamamlamaz. Durumunu açıkça onaylayın.",
+      "discussion": "Çalışma görüşmesi",
+      "workflow": "İş akışı çalıştırmaları",
+      "source": "Kaynak görüşmeyi aç",
+      "noDiscussion": "Bu görevin henüz çalışma görüşmesi yok.",
+      "beginDiscussion": "Çalışmaya başla",
+      "selectRun": "Görevin iş akışı çalıştırması",
+      "noRuns": "Bu görev için henüz iş akışı çalıştırılmadı.",
+      "retry": "Yeniden dene",
+      "firstMessage": "Bu görevi burada görüşün. Görüşme bu projede kalır.",
+      "startWorkflow": "İş akışı başlat",
+      "chooseWorkflow": "Yayımlanmış iş akışı seç",
+      "noWorkflows": "Yayımlanmış elle başlatılan iş akışı yok.",
+      "unsupportedEntry": "Bu iş akışının varsayılan elle başlatma girişi yok. Başka birini seçin."
+    },
+    "workflowRunView": {
+      "approvals": "Onaylar",
+      "graph": "Çalıştırma grafiği",
+      "details": "Ayrıntılar",
+      "noGraph": "Çalıştırma grafiği yok",
+      "noRun": "Çalıştırma seçilmedi",
+      "runOutput": "Çalıştırma çıktısı",
+      "nodeInput": "Adım girdisi",
+      "nodeOutput": "Adım çıktısı",
+      "selectNode": "Girdi ve çıktıyı incelemek için bir adım seçin.",
+      "inputUnavailable": "Bu adımın gerçek çalıştırma girdisi yok.",
+      "openRun": "Tam çalıştırmayı aç",
+      "retry": "Yeniden dene"
+    },
+
     "archive": {
       "listFilter": "Proje durumu",
       "active": "Etkin",
@@ -14304,7 +14345,6 @@
       "conversations": "Sohbetler",
       "workflows": "İş akışları",
       "materials": "Materyaller",
-      "progressNavigation": "İlerleme görünümleri",
       "milestones": "Kilometre taşları",
       "tasks": "Görevler",
       "overview": "Genel bakış",
@@ -14319,8 +14359,7 @@
       "history": "Geçmiş",
       "startRound": "Yeni tur başlat",
       "cancelStart": "Yeni turu iptal et",
-      "openRun": "Çalıştırma ayrıntılarını aç",
-      "executionDetails": "Çalıştırma ayrıntıları"
+      "openRun": "Çalıştırma ayrıntılarını aç"
     },
     "title": "Projeler",
     "pageDescription": "Bir projede başlatılan her sohbetin (hangi agent yanıt verirse versin) paylaştığı talimatlar ve dosyalar.",
@@ -14479,7 +14518,6 @@
       "openTracker": "Takip agentı"
     },
     "initialSetup": "Talimatlar ve varsayılanlar",
-    "newChatIn": "{name} içinde yeni sohbet",
     "resources": {
       "title": "Kaynaklar",
       "search": "Kaynak ara",
@@ -14540,7 +14578,6 @@
       "deliverables": "This run's output and approvals",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Run {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",

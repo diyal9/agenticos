@@ -348,7 +348,12 @@ it("offers the in-flight milestone run even when the project has no resource ent
   vi.mocked(useProjectMilestoneRuns).mockReturnValue({
     runs: [milestoneRun({ id: "milestone-run", workflow_id: "review" })],
     active: [milestoneRun({ id: "milestone-run", workflow_id: "review" })],
-    workflow: { id: "review", name: "Milestone review", run_ids: ["milestone-run"] },
+    workflow: {
+      id: "review",
+      name: "Milestone review",
+      can_start: false,
+      run_ids: ["milestone-run"],
+    },
     isLoading: false,
     error: null,
     truncated: false,
@@ -385,7 +390,7 @@ it("lists a milestone execution only once when the resource catalog contains tha
   vi.mocked(useProjectMilestoneRuns).mockReturnValue({
     runs: [run],
     active: [run],
-    workflow: { id: "review", name: "Milestone duplicate", run_ids: [run.id] },
+    workflow: { id: "review", name: "Milestone duplicate", can_start: false, run_ids: [run.id] },
     isLoading: false,
     error: null,
     truncated: false,

@@ -1,0 +1,261 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, expect, it, vi } from "vitest";
+
+import { ProjectNativeRunView } from "./project-native-run-view";
+
+const state = vi.hoisted(() => ({
+  run: null as null | Record<string, unknown>,
+  graph: null as null | Record<string, unknown>,
+  nodes: [] as Record<string, unknown>[],
+  loading: false,
+  error: null as Error | null,
+  refetch: vi.fn(),
+  canvas: vi.fn(),
+  approvals: [] as Record<string, unknown>[],
+  approvalQuery: vi.fn(),
+  decide: vi.fn(),
+}));
+
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string) => key,
+}));
+vi.mock("@/hooks/use-workflow-runs", () => ({
+  useWorkflowRun: () => ({
+    run: state.run,
+    graph: state.graph,
+    nodes: state.nodes,
+    isLoading: state.loading,
+    error: state.error,
+    refetch: state.refetch,
+  }),
+}));
+vi.mock("@/hooks/use-permissions", () => ({ usePermissions: () => ({ can: () => true }) }));
+vi.mock("@/hooks/use-workflow-approvals", () => ({
+  useDecideWorkflowApproval: () => ({ isPending: false, mutate: state.decide }),
+}));
+vi.mock("@/lib/workflows/approvals-api", () => ({ listRunApprovals: vi.fn() }));
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: (options: unknown) => {
+    state.approvalQuery(options);
+    return { data: { items: state.approvals }, isLoading: false, error: null, refetch: vi.fn() };
+  },
+}));
+vi.mock("@/components/runs/workflow-approvals-card", () => ({
+  StepApprovalRow: ({
+    approval,
+    onDecide,
+  }: {
+    approval: { id: string };
+    onDecide: (approved: boolean) => void;
+  }) => <button onClick={() => onDecide(true)}>Decide {approval.id}</button>,
+}));
+vi.mock("@xyflow/react", () => ({
+  ReactFlow: ({
+    nodes,
+    edges,
+    onNodeClick,
+  }: {
+    nodes: Array<{ id: string; data: { label: ReactNode } }>;
+    edges: Array<{ source: string; target: string }>;
+    onNodeClick: (_event: unknown, node: { id: string }) => void;
+  }) => {
+    state.canvas(nodes, edges);
+    return (
+      <div data-testid="run-graph">
+        {nodes.map((node) => (
+          <button key={node.id} onClick={() => onNodeClick({}, node)}>
+            {node.data.label}
+          </button>
+        ))}
+      </div>
+    );
+  },
+  Background: () => null,
+  Controls: () => null,
+}));
+vi.mock("@/components/workflows/runs/run-status", () => ({
+  NodeRunStatusLabel: ({ status }: { status: string }) => <span>{status}</span>,
+  WorkflowRunStatusBadge: ({ status }: { status: string }) => <span>{status}</span>,
+}));
+vi.mock("@/components/workflows/node-editor/approval-verdict", () => ({
+  ApprovalVerdict: ({ approval }: { approval: { status: string } }) => (
+    <span>approval:{approval.status}</span>
+  ),
+}));
+vi.mock("@/components/workflows/runs/run-answer", () => ({
+  RunAnswer: ({ output }: { output: unknown }) => <pre>{JSON.stringify(output)}</pre>,
+}));
+vi.mock("@/components/workflows/runs/run-handoff", () => ({ RunHandoff: () => null }));
+vi.mock("@/components/workflows/runs/run-questions", () => ({
+  WorkflowRunQuestions: () => <div data-testid="run-questions" />,
+}));
+vi.mock("@/components/ui/json-view", () => ({
+  JsonView: ({ value }: { value: unknown }) => <pre>{JSON.stringify(value)}</pre>,
+}));
+vi.mock("@/components/states", () => ({
+  ErrorState: ({
+    description,
+    cta,
+  }: {
+    description: string;
+    cta: { label: string; onClick: () => void };
+  }) => (
+    <div role="alert">
+      {description}
+      <button onClick={cta.onClick}>{cta.label}</button>
+    </div>
+  ),
+  LoadingState: () => <div role="status">Loading</div>,
+}));
+
+const graph = {
+  entry_node_id: "first",
+  nodes: [
+    {
+      id: "first",
+      definition_id: "agent",
+      definition_version: 1,
+      label: "Plan",
+      layout: { x: 0, y: 0 },
+      config: { credential: "private-config" },
+    },
+    {
+      id: "second",
+      definition_id: "approval",
+      definition_version: 1,
+      label: "Review",
+      layout: { x: 240, y: 0 },
+      config: {},
+    },
+  ],
+  edges: [
+    {
+      id: "link",
+      source_node_id: "first",
+      source_port: "out",
+      target_node_id: "second",
+      target_port: "in",
+    },
+  ],
+  bindings: [],
+  scopes: [],
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  state.run = {
+    id: "run-1",
+    workflow_id: "workflow-1",
+    status: "succeeded",
+    output: { accepted: true },
+  };
+  state.graph = graph;
+  state.nodes = [
+    {
+      id: "step-1",
+      node_instance_id: "first",
+      scope_path: [],
+      status: "succeeded",
+      attempts: 1,
+      output: { draft: "ready" },
+      error: null,
+    },
+    {
+      id: "step-2",
+      node_instance_id: "second",
+      scope_path: [],
+      status: "succeeded",
+      attempts: 1,
+      output: { final: "yes" },
+      error: null,
+      approval: { status: "approved" },
+    },
+  ];
+  state.loading = false;
+  state.error = null;
+  state.approvals = [];
+});
+
+it("draws the native run graph and inspects the selected node without editor actions", () => {
+  render(<ProjectNativeRunView runId="run-1" />);
+  const [nodes, edges] = state.canvas.mock.lastCall!;
+  expect(
+    nodes.map((node: { id: string; position: { x: number } }) => [node.id, node.position.x]),
+  ).toEqual([
+    ["first", 0],
+    ["second", 240],
+  ]);
+  expect(edges).toEqual([{ id: "link", source: "first", target: "second", type: "smoothstep" }]);
+  expect(screen.getByRole("link", { name: "openRun" })).toHaveAttribute(
+    "href",
+    "/workflows/workflow-1/runs/run-1",
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Review/ }));
+  expect(screen.getByText("approval:approved")).toBeInTheDocument();
+  expect(screen.getByText("inputUnavailable")).toBeInTheDocument();
+  expect(screen.getByText('{"final":"yes"}')).toBeInTheDocument();
+  expect(screen.queryByText(/private-config/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: /start|cancel|approve|retry/i }),
+  ).not.toBeInTheDocument();
+});
+
+it("switches graph and details explicitly on narrow screens", () => {
+  render(<ProjectNativeRunView runId="run-1" />);
+  const details = screen.getByRole("region", { name: "details" });
+  expect(details).toHaveClass("hidden");
+  fireEvent.click(screen.getByRole("tab", { name: "details" }));
+  expect(details).not.toHaveClass("hidden");
+  expect(screen.getByRole("region", { name: "graph" })).toHaveClass("hidden");
+  fireEvent.click(screen.getByRole("tab", { name: "graph" }));
+  expect(screen.getByRole("region", { name: "graph" })).not.toHaveClass("hidden");
+});
+
+it("shows only selectable run details beside a mounted task chat", () => {
+  state.nodes[1] = { ...state.nodes[1], status: "waiting" };
+  render(<ProjectNativeRunView runId="run-1" detailsOnly />);
+  expect(screen.queryByTestId("run-graph")).not.toBeInTheDocument();
+  expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "selectNode" })).toHaveValue("second");
+  expect(screen.getByText('{"final":"yes"}')).toBeInTheDocument();
+  expect(screen.getByTestId("run-questions")).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("combobox", { name: "selectNode" }), {
+    target: { value: "first" },
+  });
+  expect(screen.getByText('{"draft":"ready"}')).toBeInTheDocument();
+  expect(screen.queryByText('{"final":"yes"}')).not.toBeInTheDocument();
+});
+
+it("keeps native question and pending approval entrypoints without deciding for the user", () => {
+  state.nodes[1] = { ...state.nodes[1], approval: { status: "pending" } };
+  state.approvals = [{ id: "approval-1", status: "pending", workflow_run_id: "run-1" }];
+  render(<ProjectNativeRunView runId="run-1" />);
+  expect(screen.getByTestId("run-questions")).toBeInTheDocument();
+  expect(state.approvalQuery.mock.lastCall?.[0].queryKey).toContain("run-1");
+  fireEvent.click(screen.getByRole("button", { name: "Decide approval-1" }));
+  expect(state.decide).toHaveBeenCalledWith({
+    id: "approval-1",
+    approved: true,
+    final: undefined,
+    choice: undefined,
+    note: undefined,
+  });
+});
+
+it("distinguishes no run, loading, failure and an empty run graph", () => {
+  const view = render(<ProjectNativeRunView runId="" />);
+  expect(screen.getByText("noRun")).toBeInTheDocument();
+  state.loading = true;
+  view.rerender(<ProjectNativeRunView runId="run-1" />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading");
+  state.loading = false;
+  state.error = new Error("unavailable");
+  view.rerender(<ProjectNativeRunView runId="run-1" />);
+  fireEvent.click(screen.getByRole("button", { name: "retry" }));
+  expect(state.refetch).toHaveBeenCalledOnce();
+  state.error = null;
+  state.graph = { ...graph, nodes: [], edges: [] };
+  view.rerender(<ProjectNativeRunView runId="run-1" />);
+  expect(screen.getByText("noGraph")).toBeInTheDocument();
+});

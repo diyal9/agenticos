@@ -225,15 +225,18 @@ async def test_workflow_rounds_are_idempotent_and_revision_bound(db: AsyncSessio
     assert current.task.status == "planned"
 
 
-async def test_milestone_workflow_cannot_start_from_task_shortcut(db: AsyncSession) -> None:
+@pytest.mark.parametrize("entry_definition", ["debug.echo", "trigger.api"])
+async def test_milestone_workflow_cannot_start_from_task_shortcut(
+    db: AsyncSession, entry_definition: str
+) -> None:
     ctx, project, _ = await _world(db)
-    workflow = await _workflow(db, ctx, project)
+    workflow = await _workflow(db, ctx, project, entry_definition=entry_definition)
     service = TaskWorkspaceService(db)
     task = await service.create(ctx, project.id, ProjectTaskCreate(title="Stage review"))
     binding = {f"{ctx.organization_id}/{project.id}/production": str(workflow.id)}
     with (
         patch.dict("os.environ", {"AGENTICOS_MILESTONE_WORKFLOWS": json.dumps(binding)}),
-        pytest.raises(ConflictError, match="project milestone"),
+        pytest.raises(ConflictError, match="project milestone") as error,
     ):
         await service.start_workflow(
             ctx,
@@ -245,6 +248,7 @@ async def test_milestone_workflow_cannot_start_from_task_shortcut(db: AsyncSessi
                 client_request_id="attempted-shortcut",
             ),
         )
+    assert error.value.details == {"project_id": str(project.id), "node_key": "production"}
     assert await db.scalar(select(func.count()).select_from(TaskWorkflowRunLink)) == 0
 
 

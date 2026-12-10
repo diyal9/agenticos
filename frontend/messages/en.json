@@ -16992,6 +16992,47 @@
     "failedToLoad": "The remote agents could not be loaded."
   },
   "projects": {
+    "taskWorkspace": {
+      "legacyChats": "Historical project conversations",
+      "milestoneOnly": "Start this workflow from its project milestone to keep its stage gates and approvals.",
+      "openMilestone": "Open project milestone",
+      "back": "Back to tasks",
+      "search": "Search tasks",
+      "filterStatus": "Task status filter",
+      "allStatuses": "All statuses",
+      "noMatches": "No tasks match these filters.",
+      "createHint": "Create one task for this project. Its discussion and workflow runs stay with this record.",
+      "status": "Task status",
+      "completionHint": "Replies and successful runs do not complete the task. Confirm its status explicitly.",
+      "discussion": "Working conversation",
+      "workflow": "Workflow runs",
+      "source": "View source discussion",
+      "noDiscussion": "This task has no working conversation yet.",
+      "beginDiscussion": "Start working",
+      "selectRun": "Task workflow run",
+      "noRuns": "No workflow has run for this task yet.",
+      "retry": "Retry",
+      "firstMessage": "Discuss this task here. The conversation stays in this project.",
+      "startWorkflow": "Start a workflow",
+      "chooseWorkflow": "Choose a published workflow",
+      "noWorkflows": "No published manual workflow is available.",
+      "unsupportedEntry": "This published workflow does not have a default manual entry. Choose another workflow."
+    },
+    "workflowRunView": {
+      "approvals": "Approvals",
+      "graph": "Run graph",
+      "details": "Details",
+      "noGraph": "No run graph available",
+      "noRun": "No run selected",
+      "runOutput": "Run output",
+      "nodeInput": "Node input",
+      "nodeOutput": "Node output",
+      "selectNode": "Select a node to inspect its input and output.",
+      "inputUnavailable": "Resolved run input is not available for this step.",
+      "openRun": "Open full run",
+      "retry": "Retry"
+    },
+
     "archive": {
       "listFilter": "Project status",
       "active": "Active",
@@ -17016,7 +17057,6 @@
       "conversations": "Conversations",
       "workflows": "Workflows",
       "materials": "Materials",
-      "progressNavigation": "Progress views",
       "milestones": "Milestones",
       "tasks": "Tasks",
       "overview": "Overview",
@@ -17031,8 +17071,7 @@
       "history": "History",
       "startRound": "Start a new round",
       "cancelStart": "Cancel new round",
-      "openRun": "Open run details",
-      "executionDetails": "Execution details"
+      "openRun": "Open run details"
     },
     "title": "Projects",
     "invite": {
@@ -17248,7 +17287,6 @@
       "openTracker": "Tracking agent"
     },
     "initialSetup": "Instructions and defaults",
-    "newChatIn": "New chat in {name}",
     "resources": {
       "title": "Resources",
       "search": "Search resources",
@@ -17309,7 +17347,6 @@
       "deliverables": "This run's output and approvals",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Run {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",

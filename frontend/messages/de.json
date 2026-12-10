@@ -16520,6 +16520,47 @@
     "failedToLoad": "Die Remote Agents konnten nicht geladen werden."
   },
   "projects": {
+    "taskWorkspace": {
+      "legacyChats": "Frühere Projektunterhaltungen",
+      "milestoneOnly": "Starten Sie diesen Workflow aus der Projektphase, damit Phasenprüfungen und Freigaben erhalten bleiben.",
+      "openMilestone": "Projektphase öffnen",
+      "back": "Zurück zu Aufgaben",
+      "search": "Aufgaben suchen",
+      "filterStatus": "Aufgabenstatus filtern",
+      "allStatuses": "Alle Status",
+      "noMatches": "Keine passenden Aufgaben.",
+      "createHint": "Eine Projektaufgabe mit zugehörigem Gespräch und Workflow-Ausführungen erstellen.",
+      "status": "Aufgabenstatus",
+      "completionHint": "Antworten und erfolgreiche Ausführungen schließen die Aufgabe nicht ab. Bestätigen Sie den Status ausdrücklich.",
+      "discussion": "Arbeitsgespräch",
+      "workflow": "Workflow-Ausführungen",
+      "source": "Ursprungsgespräch öffnen",
+      "noDiscussion": "Diese Aufgabe hat noch kein Arbeitsgespräch.",
+      "beginDiscussion": "Arbeit beginnen",
+      "selectRun": "Workflow-Ausführung der Aufgabe",
+      "noRuns": "Für diese Aufgabe wurde noch kein Workflow ausgeführt.",
+      "retry": "Erneut versuchen",
+      "firstMessage": "Besprechen Sie diese Aufgabe hier. Das Gespräch bleibt in diesem Projekt.",
+      "startWorkflow": "Workflow starten",
+      "chooseWorkflow": "Veröffentlichten Workflow wählen",
+      "noWorkflows": "Kein veröffentlichter manueller Workflow verfügbar.",
+      "unsupportedEntry": "Dieser veröffentlichte Workflow hat keinen manuellen Standardeinstieg. Wählen Sie einen anderen."
+    },
+    "workflowRunView": {
+      "approvals": "Freigaben",
+      "graph": "Ausführungsgraph",
+      "details": "Details",
+      "noGraph": "Kein Ausführungsgraph verfügbar",
+      "noRun": "Keine Ausführung gewählt",
+      "runOutput": "Ausführungsausgabe",
+      "nodeInput": "Schritteingabe",
+      "nodeOutput": "Schrittausgabe",
+      "selectNode": "Wählen Sie einen Schritt, um Ein- und Ausgabe zu prüfen.",
+      "inputUnavailable": "Die tatsächliche Eingabe dieses Schritts ist nicht verfügbar.",
+      "openRun": "Vollständige Ausführung öffnen",
+      "retry": "Erneut versuchen"
+    },
+
     "archive": {
       "listFilter": "Projektstatus",
       "active": "Aktiv",
@@ -16544,7 +16585,6 @@
       "conversations": "Gespräche",
       "workflows": "Workflows",
       "materials": "Materialien",
-      "progressNavigation": "Fortschrittsansichten",
       "milestones": "Meilensteine",
       "tasks": "Aufgaben",
       "overview": "Übersicht",
@@ -16559,8 +16599,7 @@
       "history": "Verlauf",
       "startRound": "Neuen Durchlauf starten",
       "cancelStart": "Neuen Durchlauf abbrechen",
-      "openRun": "Ausführungsdetails öffnen",
-      "executionDetails": "Ausführungsdetails"
+      "openRun": "Ausführungsdetails öffnen"
     },
     "title": "Projekte",
     "pageDescription": "Anweisungen und Dateien, die jeder in einem Projekt begonnene Chat teilt, egal welcher Agent antwortet.",
@@ -16739,7 +16778,6 @@
       "openTracker": "Agent zur Projektverfolgung"
     },
     "initialSetup": "Anweisungen und Voreinstellungen",
-    "newChatIn": "Neuer Chat in {name}",
     "resources": {
       "title": "Ressourcen",
       "search": "Ressourcen suchen",
@@ -16800,7 +16838,6 @@
       "deliverables": "This run's output and approvals",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Run {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",

@@ -16953,6 +16953,47 @@
     "failedToLoad": "Không thể tải các agent từ xa."
   },
   "projects": {
+    "taskWorkspace": {
+      "legacyChats": "Cuộc trò chuyện trước đây của dự án",
+      "milestoneOnly": "Khởi chạy quy trình từ giai đoạn dự án để giữ các điều kiện và phê duyệt.",
+      "openMilestone": "Mở giai đoạn dự án",
+      "back": "Về danh sách nhiệm vụ",
+      "search": "Tìm nhiệm vụ",
+      "filterStatus": "Lọc trạng thái nhiệm vụ",
+      "allStatuses": "Tất cả trạng thái",
+      "noMatches": "Không có nhiệm vụ phù hợp.",
+      "createHint": "Tạo nhiệm vụ dự án với cuộc trao đổi và các lần chạy quy trình riêng.",
+      "status": "Trạng thái nhiệm vụ",
+      "completionHint": "Câu trả lời và lần chạy thành công không hoàn tất nhiệm vụ. Hãy xác nhận trạng thái.",
+      "discussion": "Cuộc trao đổi công việc",
+      "workflow": "Các lần chạy quy trình",
+      "source": "Xem cuộc trao đổi nguồn",
+      "noDiscussion": "Nhiệm vụ này chưa có cuộc trao đổi công việc.",
+      "beginDiscussion": "Bắt đầu xử lý",
+      "selectRun": "Lần chạy quy trình của nhiệm vụ",
+      "noRuns": "Chưa có quy trình nào chạy cho nhiệm vụ này.",
+      "retry": "Thử lại",
+      "firstMessage": "Trao đổi về nhiệm vụ tại đây. Cuộc trò chuyện nằm trong dự án này.",
+      "startWorkflow": "Khởi chạy quy trình",
+      "chooseWorkflow": "Chọn quy trình đã xuất bản",
+      "noWorkflows": "Không có quy trình đã xuất bản để chạy thủ công.",
+      "unsupportedEntry": "Quy trình này không có điểm vào thủ công mặc định. Hãy chọn quy trình khác."
+    },
+    "workflowRunView": {
+      "approvals": "Phê duyệt",
+      "graph": "Sơ đồ lần chạy",
+      "details": "Chi tiết",
+      "noGraph": "Không có sơ đồ lần chạy",
+      "noRun": "Chưa chọn lần chạy",
+      "runOutput": "Đầu ra lần chạy",
+      "nodeInput": "Đầu vào bước",
+      "nodeOutput": "Đầu ra bước",
+      "selectNode": "Chọn bước để xem đầu vào và đầu ra.",
+      "inputUnavailable": "Không có đầu vào thực tế cho bước này.",
+      "openRun": "Mở toàn bộ lần chạy",
+      "retry": "Thử lại"
+    },
+
     "archive": {
       "listFilter": "Trạng thái dự án",
       "active": "Đang hoạt động",
@@ -16977,7 +17018,6 @@
       "conversations": "Hội thoại",
       "workflows": "Quy trình",
       "materials": "Tài liệu",
-      "progressNavigation": "Chế độ xem tiến độ",
       "milestones": "Cột mốc",
       "tasks": "Nhiệm vụ",
       "overview": "Tổng quan",
@@ -16992,8 +17032,7 @@
       "history": "Lịch sử",
       "startRound": "Bắt đầu lượt mới",
       "cancelStart": "Hủy lượt mới",
-      "openRun": "Mở chi tiết lượt thực hiện",
-      "executionDetails": "Chi tiết lượt thực hiện"
+      "openRun": "Mở chi tiết lượt thực hiện"
     },
     "title": "Dự án",
     "pageDescription": "Hướng dẫn và tệp được chia sẻ bởi mọi cuộc trò chuyện bắt đầu trong một dự án, dù agent nào trả lời.",
@@ -17172,7 +17211,6 @@
       "openTracker": "Agent theo dõi"
     },
     "initialSetup": "Hướng dẫn và mặc định",
-    "newChatIn": "Cuộc trò chuyện mới trong {name}",
     "resources": {
       "title": "Tài nguyên",
       "search": "Tìm tài nguyên",
@@ -17527,7 +17565,6 @@
       "deliverables": "This run's output and approvals",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Run {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",

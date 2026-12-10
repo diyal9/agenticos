@@ -173,6 +173,13 @@ Two things are versioned separately from this file and worth knowing about:
   and deployment checks correctly, and uses consistent integration names.
 - The Simplified Chinese console keeps the Eval and Evals names in tabs,
   actions and help text, and uses Token for model pricing.
+### Upgrading
+
+- Apply `0423_project_task_workspaces.py` after
+  `0422_workflow_team_templates.py` before serving the project task workspace.
+  It adds nullable conversation links and workflow-run associations to existing
+  task records; it does not infer or rewrite historical task/chat relationships.
+
 ## [1.113.0] - 2026-12-08
 
 ### Changed

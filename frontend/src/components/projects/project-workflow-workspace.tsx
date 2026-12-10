@@ -1,6 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useQueries } from "@tanstack/react-query";
+import { useProjectFlowDetails, useMilestoneWorkflow } from "@/hooks/use-project-flow";
+
+import { useUrlState } from "@/hooks/use-url-state";
+import { complete, milestoneStatusKey } from "@/lib/project-flow-items";
+import { getWorkflowRun } from "@/lib/workflows/runs-api";
+import { qk } from "@/lib/query-keys";
+
+import type { FlowNode } from "@/lib/project-flow-api";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge, Button, Textarea } from "@/components/ui";
@@ -15,7 +24,7 @@ import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
 import { currentProjectStage } from "@/lib/project-workflow-navigation";
 import { isRunTerminal } from "@/lib/workflows/types";
 import type { Project } from "@/types/projects";
-import { MilestoneNativeResults, MilestoneNativeRun } from "./milestone-native-workflow";
+import { ProjectNativeRunView } from "./project-native-run-view";
 
 function activeRun(runs: ProjectWorkflowRun[], selectedId: string | null) {
   const byDepthThenTime = (left: ProjectWorkflowRun, right: ProjectWorkflowRun) =>
@@ -29,7 +38,255 @@ function activeRun(runs: ProjectWorkflowRun[], selectedId: string | null) {
 }
 
 /** The project's native flow: one root and its real child runs, approvals and files. */
+/** Project phases are the real project flow nodes; linked workflows do not replace them. */
 export function ProjectWorkflowWorkspace({
+  project,
+  linkedRunId,
+}: {
+  project: Project;
+  linkedRunId?: string | null;
+}) {
+  const flow = useProjectFlowDetails(project.id);
+  const [nodeParam, setNode] = useUrlState("node");
+  const labels = useTranslations("projects.production");
+  const errors = useTranslations("errors");
+  const t = useTranslations("projects.workflow");
+  if (flow.isLoading) return <LoadingState variant="skeleton-list" rows={3} />;
+  if (flow.error)
+    return (
+      <ErrorState
+        description={getErrorMessage(flow.error, errors)}
+        cta={{ label: labels("retry"), onClick: () => void flow.refetch() }}
+      />
+    );
+  if (!flow.data?.nodes.length || (linkedRunId && !nodeParam)) {
+    return <LinkedMainWorkspace project={project} linkedRunId={linkedRunId} />;
+  }
+  const nodes = flow.data.nodes;
+  const selected =
+    nodes.find((node) => node.key === nodeParam) ??
+    nodes.find((node) => !complete(node)) ??
+    nodes[0]!;
+  return (
+    <ProjectPhaseRun
+      key={selected.id}
+      project={project}
+      nodes={nodes}
+      node={selected}
+      linkedRunId={linkedRunId}
+      onNode={setNode}
+      title={t("stages")}
+    />
+  );
+}
+function ProjectPhaseRun({
+  project,
+  nodes,
+  node,
+  linkedRunId,
+  onNode,
+  title,
+}: {
+  project: Project;
+  nodes: FlowNode[];
+  node: FlowNode;
+  linkedRunId?: string | null;
+  onNode: (key: string) => void;
+  title: string;
+}) {
+  const t = useTranslations("projects.production");
+  const native = useTranslations("projects.production.nativeWorkflow");
+  const runLabels = useTranslations("projects.workspaceV2");
+
+  const errors = useTranslations("errors");
+  const locale = useLocale();
+
+  const binding = useMilestoneWorkflow(project.id, node.key);
+  const [selectedId, setSelectedId] = useState<string | null>(linkedRunId ?? null);
+  const [panel, setPanel] = useState<"stages" | "run">("run");
+  const [starting, setStarting] = useState(false);
+  const [brief, setBrief] = useState("");
+  const [reference, setReference] = useState("");
+  const ids = binding.query.data?.run_ids ?? [];
+  const queries = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: qk.workflows.run(id),
+      queryFn: () => getWorkflowRun(id),
+      retry: false,
+      refetchInterval: 10000,
+    })),
+  });
+  const runs = queries
+    .flatMap((query) =>
+      query.data && !query.error && query.data.workflow_id === binding.query.data?.id
+        ? [query.data]
+        : [],
+    )
+    .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+  const selected =
+    runs.find((run) => run.id === selectedId) ??
+    runs.find((run) => !isRunTerminal(run.status)) ??
+    runs[0];
+  const requestedError =
+    selectedId && ids.includes(selectedId)
+      ? queries[ids.indexOf(selectedId)]?.error
+      : !selected
+        ? queries.find((query) => query.error)?.error
+        : null;
+  const canStart = project.can_use && binding.query.data?.can_start === true;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div role="group" aria-label={title} className="flex gap-2 lg:hidden">
+        <Button
+          variant={panel === "stages" ? "secondary" : "ghost"}
+          onClick={() => setPanel("stages")}
+        >
+          {title}
+        </Button>
+        <Button variant={panel === "run" ? "secondary" : "ghost"} onClick={() => setPanel("run")}>
+          {runLabels("currentExecution")}
+        </Button>
+      </div>
+      <div className="bg-card grid min-h-0 flex-1 overflow-hidden rounded-xl border lg:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside
+          aria-label={title}
+          className={
+            "min-h-0 space-y-3 overflow-auto border-b p-3 lg:block lg:border-r lg:border-b-0 " +
+            (panel === "stages" ? "" : "hidden")
+          }
+        >
+          <h2 className="px-2 font-semibold">{title}</h2>
+          <ol className="space-y-1">
+            {nodes.map((phase) => (
+              <li key={phase.id}>
+                <button
+                  type="button"
+                  className="hover:bg-muted aria-[current=step]:bg-accent w-full rounded-lg px-3 py-2.5 text-start"
+                  aria-current={phase.id === node.id ? "step" : undefined}
+                  onClick={() => {
+                    onNode(phase.key);
+                    setPanel("run");
+                  }}
+                >
+                  <span className="block text-sm font-medium">{t("stages." + phase.key)}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {t(milestoneStatusKey(phase, nodes))}
+                  </span>
+                  {phase.id === node.id && selected && (
+                    <WorkflowRunStatusBadge status={selected.status} />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </aside>
+        <section
+          className={
+            "min-h-0 flex-col gap-3 overflow-auto p-3 lg:flex " +
+            (panel === "run" ? "flex" : "hidden")
+          }
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">{t("stages." + node.key)}</h2>
+            {canStart && (
+              <Button size="sm" variant="outline" onClick={() => setStarting(!starting)}>
+                {native("start")}
+              </Button>
+            )}
+          </div>
+          {binding.query.isLoading ? (
+            <LoadingState variant="pending" />
+          ) : binding.query.error ? (
+            <ErrorState
+              description={getErrorMessage(binding.query.error, errors)}
+              cta={{ label: t("retry"), onClick: () => void binding.query.refetch() }}
+            />
+          ) : (
+            <>
+              {starting && canStart && (
+                <form
+                  className="space-y-2 rounded-lg border p-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    binding.start.mutate(
+                      { brief: brief.trim(), reference },
+                      {
+                        onSuccess: (run) => {
+                          setSelectedId(run.id);
+                          setStarting(false);
+                        },
+                      },
+                    );
+                  }}
+                >
+                  <label className="block text-sm">
+                    {native("brief")}
+                    <Textarea
+                      required
+                      maxLength={8000}
+                      value={brief}
+                      onChange={(event) => setBrief(event.target.value)}
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    {native("reference")}
+                    <Textarea
+                      maxLength={24000}
+                      value={reference}
+                      onChange={(event) => setReference(event.target.value)}
+                    />
+                  </label>
+                  <Button size="sm" disabled={!brief.trim() || binding.start.isPending}>
+                    {native("start")}
+                  </Button>
+                  {binding.start.error && (
+                    <ErrorState description={getErrorMessage(binding.start.error, errors)} />
+                  )}
+                </form>
+              )}
+              {runs.length > 0 && (
+                <label className="flex flex-wrap items-center gap-2 text-sm">
+                  {selected && !isRunTerminal(selected.status)
+                    ? runLabels("currentExecution")
+                    : runLabels("history")}
+                  <select
+                    className="border-input bg-background min-h-10 rounded-lg border px-2"
+                    value={selected?.id ?? ""}
+                    onChange={(event) => setSelectedId(event.target.value)}
+                  >
+                    {runs.map((run) => (
+                      <option key={run.id} value={run.id}>
+                        {run.created_at
+                          ? formatDateTime(run.created_at, locale)
+                          : run.id.slice(0, 8)}{" "}
+                        · {run.id.slice(0, 8)}
+                      </option>
+                    ))}
+                  </select>
+                  {selected && <WorkflowRunStatusBadge status={selected.status} />}
+                </label>
+              )}
+              {requestedError ? (
+                <ErrorState description={getErrorMessage(requestedError, errors)} />
+              ) : queries.some((query) => query.isLoading) && !selected ? (
+                <LoadingState variant="pending" />
+              ) : selected ? (
+                <div className="flex min-h-[32rem] flex-1 flex-col">
+                  <ProjectNativeRunView key={selected.id} runId={selected.id} />
+                </div>
+              ) : (
+                <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
+                  {native("chooseRun")}
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+function LinkedMainWorkspace({
   project,
   linkedRunId,
 }: {
@@ -48,6 +305,8 @@ export function ProjectWorkflowWorkspace({
   const [rootId, setRootId] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [panel, setPanel] = useState<"stages" | "run">("run");
+  const viewLabels = useTranslations("projects.workflowRunView");
   if (binding.isLoading || resources.isLoading)
     return <LoadingState variant="skeleton-list" rows={3} />;
   if (binding.error || resources.error)
@@ -91,197 +350,185 @@ export function ProjectWorkflowWorkspace({
   const linked = (resources.data?.items ?? [])
     .filter((item) => item.kind === "workflow" && item.resource_id !== workflow.id)
     .sort((a, b) => a.name.localeCompare(b.name));
-  const label = (run: ProjectWorkflowRun) =>
-    run.workflow_id === workflow.id
-      ? workflow.name
-      : (linked.find((item) => item.resource_id === run.workflow_id)?.name ??
-        t("runShort", { id: run.id.slice(0, 8) }));
-
   return (
-    <div className="bg-card grid min-h-0 flex-1 grid-cols-1 overflow-auto rounded-xl border lg:grid-cols-[14rem_minmax(0,1fr)_minmax(18rem,24rem)]">
-      <aside
-        className="min-w-0 space-y-4 border-b p-4 lg:border-r lg:border-b-0"
-        aria-label={t("stages")}
-      >
-        <h2 className="font-semibold">{t("stages")}</h2>
-        <button
-          type="button"
-          className="hover:bg-muted w-full rounded p-2 text-left text-sm"
-          aria-current={selected?.workflow_id === workflow.id ? "step" : undefined}
-          disabled={!root}
-          onClick={() => root && setRunId(root.id)}
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex gap-2 lg:hidden" role="group" aria-label={t("stages")}>
+        <Button
+          variant={panel === "stages" ? "secondary" : "ghost"}
+          onClick={() => setPanel("stages")}
         >
-          <span className="block font-medium">{workflow.name}</span>
-          {root && <WorkflowRunStatusBadge status={root.status} />}
-        </button>
-        <ol className="space-y-1">
-          {linked.map((item) => {
-            const latest = chain.find((run) => run.workflow_id === item.resource_id);
-            const previous = latest ? null : earlierCompletedStage(item.resource_id);
-            return (
-              <li key={item.resource_id}>
-                {latest ? (
-                  <button
-                    type="button"
-                    className="hover:bg-muted w-full rounded p-2 text-left text-sm"
-                    aria-current={selected?.id === latest.id ? "step" : undefined}
-                    onClick={() => setRunId(latest.id)}
-                  >
-                    <span className="block font-medium">{item.name}</span>
-                    <WorkflowRunStatusBadge status={latest.status} />
-                  </button>
-                ) : previous ? (
-                  <Link
-                    className="hover:bg-muted block w-full rounded p-2 text-left text-sm"
-                    href={ROUTES.WORKFLOW_RUN_DETAIL(previous.workflow_id, previous.id)}
-                  >
-                    <span className="block font-medium">{item.name}</span>
-                    <div className="flex flex-wrap gap-1">
-                      <Badge variant="outline">{runLabels("previousRun")}</Badge>
-                      <WorkflowRunStatusBadge status={previous.status} />
-                    </div>
-                  </Link>
-                ) : (
-                  <span className="text-muted-foreground block w-full p-2 text-sm">
-                    <span className="block font-medium">{item.name}</span>
-                    {t("notStarted")}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </aside>
-      <section className="min-w-0 space-y-5 border-b p-4 lg:border-r lg:border-b-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">{t("execution")}</h2>
-          <Button asChild size="sm" variant="outline">
-            <Link href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=chats`}>{t("discussion")}</Link>
-          </Button>
-        </div>
-        {workflow.can_start && !workflow.supports_brief_form && (
-          <Button asChild size="sm">
-            <Link
-              href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published&project=${encodeURIComponent(project.id)}`}
-            >
-              {t("start")}
-            </Link>
-          </Button>
-        )}
-        {workflow.can_start && workflow.supports_brief_form && root && (
-          <Button
-            size="sm"
-            variant="outline"
-            aria-expanded={starting}
-            onClick={() => setStarting(!starting)}
+          {t("stages")}
+        </Button>
+        <Button variant={panel === "run" ? "secondary" : "ghost"} onClick={() => setPanel("run")}>
+          {viewLabels("graph")}
+        </Button>
+      </div>
+      <div className="bg-card grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border lg:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside
+          className={
+            "min-h-0 min-w-0 space-y-4 overflow-auto border-b p-4 lg:block lg:border-r lg:border-b-0 " +
+            (panel === "stages" ? "" : "hidden")
+          }
+          aria-label={t("stages")}
+        >
+          <h2 className="font-semibold">{t("stages")}</h2>
+          <button
+            type="button"
+            className="hover:bg-muted w-full rounded p-2 text-left text-sm"
+            aria-current={selected?.workflow_id === workflow.id ? "step" : undefined}
+            disabled={!root}
+            onClick={() => root && setRunId(root.id)}
           >
-            {starting ? workspace("cancelStart") : workspace("startRound")}
-          </Button>
-        )}
-        {workflow.can_start && workflow.supports_brief_form && (!root || starting) && (
-          <form
-            className="space-y-3 rounded-lg border p-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              binding.start.mutate(
-                { brief: brief.trim(), reference: reference.trim() },
-                {
-                  onSuccess: (run) => {
-                    setRootId(run.id);
-                    setRunId(null);
-                    setStarting(false);
-                  },
-                },
-              );
-            }}
-          >
-            <h3 className="font-medium">{t("startTitle")}</h3>
-            <label className="block text-sm">
-              {t("brief")}
-              <Textarea
-                value={brief}
-                onChange={(event) => setBrief(event.target.value)}
-                required
-                maxLength={8000}
-              />
-            </label>
-            <label className="block text-sm">
-              {t("reference")}
-              <Textarea
-                value={reference}
-                onChange={(event) => setReference(event.target.value)}
-                maxLength={24000}
-              />
-            </label>
-            <Button type="submit" size="sm" disabled={!brief.trim() || binding.start.isPending}>
-              {t("start")}
-            </Button>
-            {binding.start.error && (
-              <p role="alert">{getErrorMessage(binding.start.error, errors)}</p>
-            )}
-          </form>
-        )}
-        {roots.length > 0 && (
-          <label className="block text-sm">
-            {t("round")}
-            <select
-              className="bg-background mt-1 w-full rounded border p-2"
-              value={root?.id ?? ""}
-              onChange={(event) => {
-                setRootId(event.target.value);
-                setRunId(null);
-              }}
-            >
-              {roots.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {formatDateTime(item.created_at, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {selected ? (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-medium">{label(selected)}</h3>
-              <Button asChild size="sm" variant="outline">
-                <Link href={ROUTES.WORKFLOW_RUN_DETAIL(selected.workflow_id, selected.id)}>
-                  {workspace("openRun")}
-                </Link>
-              </Button>
-            </div>
-            <MilestoneNativeRun runId={selected.id} buildSigned={false} />
-            <details className="text-sm">
-              <summary className="text-muted-foreground cursor-pointer">
-                {workspace("executionDetails")}
-              </summary>
-              <ol className="mt-2 space-y-1 text-sm">
-                {chain.map((item) => (
-                  <li key={item.id}>
+            <span className="block font-medium">{workflow.name}</span>
+            {root && <WorkflowRunStatusBadge status={root.status} />}
+          </button>
+          <ol className="space-y-1">
+            {linked.map((item) => {
+              const latest = chain.find((run) => run.workflow_id === item.resource_id);
+              const previous = latest ? null : earlierCompletedStage(item.resource_id);
+              return (
+                <li key={item.resource_id}>
+                  {latest ? (
                     <button
                       type="button"
-                      className="hover:underline"
-                      onClick={() => setRunId(item.id)}
+                      className="hover:bg-muted w-full rounded p-2 text-left text-sm"
+                      aria-current={selected?.id === latest.id ? "step" : undefined}
+                      onClick={() => {
+                        setRunId(latest.id);
+                        setPanel("run");
+                      }}
                     >
-                      {label(item)} · {item.id.slice(0, 8)}
+                      <span className="block font-medium">{item.name}</span>
+                      <WorkflowRunStatusBadge status={latest.status} />
                     </button>
-                  </li>
-                ))}
-              </ol>
-            </details>
+                  ) : previous ? (
+                    <Link
+                      className="hover:bg-muted block w-full rounded p-2 text-left text-sm"
+                      href={ROUTES.WORKFLOW_RUN_DETAIL(previous.workflow_id, previous.id)}
+                    >
+                      <span className="block font-medium">{item.name}</span>
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant="outline">{runLabels("previousRun")}</Badge>
+                        <WorkflowRunStatusBadge status={previous.status} />
+                      </div>
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground block w-full p-2 text-sm">
+                      <span className="block font-medium">{item.name}</span>
+                      {t("notStarted")}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+        <section
+          className={
+            "min-h-0 min-w-0 flex-col gap-3 overflow-auto p-3 lg:flex " +
+            (panel === "run" ? "flex" : "hidden")
+          }
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{t("execution")}</h2>
+            <Button asChild size="sm" variant="outline">
+              <Link href={`${ROUTES.PROJECT_DETAIL(project.id)}?tab=chats`}>{t("discussion")}</Link>
+            </Button>
           </div>
-        ) : (
-          <p className="text-muted-foreground text-sm">{t("noRun")}</p>
-        )}
-      </section>
-      <aside className="min-w-0 space-y-3 p-4" aria-label={t("deliverables")}>
-        <h2 className="font-semibold">{t("deliverables")}</h2>
-        {selected ? (
-          <MilestoneNativeResults runId={selected.id} requireNote />
-        ) : (
-          <p className="text-muted-foreground text-sm">{t("noRun")}</p>
-        )}
-      </aside>
+          {workflow.can_start && !workflow.supports_brief_form && (
+            <Button asChild size="sm">
+              <Link
+                href={`${ROUTES.WORKFLOW_RUNS(workflow.id)}?start=published&project=${encodeURIComponent(project.id)}`}
+              >
+                {t("start")}
+              </Link>
+            </Button>
+          )}
+          {workflow.can_start && workflow.supports_brief_form && root && (
+            <Button
+              size="sm"
+              variant="outline"
+              aria-expanded={starting}
+              onClick={() => setStarting(!starting)}
+            >
+              {starting ? workspace("cancelStart") : workspace("startRound")}
+            </Button>
+          )}
+          {workflow.can_start && workflow.supports_brief_form && (!root || starting) && (
+            <form
+              className="space-y-3 rounded-lg border p-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                binding.start.mutate(
+                  { brief: brief.trim(), reference: reference.trim() },
+                  {
+                    onSuccess: (run) => {
+                      setRootId(run.id);
+                      setRunId(null);
+                      setStarting(false);
+                    },
+                  },
+                );
+              }}
+            >
+              <h3 className="font-medium">{t("startTitle")}</h3>
+              <label className="block text-sm">
+                {t("brief")}
+                <Textarea
+                  value={brief}
+                  onChange={(event) => setBrief(event.target.value)}
+                  required
+                  maxLength={8000}
+                />
+              </label>
+              <label className="block text-sm">
+                {t("reference")}
+                <Textarea
+                  value={reference}
+                  onChange={(event) => setReference(event.target.value)}
+                  maxLength={24000}
+                />
+              </label>
+              <Button type="submit" size="sm" disabled={!brief.trim() || binding.start.isPending}>
+                {t("start")}
+              </Button>
+              {binding.start.error && (
+                <p role="alert">{getErrorMessage(binding.start.error, errors)}</p>
+              )}
+            </form>
+          )}
+          {roots.length > 0 && (
+            <label className="block text-sm">
+              {t("round")}
+              <select
+                className="bg-background mt-1 w-full rounded border p-2"
+                value={root?.id ?? ""}
+                onChange={(event) => {
+                  setRootId(event.target.value);
+                  setRunId(null);
+                }}
+              >
+                {roots.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.created_at
+                      ? formatDateTime(item.created_at, locale)
+                      : item.id.slice(0, 8)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {selected ? (
+            <div className="flex min-h-[32rem] flex-1 flex-col">
+              <ProjectNativeRunView key={selected.id} runId={selected.id} />
+            </div>
+          ) : (
+            <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
+              {t("noRun")}
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

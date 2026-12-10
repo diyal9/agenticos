@@ -1,0 +1,308 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Background, Controls, ReactFlow, type Edge, type Node } from "@xyflow/react";
+import { useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
+
+import { ApprovalVerdict } from "@/components/workflows/node-editor/approval-verdict";
+import { StepApprovalRow } from "@/components/runs/workflow-approvals-card";
+import { RunAnswer } from "@/components/workflows/runs/run-answer";
+import { RunHandoff } from "@/components/workflows/runs/run-handoff";
+import { WorkflowRunQuestions } from "@/components/workflows/runs/run-questions";
+import { NodeRunStatusLabel, WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
+import { ErrorState, LoadingState } from "@/components/states";
+import { Button } from "@/components/ui";
+import { JsonView } from "@/components/ui/json-view";
+import { summarizeNodeRuns } from "@/components/workflows/canvas/run-overlay";
+import { useWorkflowRun } from "@/hooks/use-workflow-runs";
+import { useDecideWorkflowApproval } from "@/hooks/use-workflow-approvals";
+import { usePermissions } from "@/hooks/use-permissions";
+import { getErrorMessage } from "@/lib/api-error";
+import { ROUTES } from "@/lib/constants";
+import { qk } from "@/lib/query-keys";
+import { listRunApprovals } from "@/lib/workflows/approvals-api";
+import type { NodeInstance, WorkflowGraph, WorkflowNodeRunRead } from "@/lib/workflows/types";
+import { cn } from "@/lib/utils";
+import { Perm } from "@/types/permissions";
+
+import "@xyflow/react/dist/style.css";
+
+/**
+ * A run snapshot in project context. It deliberately owns its xyflow state:
+ * WorkflowCanvas reads the singleton draft editor store, so seeding that store
+ * from a project page could replace an editor open elsewhere in the console.
+ */
+export function ProjectNativeRunView({
+  runId,
+  detailsOnly = false,
+}: {
+  runId: string;
+  detailsOnly?: boolean;
+}) {
+  if (!runId) return <NoRun />;
+  return <RunContent key={runId} runId={runId} detailsOnly={detailsOnly} />;
+}
+
+function NoRun() {
+  const t = useTranslations("projects.workflowRunView");
+  return <p className="text-muted-foreground p-4 text-sm">{t("noRun")}</p>;
+}
+
+function nodeName(node: NodeInstance): string {
+  return node.label?.trim() || node.definition_id;
+}
+
+/** A projection of the run's frozen graph, not the workflow's current draft. */
+function runGraph(
+  graph: WorkflowGraph,
+  rows: WorkflowNodeRunRead[],
+  selectedId: string | null,
+): { nodes: Node[]; edges: Edge[] } {
+  const summaries = summarizeNodeRuns(rows);
+  return {
+    nodes: graph.nodes.map((instance) => {
+      const summary = summaries.get(instance.id);
+      return {
+        id: instance.id,
+        position: { x: instance.layout.x, y: instance.layout.y },
+        data: {
+          label: (
+            <span className="flex min-w-0 flex-col gap-1 text-left">
+              <span className="font-medium break-words">{nodeName(instance)}</span>
+              {summary && <NodeRunStatusLabel status={summary.status} />}
+            </span>
+          ),
+        },
+        selected: instance.id === selectedId,
+        draggable: false,
+        connectable: false,
+        style: {
+          width: instance.layout.width ?? 180,
+          minHeight: instance.layout.height ?? 64,
+        },
+      };
+    }),
+    edges: graph.edges.map((edge, index) => ({
+      id: edge.id || `edge-${index}`,
+      source: edge.source_node_id,
+      target: edge.target_node_id,
+      type: "smoothstep",
+    })),
+  };
+}
+
+function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolean }) {
+  const t = useTranslations("projects.workflowRunView");
+  const errors = useTranslations("errors");
+  const noOutput = useTranslations("projects.production.nativeWorkflow");
+  const { run, nodes: nodeRuns, graph, isLoading, error, refetch } = useWorkflowRun(runId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mobilePanel, setMobilePanel] = useState<"graph" | "details">("graph");
+  const currentNodeId =
+    nodeRuns.find((row) => ["needs_attention", "waiting", "running"].includes(row.status))
+      ?.node_instance_id ??
+    nodeRuns.at(-1)?.node_instance_id ??
+    graph?.nodes[0]?.id ??
+    null;
+  const inspectedId = detailsOnly ? (selectedId ?? currentNodeId) : selectedId;
+  const view = useMemo(
+    () => (graph ? runGraph(graph, nodeRuns, inspectedId) : { nodes: [], edges: [] }),
+    [graph, nodeRuns, inspectedId],
+  );
+  const selectedNode = graph?.nodes.find((node) => node.id === inspectedId) ?? null;
+  const selectedRows = nodeRuns.filter((row) => row.node_instance_id === inspectedId);
+
+  if (error)
+    return (
+      <ErrorState
+        description={getErrorMessage(error, errors)}
+        cta={{ label: t("retry"), onClick: () => void refetch() }}
+      />
+    );
+  if (isLoading || run === null || graph === null)
+    return <LoadingState variant="skeleton-list" rows={3} />;
+
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-project-native-run={runId}>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2">
+        <div className="space-y-1">
+          <WorkflowRunStatusBadge status={run.status} />
+          <RunHandoff runId={run.id} status={run.status} projectRun />
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>{t("openRun")}</Link>
+        </Button>
+      </div>
+      {!detailsOnly && (
+        <div className="flex shrink-0 gap-1 border-b p-2 lg:hidden" role="tablist">
+          {(["graph", "details"] as const).map((panel) => (
+            <Button
+              key={panel}
+              type="button"
+              role="tab"
+              aria-selected={mobilePanel === panel}
+              variant={mobilePanel === panel ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => setMobilePanel(panel)}
+            >
+              {t(panel)}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div
+        className={cn(
+          "min-h-0 min-w-0 flex-1",
+          !detailsOnly && "grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]",
+        )}
+      >
+        {!detailsOnly && (
+          <section
+            aria-label={t("graph")}
+            className={cn(
+              "min-h-[26rem] min-w-0 overflow-hidden lg:min-h-0 lg:border-r",
+              mobilePanel === "details" && "hidden lg:block",
+            )}
+          >
+            {graph.nodes.length === 0 ? (
+              <p className="text-muted-foreground p-4 text-sm">{t("noGraph")}</p>
+            ) : (
+              <ReactFlow
+                nodes={view.nodes}
+                edges={view.edges}
+                nodesDraggable={false}
+                nodesConnectable={false}
+                elementsSelectable
+                fitView
+                onNodeClick={(_, node) => {
+                  setSelectedId(node.id);
+                  setMobilePanel("details");
+                }}
+              >
+                <Background />
+                <Controls showInteractive={false} />
+              </ReactFlow>
+            )}
+          </section>
+        )}
+        <aside
+          role="region"
+          aria-label={t("details")}
+          className={cn(
+            "min-h-0 min-w-0 space-y-4 overflow-auto p-4",
+            !detailsOnly && mobilePanel === "graph" && "hidden lg:block",
+          )}
+        >
+          {detailsOnly && graph.nodes.length > 0 && (
+            <label className="block text-sm">
+              <span className="text-muted-foreground">{t("selectNode")}</span>
+              <select
+                className="bg-background mt-1 block w-full rounded-md border px-2 py-2"
+                value={inspectedId ?? ""}
+                onChange={(event) => setSelectedId(event.target.value)}
+              >
+                {graph.nodes.map((node) => (
+                  <option key={node.id} value={node.id}>
+                    {nodeName(node)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <WorkflowRunQuestions runId={run.id} />
+          <ProjectRunApprovals runId={run.id} />
+          {detailsOnly && graph.nodes.length === 0 ? (
+            <p className="text-muted-foreground text-sm">{t("noGraph")}</p>
+          ) : selectedNode ? (
+            <section className="space-y-3">
+              <h3 className="font-semibold">{nodeName(selectedNode)}</h3>
+              <div>
+                <h4 className="text-sm font-medium">{t("nodeInput")}</h4>
+                <p className="text-muted-foreground mt-1 text-sm">{t("inputUnavailable")}</p>
+              </div>
+              <div className="space-y-3">
+                <h4 className="text-sm font-medium">{t("nodeOutput")}</h4>
+                {selectedRows.length ? (
+                  selectedRows.map((row) => (
+                    <div key={row.id} className="space-y-2 rounded-md border p-3">
+                      <NodeRunStatusLabel status={row.status} />
+                      {row.approval && (
+                        <ApprovalVerdict approval={row.approval} output={row.output} />
+                      )}
+                      {row.output ? (
+                        <JsonView value={row.output} />
+                      ) : (
+                        <p className="text-muted-foreground text-sm">{noOutput("noOutput")}</p>
+                      )}
+                      {row.error && (
+                        <p role="alert" className="text-destructive text-sm">
+                          {row.error.message}
+                        </p>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-muted-foreground text-sm">{noOutput("noOutput")}</p>
+                )}
+              </div>
+            </section>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t("selectNode")}</p>
+          )}
+          <section className="space-y-2 border-t pt-4">
+            <h3 className="text-sm font-semibold">{t("runOutput")}</h3>
+            {run.output ? (
+              <RunAnswer output={run.output} />
+            ) : (
+              <p className="text-muted-foreground text-sm">{noOutput("noOutput")}</p>
+            )}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** The existing approval request and decision control, narrowed to this run. */
+function ProjectRunApprovals({ runId }: { runId: string }) {
+  const t = useTranslations("projects.workflowRunView");
+  const { can } = usePermissions();
+  const enabled = can(Perm.approvalsDecide);
+  const approvals = useQuery({
+    queryKey: qk.workflows.runApprovals(runId),
+    queryFn: () => listRunApprovals(runId),
+    enabled,
+    refetchInterval: enabled ? 5000 : false,
+  });
+  const decide = useDecideWorkflowApproval();
+  if (!enabled) return null;
+  if (approvals.isLoading) return <LoadingState variant="skeleton-list" rows={1} />;
+  if (approvals.error)
+    return (
+      <div role="alert" className="text-sm">
+        <Button variant="outline" size="sm" onClick={() => void approvals.refetch()}>
+          {t("retry")}
+        </Button>
+      </div>
+    );
+  const pending = approvals.data?.items.filter((approval) => approval.status === "pending") ?? [];
+  if (!pending.length) return null;
+  return (
+    <section className="space-y-2" aria-label={t("approvals")}>
+      <h3 className="text-sm font-semibold">{t("approvals")}</h3>
+      {pending.map((approval) => (
+        <StepApprovalRow
+          key={approval.id}
+          approval={approval}
+          deciding={decide.isPending}
+          className="rounded-md border px-3 py-3"
+          onDecide={(approved, final, choice, note) =>
+            decide.mutate({ id: approval.id, approved, final, choice, note })
+          }
+        />
+      ))}
+    </section>
+  );
+}

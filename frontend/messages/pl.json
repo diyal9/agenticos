@@ -13020,6 +13020,47 @@
     "failedToLoad": "Nie udało się wczytać zdalnych agentów."
   },
   "projects": {
+    "taskWorkspace": {
+      "legacyChats": "Poprzednie rozmowy w projekcie",
+      "milestoneOnly": "Uruchom ten workflow z etapu projektu, aby zachować bramki i zatwierdzenia.",
+      "openMilestone": "Otwórz etap projektu",
+      "back": "Powrót do zadań",
+      "search": "Szukaj zadań",
+      "filterStatus": "Filtr statusu zadania",
+      "allStatuses": "Wszystkie statusy",
+      "noMatches": "Brak pasujących zadań.",
+      "createHint": "Utwórz zadanie projektu z własną rozmową i wykonaniami workflow.",
+      "status": "Status zadania",
+      "completionHint": "Odpowiedzi i udane wykonania nie kończą zadania. Potwierdź jego status.",
+      "discussion": "Rozmowa robocza",
+      "workflow": "Wykonania workflow",
+      "source": "Zobacz rozmowę źródłową",
+      "noDiscussion": "To zadanie nie ma jeszcze rozmowy roboczej.",
+      "beginDiscussion": "Rozpocznij pracę",
+      "selectRun": "Wykonanie workflow zadania",
+      "noRuns": "Dla tego zadania nie wykonano jeszcze workflow.",
+      "retry": "Ponów",
+      "firstMessage": "Omów zadanie tutaj. Rozmowa pozostanie w tym projekcie.",
+      "startWorkflow": "Uruchom workflow",
+      "chooseWorkflow": "Wybierz opublikowany workflow",
+      "noWorkflows": "Brak opublikowanego workflow uruchamianego ręcznie.",
+      "unsupportedEntry": "Ten workflow nie ma domyślnego wejścia ręcznego. Wybierz inny."
+    },
+    "workflowRunView": {
+      "approvals": "Zatwierdzenia",
+      "graph": "Graf wykonania",
+      "details": "Szczegóły",
+      "noGraph": "Brak grafu wykonania",
+      "noRun": "Nie wybrano wykonania",
+      "runOutput": "Wynik wykonania",
+      "nodeInput": "Wejście kroku",
+      "nodeOutput": "Wyjście kroku",
+      "selectNode": "Wybierz krok, aby sprawdzić wejście i wyjście.",
+      "inputUnavailable": "Rzeczywiste wejście tego kroku jest niedostępne.",
+      "openRun": "Otwórz pełne wykonanie",
+      "retry": "Ponów"
+    },
+
     "archive": {
       "listFilter": "Stan projektów",
       "active": "Aktywne",
@@ -13044,7 +13085,6 @@
       "conversations": "Rozmowy",
       "workflows": "Przepływy pracy",
       "materials": "Materiały",
-      "progressNavigation": "Widoki postępu",
       "milestones": "Kamienie milowe",
       "tasks": "Zadania",
       "overview": "Przegląd",
@@ -13059,8 +13099,7 @@
       "history": "Historia",
       "startRound": "Rozpocznij nową rundę",
       "cancelStart": "Anuluj nową rundę",
-      "openRun": "Otwórz szczegóły wykonania",
-      "executionDetails": "Szczegóły wykonania"
+      "openRun": "Otwórz szczegóły wykonania"
     },
     "title": "Projekty",
     "pageDescription": "Instrukcje i pliki wspólne dla każdego czatu rozpoczętego w projekcie, niezależnie od tego, który agent odpowiada.",
@@ -13239,7 +13278,6 @@
       "openTracker": "Agent śledzący postęp"
     },
     "initialSetup": "Instrukcje i ustawienia domyślne",
-    "newChatIn": "Nowy chat w {name}",
     "resources": {
       "title": "Zasoby",
       "search": "Szukaj zasobów",
@@ -13300,7 +13338,6 @@
       "deliverables": "This run's output and approvals",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Run {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",

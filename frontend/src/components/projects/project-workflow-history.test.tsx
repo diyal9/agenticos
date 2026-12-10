@@ -144,7 +144,7 @@ it("includes an authorized milestone run even without a project entrypoint", () 
   vi.mocked(useProjectMilestoneRuns).mockReturnValue({
     runs: [milestoneRun({ id: "milestone-run", workflow_id: "review", status: "succeeded" })],
     active: [],
-    workflow: { id: "review", name: "Review", run_ids: ["milestone-run"] },
+    workflow: { id: "review", name: "Review", can_start: false, run_ids: ["milestone-run"] },
     truncated: false,
     isLoading: false,
     error: null,
@@ -160,7 +160,7 @@ it("omits the milestone heading when its only run already appears in project rou
   vi.mocked(useProjectMilestoneRuns).mockReturnValue({
     runs: [milestoneRun({ id: "old-root", workflow_id: "main", status: "succeeded" })],
     active: [],
-    workflow: { id: "main", name: "Main", run_ids: ["old-root"] },
+    workflow: { id: "main", name: "Main", can_start: false, run_ids: ["old-root"] },
     truncated: false,
     isLoading: false,
     error: null,

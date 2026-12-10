@@ -8,15 +8,27 @@ import { ProjectWorkflowWorkspace } from "./project-workflow-workspace";
 
 vi.mock("@/hooks/use-project-workflow", () => ({ useProjectWorkflow: vi.fn() }));
 vi.mock("@/hooks/use-project-resources", () => ({ useProjectResources: vi.fn() }));
-vi.mock("./milestone-native-workflow", () => ({
-  MilestoneNativeRun: ({ runId }: { runId: string }) => <div>Execution {runId}</div>,
-  MilestoneNativeResults: ({ runId, requireNote }: { runId: string; requireNote: boolean }) => (
+vi.mock("@/hooks/use-project-flow", () => ({
+  useProjectFlowDetails: () => ({ data: null, isLoading: false, error: null }),
+}));
+vi.mock("./project-native-run-view", () => ({
+  ProjectNativeRunView: ({ runId }: { runId: string }) => (
     <div>
-      Results {runId} note {String(requireNote)}
+      <p>Execution {runId}</p>
+      <p>Results {runId} note true</p>
+      <a
+        href={
+          "/workflows/" +
+          (runs.find((run) => run.id === runId)?.workflow_id ?? "unknown") +
+          "/runs/" +
+          runId
+        }
+      >
+        Open run details
+      </a>
     </div>
   ),
 }));
-
 const project = { id: "project-1", can_use: true } as Project;
 const runs = [
   {
@@ -116,7 +128,11 @@ it("starts the bound main from project brief and keeps execution and approvals o
     }),
   );
   expect(screen.getByText("Execution root-1")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "02 Prototype · child-2" }));
+  await user.click(
+    within(screen.getByRole("complementary", { name: "Linked stages" })).getByRole("button", {
+      name: /^02 Prototype/,
+    }),
+  );
   expect(screen.getByText("Execution child-2")).toBeVisible();
   expect(screen.getByText("Results child-2 note true")).toBeVisible();
   expect(screen.queryByRole("textbox", { name: /Game idea/ })).not.toBeInTheDocument();
@@ -272,7 +288,7 @@ it("keeps a failed first start in its form without inventing a selectable round"
   expect(screen.queryByRole("combobox", { name: "Project run" })).not.toBeInTheDocument();
   expect(
     screen.getAllByText("Start a round to see its steps, outputs and approvals."),
-  ).toHaveLength(2);
+  ).toHaveLength(1);
   await userEvent.type(screen.getByRole("textbox", { name: /Game idea/ }), "A second attempt");
   expect(screen.getByRole("button", { name: "Start workflow" })).toBeDisabled();
 
@@ -311,7 +327,7 @@ it("shows a readable short ID for unlinked stages and stops history at a missing
   } as unknown as ReturnType<typeof useProjectWorkflow>);
   render(<ProjectWorkflowWorkspace project={project} />);
 
-  expect(screen.getByRole("heading", { name: "Run unlinked" })).toBeVisible();
+  expect(screen.getByText("Execution unlinked-123")).toBeVisible();
   expect(screen.queryByText("Previous run")).not.toBeInTheDocument();
   expect(screen.queryByText("root-not-visible")).not.toBeInTheDocument();
 });

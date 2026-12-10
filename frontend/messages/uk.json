@@ -16849,6 +16849,47 @@
     "failedToLoad": "Не вдалося завантажити віддалених агентів."
   },
   "projects": {
+    "taskWorkspace": {
+      "legacyChats": "Попередні розмови проєкту",
+      "milestoneOnly": "Запустіть процес з етапу проєкту, щоб зберегти перевірки й погодження.",
+      "openMilestone": "Відкрити етап проєкту",
+      "back": "До завдань",
+      "search": "Пошук завдань",
+      "filterStatus": "Фільтр стану завдань",
+      "allStatuses": "Усі стани",
+      "noMatches": "Немає відповідних завдань.",
+      "createHint": "Створіть завдання проєкту з окремим обговоренням і запусками процесу.",
+      "status": "Стан завдання",
+      "completionHint": "Відповіді й успішні запуски не завершують завдання. Підтвердьте його стан.",
+      "discussion": "Робоча розмова",
+      "workflow": "Запуски процесу",
+      "source": "Переглянути джерельне обговорення",
+      "noDiscussion": "У цього завдання ще немає робочої розмови.",
+      "beginDiscussion": "Почати роботу",
+      "selectRun": "Запуск процесу завдання",
+      "noRuns": "Для цього завдання ще не запускали процес.",
+      "retry": "Спробувати знову",
+      "firstMessage": "Обговорюйте завдання тут. Розмова залишається в цьому проєкті.",
+      "startWorkflow": "Запустити процес",
+      "chooseWorkflow": "Виберіть опублікований процес",
+      "noWorkflows": "Немає опублікованого процесу для ручного запуску.",
+      "unsupportedEntry": "Цей процес не має типового ручного входу. Виберіть інший."
+    },
+    "workflowRunView": {
+      "approvals": "Погодження",
+      "graph": "Граф запуску",
+      "details": "Подробиці",
+      "noGraph": "Граф запуску відсутній",
+      "noRun": "Запуск не вибрано",
+      "runOutput": "Результат запуску",
+      "nodeInput": "Вхід кроку",
+      "nodeOutput": "Вихід кроку",
+      "selectNode": "Виберіть крок, щоб переглянути вхід і вихід.",
+      "inputUnavailable": "Фактичний вхід цього кроку недоступний.",
+      "openRun": "Відкрити весь запуск",
+      "retry": "Спробувати знову"
+    },
+
     "archive": {
       "listFilter": "Стан проєктів",
       "active": "Активні",
@@ -16873,7 +16914,6 @@
       "conversations": "Розмови",
       "workflows": "Робочі процеси",
       "materials": "Матеріали",
-      "progressNavigation": "Подання перебігу",
       "milestones": "Віхи",
       "tasks": "Завдання",
       "overview": "Огляд",
@@ -16888,8 +16928,7 @@
       "history": "Історія",
       "startRound": "Розпочати новий цикл",
       "cancelStart": "Скасувати новий цикл",
-      "openRun": "Відкрити подробиці виконання",
-      "executionDetails": "Подробиці виконання"
+      "openRun": "Відкрити подробиці виконання"
     },
     "title": "Проєкти",
     "pageDescription": "Інструкції й файли, спільні для всіх чатів проєкту, незалежно від агента, який відповідає.",
@@ -17068,7 +17107,6 @@
       "openTracker": "Агент відстеження"
     },
     "initialSetup": "Настанови і типові",
-    "newChatIn": "Створити чат в {name}",
     "resources": {
       "title": "Ресурси",
       "search": "Пошук ресурсів",
@@ -17423,7 +17461,6 @@
       "deliverables": "Результати й погодження цього запуску",
       "unbound": "Link a published workflow and set it as this project's entry point to start here.",
       "openResources": "Set up workflow",
-      "runShort": "Запуск {id}",
       "notStarted": "Not started",
       "startTitle": "Start a new round",
       "brief": "Game idea and requirements",
