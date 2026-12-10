@@ -33,6 +33,7 @@ export interface DurableTask extends TaskFields {
   created_at: string;
 }
 export interface TaskCreate extends TaskFields {
+  external_id?: string;
   scope: TaskScope;
   scope_id?: string;
 }

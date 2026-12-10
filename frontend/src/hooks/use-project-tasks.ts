@@ -25,6 +25,10 @@ function useTaskIdentity() {
     current: () => guard(tenant) && useAuthStore.getState().user?.id === user,
   };
 }
+/** Explicitly ensure a working conversation; never creates it from a read. */
+export function useBeginTaskWork() {
+  return useMutation({ mutationFn: (taskId: string) => ensureTaskWorkingConversation(taskId) });
+}
 export function useProjectTasks(projectId: string, skip = 0) {
   const identity = useTaskIdentity();
   const client = useQueryClient();
@@ -55,9 +59,7 @@ export function useProjectTasks(projectId: string, skip = 0) {
       if (started?.current()) started.refresh();
     },
   });
-  const begin = useMutation({
-    mutationFn: (taskId: string) => ensureTaskWorkingConversation(taskId),
-  });
+  const begin = useBeginTaskWork();
   return { ...query, create, update, begin, refresh };
 }
 export function useProjectTaskWorkspace(taskId: string) {

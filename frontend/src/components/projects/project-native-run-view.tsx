@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ApprovalVerdict } from "@/components/workflows/node-editor/approval-verdict";
 import { StepApprovalRow } from "@/components/runs/workflow-approvals-card";
 import { RunAnswer } from "@/components/workflows/runs/run-answer";
+import { RunFiles } from "@/components/workflows/runs/run-files";
 import { RunHandoff } from "@/components/workflows/runs/run-handoff";
 import { WorkflowRunQuestions } from "@/components/workflows/runs/run-questions";
 import { NodeRunStatusLabel, WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
@@ -49,12 +50,24 @@ const RUN_FIT_OPTIONS: FitViewOptions = { padding: 0.12, minZoom: RUN_MIN_ZOOM, 
 export function ProjectNativeRunView({
   runId,
   detailsOnly = false,
+  selectedNodeId,
+  onNodeSelect,
 }: {
   runId: string;
   detailsOnly?: boolean;
+  selectedNodeId?: string | null;
+  onNodeSelect?: (nodeId: string) => void;
 }) {
   if (!runId) return <NoRun />;
-  return <RunContent key={runId} runId={runId} detailsOnly={detailsOnly} />;
+  return (
+    <RunContent
+      key={runId}
+      runId={runId}
+      detailsOnly={detailsOnly}
+      selectedNodeId={selectedNodeId}
+      onNodeSelect={onNodeSelect}
+    />
+  );
 }
 
 function NoRun() {
@@ -105,12 +118,63 @@ function runGraph(
   };
 }
 
-function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolean }) {
+/** Read-only frozen or published graph; no workflow editor store is touched. */
+export function ProjectWorkflowGraph({
+  graph,
+  nodeRuns = [],
+  selectedNodeId = null,
+  onNodeSelect,
+}: {
+  graph: WorkflowGraph;
+  nodeRuns?: WorkflowNodeRunRead[];
+  selectedNodeId?: string | null;
+  onNodeSelect?: (nodeId: string) => void;
+}) {
+  const t = useTranslations("projects.workflowRunView");
+  const view = useMemo(
+    () => runGraph(graph, nodeRuns, selectedNodeId),
+    [graph, nodeRuns, selectedNodeId],
+  );
+  if (graph.nodes.length === 0)
+    return <p className="text-muted-foreground p-4 text-sm">{t("noGraph")}</p>;
+  return (
+    <ReactFlow
+      nodes={view.nodes}
+      edges={view.edges}
+      minZoom={RUN_MIN_ZOOM}
+      nodesDraggable={false}
+      nodesConnectable={false}
+      elementsSelectable
+      fitView
+      fitViewOptions={RUN_FIT_OPTIONS}
+      onNodeClick={(_, node) => onNodeSelect?.(node.id)}
+    >
+      <Background />
+      <Controls showInteractive={false} fitViewOptions={RUN_FIT_OPTIONS} />
+    </ReactFlow>
+  );
+}
+
+function RunContent({
+  runId,
+  detailsOnly,
+  selectedNodeId,
+  onNodeSelect,
+}: {
+  runId: string;
+  detailsOnly: boolean;
+  selectedNodeId?: string | null;
+  onNodeSelect?: (nodeId: string) => void;
+}) {
   const t = useTranslations("projects.workflowRunView");
   const errors = useTranslations("errors");
   const noOutput = useTranslations("projects.production.nativeWorkflow");
-  const { run, nodes: nodeRuns, graph, isLoading, error, refetch } = useWorkflowRun(runId);
+  const { run, nodes: nodeRuns, files, graph, isLoading, error, refetch } = useWorkflowRun(runId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectNode = (nodeId: string) => {
+    if (selectedNodeId === undefined) setSelectedId(nodeId);
+    onNodeSelect?.(nodeId);
+  };
   const [mobilePanel, setMobilePanel] = useState<"graph" | "details">("graph");
   const currentNodeId =
     nodeRuns.find((row) => ["needs_attention", "waiting", "running"].includes(row.status))
@@ -118,11 +182,8 @@ function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolea
     nodeRuns.at(-1)?.node_instance_id ??
     graph?.nodes[0]?.id ??
     null;
-  const inspectedId = detailsOnly ? (selectedId ?? currentNodeId) : selectedId;
-  const view = useMemo(
-    () => (graph ? runGraph(graph, nodeRuns, inspectedId) : { nodes: [], edges: [] }),
-    [graph, nodeRuns, inspectedId],
-  );
+  const requestedId = selectedNodeId === undefined ? selectedId : selectedNodeId;
+  const inspectedId = detailsOnly ? (requestedId ?? currentNodeId) : requestedId;
   const selectedNode = graph?.nodes.find((node) => node.id === inspectedId) ?? null;
   const selectedRows = nodeRuns.filter((row) => row.node_instance_id === inspectedId);
 
@@ -178,27 +239,15 @@ function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolea
               mobilePanel === "details" && "hidden lg:block",
             )}
           >
-            {graph.nodes.length === 0 ? (
-              <p className="text-muted-foreground p-4 text-sm">{t("noGraph")}</p>
-            ) : (
-              <ReactFlow
-                nodes={view.nodes}
-                edges={view.edges}
-                minZoom={RUN_MIN_ZOOM}
-                nodesDraggable={false}
-                nodesConnectable={false}
-                elementsSelectable
-                fitView
-                fitViewOptions={RUN_FIT_OPTIONS}
-                onNodeClick={(_, node) => {
-                  setSelectedId(node.id);
-                  setMobilePanel("details");
-                }}
-              >
-                <Background />
-                <Controls showInteractive={false} fitViewOptions={RUN_FIT_OPTIONS} />
-              </ReactFlow>
-            )}
+            <ProjectWorkflowGraph
+              graph={graph}
+              nodeRuns={nodeRuns}
+              selectedNodeId={inspectedId}
+              onNodeSelect={(nodeId) => {
+                selectNode(nodeId);
+                setMobilePanel("details");
+              }}
+            />
           </section>
         )}
         <aside
@@ -215,7 +264,7 @@ function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolea
               <select
                 className="bg-background mt-1 block w-full rounded-md border px-2 py-2"
                 value={inspectedId ?? ""}
-                onChange={(event) => setSelectedId(event.target.value)}
+                onChange={(event) => selectNode(event.target.value)}
               >
                 {graph.nodes.map((node) => (
                   <option key={node.id} value={node.id}>
@@ -273,6 +322,7 @@ function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolea
               <p className="text-muted-foreground text-sm">{noOutput("noOutput")}</p>
             )}
           </section>
+          {files.length > 0 && <RunFiles runId={run.id} files={files} />}
         </aside>
       </div>
     </div>

@@ -13021,6 +13021,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Opublikowana wersja {version}",
+      "phaseUnpublished": "Przepływ tego etapu nie ma opublikowanej wersji.",
+      "conversations": "Rozmowy o zadaniach",
+      "nodes": "Węzły przepływu",
+      "deliverables": "Rezultat",
+      "viewDelivery": "Zobacz szczegóły uruchomienia",
+      "noDelivery": "Brak końcowego wyniku",
+      "nodeContext": "Wyświetlany węzeł: {name}",
+      "nodeSelect": "Wybierz węzeł do sprawdzenia",
+      "openRunGraph": "Zobacz graf uruchomienia",
       "projectStages": "Etapy projektu",
       "noPhaseWorkflow": "Z tym etapem nie powiązano żadnego przepływu.",
       "noPhaseRuns": "Ten etap nie ma jeszcze uruchomień.",

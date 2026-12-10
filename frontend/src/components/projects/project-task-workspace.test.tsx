@@ -73,6 +73,23 @@ vi.mock("@/hooks/use-conversations", () => ({
     };
   },
 }));
+vi.mock("@/hooks/use-workflow-runs", () => ({
+  useWorkflowRun: (runId: string) => ({
+    run: { id: runId, status: "succeeded", output: { text: "Delivered answer" } },
+    graph: {
+      nodes: [
+        { id: "collect", label: "Collect evidence", definition_id: "start" },
+        { id: "review", label: "Review evidence", definition_id: "output" },
+      ],
+      edges: [],
+    },
+    nodes: [{ id: "node-run", node_instance_id: "collect", status: "succeeded" }],
+    files: [],
+    isLoading: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("@/components/chat/chat-container", () => ({
   ChatContainer: ({
     requestedConversationId,
@@ -103,9 +120,27 @@ vi.mock("@/components/chat/chat-container", () => ({
 }));
 vi.mock("./task-workflow-launcher", () => ({ TaskWorkflowLauncher: () => null }));
 vi.mock("./project-native-run-view", () => ({
-  ProjectNativeRunView: ({ runId, detailsOnly }: { runId: string; detailsOnly?: boolean }) => (
-    <section aria-label="Native run" data-run={runId} data-details-only={detailsOnly}>
+  ProjectNativeRunView: ({
+    runId,
+    detailsOnly,
+    selectedNodeId,
+    onNodeSelect,
+  }: {
+    runId: string;
+    detailsOnly?: boolean;
+    selectedNodeId?: string | null;
+    onNodeSelect?: (nodeId: string) => void;
+  }) => (
+    <section
+      aria-label="Native run"
+      data-run={runId}
+      data-details-only={String(Boolean(detailsOnly))}
+      data-selected-node={selectedNodeId}
+    >
       A successful workflow
+      <button type="button" onClick={() => onNodeSelect?.("review")}>
+        Select graph review
+      </button>
     </section>
   ),
 }));
@@ -132,13 +167,11 @@ it("uses the working conversation in an isolated scope and never resumes the rou
     "href",
     "/chat?id=source",
   );
-  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
-    "data-run",
-    "task-run",
+  expect(screen.getByRole("list", { name: "Workflow nodes" })).toHaveTextContent(
+    "Collect evidence",
   );
-  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
-    "data-details-only",
-    "true",
+  expect(screen.getByRole("complementary", { name: "Delivery" })).toHaveTextContent(
+    "Delivered answer",
   );
 });
 it("preserves the mounted chat and draft while inspecting the run graph and returning", async () => {
@@ -146,7 +179,7 @@ it("preserves the mounted chat and draft while inspecting the run graph and retu
   const draft = await screen.findByRole("textbox", { name: "Task draft" });
   await waitFor(() => expect(draft).toBeEnabled());
   await userEvent.type(draft, "Unsent exact task draft");
-  await userEvent.click(screen.getByRole("button", { name: "Workflow runs" }));
+  await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
   expect(screen.queryByRole("textbox", { name: "Task draft" })).toBeNull();
   expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
     "data-details-only",
@@ -156,6 +189,40 @@ it("preserves the mounted chat and draft while inspecting the run graph and retu
   expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
   expect(draft).toHaveValue("Unsent exact task draft");
   expect(state.update).not.toHaveBeenCalled();
+});
+it("keeps the same discussion draft while a graph selection replaces the left node and context", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const draft = await screen.findByRole("textbox", { name: "Task draft" });
+  await waitFor(() => expect(draft).toBeEnabled());
+  await userEvent.type(draft, "Unsent review notes");
+  await userEvent.click(screen.getByRole("button", { name: /Collect evidence/ }));
+  expect(screen.getByText("Viewing node: Collect evidence")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
+  await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
+  expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
+  expect(draft).toHaveValue("Unsent review notes");
+});
+it("opens one native detail surface in the delivery sheet and keeps selection in sync", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: "Review run details" }));
+  expect(screen.getAllByRole("region", { name: "Native run" })).toHaveLength(1);
+  await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
+    "data-selected-node",
+    "review",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
 });
 it("changes task status only on explicit user selection, not a successful run", () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
@@ -188,23 +255,18 @@ it("restores the same authorized historical run after remounting without startin
     screen.getByRole("combobox", { name: "Task workflow run" }),
     "old-run",
   );
-  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute("data-run", "old-run");
+  expect(screen.getByRole("complementary", { name: "Delivery" })).toHaveTextContent(
+    "Delivered answer",
+  );
   expect(new URL(window.location.href).searchParams.get("taskRun")).toBe("old-run");
   view.unmount();
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
-  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute("data-run", "old-run");
+  expect(screen.getByRole("combobox", { name: "Task workflow run" })).toHaveValue("old-run");
   expect(state.ensure).not.toHaveBeenCalled();
   expect(state.update).not.toHaveBeenCalled();
 });
 it("never opens an unknown or another task's run from the URL", () => {
   window.history.replaceState({}, "", "/projects/project?task=task&taskRun=foreign-run");
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
-  expect(screen.getByRole("region", { name: "Native run" })).not.toHaveAttribute(
-    "data-run",
-    "foreign-run",
-  );
-  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
-    "data-run",
-    "task-run",
-  );
+  expect(screen.getByRole("combobox", { name: "Task workflow run" })).toHaveValue("task-run");
 });

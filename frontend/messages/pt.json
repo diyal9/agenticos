@@ -16877,6 +16877,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Versão publicada {version}",
+      "phaseUnpublished": "O fluxo desta etapa não tem uma versão publicada.",
+      "conversations": "Conversas das tarefas",
+      "nodes": "Nós do fluxo",
+      "deliverables": "Entrega",
+      "viewDelivery": "Ver detalhes da execução",
+      "noDelivery": "Ainda não há resultado final",
+      "nodeContext": "Nó em exibição: {name}",
+      "nodeSelect": "Selecione um nó para examinar",
+      "openRunGraph": "Ver grafo da execução",
       "projectStages": "Etapas do projeto",
       "noPhaseWorkflow": "Nenhum fluxo está associado a esta etapa.",
       "noPhaseRuns": "Esta etapa ainda não tem execuções.",

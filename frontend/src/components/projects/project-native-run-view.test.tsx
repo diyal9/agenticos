@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import { ProjectNativeRunView } from "./project-native-run-view";
+import { ProjectNativeRunView, ProjectWorkflowGraph } from "./project-native-run-view";
 
 const state = vi.hoisted(() => ({
   run: null as null | Record<string, unknown>,
@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   canvas: vi.fn(),
   controls: vi.fn(),
   approvals: [] as Record<string, unknown>[],
+  files: [] as Record<string, unknown>[],
   approvalQuery: vi.fn(),
   decide: vi.fn(),
 }));
@@ -26,6 +27,7 @@ vi.mock("@/hooks/use-workflow-runs", () => ({
     run: state.run,
     graph: state.graph,
     nodes: state.nodes,
+    files: state.files,
     isLoading: state.loading,
     error: state.error,
     refetch: state.refetch,
@@ -96,6 +98,11 @@ vi.mock("@/components/workflows/node-editor/approval-verdict", () => ({
 }));
 vi.mock("@/components/workflows/runs/run-answer", () => ({
   RunAnswer: ({ output }: { output: unknown }) => <pre>{JSON.stringify(output)}</pre>,
+}));
+vi.mock("@/components/workflows/runs/run-files", () => ({
+  RunFiles: ({ files }: { files: { filename: string }[] }) => (
+    <div>{files.map((file) => file.filename).join(", ")}</div>
+  ),
 }));
 vi.mock("@/components/workflows/runs/run-handoff", () => ({ RunHandoff: () => null }));
 vi.mock("@/components/workflows/runs/run-questions", () => ({
@@ -186,6 +193,7 @@ beforeEach(() => {
   state.loading = false;
   state.error = null;
   state.approvals = [];
+  state.files = [];
 });
 
 it("draws the native run graph and inspects the selected node without editor actions", () => {
@@ -210,6 +218,47 @@ it("draws the native run graph and inspects the selected node without editor act
   expect(
     screen.queryByRole("button", { name: /start|cancel|approve|retry/i }),
   ).not.toBeInTheDocument();
+});
+
+it("renders a published definition without invented run status and reports selected nodes", () => {
+  const selected = vi.fn();
+  render(<ProjectWorkflowGraph graph={graph} onNodeSelect={selected} />);
+  expect(screen.getByTestId("run-graph")).toHaveTextContent("Plan");
+  expect(screen.queryByText("succeeded")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Review" }));
+  expect(selected).toHaveBeenCalledWith("second");
+});
+
+it("honors a controlled node selection from the task workspace", () => {
+  const selected = vi.fn();
+  const view = render(
+    <ProjectNativeRunView
+      runId="run-1"
+      detailsOnly
+      selectedNodeId="first"
+      onNodeSelect={selected}
+    />,
+  );
+  expect(screen.getByText('{"draft":"ready"}')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("combobox", { name: "selectNode" }), {
+    target: { value: "second" },
+  });
+  expect(selected).toHaveBeenCalledWith("second");
+  expect(screen.getByText('{"draft":"ready"}')).toBeInTheDocument();
+  view.rerender(
+    <ProjectNativeRunView
+      runId="run-1"
+      detailsOnly
+      selectedNodeId="second"
+      onNodeSelect={selected}
+    />,
+  );
+  expect(screen.getByText('{"final":"yes"}')).toBeInTheDocument();
+});
+it("offers authorized run artifacts beside the answer in delivery details", () => {
+  state.files = [{ id: "file-1", filename: "report.pdf" }];
+  render(<ProjectNativeRunView runId="run-1" detailsOnly />);
+  expect(screen.getByText("report.pdf")).toBeInTheDocument();
 });
 
 it("switches graph and details explicitly on narrow screens", () => {

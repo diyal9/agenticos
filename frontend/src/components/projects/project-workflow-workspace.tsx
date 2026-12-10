@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
+import { useWorkflow, useWorkflowVersion } from "@/hooks/use-workflows";
 import { useProjectFlowDetails, useMilestoneWorkflow } from "@/hooks/use-project-flow";
 
 import { useUrlState } from "@/hooks/use-url-state";
@@ -24,7 +25,7 @@ import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
 import { currentProjectStage } from "@/lib/project-workflow-navigation";
 import { isRunTerminal } from "@/lib/workflows/types";
 import type { Project } from "@/types/projects";
-import { ProjectNativeRunView } from "./project-native-run-view";
+import { ProjectNativeRunView, ProjectWorkflowGraph } from "./project-native-run-view";
 
 function activeRun(runs: ProjectWorkflowRun[], selectedId: string | null) {
   const byDepthThenTime = (left: ProjectWorkflowRun, right: ProjectWorkflowRun) =>
@@ -148,39 +149,7 @@ function ProjectPhaseRun({
           {runLabels("currentExecution")}
         </Button>
       </div>
-      <div className="bg-card grid min-h-0 flex-1 overflow-hidden rounded-xl border lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside
-          aria-label={title}
-          className={
-            "min-h-0 space-y-3 overflow-auto border-b p-3 lg:block lg:border-r lg:border-b-0 " +
-            (panel === "stages" ? "" : "hidden")
-          }
-        >
-          <h2 className="px-2 font-semibold">{title}</h2>
-          <ol className="space-y-1">
-            {nodes.map((phase) => (
-              <li key={phase.id}>
-                <button
-                  type="button"
-                  className="hover:bg-muted aria-[current=step]:bg-accent w-full rounded-lg px-3 py-2.5 text-start"
-                  aria-current={phase.id === node.id ? "step" : undefined}
-                  onClick={() => {
-                    onNode(phase.key);
-                    setPanel("run");
-                  }}
-                >
-                  <span className="block text-sm font-medium">{t("stages." + phase.key)}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {t(milestoneStatusKey(phase, nodes))}
-                  </span>
-                  {phase.id === node.id && selected && (
-                    <WorkflowRunStatusBadge status={selected.status} />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </aside>
+      <div className="bg-card grid min-h-0 flex-1 overflow-hidden rounded-xl border lg:grid-cols-[minmax(0,1fr)_14rem]">
         <section
           className={
             "min-h-0 flex-col gap-3 overflow-auto p-3 lg:flex " +
@@ -274,15 +243,87 @@ function ProjectPhaseRun({
                 <div className="flex min-h-[32rem] flex-1 flex-col">
                   <ProjectNativeRunView key={selected.id} runId={selected.id} />
                 </div>
+              ) : binding.query.data ? (
+                <StagePublishedGraph workflowId={binding.query.data.id} />
               ) : (
                 <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
-                  {taskCopy(binding.query.data ? "noPhaseRuns" : "noPhaseWorkflow")}
+                  {taskCopy("noPhaseWorkflow")}
                 </p>
               )}
             </>
           )}
         </section>
+        <aside
+          aria-label={title}
+          className={
+            "min-h-0 space-y-3 overflow-auto border-b p-3 lg:block lg:border-b-0 lg:border-l " +
+            (panel === "stages" ? "" : "hidden")
+          }
+        >
+          <h2 className="px-2 font-semibold">{title}</h2>
+          <ol className="space-y-1">
+            {nodes.map((phase) => (
+              <li key={phase.id}>
+                <button
+                  type="button"
+                  className="hover:bg-muted aria-[current=step]:bg-accent w-full rounded-lg px-3 py-2.5 text-start"
+                  aria-current={phase.id === node.id ? "step" : undefined}
+                  onClick={() => {
+                    onNode(phase.key);
+                    setPanel("run");
+                  }}
+                >
+                  <span className="block text-sm font-medium">{t("stages." + phase.key)}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {t(milestoneStatusKey(phase, nodes))}
+                  </span>
+                  {phase.id === node.id && selected && (
+                    <WorkflowRunStatusBadge status={selected.status} />
+                  )}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
+    </div>
+  );
+}
+/** A stage without executions previews only its frozen published version. */
+function StagePublishedGraph({ workflowId }: { workflowId: string }) {
+  const t = useTranslations("projects.taskWorkspace");
+  const errors = useTranslations("errors");
+  const detail = useWorkflow(workflowId);
+  const versionId = detail.workflow?.current_version_id ?? null;
+  const snapshot = useWorkflowVersion(workflowId, versionId);
+  if (detail.isLoading || (versionId && snapshot.isLoading))
+    return <LoadingState variant="pending" />;
+  if (detail.error || snapshot.error)
+    return (
+      <ErrorState
+        description={getErrorMessage(detail.error ?? snapshot.error, errors)}
+        cta={{
+          label: t("retry"),
+          onClick: () => {
+            void detail.refetch();
+            if (versionId) void snapshot.refetch();
+          },
+        }}
+      />
+    );
+  if (!versionId || !snapshot.version)
+    return (
+      <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
+        {t("phaseUnpublished")}
+      </p>
+    );
+  return (
+    <div className="flex min-h-[28rem] flex-1 flex-col gap-2">
+      <p className="text-muted-foreground flex flex-wrap gap-2 text-sm">
+        <span>{t("noPhaseRuns")}</span>
+        <span>{t("publishedStage", { version: snapshot.version.version })}</span>
+      </p>
+      <ProjectWorkflowGraph graph={snapshot.version.graph} />
     </div>
   );
 }
@@ -363,66 +404,7 @@ function LinkedMainWorkspace({
           {viewLabels("graph")}
         </Button>
       </div>
-      <div className="bg-card grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside
-          className={
-            "min-h-0 min-w-0 space-y-4 overflow-auto border-b p-4 lg:block lg:border-r lg:border-b-0 " +
-            (panel === "stages" ? "" : "hidden")
-          }
-          aria-label={t("stages")}
-        >
-          <h2 className="font-semibold">{t("stages")}</h2>
-          <button
-            type="button"
-            className="hover:bg-muted w-full rounded p-2 text-left text-sm"
-            aria-current={selected?.workflow_id === workflow.id ? "step" : undefined}
-            disabled={!root}
-            onClick={() => root && setRunId(root.id)}
-          >
-            <span className="block font-medium">{workflow.name}</span>
-            {root && <WorkflowRunStatusBadge status={root.status} />}
-          </button>
-          <ol className="space-y-1">
-            {linked.map((item) => {
-              const latest = chain.find((run) => run.workflow_id === item.resource_id);
-              const previous = latest ? null : earlierCompletedStage(item.resource_id);
-              return (
-                <li key={item.resource_id}>
-                  {latest ? (
-                    <button
-                      type="button"
-                      className="hover:bg-muted w-full rounded p-2 text-left text-sm"
-                      aria-current={selected?.id === latest.id ? "step" : undefined}
-                      onClick={() => {
-                        setRunId(latest.id);
-                        setPanel("run");
-                      }}
-                    >
-                      <span className="block font-medium">{item.name}</span>
-                      <WorkflowRunStatusBadge status={latest.status} />
-                    </button>
-                  ) : previous ? (
-                    <Link
-                      className="hover:bg-muted block w-full rounded p-2 text-left text-sm"
-                      href={ROUTES.WORKFLOW_RUN_DETAIL(previous.workflow_id, previous.id)}
-                    >
-                      <span className="block font-medium">{item.name}</span>
-                      <div className="flex flex-wrap gap-1">
-                        <Badge variant="outline">{runLabels("previousRun")}</Badge>
-                        <WorkflowRunStatusBadge status={previous.status} />
-                      </div>
-                    </Link>
-                  ) : (
-                    <span className="text-muted-foreground block w-full p-2 text-sm">
-                      <span className="block font-medium">{item.name}</span>
-                      {t("notStarted")}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
+      <div className="bg-card grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border lg:grid-cols-[minmax(0,1fr)_14rem]">
         <section
           className={
             "min-h-0 min-w-0 flex-col gap-3 overflow-auto p-3 lg:flex " +
@@ -528,6 +510,65 @@ function LinkedMainWorkspace({
             </p>
           )}
         </section>
+        <aside
+          className={
+            "min-h-0 min-w-0 space-y-4 overflow-auto border-b p-4 lg:block lg:border-b-0 lg:border-l " +
+            (panel === "stages" ? "" : "hidden")
+          }
+          aria-label={t("stages")}
+        >
+          <h2 className="font-semibold">{t("stages")}</h2>
+          <button
+            type="button"
+            className="hover:bg-muted w-full rounded p-2 text-left text-sm"
+            aria-current={selected?.workflow_id === workflow.id ? "step" : undefined}
+            disabled={!root}
+            onClick={() => root && setRunId(root.id)}
+          >
+            <span className="block font-medium">{workflow.name}</span>
+            {root && <WorkflowRunStatusBadge status={root.status} />}
+          </button>
+          <ol className="space-y-1">
+            {linked.map((item) => {
+              const latest = chain.find((run) => run.workflow_id === item.resource_id);
+              const previous = latest ? null : earlierCompletedStage(item.resource_id);
+              return (
+                <li key={item.resource_id}>
+                  {latest ? (
+                    <button
+                      type="button"
+                      className="hover:bg-muted w-full rounded p-2 text-left text-sm"
+                      aria-current={selected?.id === latest.id ? "step" : undefined}
+                      onClick={() => {
+                        setRunId(latest.id);
+                        setPanel("run");
+                      }}
+                    >
+                      <span className="block font-medium">{item.name}</span>
+                      <WorkflowRunStatusBadge status={latest.status} />
+                    </button>
+                  ) : previous ? (
+                    <Link
+                      className="hover:bg-muted block w-full rounded p-2 text-left text-sm"
+                      href={ROUTES.WORKFLOW_RUN_DETAIL(previous.workflow_id, previous.id)}
+                    >
+                      <span className="block font-medium">{item.name}</span>
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant="outline">{runLabels("previousRun")}</Badge>
+                        <WorkflowRunStatusBadge status={previous.status} />
+                      </div>
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground block w-full p-2 text-sm">
+                      <span className="block font-medium">{item.name}</span>
+                      {t("notStarted")}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
       </div>
     </div>
   );

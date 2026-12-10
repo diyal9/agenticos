@@ -16877,6 +16877,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Gepubliceerde versie {version}",
+      "phaseUnpublished": "De workflow van deze fase heeft geen gepubliceerde versie.",
+      "conversations": "Taakgesprekken",
+      "nodes": "Workflowknooppunten",
+      "deliverables": "Oplevering",
+      "viewDelivery": "Uitvoeringsdetails bekijken",
+      "noDelivery": "Nog geen definitief resultaat",
+      "nodeContext": "Bekeken knooppunt: {name}",
+      "nodeSelect": "Selecteer een knooppunt om te bekijken",
+      "openRunGraph": "Uitvoeringsgrafiek bekijken",
       "projectStages": "Projectfasen",
       "noPhaseWorkflow": "Er is geen workflow aan deze fase gekoppeld.",
       "noPhaseRuns": "Deze fase heeft nog geen uitvoeringen.",

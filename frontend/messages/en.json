@@ -16993,6 +16993,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Published version {version}",
+      "phaseUnpublished": "This stage workflow has no published version.",
+      "conversations": "Task conversations",
+      "nodes": "Workflow nodes",
+      "deliverables": "Delivery",
+      "viewDelivery": "Review run details",
+      "noDelivery": "No final output yet",
+      "nodeContext": "Viewing node: {name}",
+      "nodeSelect": "Select a node to inspect",
+      "openRunGraph": "View run graph",
       "projectStages": "Project stages",
       "noPhaseWorkflow": "No workflow is linked to this stage.",
       "noPhaseRuns": "This stage has no runs yet.",

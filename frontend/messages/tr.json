@@ -14281,6 +14281,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Yayımlanan sürüm {version}",
+      "phaseUnpublished": "Bu aşamanın iş akışının yayımlanmış sürümü yok.",
+      "conversations": "Görev konuşmaları",
+      "nodes": "İş akışı düğümleri",
+      "deliverables": "Çıktı",
+      "viewDelivery": "Çalıştırma ayrıntılarını incele",
+      "noDelivery": "Henüz nihai çıktı yok",
+      "nodeContext": "Görüntülenen düğüm: {name}",
+      "nodeSelect": "İncelenecek düğümü seçin",
+      "openRunGraph": "Çalıştırma grafiğini görüntüle",
       "projectStages": "Proje aşamaları",
       "noPhaseWorkflow": "Bu aşamaya bağlı bir iş akışı yok.",
       "noPhaseRuns": "Bu aşamada henüz çalıştırma yok.",

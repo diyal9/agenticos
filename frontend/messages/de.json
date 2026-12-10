@@ -16521,6 +16521,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Veröffentlichte Version {version}",
+      "phaseUnpublished": "Der Workflow dieser Phase hat keine veröffentlichte Version.",
+      "conversations": "Aufgabenunterhaltungen",
+      "nodes": "Workflow-Knoten",
+      "deliverables": "Ergebnis",
+      "viewDelivery": "Ausführungsdetails ansehen",
+      "noDelivery": "Noch kein endgültiges Ergebnis",
+      "nodeContext": "Angezeigter Knoten: {name}",
+      "nodeSelect": "Knoten zur Prüfung auswählen",
+      "openRunGraph": "Ausführungsgraph ansehen",
       "projectStages": "Projektphasen",
       "noPhaseWorkflow": "Dieser Phase ist kein Workflow zugeordnet.",
       "noPhaseRuns": "Für diese Phase gibt es noch keine Ausführungen.",

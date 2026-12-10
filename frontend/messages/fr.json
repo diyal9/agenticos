@@ -15472,6 +15472,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Version publiée {version}",
+      "phaseUnpublished": "Le workflow de cette étape n’a aucune version publiée.",
+      "conversations": "Conversations des tâches",
+      "nodes": "Nœuds du workflow",
+      "deliverables": "Livrable",
+      "viewDelivery": "Consulter les détails de l’exécution",
+      "noDelivery": "Aucun résultat final pour le moment",
+      "nodeContext": "Nœud consulté : {name}",
+      "nodeSelect": "Sélectionner un nœud à examiner",
+      "openRunGraph": "Afficher le graphe d’exécution",
       "projectStages": "Étapes du projet",
       "noPhaseWorkflow": "Aucun workflow n’est lié à cette étape.",
       "noPhaseRuns": "Cette étape ne comporte encore aucune exécution.",

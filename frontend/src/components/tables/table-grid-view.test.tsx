@@ -834,3 +834,24 @@ describe("selection bar", () => {
     expect(screen.getByRole("toolbar", { name: "2 selected" })).toBeInTheDocument();
   });
 });
+
+it("keeps rich-text editing separate from task row navigation", async () => {
+  const onEditRecord = vi.fn();
+  const rich: ColumnDef = { ...columns[0]!, type: "rich_text", label: "Notes" };
+  const props = renderEditable({ columns: [rich], onEditRecord });
+  await userEvent.click(screen.getAllByRole("button", { name: "Edit Notes" })[0]!);
+  expect(onEditRecord).toHaveBeenCalledExactlyOnceWith(records[0]);
+  expect(props.onOpenRecord).not.toHaveBeenCalled();
+});
+it("opens the conflict sheet without navigating to a task workspace", async () => {
+  vi.mocked(apiClient.patch).mockRejectedValueOnce(conflict409());
+  const onEditRecord = vi.fn();
+  const props = renderEditable({ onEditRecord });
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit Name" })[0]!);
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "Grace" } });
+  fireEvent.blur(input);
+  await waitFor(() => expect(onEditRecord).toHaveBeenCalledExactlyOnceWith(records[0]));
+  expect(props.onOpenRecord).not.toHaveBeenCalled();
+  expect(useTableViewStore.getState().conflicts.r1?.c1?.pendingValues).toEqual({ c1: "Grace" });
+});

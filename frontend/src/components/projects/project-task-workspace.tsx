@@ -3,18 +3,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui";
 import { ErrorState, LoadingState } from "@/components/states";
+import { RunAnswer } from "@/components/workflows/runs/run-answer";
+import { NodeRunStatusLabel, WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { ChatContainer } from "@/components/chat/chat-container";
 import { EmbeddedChatContext } from "@/components/chat/embedded-chat-context";
 import { ChatScope, useConversationStore } from "@/stores";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useConversations } from "@/hooks/use-conversations";
 import { useProjectTaskWorkspace } from "@/hooks/use-project-tasks";
+import { useWorkflowRun } from "@/hooks/use-workflow-runs";
 import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import type { Project } from "@/types/projects";
 import type { TaskStatus } from "@/lib/tasks-api";
+import type { WorkflowNodeRunRead } from "@/lib/workflows/types";
 import { ProjectNativeRunView } from "./project-native-run-view";
 import { TaskWorkflowLauncher } from "./task-workflow-launcher";
 
@@ -31,7 +35,12 @@ export function ProjectTaskWorkspace({
   const taskLabels = useTranslations("durableTasks");
   const errors = useTranslations("errors");
   const workspace = useProjectTaskWorkspace(taskId);
-  const [view, setView] = useState<"chat" | "workflow">("chat");
+  const [mobileView, setMobileView] = useState<"nodes" | "discussion" | "deliverables">(
+    "discussion",
+  );
+  const [graphOpen, setGraphOpen] = useState(false);
+  const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [selectedNode, setSelectedNode] = useState<{ runId: string; nodeId: string } | null>(null);
   const [selectedRun, setSelectedRun] = useUrlState("taskRun");
   if (workspace.isLoading) return <LoadingState variant="skeleton-list" rows={4} />;
   if (workspace.error)
@@ -46,6 +55,7 @@ export function ProjectTaskWorkspace({
     return <ErrorState description={errors("forbidden")} />;
   const conversation = data.working_conversation;
   const run = data.runs.find((item) => item.id === selectedRun) ?? data.runs[0];
+  const selectedNodeId = selectedNode?.runId === run?.id ? selectedNode.nodeId : null;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3" aria-label={data.task.title}>
       <div className="flex flex-wrap items-start gap-3">
@@ -90,15 +100,32 @@ export function ProjectTaskWorkspace({
         <ErrorState description={getErrorMessage(workspace.update.error, errors)} />
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant={view === "chat" ? "secondary" : "ghost"} onClick={() => setView("chat")}>
-          {t("discussion")}
-        </Button>
-        <Button
-          variant={view === "workflow" ? "secondary" : "ghost"}
-          onClick={() => setView("workflow")}
-        >
-          {t("workflow")}
-        </Button>
+        <div className="flex gap-1 lg:hidden" role="tablist" aria-label={t("workflow")}>
+          {(["nodes", "discussion", "deliverables"] as const).map((panel) => (
+            <Button
+              key={panel}
+              role="tab"
+              aria-selected={mobileView === panel}
+              variant={mobileView === panel ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => {
+                setMobileView(panel);
+                setGraphOpen(false);
+              }}
+            >
+              {t(panel)}
+            </Button>
+          ))}
+        </div>
+        {run && (
+          <Button
+            size="sm"
+            variant={graphOpen ? "secondary" : "ghost"}
+            onClick={() => setGraphOpen((value) => !value)}
+          >
+            {graphOpen ? t("discussion") : t("openRunGraph")}
+          </Button>
+        )}
         {data.source_conversation && (
           <Button asChild size="sm" variant="ghost">
             <Link
@@ -113,16 +140,63 @@ export function ProjectTaskWorkspace({
       </div>
       <div
         className={
-          "grid min-h-0 flex-1 gap-3 " +
-          (view === "chat" ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : "grid-cols-1")
+          (graphOpen ? "hidden" : "grid") +
+          " min-h-0 flex-1 gap-3 lg:grid-cols-[12rem_minmax(0,1fr)_16rem] 2xl:grid-cols-[14rem_minmax(0,1fr)_18rem]"
         }
       >
-        <div
-          hidden={view !== "chat"}
-          inert={view !== "chat"}
-          aria-hidden={view !== "chat" || undefined}
-          className={view === "chat" ? "flex min-h-0 min-w-0 flex-col" : "hidden"}
+        <aside
+          aria-label={t("nodes")}
+          className={
+            (graphOpen || mobileView !== "nodes" ? "hidden lg:flex" : "flex") +
+            (graphOpen ? " lg:hidden" : "") +
+            " min-h-0 min-w-0 flex-col gap-3 overflow-auto rounded-xl border p-3"
+          }
         >
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold">{t("nodes")}</h3>
+            <select
+              className="border-input bg-background min-h-10 w-full rounded-lg border px-2 text-sm"
+              aria-label={t("selectRun")}
+              disabled={!data.runs.length}
+              value={run?.id ?? ""}
+              onChange={(event) => setSelectedRun(event.target.value)}
+            >
+              {!data.runs.length && <option value="">{t("noRuns")}</option>}
+              {data.runs.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.workflow_name} · {item.id.slice(0, 8)}
+                </option>
+              ))}
+            </select>
+            {data.can_run && (
+              <TaskWorkflowLauncher
+                taskId={taskId}
+                revision={data.task.revision}
+                onStarted={(id) => setSelectedRun(id)}
+              />
+            )}
+          </div>
+          {run ? (
+            <TaskRunNodes
+              runId={run.id}
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
+            />
+          ) : (
+            <p className="text-muted-foreground p-2 text-sm">{t("noRuns")}</p>
+          )}
+        </aside>
+        <div
+          hidden={graphOpen}
+          inert={graphOpen}
+          aria-hidden={graphOpen || undefined}
+          className={
+            (graphOpen || mobileView !== "discussion" ? "hidden lg:flex" : "flex") +
+            (graphOpen ? " lg:hidden" : "") +
+            " min-h-0 min-w-0 flex-col"
+          }
+        >
+          {run && selectedNodeId && <SelectedNodeContext runId={run.id} nodeId={selectedNodeId} />}
           {conversation ? (
             <ChatScope
               key={conversation.id}
@@ -153,45 +227,149 @@ export function ProjectTaskWorkspace({
           )}
         </div>
         <aside
-          aria-label={t("workflow")}
+          aria-label={t("deliverables")}
           className={
-            "min-h-0 min-w-0 flex-col gap-3 overflow-auto rounded-xl border p-3 " +
-            (view === "chat" ? "hidden lg:flex" : "flex")
+            (graphOpen || mobileView !== "deliverables" ? "hidden lg:flex" : "flex") +
+            (graphOpen ? " lg:hidden" : "") +
+            " min-h-0 min-w-0 flex-col gap-3 overflow-auto rounded-xl border p-3"
           }
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <select
-              className="border-input bg-background min-h-10 max-w-full rounded-lg border px-3 text-sm"
-              aria-label={t("selectRun")}
-              disabled={!data.runs.length}
-              value={run?.id ?? ""}
-              onChange={(e) => setSelectedRun(e.target.value)}
-            >
-              {!data.runs.length && <option value="">{t("noRuns")}</option>}
-              {data.runs.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.workflow_name} · {item.id.slice(0, 8)}
-                </option>
-              ))}
-            </select>
-            {data.can_run && (
-              <TaskWorkflowLauncher
-                taskId={taskId}
-                revision={data.task.revision}
-                onStarted={(id) => setSelectedRun(id)}
-              />
-            )}
-          </div>
+          <h3 className="text-sm font-semibold">{t("deliverables")}</h3>
           {run ? (
-            <ProjectNativeRunView key={run.id} runId={run.id} detailsOnly={view === "chat"} />
+            <TaskDeliverySummary runId={run.id} onOpen={() => setDeliveryOpen(true)} />
           ) : (
-            <p className="text-muted-foreground p-6 text-center text-sm">{t("noRuns")}</p>
+            <p className="text-muted-foreground p-2 text-sm">{t("noDelivery")}</p>
           )}
         </aside>
       </div>
+      {graphOpen && run && (
+        <div className="min-h-[28rem] min-w-0 flex-1 overflow-hidden rounded-xl border">
+          <ProjectNativeRunView
+            runId={run.id}
+            selectedNodeId={selectedNodeId}
+            onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
+          />
+        </div>
+      )}
+      <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
+        <SheetContent side="right" className="w-full max-w-[min(44rem,100vw)] p-0">
+          <SheetHeader>
+            <SheetTitle>{t("viewDelivery")}</SheetTitle>
+            <SheetClose onClick={() => setDeliveryOpen(false)} />
+          </SheetHeader>
+          {run && (
+            <ProjectNativeRunView
+              runId={run.id}
+              detailsOnly
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
     </section>
   );
 }
+
+function TaskRunNodes({
+  runId,
+  selectedNodeId,
+  onNodeSelect,
+}: {
+  runId: string;
+  selectedNodeId: string | null;
+  onNodeSelect: (nodeId: string) => void;
+}) {
+  const t = useTranslations("projects.taskWorkspace");
+  const errors = useTranslations("errors");
+  const { graph, nodes, isLoading, error, refetch } = useWorkflowRun(runId);
+  if (error)
+    return (
+      <ErrorState
+        description={getErrorMessage(error, errors)}
+        cta={{ label: t("retry"), onClick: () => void refetch() }}
+      />
+    );
+  if (isLoading || !graph) return <LoadingState variant="skeleton-list" rows={3} />;
+  if (!graph.nodes.length)
+    return <p className="text-muted-foreground p-2 text-sm">{t("nodeSelect")}</p>;
+  return (
+    <ol className="space-y-1" aria-label={t("nodes")}>
+      {graph.nodes.map((node) => {
+        const name = node.label?.trim() || node.definition_id;
+        const row = lastNodeRun(nodes, node.id);
+        return (
+          <li key={node.id}>
+            <button
+              type="button"
+              aria-current={selectedNodeId === node.id ? "step" : undefined}
+              className="hover:bg-muted focus-visible:ring-ring w-full rounded-lg border px-2 py-2 text-left text-sm focus-visible:ring-2"
+              onClick={() => onNodeSelect(node.id)}
+            >
+              <span className="block font-medium break-words">{name}</span>
+              {row && <NodeRunStatusLabel status={row.status} />}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function lastNodeRun(rows: WorkflowNodeRunRead[], nodeId: string): WorkflowNodeRunRead | undefined {
+  return rows.filter((row) => row.node_instance_id === nodeId).at(-1);
+}
+
+function SelectedNodeContext({ runId, nodeId }: { runId: string; nodeId: string }) {
+  const t = useTranslations("projects.taskWorkspace");
+  const { graph } = useWorkflowRun(runId);
+  const node = graph?.nodes.find((item) => item.id === nodeId);
+  if (!node) return null;
+  return (
+    <p className="text-muted-foreground mb-2 rounded-lg border px-3 py-2 text-xs">
+      {t("nodeContext", { name: node.label?.trim() || node.definition_id })}
+    </p>
+  );
+}
+
+function TaskDeliverySummary({ runId, onOpen }: { runId: string; onOpen: () => void }) {
+  const t = useTranslations("projects.taskWorkspace");
+  const errors = useTranslations("errors");
+  const { run, files, isLoading, error, refetch } = useWorkflowRun(runId);
+  if (error)
+    return (
+      <ErrorState
+        description={getErrorMessage(error, errors)}
+        cta={{ label: t("retry"), onClick: () => void refetch() }}
+      />
+    );
+  if (isLoading || !run) return <LoadingState variant="skeleton-list" rows={2} />;
+  return (
+    <div className="space-y-3">
+      <WorkflowRunStatusBadge status={run.status} />
+      {run.output ? (
+        <div className="max-h-40 overflow-hidden text-sm">
+          <RunAnswer output={run.output} />
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">{t("noDelivery")}</p>
+      )}
+      {files.length > 0 && (
+        <ul className="space-y-1">
+          {files.slice(0, 3).map((file) => (
+            <li key={file.id} className="text-muted-foreground truncate text-xs">
+              {file.filename ?? file.id}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button variant="outline" size="sm" className="w-full" onClick={onOpen}>
+        {t("viewDelivery")}
+      </Button>
+    </div>
+  );
+}
+
 function TaskDiscussion({
   conversationId,
   canWrite,

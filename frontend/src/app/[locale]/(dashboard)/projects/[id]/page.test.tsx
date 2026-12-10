@@ -1,3 +1,6 @@
+vi.mock("@/components/projects/project-tasks", () => ({
+  ProjectTasks: () => <div>Full project task table</div>,
+}));
 vi.mock("@/components/projects/project-chats", () => ({
   ProjectChats: () => <div>Historical project conversations</div>,
 }));
@@ -204,7 +207,7 @@ it("shows the workflow setup and project tabs before production is enabled", asy
   expect(await screen.findByRole("heading", { name: "Set up the project workflow" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Enable project flow" })).toBeVisible();
   expect(screen.getByRole("tab", { name: "Materials" })).toBeVisible();
-  await userEvent.click(screen.getByRole("tab", { name: "Tasks" }));
+  await userEvent.click(screen.getByRole("tab", { name: "Task conversations" }));
   expect(setTab).toHaveBeenCalledWith("chats");
   expect(screen.queryByRole("link", { name: "New project chat" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Accept art" })).not.toBeInTheDocument();
@@ -218,8 +221,13 @@ it.each([0, 12])(
     await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
     expect(await screen.findByText("Project task records")).toBeVisible();
     expect(screen.getAllByRole("tab")).toHaveLength(4);
-    expect(screen.getByRole("tab", { name: "Tasks" })).toHaveAttribute("data-state", "active");
-    expect(screen.getByRole("tab", { name: "Tasks" })).not.toHaveAccessibleDescription();
+    expect(screen.getByRole("tab", { name: "Task conversations" })).toHaveAttribute(
+      "data-state",
+      "active",
+    );
+    expect(
+      screen.getByRole("tab", { name: "Task conversations" }),
+    ).not.toHaveAccessibleDescription();
     expect(screen.queryByRole("link", { name: "New chat" })).toBeNull();
     expect(useConversationStore.getState().chatNavigationPending).toBe(false);
     expect(screen.getByRole("heading", { name: "Launch" })).toBeVisible();
@@ -241,6 +249,9 @@ it("keeps legacy project conversations discoverable inside the same project shel
   tab = "legacyChats";
   render(<ProjectPage params={Promise.resolve({ id: project!.id })} />, { wrapper });
   expect(await screen.findByText("Historical project conversations")).toBeVisible();
-  expect(screen.getByRole("tab", { name: "Tasks" })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByRole("tab", { name: "Task conversations" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   expect(screen.queryByText("Project task records")).not.toBeInTheDocument();
 });

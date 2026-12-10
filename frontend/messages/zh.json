@@ -16878,6 +16878,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "已发布版本 {version}",
+      "phaseUnpublished": "此阶段工作流尚未发布。",
+      "conversations": "任务对话",
+      "nodes": "工作流节点",
+      "deliverables": "交付物",
+      "viewDelivery": "查看运行详情",
+      "noDelivery": "暂无最终产出",
+      "nodeContext": "当前查看节点：{name}",
+      "nodeSelect": "选择节点查看",
+      "openRunGraph": "查看运行图",
       "projectStages": "项目阶段",
       "noPhaseWorkflow": "此阶段尚未关联工作流。",
       "noPhaseRuns": "此阶段暂无运行记录。",

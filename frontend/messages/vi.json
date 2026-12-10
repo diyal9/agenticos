@@ -16954,6 +16954,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Phiên bản đã phát hành {version}",
+      "phaseUnpublished": "Quy trình của giai đoạn này chưa có phiên bản được phát hành.",
+      "conversations": "Cuộc trò chuyện nhiệm vụ",
+      "nodes": "Nút quy trình",
+      "deliverables": "Sản phẩm bàn giao",
+      "viewDelivery": "Xem chi tiết lượt chạy",
+      "noDelivery": "Chưa có kết quả cuối cùng",
+      "nodeContext": "Nút đang xem: {name}",
+      "nodeSelect": "Chọn nút để xem",
+      "openRunGraph": "Xem sơ đồ lượt chạy",
       "projectStages": "Các giai đoạn dự án",
       "noPhaseWorkflow": "Chưa liên kết quy trình với giai đoạn này.",
       "noPhaseRuns": "Giai đoạn này chưa có lượt chạy.",

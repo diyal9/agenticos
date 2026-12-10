@@ -58,10 +58,18 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const t = useTranslations("projects");
   const tErrors = useTranslations("errors");
   const taskLabels = useTranslations("durableTasks");
+  const taskWorkspace = useTranslations("projects.taskWorkspace");
   const tNav = useTranslations("nav");
   const tw = useTranslations("projects.workspaceV2");
   const { project, isLoading, error, refetch } = useProject(id);
   const [tabParam, setTabParam] = useUrlState("tab");
+  const [, setTask] = useUrlState("task");
+  const [, setTaskRun] = useUrlState("taskRun");
+  const openTask = (taskId: string) => {
+    setTaskRun(null);
+    setTask(taskId);
+    setTabParam("chats");
+  };
   const canUseProjectWorkflow = project?.can_use === true;
   const tab = resolveProjectView(tabParam, project?.can_use === true);
   const section = projectSection(tab);
@@ -167,7 +175,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           {(
             [
               ["progress", Network, tw("progress")],
-              ["chats", ListTodo, taskLabels("tasks")],
+              ["chats", ListTodo, taskWorkspace("conversations")],
               ["workflow", Network, tw("workflows")],
               ["files", Files, tw("materials")],
             ] as const
@@ -219,7 +227,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         {tab === "progress" && (
           <TabsContent value="progress" className="min-h-0 flex-1 overflow-auto">
             {project ? (
-              <ProjectTaskSurface project={project} listOnly />
+              <>
+                <div className="flex justify-end">
+                  {project.can_use && <ProjectTrackingControl project={project} />}
+                </div>
+                <ProjectTasks project={project} onOpenTask={openTask} />
+              </>
             ) : (
               <LoadingState variant="skeleton-list" rows={3} />
             )}
@@ -267,7 +280,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                       <ProjectTrackingControl project={project} />
                     )}
                 </div>
-                <ProjectTasks project={project} />
+                <ProjectTasks project={project} onOpenTask={openTask} />
               </>
             ) : (
               <LoadingState variant="skeleton-list" rows={4} />

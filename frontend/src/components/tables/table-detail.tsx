@@ -103,6 +103,7 @@ import {
 } from "@/hooks";
 import { DIALOG_FORM, DIALOG_SCROLL } from "@/lib/dialog-sizes";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
+import type { TaskBoard } from "@/lib/tasks-api";
 import { useDurableTasks } from "@/hooks/use-durable-tasks";
 import { useNarrowScreen } from "@/hooks/use-narrow-screen";
 import { useUrlState } from "@/hooks/use-url-state";
@@ -136,7 +137,19 @@ function parseTab(value: string | null): ViewKind {
  * Tasks tab draws it `embedded`, where the project is the page and the table's
  * name, breadcrumbs and badges would be a second header inside it.
  */
-export function TableDetail({ id, embedded = false }: { id: string; embedded?: boolean }) {
+export type OpenTableTask = (taskId: string, options: { created: boolean }) => void;
+
+export function TableDetail({
+  id,
+  embedded = false,
+  onOpenTask,
+  projectTaskBoard,
+}: {
+  id: string;
+  embedded?: boolean;
+  onOpenTask?: OpenTableTask;
+  projectTaskBoard?: TaskBoard;
+}) {
   const t = useTranslations("pages.tables.detail");
   const tViews = useTranslations("pages.tables.views");
   const meId = useAuthStore((state) => state.user?.id ?? null);
@@ -147,8 +160,16 @@ export function TableDetail({ id, embedded = false }: { id: string; embedded?: b
   const tc = useTranslations("common");
   const tTasks = useTranslations("durableTasks");
   const [creatingTask, setCreatingTask] = useState(false);
-  const taskBoards = useDurableTasks().boards;
-  const taskBoard = taskBoards.data?.find((board) => board.table_id === id);
+  const taskBoards = useDurableTasks(undefined, 0, {
+    loadBoards: projectTaskBoard?.table_id !== id,
+  }).boards;
+  const taskBoard =
+    (projectTaskBoard?.table_id === id ? projectTaskBoard : undefined) ??
+    taskBoards.data?.find((board) => board.table_id === id);
+  const openRecordInContext = (record: RecordRead) => {
+    if (taskBoard && onOpenTask) onOpenTask(record.id, { created: false });
+    else setOpenRecord(record);
+  };
   const tMenu = useTranslations("tables.columnMenu");
   const narrowScreen = useNarrowScreen();
 
@@ -643,7 +664,12 @@ export function TableDetail({ id, embedded = false }: { id: string; embedded?: b
       )}
 
       {creatingTask && taskBoard && canEdit && (
-        <CreateTaskDialog open onOpenChange={setCreatingTask} board={taskBoard} />
+        <CreateTaskDialog
+          open
+          onOpenChange={setCreatingTask}
+          board={taskBoard}
+          onCreated={onOpenTask ? (task) => onOpenTask(task.id, { created: true }) : undefined}
+        />
       )}
       {table.archived_at && (
         <ArchivedTableNotice
@@ -935,7 +961,8 @@ export function TableDetail({ id, embedded = false }: { id: string; embedded?: b
                     onEndReached={grid.loadMore}
                     sort={sort}
                     onSort={setSort}
-                    onOpenRecord={setOpenRecord}
+                    onOpenRecord={openRecordInContext}
+                    onEditRecord={setOpenRecord}
                   />
                   {(grid.isFetchingNextPage || grid.truncated) && (
                     <p className="text-muted-foreground mt-2 text-center text-xs">
@@ -955,7 +982,7 @@ export function TableDetail({ id, embedded = false }: { id: string; embedded?: b
                     baseFilters={applied}
                     search={search}
                     sort={sort}
-                    onOpenRecord={setOpenRecord}
+                    onOpenRecord={openRecordInContext}
                     canEdit={canEdit}
                   />
                 ) : (
@@ -1006,7 +1033,7 @@ export function TableDetail({ id, embedded = false }: { id: string; embedded?: b
                     columns={columns}
                     records={records}
                     isLoading={recordsLoading}
-                    onOpenRecord={setOpenRecord}
+                    onOpenRecord={openRecordInContext}
                     onAddRecord={canEdit ? () => addRecord() : undefined}
                   />
                   {(page > 0 || hasMore) && (

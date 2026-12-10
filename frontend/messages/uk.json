@@ -16850,6 +16850,16 @@
   },
   "projects": {
     "taskWorkspace": {
+      "publishedStage": "Опублікована версія {version}",
+      "phaseUnpublished": "Робочий процес цього етапу не має опублікованої версії.",
+      "conversations": "Розмови завдань",
+      "nodes": "Вузли робочого процесу",
+      "deliverables": "Результат",
+      "viewDelivery": "Переглянути деталі запуску",
+      "noDelivery": "Кінцевого результату ще немає",
+      "nodeContext": "Вузол для перегляду: {name}",
+      "nodeSelect": "Виберіть вузол для перегляду",
+      "openRunGraph": "Переглянути граф запуску",
       "projectStages": "Етапи проєкту",
       "noPhaseWorkflow": "До цього етапу не прив’язано робочий процес.",
       "noPhaseRuns": "Цей етап ще не має запусків.",

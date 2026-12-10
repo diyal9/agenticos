@@ -99,3 +99,66 @@ describe("durable tasks", () => {
     expect(apiClient.post).not.toHaveBeenCalled();
   });
 });
+
+it("returns the created task identity to its host without substituting a routine conversation", async () => {
+  const created = vi.fn();
+  const closed = vi.fn();
+  render(
+    <CreateTaskDialog
+      open
+      onOpenChange={closed}
+      onCreated={created}
+      board={{
+        id: "b",
+        scope_kind: "project",
+        scope_id: "p",
+        scope_name: null,
+        table_id: "board",
+        can_edit: true,
+      }}
+    />,
+    { wrapper },
+  );
+  await userEvent.type(screen.getByLabelText("Task", { exact: true }), "One project commitment");
+  await userEvent.click(screen.getByRole("button", { name: "Create task" }));
+  await waitFor(() =>
+    expect(created).toHaveBeenCalledExactlyOnceWith({ id: "task", table_id: "board" }),
+  );
+  expect(closed).toHaveBeenCalledWith(false);
+  expect(vi.mocked(apiClient.get).mock.calls.some((call) => call[0] === "/tasks/boards")).toBe(
+    false,
+  );
+  expect(apiClient.post).toHaveBeenCalledWith(
+    "/tasks",
+    expect.objectContaining({
+      scope: "project",
+      scope_id: "p",
+      assignee_user_id: "me",
+      assignee_agent_id: null,
+      next_actor: "user",
+    }),
+  );
+});
+
+it("retries a lost create response with one stable external identity and opens only the returned task", async () => {
+  vi.mocked(apiClient.post)
+    .mockRejectedValueOnce(new Error("Response lost"))
+    .mockResolvedValueOnce({ id: "same-committed-task", table_id: "board" });
+  const onCreated = vi.fn();
+  render(<CreateTaskDialog open onOpenChange={vi.fn()} onCreated={onCreated} />, { wrapper });
+  await userEvent.type(screen.getByLabelText("Task", { exact: true }), "One commitment");
+  await userEvent.click(screen.getByRole("button", { name: "Create task" }));
+  await screen.findByText("Response lost");
+  expect(onCreated).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Create task" }));
+  await waitFor(() =>
+    expect(onCreated).toHaveBeenCalledExactlyOnceWith({
+      id: "same-committed-task",
+      table_id: "board",
+    }),
+  );
+  const attempts = vi.mocked(apiClient.post).mock.calls.filter((call) => call[0] === "/tasks");
+  expect(attempts).toHaveLength(2);
+  expect(attempts[0]?.[1]).toEqual(expect.objectContaining({ external_id: expect.any(String) }));
+  expect(attempts[1]?.[1]).toEqual(attempts[0]?.[1]);
+});

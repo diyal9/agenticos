@@ -53,6 +53,7 @@ vi.mock("@/components/tables/table-grid-view", () => ({
     sort,
     onSort,
     onOpenRecord,
+    onEditRecord,
     canEdit,
     onAddRecord,
     columnActions,
@@ -64,6 +65,7 @@ vi.mock("@/components/tables/table-grid-view", () => ({
     sort: { by: string; direction: string };
     onSort: (sort: { by: string; direction: string }) => void;
     onOpenRecord: (r: RecordRead) => void;
+    onEditRecord?: (r: RecordRead) => void;
     canEdit: boolean;
     onAddRecord?: (initial?: Record<string, unknown>) => void;
     columnActions?: Record<"onSort" | "onHide", (arg: unknown) => void> &
@@ -80,6 +82,8 @@ vi.mock("@/components/tables/table-grid-view", () => ({
       data-can-edit={String(canEdit)}
     >
       <button onClick={() => onOpenRecord({ ...RECORD })}>open-record-from-grid</button>
+      <button onClick={() => onEditRecord?.({ ...RECORD })}>edit-description-in-sheet</button>
+      <button onClick={() => onEditRecord?.({ ...RECORD })}>resolve-conflict-in-sheet</button>
       <button onClick={() => onSort({ by: "name", direction: "desc" })}>resort-by-name</button>
       {onAddRecord && <button onClick={() => onAddRecord()}>add-from-empty-grid</button>}
       {onAddRecord && (
@@ -128,8 +132,15 @@ vi.mock("@/components/tables/new-record-dialog", () => ({
     ) : null,
 }));
 vi.mock("@/components/tables/table-list-view", () => ({
-  TableListView: ({ onAddRecord }: { onAddRecord?: () => void }) => (
+  TableListView: ({
+    onAddRecord,
+    onOpenRecord,
+  }: {
+    onAddRecord?: () => void;
+    onOpenRecord: (record: RecordRead) => void;
+  }) => (
     <div data-testid="list-view">
+      <button onClick={() => onOpenRecord({ ...RECORD })}>open-record-from-list</button>
       {onAddRecord && <button onClick={onAddRecord}>add-from-list</button>}
     </div>
   ),
@@ -139,17 +150,21 @@ vi.mock("@/components/tables/table-kanban-view", () => ({
     groupByColumnId,
     baseFilters,
     search,
+    onOpenRecord,
   }: {
     groupByColumnId: string;
     baseFilters: unknown[];
     search: string | null;
+    onOpenRecord: (record: RecordRead) => void;
   }) => (
     <div
       data-testid="kanban-view"
       data-group-by={groupByColumnId}
       data-filters={JSON.stringify(baseFilters)}
       data-search={String(search)}
-    />
+    >
+      <button onClick={() => onOpenRecord({ ...RECORD })}>open-record-from-kanban</button>
+    </div>
   ),
 }));
 const COMPLETE: RecordFilter = { column_id: "c1", op: "contains", value: "ad" };
@@ -2000,6 +2015,65 @@ describe("the table's own controls", () => {
       expect(screen.queryByRole("menuitem", { name: "Share" })).toBeNull();
     });
 
+    it.each(["table", "kanban", "list"])(
+      "opens the project task instead of a record sheet from %s",
+      async (view) => {
+        serve();
+        signIn([BOARD]);
+        arriveAt(view === "kanban" ? "view=kanban&viewId=v-kanban" : "view=" + view);
+        const openTask = vi.fn();
+        render(<TableDetail id="t1" embedded onOpenTask={openTask} />, { wrapper });
+        const name = "open-record-from-" + (view === "table" ? "grid" : view);
+        await userEvent.click(await screen.findByRole("button", { name }));
+        expect(openTask).toHaveBeenCalledExactlyOnceWith(RECORD.id, { created: false });
+        expect(screen.queryByRole("dialog", { name: "record-sheet" })).toBeNull();
+      },
+    );
+    it.each(["edit-description-in-sheet", "resolve-conflict-in-sheet"])(
+      "keeps %s in the record sheet instead of the task workspace",
+      async (action) => {
+        serve();
+        signIn([BOARD]);
+        const openTask = vi.fn();
+        render(<TableDetail id="t1" embedded projectTaskBoard={BOARD} onOpenTask={openTask} />, {
+          wrapper,
+        });
+        await userEvent.click(await screen.findByRole("button", { name: action }));
+        expect(await screen.findByRole("dialog", { name: "record-sheet" })).toHaveAttribute(
+          "data-record-id",
+          RECORD.id,
+        );
+        expect(openTask).not.toHaveBeenCalled();
+      },
+    );
+    it("uses a provided project task board without a global catalog request", async () => {
+      serve();
+      signIn([]);
+      const get = vi.mocked(apiClient.get).getMockImplementation()!;
+      vi.mocked(apiClient.get).mockImplementation((path, options) =>
+        path === "/tasks/boards"
+          ? Promise.reject(new ApiError(403, "Global catalog forbidden", null))
+          : get(path, options),
+      );
+      const openTask = vi.fn();
+      render(<TableDetail id="t1" embedded projectTaskBoard={BOARD} onOpenTask={openTask} />, {
+        wrapper,
+      });
+      await userEvent.click(await screen.findByRole("button", { name: "New task" }));
+      expect(screen.getByRole("dialog", { name: "New task" })).toBeVisible();
+      expect(vi.mocked(apiClient.get).mock.calls.some((call) => call[0] === "/tasks/boards")).toBe(
+        false,
+      );
+    });
+    it("keeps ordinary tables on the record sheet even when a host callback exists", async () => {
+      serve();
+      signIn([]);
+      const openTask = vi.fn();
+      render(<TableDetail id="t1" embedded onOpenTask={openTask} />, { wrapper });
+      await userEvent.click(await screen.findByRole("button", { name: "open-record-from-grid" }));
+      expect(await screen.findByRole("dialog", { name: "record-sheet" })).toBeVisible();
+      expect(openTask).not.toHaveBeenCalled();
+    });
     it("leaves renaming to the project's page when embedded in it", async () => {
       serve();
       signIn([BOARD]);
