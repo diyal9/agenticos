@@ -13610,7 +13610,10 @@
       "pinned": "已固定 {name} · 版本 {version}",
       "invalidVariables": "请输入值均为文本的 JSON 对象。",
       "changed": "加载期间此步骤已修改，请核对后重新应用提示词。"
-    }
+    },
+    "codeWrap": "自动换行",
+    "codeFocus": "专注编辑",
+    "codeLines": "{count, plural, =1 {共 # 行} other {共 # 行}}"
   },
   "artifacts": {
     "title": "应用",

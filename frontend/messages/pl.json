@@ -14511,7 +14511,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Zawijaj wiersze",
+    "codeFocus": "Edytuj w skupieniu",
+    "codeLines": "{count, plural, =1 {# wiersz} one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}"
   },
   "artifacts": {
     "title": "Aplikacje",

@@ -72,7 +72,7 @@ export function NodeDataContract({
     ? objectFields(definition.output_schema, defsOf(definition.output_schema))
     : [];
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <NodeDebugSources samples={samples} onSource={debug.setSourceRunId} disabled={false} />
       <section className="space-y-2" aria-label={t("stepInput")}>
         <h3 className="text-sm font-semibold">{t("stepInput")}</h3>
@@ -80,7 +80,10 @@ export function NodeDataContract({
           <p className="text-muted-foreground text-xs">{t("nodeDebug.noInputs")}</p>
         )}
         {fields.map((field) => (
-          <div key={field.name} className="space-y-1.5 rounded-md border px-3 py-2 text-xs">
+          <div
+            key={field.name}
+            className="bg-muted/15 space-y-2 rounded-md border px-2.5 py-2 text-xs"
+          >
             <div className="flex flex-wrap items-baseline gap-x-2">
               <code className="font-semibold">
                 {field.config && t("nodeDebug.config") + " · "}

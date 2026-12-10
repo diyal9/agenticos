@@ -13686,7 +13686,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Ngắt dòng",
+    "codeFocus": "Chỉnh sửa tập trung",
+    "codeLines": "{count, plural, =1 {# dòng} other {# dòng}}"
   },
   "artifacts": {
     "title": "Ứng dụng",

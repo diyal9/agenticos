@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import styles from "./node-workspace.module.css";
 import { NodeTile } from "../node-tile";
 import { NodeForm } from "../property-panel/node-form";
 import { fieldErrors, nodeNames } from "../property-panel/problems";
@@ -87,7 +89,10 @@ export function QuickStepEditor({
       data-expanded={expanded}
       aria-label={t("quickStepEditor")}
       style={{ width: expanded ? "min(68rem, 72%)" : `min(${sizing.width}px, 100%)` }}
-      className="bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-xl max-md:fixed max-md:inset-2 max-md:z-40 max-md:!w-auto max-md:rounded-xl max-md:border"
+      className={cn(
+        styles.workspace,
+        "bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-xl max-md:fixed max-md:inset-2 max-md:z-40 max-md:!w-auto max-md:rounded-xl max-md:border",
+      )}
     >
       {!expanded && (
         // WAI-ARIA movable window separators are focusable and respond to arrow keys.
@@ -114,11 +119,14 @@ export function QuickStepEditor({
           }}
         />
       )}
-      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-3">
+      <header
+        data-node-workspace-header
+        className="flex shrink-0 items-center gap-2 border-b px-3 py-2"
+      >
         <NodeTile
           definitionId={node.definition_id}
           category={definition?.category ?? ""}
-          className="size-9 shrink-0 rounded-lg"
+          className="size-8 shrink-0 rounded-md"
           iconClassName="size-4"
         />
         <div className="min-w-0 flex-1">
@@ -149,20 +157,26 @@ export function QuickStepEditor({
             {t(expanded ? "nodeDebug.collapseEditor" : "expandStepEditor")}
           </span>
         </Button>
-        <Button variant="ghost" size="icon" aria-label={common("close")} onClick={onClose}>
+        <Button
+          data-node-close
+          variant="ghost"
+          size="icon"
+          aria-label={common("close")}
+          onClick={onClose}
+        >
           <X />
         </Button>
       </header>
       <Tabs
         value={tab}
         onValueChange={selectTab}
-        className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-3"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2"
       >
         {definition && (
           <TabsList
             ref={tabsRef}
             data-tour="workflow-node-inspect"
-            className="bg-muted/50 flex h-10 w-full shrink-0 gap-0 rounded-lg p-1 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5 [&>button]:text-xs"
+            className="bg-muted/50 flex h-9 w-full shrink-0 gap-0 rounded-md p-1 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5 [&>button]:text-xs"
           >
             <TabsTrigger value="config">{t("nodeDebug.config")}</TabsTrigger>
             <TabsTrigger value="io">{t("nodeDebug.contract")}</TabsTrigger>
@@ -172,10 +186,10 @@ export function QuickStepEditor({
             <TabsTrigger value="settings">{t("stepTabSettings")}</TabsTrigger>
           </TabsList>
         )}
-        <div className="min-h-0 flex-1 overflow-hidden pt-4 pb-2" data-workflow-fields>
-          <TabsContent value="config" className="h-full space-y-4 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-hidden pt-3 pb-2" data-workflow-fields>
+          <TabsContent value="config" className="h-full space-y-3 overflow-y-auto">
             {(sources.size > 0 || consumers.size > 0) && (
-              <dl className="bg-muted/30 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-lg px-3 py-3 text-xs">
+              <dl className="bg-muted/20 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md px-2.5 py-2 text-xs [&>dd]:min-w-0 [&>dd]:break-words">
                 {sources.size > 0 && (
                   <>
                     <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
@@ -200,7 +214,7 @@ export function QuickStepEditor({
                   <InputPane graph={graph} catalog={catalog} node={node} names={names} />
                 </div>
               )}
-              <div className="min-w-0 space-y-4">
+              <div className="min-w-0 space-y-3">
                 {node.definition_id === "mcp.call" && <WorkspaceConnection config={node.config} />}
                 {node.definition_id === "email.send" && (
                   <EmailAccountSetup
@@ -289,7 +303,10 @@ export function QuickStepEditor({
         </div>
       </Tabs>
       {definition && tab !== "debug" && (
-        <footer className="bg-card shrink-0 space-y-3 border-t px-4 py-3" data-node-editor-actions>
+        <footer
+          className="bg-card shrink-0 space-y-2 border-t px-3 py-2.5"
+          data-node-editor-actions
+        >
           <div className="flex items-center justify-between gap-3 text-xs">
             <span role="status" className="text-muted-foreground inline-flex items-center gap-1.5">
               {dirty ? (
@@ -312,7 +329,11 @@ export function QuickStepEditor({
               <p className="text-muted-foreground text-xs leading-relaxed">
                 {t("nodeDebug.nextHint")}
               </p>
-              <Button size="sm" className="min-h-11 shrink-0" onClick={() => selectTab("debug")}>
+              <Button
+                size="sm"
+                className="h-9 min-h-9 shrink-0 max-md:h-11 max-md:min-h-11"
+                onClick={() => selectTab("debug")}
+              >
                 {t("nodeDebug.prepareTest")}
                 <ArrowRight className="size-3.5" aria-hidden />
               </Button>

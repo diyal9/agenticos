@@ -22,3 +22,25 @@ success through the actual workflow editor and native single-step endpoint. Use
 only synthetic input in the cloned Feedback workflow. Restore its original code
 and bindings after acceptance; never publish the intentional error. This is node
 editing/debugging acceptance, not a business acceptance of the full model workflow.
+
+
+## Experience feedback and daily rollout
+
+The user subsequently approved tighter configuration/property layouts, a usable
+script editor (line numbers, horizontal scrolling, wrapping and focus mode),
+consistent right-panel controls and matching editor header actions. Desktop
+controls use32–36px visual height; phone main actions remain44px. Editing and
+execution must retain the same state, autosave, authority and runtime mechanisms.
+
+The user also explicitly authorized merging the finished editor changes into the
+daily3000 line, updating that workbench, then closing redundant chat-owned PRs,
+removing their short-lived branches and stopping13180. Keep data volumes and rollback
+material. The actual daily baseline is still frontend18172/API+worker82cf; do not
+include the isolated project-workspace-v5 candidate or abandoned749 template history.
+
+Prepare a dedicated codex/workbench-daily target from actual18172 if absent,
+retarget the consolidated editor PR to it, and require reviewed green exact-source
+CI/CodeQL and isolated browser evidence before the squash and frontend-only switch.
+Retain the prior frontend image and compose chain as an immutable rollback. Verify
+the real daily Workflow menu and Feedback node workspace after switching. API,
+worker, database, Langfuse/Vault/Workbench configuration and13170 stay intact.

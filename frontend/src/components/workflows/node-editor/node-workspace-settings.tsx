@@ -35,7 +35,7 @@ export function NodeWorkspaceSettings({
   const t = useTranslations("workflows");
   const store = useWorkflowEditorStore.getState();
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {canSwitchOff(graph, node, definition) && (
         <StepSwitch node={node} onChange={store.updateNodeDetails} />
       )}

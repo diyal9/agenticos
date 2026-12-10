@@ -409,6 +409,8 @@ A switched-off step may keep its saved error policy and file or table bindings e
 
 ### A step's data, test data and testing one step { #a-steps-data-pinning-and-testing-one-step }
 
+Script fields show line numbers and preserve long lines by default. Use **Wrap lines** to switch the view, **Copy** to copy the script, or **Focus editor** for a larger editing area. Focused and inline editing update the same draft. The node inspector uses compact, consistent controls on desktop and larger touch targets on phones; the top editor actions share one size.
+
 The node workspace keeps its navigation and actions outside the scrolling fields. Configuration shows whether changes remain unsaved and offers **Prepare node test**. After a test, **Edit configuration** returns to the same node without clearing its sample or result; **Edit input and test again** opens the recorded input for review before another explicit run. Status and historical-configuration warnings remain visible, while run timing and cost details can be expanded.
 
 Editing a workflow opens a node workspace. Compact and expanded editing share the

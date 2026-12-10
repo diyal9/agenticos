@@ -72,6 +72,7 @@ import {
   WORKFLOW_EDITOR_LAYOUT,
 } from "@/components/workflows/editor/editor-loading";
 import { ROUTES } from "@/lib/constants";
+import actionStyles from "@/components/workflows/editor/workflow-editor-actions.module.css";
 import { ProjectPlaytests } from "@/components/workflows/project-playtests";
 import type { WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores";
@@ -266,7 +267,7 @@ export default function WorkflowEditorPage({ params }: PageProps) {
         breadcrumbs={[{ label: t("title"), href: ROUTES.WORKFLOWS }, { label: workflow.name }]}
         badges={statusBadge}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={actionStyles.actions} data-workflow-editor-actions>
             <Button variant="outline" onClick={() => setTriggersOpen(true)}>
               <Zap aria-hidden />
               {t("triggers")}
@@ -290,7 +291,12 @@ export default function WorkflowEditorPage({ params }: PageProps) {
                 in the row like every page's menu. */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" aria-label={t("moreActions")}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={t("moreActions")}
+                  data-editor-icon-action
+                >
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>

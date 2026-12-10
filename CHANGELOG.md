@@ -21,6 +21,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Workflow scripts offer line numbers, horizontal scrolling, optional wrapping,
+  copying and focused editing of the same draft. The node inspector and editor
+  actions use consistent control sizing and tighter typography.
+
 - Workflow node editing shares one configuration and debugging workspace across
   compact and expanded views. Field inputs, selected full-run samples and debug
   result references survive refresh within the current account and organization;

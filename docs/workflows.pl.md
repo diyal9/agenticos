@@ -1,5 +1,5 @@
 ---
-source_sha: "31894062eceb"
+source_sha: "1aa432ecc0aa"
 ---
 
 # Workflows { #workflows }
@@ -417,6 +417,8 @@ pętli.
 Wyłączony krok może zachować politykę błędów i powiązania z plikami lub tabelami, nawet gdy zasób nie jest już dostępny. Nie odczytuje ich; po ponownym włączeniu zostaną sprawdzone. Odstawiony krok pojawia się jako **Wyłączony** na karcie kroków przebiegu, bez rekordu wykonania. Przed użyciem **Test step** połącz go z wyzwalaczem.
 
 ### Dane kroku, dane testowe i testowanie jednego kroku { #a-steps-data-pinning-and-testing-one-step }
+
+Pola skryptów pokazują numery wierszy i domyślnie nie zawijają długich linii. **Zawijaj wiersze** zmienia widok, **Kopiuj** kopiuje skrypt, a **Edytuj w skupieniu** otwiera większy obszar. Oba widoki zmieniają ten sam szkic. Panel kroku ma spójne, zwarte kontrolki na komputerze oraz większe obszary dotykowe na telefonie. Główne działania edytora mają jednakowy rozmiar.
 
 Panel kroku utrzymuje nawigację i działania poza przewijanymi polami. Konfiguracja pokazuje niezapisane zmiany i oferuje **Przygotuj test kroku**. Po teście **Edytuj konfigurację** wraca do tego samego kroku bez usuwania próbki ani wyniku. Ponowna edycja danych wejściowych pozwala je sprawdzić przed kolejnym jawnym uruchomieniem. Status i ostrzeżenia o wcześniejszej konfiguracji pozostają widoczne; szczegóły czasu i kosztu można rozwinąć.
 

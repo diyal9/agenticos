@@ -1,5 +1,5 @@
 ---
-source_sha: "31894062eceb"
+source_sha: "1aa432ecc0aa"
 ---
 
 # Workflows { #workflows }
@@ -447,6 +447,8 @@ sowie **Loop item** und **Loop result** einer Schleife bleiben immer eingeschalt
 Ein ausgeschalteter Schritt darf seine Fehlerstrategie und Datei- oder Tabellenbindungen behalten, auch wenn die Ressource nicht mehr zugänglich ist. Er liest nichts davon; beim erneuten Einschalten wird alles geprüft. Ein beiseitegelegter Schritt erscheint im Schritte-Tab als **Ausgeschaltet**, ohne Ausführungsdatensatz. Verbinden Sie ihn vor **Test step** mit einem Trigger.
 
 ### Die Daten eines Schritts, Testdaten und einen Schritt testen { #a-steps-data-pinning-and-testing-one-step }
+
+Skriptfelder zeigen Zeilennummern und brechen lange Zeilen standardmäßig nicht um. **Zeilen umbrechen** wechselt die Ansicht, **Kopieren** kopiert das Skript und **Fokusmodus** öffnet einen größeren Bearbeitungsbereich. Beide Ansichten ändern denselben Entwurf. Der Schrittbereich verwendet kompakte, einheitliche Steuerelemente am Desktop und größere Touch-Flächen am Telefon. Die Hauptaktionen des Editors haben dieselbe Größe.
 
 Im Schrittbereich bleiben Navigation und Aktionen außerhalb der scrollbaren Felder. Die Konfiguration zeigt ungespeicherte Änderungen und bietet **Schritttest vorbereiten**. Nach einem Test führt **Konfiguration bearbeiten** zum selben Schritt zurück, ohne Beispiel oder Ergebnis zu löschen. Vor einem weiteren ausdrücklich gestarteten Test lässt sich die aufgezeichnete Eingabe bearbeiten. Status und Hinweise auf eine frühere Konfiguration bleiben sichtbar; Laufzeit und Kosten lassen sich aufklappen.
 
