@@ -76,15 +76,19 @@ export function ProjectTaskWorkspace({
   useEffect(() => {
     if (!inspectorMode) return;
     inspectorClose.current?.focus({ preventScroll: true });
+    let pendingEscape = 0;
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // Native run details and nested menus can consume Escape later in this dispatch.
-      queueMicrotask(() => {
+      // Browsers can flush microtasks between listeners. Wait one frame so a
+      // nested inspector or menu can consume Escape before closing its host.
+      cancelAnimationFrame(pendingEscape);
+      pendingEscape = requestAnimationFrame(() => {
         if (!event.defaultPrevented) closeInspector();
       });
     };
     window.addEventListener("keydown", escape);
     return () => {
+      cancelAnimationFrame(pendingEscape);
       window.removeEventListener("keydown", escape);
     };
   }, [inspectorMode]);

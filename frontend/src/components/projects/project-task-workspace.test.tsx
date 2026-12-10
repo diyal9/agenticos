@@ -298,7 +298,9 @@ it("retains one native approval draft across graph, delivery, close and reopen",
   expect(note).toHaveValue("Unsent approval proposal");
   expect(screen.getAllByRole("region", { name: "Native run" })).toHaveLength(1);
   const nestedEscape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-  window.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+  window.addEventListener("keydown", (event) => queueMicrotask(() => event.preventDefault()), {
+    once: true,
+  });
   window.dispatchEvent(nestedEscape);
   await waitFor(() => expect(nestedEscape.defaultPrevented).toBe(true));
   expect(screen.getByRole("textbox", { name: "Approval note" })).toBe(note);
