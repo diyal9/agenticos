@@ -14230,10 +14230,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Proje turları",
       "owner": "Sorumlu · {name}",
       "latestAccepted": "Son kabul edilen teslimat · {version}",
-      "olderRounds": "Daha eski kayıtlar iş akışı geçmişinde bulunur",
       "projectMenu": "Proje seçenekleri",
       "members": "Üyeler ve erişim",
       "navigation": "Proje gezintisi",

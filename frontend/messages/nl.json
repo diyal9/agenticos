@@ -16827,10 +16827,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Projectrondes",
       "owner": "Verantwoordelijke · {name}",
       "latestAccepted": "Laatst geaccepteerde oplevering · {version}",
-      "olderRounds": "Oudere gegevens zijn beschikbaar in de werkstroomgeschiedenis",
       "projectMenu": "Projectopties",
       "members": "Leden en toegang",
       "navigation": "Projectnavigatie",

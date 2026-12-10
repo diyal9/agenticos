@@ -1,5 +1,5 @@
 ---
-source_sha: "46b3e09860e7"
+source_sha: "e6bf432d621d"
 ---
 
 # Workflows { #workflows }
@@ -1709,3 +1709,5 @@ Abonnements wiederverwendbarer Ereignisquellen werden nicht mit Workflow-Paketen
 ## Teamvorlagen { #team-templates }
 
 Speichern Sie einen veröffentlichten Workflow über sein Katalogmenü als Teamvorlage. Ihre Sichtbarkeit folgt dem Zugriff auf den Quellworkflow. Verantwortliche können eine neue Veröffentlichung als nächste unveränderliche Vorlagenversion speichern, archivieren oder wiederherstellen. Eine gewählte Version erzeugt einen unabhängigen, unveröffentlichten Entwurf; spätere Änderungen wirken sich darauf nicht aus. Ressourcenbindungen und Testbeispiele werden entfernt. Fehlende Bindungen müssen vor Veröffentlichung eingerichtet werden. Der referenzierte Quellworkflow kann archiviert, aber nicht gelöscht werden.
+
+Neue Vorlageninstanzen sind standardmäßig nur für ihre Ersteller sichtbar.

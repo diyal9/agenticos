@@ -1546,3 +1546,5 @@ Reusable event-source subscriptions do not travel with a workflow bundle. Export
 ## Team templates
 
 Save a published workflow from its catalog menu as a team template. Template visibility follows access to the source workflow. Maintainers can save a new publication as the next immutable template version, archive it or restore it. Creating from a chosen version makes an independent unpublished draft; later template updates never change that draft. Resource bindings and test samples are omitted, and unresolved bindings must be configured before publishing. A source workflow referenced by a template can be archived but cannot be deleted.
+
+New template instances are private to their creator by default.

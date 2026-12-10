@@ -178,7 +178,9 @@ v1_router.include_router(skill_improvements.merges, tags=["skill-improvements"])
 v1_router.include_router(virtual_tables.router, prefix="/tables", tags=["tables"])
 v1_router.include_router(tasks.router, prefix="/tasks", tags=["tasks"])
 v1_router.include_router(workflows.router, prefix="/workflows", tags=["workflows"])
-v1_router.include_router(workflow_templates.router, prefix="/workflow-templates", tags=["workflow-templates"])
+v1_router.include_router(
+    workflow_templates.router, prefix="/workflow-templates", tags=["workflow-templates"]
+)
 v1_router.include_router(workflow_runs.router, prefix="/workflow-runs", tags=["workflow-runs"])
 v1_router.include_router(workflow_runs.logs_router, prefix="/workflows", tags=["workflows:logs"])
 v1_router.include_router(

@@ -1562,6 +1562,7 @@ include = [
     "app/services/workflow_execution/agent_conversations.py",
     "app/workflows/**",
     "app/api/routes/v1/workflows.py",
+    "app/api/routes/v1/workflow_templates.py",
     # Durable execution: run/node/attempt state machine, the dispatch outbox,
     # the reconciler and the event stream (#1788).
     "app/db/models/workflow_run.py",
@@ -2675,6 +2676,7 @@ include = [
     "app/services/workflow_execution/agent_conversations.py",
     "app/workflows/**",
     "app/api/routes/v1/workflows.py",
+    "app/api/routes/v1/workflow_templates.py",
     # Durable execution: run/node/attempt state machine, the dispatch outbox,
     # the reconciler and the event stream (#1788).
     "app/db/models/workflow_run.py",

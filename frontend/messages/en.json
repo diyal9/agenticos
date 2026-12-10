@@ -7687,7 +7687,7 @@
       "openConversation": "Open a conversation",
       "teamTemplates": {
         "saveTitle": "Save as team template",
-        "sourceHint": "Published versions only. Visibility follows source workflow access. Resource bindings and test samples are omitted; configure each independent draft before publishing.",
+        "sourceHint": "New drafts are private to you by default. Published versions only. Visibility follows source workflow access. Resource bindings and test samples are omitted; configure each independent draft before publishing.",
         "name": "Template name",
         "description": "Description",
         "cancel": "Cancel",
@@ -16983,10 +16983,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Project rounds",
       "owner": "Owner · {name}",
       "latestAccepted": "Latest accepted delivery · {version}",
-      "olderRounds": "Older records are available in workflow history",
       "projectMenu": "Project options",
       "members": "Members and access",
       "navigation": "Project navigation",

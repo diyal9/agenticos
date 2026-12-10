@@ -138,6 +138,7 @@ async def test_versions_are_frozen_and_instances_keep_the_published_budget_and_s
         ctx, template.id, WorkflowTemplateInstantiate(version=1, name="Project one")
     )
     assert instance.workflow.status == "draft" and instance.workflow.current_version_id is None
+    assert instance.workflow.visibility == "private"
     assert len(instance.unresolved) == 1 and instance.unresolved[0].field == "auth.secret_id"
     first = await WorkflowRegistryService(db).get(ctx, instance.workflow.id)
     assert first.draft_graph is not None
@@ -330,10 +331,11 @@ async def test_private_source_grants_control_template_visibility_and_maintenance
     )
     await db.flush()
     assert (await service.list(viewer)).total == 0
-    with pytest.raises(NotFoundError):
+    with pytest.raises(NotFoundError) as hidden:
         await service.instantiate(
             viewer, template.id, WorkflowTemplateInstantiate(version=1, name="Refused")
         )
+    assert hidden.value.details == {"template_id": template.id}
     grant = ResourceGrant(
         organization_id=ctx.organization_id,
         resource_type="workflow",

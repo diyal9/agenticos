@@ -16470,10 +16470,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Projektdurchläufe",
       "owner": "Verantwortlich · {name}",
       "latestAccepted": "Zuletzt abgenommene Lieferung · {version}",
-      "olderRounds": "Ältere Einträge sind im Workflow-Verlauf verfügbar",
       "projectMenu": "Projektoptionen",
       "members": "Mitglieder und Zugriff",
       "navigation": "Projektnavigation",

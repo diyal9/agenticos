@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit import record_audit
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.permissions import AuthContext, Perm
+from app.db.models.resource_grant import Visibility
 from app.db.models.workflow import Workflow
 from app.db.models.workflow_template import WorkflowTemplate
 from app.repositories import workflow as workflow_repo
@@ -81,7 +82,13 @@ class WorkflowTemplateService:
             raise NotFoundError(
                 message="Workflow template not found", details={"template_id": template_id}
             )
-        workflow = await self._source(ctx, template.source_workflow_id, edit=edit)
+        try:
+            workflow = await self._source(ctx, template.source_workflow_id, edit=edit)
+        except NotFoundError:
+            # The source id came from a private row, not from the caller's request.
+            raise NotFoundError(
+                message="Workflow template not found", details={"template_id": template_id}
+            ) from None
         if edit:
             template = await template_repo.get(
                 self.db, template_id, organization_id=ctx.organization_id, lock=True
@@ -262,4 +269,6 @@ class WorkflowTemplateService:
         document = WorkflowExport.model_validate(selected.document).model_copy(
             update={"name": data.name}
         )
-        return await WorkflowPortableService(self.db).import_(ctx, document)
+        return await WorkflowPortableService(self.db).import_(
+            ctx, document, visibility=Visibility.PRIVATE
+        )

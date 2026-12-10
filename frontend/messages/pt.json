@@ -16827,10 +16827,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Rodadas do projeto",
       "owner": "Responsável · {name}",
       "latestAccepted": "Última entrega aceita · {version}",
-      "olderRounds": "Os registros anteriores estão disponíveis no histórico do fluxo de trabalho",
       "projectMenu": "Opções do projeto",
       "members": "Membros e acesso",
       "navigation": "Navegação do projeto",

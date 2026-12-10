@@ -1,5 +1,5 @@
 ---
-source_sha: "46b3e09860e7"
+source_sha: "e6bf432d621d"
 ---
 
 # Workflows { #workflows }
@@ -1633,3 +1633,5 @@ Las suscripciones a fuentes de eventos reutilizables no se transfieren en paquet
 ## Plantillas del equipo { #team-templates }
 
 Guarda un workflow publicado como plantilla desde su menú del catálogo. La visibilidad depende del acceso al workflow de origen. Los responsables pueden guardar una nueva publicación como siguiente versión inmutable, archivar la plantilla o restaurarla. Una versión elegida crea un borrador independiente sin publicar; las actualizaciones posteriores no lo modifican. Se omiten las vinculaciones de recursos y las muestras de prueba. Configura los recursos pendientes antes de publicar. El workflow de origen puede archivarse, pero no eliminarse.
+
+Las nuevas instancias son privadas para su creador de forma predeterminada.

@@ -16904,10 +16904,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Các lượt thực hiện dự án",
       "owner": "Người phụ trách · {name}",
       "latestAccepted": "Bản bàn giao được chấp nhận gần nhất · {version}",
-      "olderRounds": "Các bản ghi cũ hơn có trong lịch sử quy trình",
       "projectMenu": "Tùy chọn dự án",
       "members": "Thành viên và quyền truy cập",
       "navigation": "Điều hướng dự án",

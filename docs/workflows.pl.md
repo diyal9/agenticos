@@ -1,5 +1,5 @@
 ---
-source_sha: "46b3e09860e7"
+source_sha: "e6bf432d621d"
 ---
 
 # Workflows { #workflows }
@@ -1585,3 +1585,5 @@ Subskrypcje współdzielonych źródeł zdarzeń nie są przenoszone w pakiecie 
 ## Szablony zespołu { #team-templates }
 
 Z menu opublikowanego workflow zapisz szablon zespołu. Widoczność zależy od dostępu do źródłowego workflow. Opiekunowie mogą zapisać nową publikację jako kolejną niezmienną wersję, zarchiwizować szablon lub go przywrócić. Wybrana wersja tworzy niezależny, nieopublikowany draft; późniejsze zmiany szablonu go nie zmieniają. Powiązania zasobów i próbki testowe są pomijane. Przed publikacją skonfiguruj brakujące powiązania. Źródłowy workflow można zarchiwizować, ale nie usunąć.
+
+Nowe instancje szablonów są domyślnie prywatne dla ich twórcy.

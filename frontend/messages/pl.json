@@ -12970,10 +12970,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Rundy projektu",
       "owner": "Osoba odpowiedzialna · {name}",
       "latestAccepted": "Ostatni zaakceptowany rezultat · {version}",
-      "olderRounds": "Starsze wpisy są dostępne w historii przepływu pracy",
       "projectMenu": "Opcje projektu",
       "members": "Członkowie i dostęp",
       "navigation": "Nawigacja projektu",

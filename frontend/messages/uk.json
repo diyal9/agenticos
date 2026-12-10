@@ -16800,10 +16800,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "Цикли проєкту",
       "owner": "Відповідальний · {name}",
       "latestAccepted": "Останній прийнятий результат · {version}",
-      "olderRounds": "Давніші записи доступні в історії робочого процесу",
       "projectMenu": "Параметри проєкту",
       "members": "Учасники та доступ",
       "navigation": "Навігація проєкту",

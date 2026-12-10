@@ -7571,7 +7571,7 @@
       "openConversation": "前往对话",
       "teamTemplates": {
         "saveTitle": "保存为团队模板",
-        "sourceHint": "仅保存已发布版本；可见范围沿用源工作流权限。资源绑定和测试样本不会复制，请为独立草稿重新配置后再发布。",
+        "sourceHint": "新草稿默认仅自己可见。仅保存已发布版本；可见范围沿用源工作流权限。资源绑定和测试样本不会复制，请为独立草稿重新配置后再发布。",
         "name": "模板名称",
         "description": "说明",
         "cancel": "取消",
@@ -16868,10 +16868,8 @@
   },
   "projects": {
     "workspaceV2": {
-      "roundHistory": "项目执行记录",
       "owner": "负责人 · {name}",
       "latestAccepted": "最近已签收交付 · {version}",
-      "olderRounds": "更早记录请查看工作流历史",
       "projectMenu": "项目选项",
       "members": "成员与权限",
       "navigation": "项目导航",
