@@ -22,10 +22,12 @@ from app.core.exceptions import (
 from app.core.permissions import AuthContext, Perm
 from app.core.secret_kinds import ApiKeySecret
 from app.db.models.project_flow import DeliverableVersion, FlowNode, ProjectFlow
+from app.db.models.workflow import WorkflowStatus
 from app.db.models.workflow_run import WorkflowRunTrigger
 from app.repositories import conversation as conversation_repo
 from app.repositories import project_flow as flow_repo
 from app.repositories import user as user_repo
+from app.repositories import workflow as workflow_repo
 from app.schemas.conversation import ConversationCreate, MessageCreate
 from app.schemas.project_flow import (
     BuildSignoffCreate,
@@ -46,7 +48,7 @@ from app.schemas.project_flow import (
     WorkflowProjectBinding,
 )
 from app.schemas.workflow_run import WorkflowRunRead
-from app.services.access import PROJECT, resolve_access
+from app.services.access import PROJECT, WORKFLOW, resolve_access
 from app.services.conversation import ConversationService
 from app.services.organization_secret import OrganizationSecretService
 from app.services.project import ProjectService
@@ -151,16 +153,35 @@ class ProjectFlowService:
     async def milestone_workflow(
         self, ctx: AuthContext, project_id: UUID, key: str
     ) -> MilestoneWorkflowRead | None:
-        await self.projects.get(ctx, project_id)
+        project = await self.projects.get(ctx, project_id)
         _, node = await self._node(ctx, project_id, key)
         binding = f"{ctx.organization_id}/{project_id}/{key}"
         value = json.loads(os.environ.get("AGENTICOS_MILESTONE_WORKFLOWS", "{}")).get(binding)
         if not value:
             return None
         workflow = await WorkflowRegistryService(self.db).get(ctx, UUID(value))
+        workflow_row = await workflow_repo.get(
+            self.db, workflow.id, organization_id=ctx.organization_id
+        )
+        can_start = (
+            workflow_row is not None
+            and workflow_row.status == WorkflowStatus.PUBLISHED.value
+            and workflow_row.current_version_id is not None
+            and await workflow_repo.get_version(
+                self.db, workflow_row.current_version_id, organization_id=ctx.organization_id
+            )
+            is not None
+            and await resolve_access(
+                self.db, ctx, project, Perm.PROJECTS_USE, resource_type=PROJECT
+            )
+            and await resolve_access(
+                self.db, ctx, workflow_row, Perm.WORKFLOWS_RUN, resource_type=WORKFLOW
+            )
+        )
         return MilestoneWorkflowRead(
             id=workflow.id,
             name=workflow.name,
+            can_start=can_start,
             run_ids=[
                 UUID(str(row["native_run_id"]))
                 for row in reversed(node.executions)

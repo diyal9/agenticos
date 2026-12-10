@@ -1,10 +1,12 @@
 """Durable commitments, separate from a run's internal plan checklist."""
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from app.schemas.workflow_run import WorkflowRunRead
 
 TaskScope = Literal["private", "agent", "project", "group", "organization"]
 TaskStatus = Literal["planned", "in_progress", "waiting_for_user", "blocked", "done", "cancelled"]
@@ -76,3 +78,52 @@ class TaskRead(TaskFields):
 class TaskList(BaseModel):
     items: list[TaskRead]
     has_more: bool
+
+
+class ProjectTaskBoardRead(TaskList):
+    board: TaskBoardRead | None
+    can_create: bool
+
+
+class ProjectTaskCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+    description: str = Field(default="", max_length=9000)
+    external_id: str | None = Field(default=None, min_length=1, max_length=200)
+    source_conversation_id: UUID | None = None
+
+
+class TaskConversationRead(BaseModel):
+    id: UUID
+    title: str | None
+
+
+class TaskWorkflowRunRead(BaseModel):
+    id: UUID
+    workflow_id: UUID
+    workflow_name: str
+    status: str
+    workflow_version_id: UUID | None
+    created_at: datetime
+
+
+class TaskWorkspaceRead(BaseModel):
+    task: TaskRead
+    project_id: UUID
+    working_conversation: TaskConversationRead | None
+    source_conversation: TaskConversationRead | None
+    runs: list[TaskWorkflowRunRead]
+    can_edit: bool
+    can_run: bool
+
+
+class TaskWorkflowStart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    workflow_id: UUID
+    input: dict[str, Any] = Field(default_factory=dict)
+    expected_revision: int = Field(ge=1)
+    client_request_id: str = Field(min_length=1, max_length=128)
+
+
+class TaskWorkflowStarted(WorkflowRunRead):
+    task_id: UUID

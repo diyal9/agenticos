@@ -172,6 +172,17 @@ async def test_bound_milestone_lists_only_its_runs_and_starts_with_the_cited_cha
     chat = SimpleNamespace(id=uuid4(), project_id=m.flow.project_id)
     registry = AsyncMock(return_value=workflow)
     monkeypatch.setattr(flow_service.WorkflowRegistryService, "get", registry)
+    monkeypatch.setattr(
+        flow_service.workflow_repo,
+        "get",
+        AsyncMock(
+            return_value=SimpleNamespace(
+                id=workflow.id, status="published", current_version_id=uuid4()
+            )
+        ),
+    )
+    monkeypatch.setattr(flow_service.workflow_repo, "get_version", AsyncMock(return_value=object()))
+    monkeypatch.setattr(flow_service, "resolve_access", AsyncMock(return_value=True))
     binding = f"{m.ctx.organization_id}/{m.flow.project_id}/production"
     monkeypatch.setenv("AGENTICOS_MILESTONE_WORKFLOWS", json.dumps({binding: str(workflow.id)}))
     m.node.executions = [
@@ -180,6 +191,7 @@ async def test_bound_milestone_lists_only_its_runs_and_starts_with_the_cited_cha
     ]
     detail = await m.service.milestone_workflow(m.ctx, m.flow.project_id, "production")
     assert detail and detail.run_ids == [run.id] and detail.name == workflow.name
+    assert detail.can_start
     get_chat = AsyncMock(return_value=chat)
     add_message = AsyncMock(return_value=message)
     start = AsyncMock(return_value=run)
@@ -229,6 +241,61 @@ async def test_bound_milestone_lists_only_its_runs_and_starts_with_the_cited_cha
     )
     assert start.await_count == 2 and start.await_args.kwargs["run_input"]["reference"] == reference
     assert start.await_args.kwargs["triggered_by"] == flow_service.WorkflowRunTrigger.API
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        ("missing_workflow", False),
+        ("draft", False),
+        ("archived", False),
+        ("unpublished", False),
+        ("missing_version", False),
+        ("no_project_use", False),
+        ("no_workflow_run", False),
+        ("ready", True),
+    ],
+)
+async def test_milestone_read_reports_live_launch_authority_without_requiring_project_resource(
+    milestone: Milestone, monkeypatch: pytest.MonkeyPatch, state: str, expected: bool
+) -> None:
+    m = milestone
+    workflow_id = uuid4()
+    binding = f"{m.ctx.organization_id}/{m.flow.project_id}/production"
+    monkeypatch.setenv("AGENTICOS_MILESTONE_WORKFLOWS", json.dumps({binding: str(workflow_id)}))
+    monkeypatch.setattr(
+        flow_service.WorkflowRegistryService,
+        "get",
+        AsyncMock(return_value=SimpleNamespace(id=workflow_id, name="Stage workflow")),
+    )
+    row = SimpleNamespace(
+        id=workflow_id,
+        status="draft" if state == "draft" else "archived" if state == "archived" else "published",
+        current_version_id=None if state == "unpublished" else uuid4(),
+    )
+    monkeypatch.setattr(
+        flow_service.workflow_repo,
+        "get",
+        AsyncMock(return_value=None if state == "missing_workflow" else row),
+    )
+    monkeypatch.setattr(
+        flow_service.workflow_repo,
+        "get_version",
+        AsyncMock(return_value=None if state == "missing_version" else object()),
+    )
+
+    async def access(
+        _db: AsyncSession, _ctx: AuthContext, _resource: object, perm: Perm, *, resource_type: str
+    ) -> bool:
+        del resource_type
+        return not (
+            (state == "no_project_use" and perm is Perm.PROJECTS_USE)
+            or (state == "no_workflow_run" and perm is Perm.WORKFLOWS_RUN)
+        )
+
+    monkeypatch.setattr(flow_service, "resolve_access", access)
+    detail = await m.service.milestone_workflow(m.ctx, m.flow.project_id, "production")
+    assert detail is not None and detail.id == workflow_id and detail.can_start is expected
 
 
 def web_record() -> ExecutionRecord:

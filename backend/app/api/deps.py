@@ -1405,6 +1405,16 @@ def get_durable_task_service(db: DBSession) -> TaskService:
 DurableTaskSvc = Annotated[TaskService, Depends(get_durable_task_service)]
 
 
+from app.services.task_workspace import TaskWorkspaceService
+
+
+def get_task_workspace_service(db: DBSession) -> TaskWorkspaceService:
+    return TaskWorkspaceService(db)
+
+
+TaskWorkspaceSvc = Annotated[TaskWorkspaceService, Depends(get_task_workspace_service)]
+
+
 def get_outcome_service(db: DBSession) -> OutcomeService:
     """Create OutcomeService instance with database session."""
     return OutcomeService(db)

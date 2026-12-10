@@ -19,6 +19,7 @@ from app.api.deps import (
     ProjectSvc,
     ProjectTrackingSvc,
     ProjectTransferSvc,
+    TaskWorkspaceSvc,
     limit_workflow_run,
     require,
 )
@@ -56,11 +57,32 @@ from app.schemas.project_tracking import (
     ProjectTrackingRead,
     ProjectTrackingReview,
 )
+from app.schemas.task import ProjectTaskBoardRead, ProjectTaskCreate, TaskRead
 from app.schemas.workflow_run import WorkflowRunRead
 from app.schemas.workspace import WorkspaceFileRead, WorkspaceListing
 from app.services.sandbox_workspace import owner_label, stored_ceiling
 
 router = APIRouter(dependencies=[PUBLIC])
+
+
+@router.get("/{project_id}/task-board", response_model=ProjectTaskBoardRead)
+async def project_task_board(
+    project_id: UUID,
+    service: TaskWorkspaceSvc,
+    ctx: Auth,
+    skip: int = Query(0, ge=0, le=10000),
+    limit: int = Query(50, ge=1, le=100),
+) -> Any:
+    """Read a project's existing durable task board without creating it."""
+    return await service.board(ctx, project_id, skip=skip, limit=limit)
+
+
+@router.post("/{project_id}/task-board/tasks", response_model=TaskRead, status_code=201)
+async def create_project_task(
+    project_id: UUID, data: ProjectTaskCreate, service: TaskWorkspaceSvc, ctx: Auth
+) -> Any:
+    """Create a person-led task on this project's managed board."""
+    return await service.create(ctx, project_id, data)
 
 
 @router.get("", response_model=ProjectList, dependencies=[Depends(require(Perm.PROJECTS_VIEW))])
