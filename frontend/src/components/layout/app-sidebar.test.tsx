@@ -735,3 +735,15 @@ describe("the More row", () => {
     expect(onNavigate).toHaveBeenCalledOnce();
   });
 });
+
+it("keeps the workshop menu and both external destinations alongside the console navigation", () => {
+  can.mockReturnValue(true);
+  renderNav();
+  const workshop = screen.getByRole("button", { name: "workshop" });
+  expect(workshop).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(workshop);
+  expect(screen.getByRole("link", { name: "creativeWorkshop" })).toHaveAttribute("href", "https://create.forevernine.net/workshop");
+  expect(screen.getByRole("link", { name: "workshopProjects" })).toHaveAttribute("href", "https://create.forevernine.net/projects");
+  fireEvent.click(workshop);
+  expect(screen.queryByRole("link", { name: "creativeWorkshop" })).not.toBeInTheDocument();
+});

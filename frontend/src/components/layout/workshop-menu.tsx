@@ -2,7 +2,7 @@ import { ChevronRight, Flame, FolderOpen, WandSparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
-import { SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
+import { SIDEBAR_CHEVRON, SIDEBAR_DISCLOSURE, SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
 import { cn } from "@/lib/utils";
 
 const workshopItems = [
@@ -36,14 +36,14 @@ export function WorkshopMenu({
         aria-label={collapsed ? label : undefined}
         title={collapsed ? label : undefined}
         onClick={() => setOpen((current) => !current)}
-        className={cn(SIDEBAR_NAV_LINK, row, "text-start")}
+        className={cn(collapsed ? cn(SIDEBAR_NAV_LINK, row) : cn(SIDEBAR_DISCLOSURE, "pe-8"), "text-start")}
       >
         <Flame className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
         {!collapsed && (
           <>
             <span className="truncate">{label}</span>
             <ChevronRight
-              className={cn("text-muted-foreground ms-auto size-3.5 shrink-0", open && "rotate-90")}
+              className={cn(SIDEBAR_CHEVRON, open && "rotate-90")}
               aria-hidden
             />
           </>
@@ -59,7 +59,7 @@ export function WorkshopMenu({
             onClick={onNavigate}
             title={collapsed ? t(key) : undefined}
             aria-label={collapsed ? t(key) : undefined}
-            className={cn(SIDEBAR_NAV_LINK, row)}
+            className={cn(SIDEBAR_NAV_LINK, row, "h-9")}
           >
             <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
             {!collapsed && <span className="truncate">{t(key)}</span>}

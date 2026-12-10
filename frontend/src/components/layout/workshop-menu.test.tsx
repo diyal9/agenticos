@@ -11,9 +11,10 @@ const messages = {
 };
 
 it.each([false, true])("toggles both workshop links with collapsed=%s", (collapsed) => {
+  const onNavigate = vi.fn();
   render(
     <NextIntlClientProvider locale="zh" messages={messages}>
-      <WorkshopMenu collapsed={collapsed} />
+      <WorkshopMenu collapsed={collapsed} onNavigate={onNavigate} />
     </NextIntlClientProvider>,
   );
 
@@ -29,7 +30,25 @@ it.each([false, true])("toggles both workshop links with collapsed=%s", (collaps
     const link = screen.getByRole("link", { name });
     expect(link).toHaveAttribute("href", href);
     expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
+  expect(onNavigate).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("link", { name: "创意工坊" }));
+  expect(onNavigate).toHaveBeenCalledOnce();
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
   fireEvent.click(toggle);
   expect(screen.queryByRole("link", { name: "作品" })).not.toBeInTheDocument();
+});
+
+it("uses one workshop disclosure for its label, blank area and arrow", () => {
+  render(<NextIntlClientProvider locale="zh" messages={messages}><WorkshopMenu collapsed={false} /></NextIntlClientProvider>);
+  const toggle = screen.getByRole("button", { name: "炼丹炉" });
+  fireEvent.click(screen.getByText("炼丹炉"));
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  const arrow = toggle.querySelector("svg:last-of-type");
+  expect(arrow).not.toBeNull();
+  fireEvent.click(arrow!);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
 });
