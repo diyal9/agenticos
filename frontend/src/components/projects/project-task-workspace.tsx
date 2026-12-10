@@ -166,7 +166,7 @@ export function ProjectTaskWorkspace({
           ref={desktopPanelToggle}
           variant="ghost"
           size="icon"
-          className="hidden shrink-0 md:inline-flex md:size-9"
+          className="hidden shrink-0 xl:inline-flex xl:size-9"
           aria-label={desktopPanelOpen ? t("hideWorkPanel") : t("showWorkPanel")}
           aria-expanded={desktopPanelOpen}
           onClick={() => setDesktopPanelOpen((value) => !value)}
@@ -181,7 +181,7 @@ export function ProjectTaskWorkspace({
           ref={mobilePanelToggle}
           variant="ghost"
           size="icon"
-          className="col-start-1 row-start-2 size-11 shrink-0 md:hidden"
+          className="col-start-1 row-start-2 size-11 shrink-0 xl:hidden"
           aria-label={mobilePanelOpen ? t("hideWorkPanel") : t("showWorkPanel")}
           aria-expanded={mobilePanelOpen}
           onClick={() => setMobilePanelOpen((value) => !value)}
@@ -284,7 +284,7 @@ export function ProjectTaskWorkspace({
           {desktopPanelOpen && (
             <aside
               aria-label={t("showWorkPanel")}
-              className="bg-muted/10 hidden min-h-0 w-72 shrink-0 flex-col border-l md:flex"
+              className="bg-muted/10 hidden min-h-0 w-72 shrink-0 flex-col border-l xl:flex"
             >
               <TaskWorkPanel
                 taskId={taskId}
