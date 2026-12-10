@@ -52,10 +52,42 @@ export function ProjectTaskWorkspace({
   const [panelTab, setPanelTab] = useState<"workflow" | "deliverables">("workflow");
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
-  const [graphOpen, setGraphOpen] = useState(false);
-  const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [inspectorMode, setInspectorMode] = useState<"graph" | "delivery" | null>(null);
+  const inspectorOpener = useRef<HTMLElement | null>(null);
+  const inspectorFromMobileSheet = useRef(false);
+  const inspectorClose = useRef<HTMLButtonElement>(null);
+  const mobilePanelToggle = useRef<HTMLButtonElement>(null);
+  const desktopPanelToggle = useRef<HTMLButtonElement>(null);
   const [selectedNode, setSelectedNode] = useState<{ runId: string; nodeId: string } | null>(null);
   const [selectedRun, setSelectedRun] = useUrlState("taskRun");
+  const closeInspector = () => {
+    setInspectorMode(null);
+    requestAnimationFrame(() => {
+      const opener = inspectorOpener.current;
+      const available =
+        opener?.isConnected &&
+        !opener.closest('[role="dialog"], [hidden], [inert], [aria-hidden="true"]');
+      const fallback = inspectorFromMobileSheet.current
+        ? mobilePanelToggle.current
+        : desktopPanelToggle.current;
+      (available ? opener : fallback)?.focus({ preventScroll: true });
+    });
+  };
+  useEffect(() => {
+    if (!inspectorMode) return;
+    inspectorClose.current?.focus({ preventScroll: true });
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // Native run details and nested menus can consume Escape later in this dispatch.
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) closeInspector();
+      });
+    };
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("keydown", escape);
+    };
+  }, [inspectorMode]);
   if (workspace.isLoading) return <LoadingState variant="skeleton-list" rows={4} />;
   if (workspace.error)
     return (
@@ -71,9 +103,17 @@ export function ProjectTaskWorkspace({
   const run = data.runs.find((item) => item.id === selectedRun) ?? data.runs[0];
   const selectedNodeId =
     selectedNode && run && selectedNode.runId === run.id ? selectedNode.nodeId : null;
+  const inspectorActive = inspectorMode !== null && Boolean(run);
+  const openInspector = (mode: "graph" | "delivery", fromMobileSheet = false) => {
+    inspectorOpener.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    inspectorFromMobileSheet.current = fromMobileSheet;
+    setMobilePanelOpen(false);
+    setInspectorMode(mode);
+  };
   return (
     <section
-      className="bg-background flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border"
+      className="bg-background relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border"
       aria-label={data.task.title}
     >
       <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b px-2 py-1 sm:flex sm:min-h-12 sm:px-3 sm:py-0">
@@ -119,6 +159,7 @@ export function ProjectTaskWorkspace({
           </select>
         </label>
         <Button
+          ref={desktopPanelToggle}
           variant="ghost"
           size="icon"
           className="hidden shrink-0 md:inline-flex md:size-9"
@@ -133,6 +174,7 @@ export function ProjectTaskWorkspace({
           )}
         </Button>
         <Button
+          ref={mobilePanelToggle}
           variant="ghost"
           size="icon"
           className="col-start-1 row-start-2 size-11 shrink-0 md:hidden"
@@ -192,73 +234,80 @@ export function ProjectTaskWorkspace({
       )}
       <div className="relative flex min-h-0 min-w-0 flex-1">
         <div
-          hidden={mobilePanelOpen}
-          inert={mobilePanelOpen}
-          aria-hidden={mobilePanelOpen || undefined}
-          className="flex min-h-0 min-w-0 flex-1 flex-col"
+          hidden={inspectorActive}
+          inert={inspectorActive}
+          aria-hidden={inspectorActive || undefined}
+          className={(inspectorActive ? "hidden" : "flex") + " min-h-0 min-w-0 flex-1"}
         >
-          {run && selectedNodeId && <SelectedNodeContext runId={run.id} nodeId={selectedNodeId} />}
-          {conversation ? (
-            <ChatScope
-              key={conversation.id}
-              agentId={data.task.assignee_agent_id ?? project.default_agent_id}
-            >
-              <TaskDiscussion
-                conversationId={conversation.id}
-                canWrite={data.can_edit && project.can_use}
-              />
-            </ChatScope>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6">
-              <p className="text-muted-foreground text-sm">{t("noDiscussion")}</p>
-              {data.can_edit && project.can_use && (
-                <Button
-                  disabled={workspace.ensureConversation.isPending}
-                  onClick={() => workspace.ensureConversation.mutate()}
-                >
-                  {t("beginDiscussion")}
-                </Button>
-              )}
-              {workspace.ensureConversation.error && (
-                <ErrorState
-                  description={getErrorMessage(workspace.ensureConversation.error, errors)}
+          <div
+            hidden={mobilePanelOpen}
+            inert={mobilePanelOpen}
+            aria-hidden={mobilePanelOpen || undefined}
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
+          >
+            {run && selectedNodeId && (
+              <SelectedNodeContext runId={run.id} nodeId={selectedNodeId} />
+            )}
+            {conversation ? (
+              <ChatScope
+                key={conversation.id}
+                agentId={data.task.assignee_agent_id ?? project.default_agent_id}
+              >
+                <TaskDiscussion
+                  conversationId={conversation.id}
+                  canWrite={data.can_edit && project.can_use}
                 />
-              )}
-            </div>
+              </ChatScope>
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6">
+                <p className="text-muted-foreground text-sm">{t("noDiscussion")}</p>
+                {data.can_edit && project.can_use && (
+                  <Button
+                    disabled={workspace.ensureConversation.isPending}
+                    onClick={() => workspace.ensureConversation.mutate()}
+                  >
+                    {t("beginDiscussion")}
+                  </Button>
+                )}
+                {workspace.ensureConversation.error && (
+                  <ErrorState
+                    description={getErrorMessage(workspace.ensureConversation.error, errors)}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+          {desktopPanelOpen && (
+            <aside
+              aria-label={t("showWorkPanel")}
+              className="bg-muted/10 hidden min-h-0 w-72 shrink-0 flex-col border-l md:flex"
+            >
+              <TaskWorkPanel
+                taskId={taskId}
+                revision={data.task.revision}
+                runs={data.runs}
+                run={run}
+                canRun={data.can_run}
+                selectedNodeId={selectedNodeId}
+                onNodeSelect={(nodeId) => {
+                  if (run) setSelectedNode({ runId: run.id, nodeId });
+                }}
+                onRunChange={setSelectedRun}
+                panelTab={panelTab}
+                onPanelTabChange={setPanelTab}
+                onOpenGraph={() => openInspector("graph")}
+                onOpenDelivery={() => openInspector("delivery")}
+              />
+            </aside>
           )}
         </div>
-        {desktopPanelOpen && (
-          <aside
-            aria-label={t("showWorkPanel")}
-            className="bg-muted/10 hidden min-h-0 w-72 shrink-0 flex-col border-l md:flex"
-          >
-            <TaskWorkPanel
-              taskId={taskId}
-              revision={data.task.revision}
-              runs={data.runs}
-              run={run}
-              canRun={data.can_run}
-              selectedNodeId={selectedNodeId}
-              onNodeSelect={(nodeId) => {
-                if (run) setSelectedNode({ runId: run.id, nodeId });
-              }}
-              onRunChange={setSelectedRun}
-              panelTab={panelTab}
-              onPanelTabChange={setPanelTab}
-              onOpenGraph={() => {
-                setDeliveryOpen(false);
-                setGraphOpen(true);
-              }}
-              onOpenDelivery={() => {
-                setGraphOpen(false);
-                setDeliveryOpen(true);
-              }}
-            />
-          </aside>
-        )}
       </div>
       <Sheet open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
-        <SheetContent side="right" className="w-full max-w-[min(24rem,100vw)] p-0">
+        <SheetContent
+          side="right"
+          className="w-full max-w-[min(24rem,100vw)] p-0"
+          restoreFocus={!inspectorActive}
+        >
           <SheetHeader>
             <SheetTitle>{t(panelTab)}</SheetTitle>
             <SheetClose onClick={() => setMobilePanelOpen(false)} />
@@ -276,50 +325,68 @@ export function ProjectTaskWorkspace({
             onRunChange={setSelectedRun}
             panelTab={panelTab}
             onPanelTabChange={setPanelTab}
-            onOpenGraph={() => {
-              setMobilePanelOpen(false);
-              setDeliveryOpen(false);
-              setGraphOpen(true);
-            }}
-            onOpenDelivery={() => {
-              setMobilePanelOpen(false);
-              setGraphOpen(false);
-              setDeliveryOpen(true);
-            }}
+            onOpenGraph={() => openInspector("graph", true)}
+            onOpenDelivery={() => openInspector("delivery", true)}
           />
         </SheetContent>
       </Sheet>
-      <Sheet open={graphOpen} onOpenChange={setGraphOpen}>
-        <SheetContent side="right" className="w-full max-w-[min(72rem,100vw)] p-0">
-          <SheetHeader>
-            <SheetTitle>{t("openRunGraph")}</SheetTitle>
-            <SheetClose onClick={() => setGraphOpen(false)} />
-          </SheetHeader>
-          {run && (
+      {run && (
+        <div
+          role="region"
+          aria-label={inspectorMode === "delivery" ? t("viewDelivery") : t("openRunGraph")}
+          hidden={!inspectorActive}
+          inert={!inspectorActive}
+          aria-hidden={!inspectorActive || undefined}
+          className={
+            (inspectorActive ? "flex" : "hidden") +
+            " bg-background absolute inset-0 z-20 min-h-0 flex-col"
+          }
+        >
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
+            <Button
+              ref={inspectorClose}
+              variant="ghost"
+              size="sm"
+              className="touch:min-h-11 h-9"
+              onClick={closeInspector}
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              {t("discussion")}
+            </Button>
+            <div className="flex gap-1" role="tablist" aria-label={t("workflow")}>
+              <Button
+                role="tab"
+                aria-selected={inspectorMode === "graph"}
+                size="sm"
+                variant={inspectorMode === "graph" ? "secondary" : "ghost"}
+                className="touch:min-h-11 h-9"
+                onClick={() => setInspectorMode("graph")}
+              >
+                {t("openRunGraph")}
+              </Button>
+              <Button
+                role="tab"
+                aria-selected={inspectorMode === "delivery"}
+                size="sm"
+                variant={inspectorMode === "delivery" ? "secondary" : "ghost"}
+                className="touch:min-h-11 h-9"
+                onClick={() => setInspectorMode("delivery")}
+              >
+                {t("viewDelivery")}
+              </Button>
+            </div>
+          </div>
+          <div className="flex min-h-0 flex-1 overflow-hidden">
             <ProjectNativeRunView
+              key={run.id}
               runId={run.id}
+              detailsOnly={inspectorMode === "delivery"}
               selectedNodeId={selectedNodeId}
               onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
             />
-          )}
-        </SheetContent>
-      </Sheet>
-      <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
-        <SheetContent side="right" className="w-full max-w-[min(44rem,100vw)] p-0">
-          <SheetHeader>
-            <SheetTitle>{t("viewDelivery")}</SheetTitle>
-            <SheetClose onClick={() => setDeliveryOpen(false)} />
-          </SheetHeader>
-          {run && (
-            <ProjectNativeRunView
-              runId={run.id}
-              detailsOnly
-              selectedNodeId={selectedNodeId}
-              onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
-            />
-          )}
-        </SheetContent>
-      </Sheet>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

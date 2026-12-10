@@ -133,19 +133,27 @@ vi.mock("./project-native-run-view", () => ({
     detailsOnly?: boolean;
     selectedNodeId?: string | null;
     onNodeSelect?: (nodeId: string) => void;
-  }) => (
-    <section
-      aria-label="Native run"
-      data-run={runId}
-      data-details-only={String(Boolean(detailsOnly))}
-      data-selected-node={selectedNodeId}
-    >
-      A successful workflow
-      <button type="button" onClick={() => onNodeSelect?.("review")}>
-        Select graph review
-      </button>
-    </section>
-  ),
+  }) => {
+    const [note, setNote] = useState("");
+    return (
+      <section
+        aria-label="Native run"
+        data-run={runId}
+        data-details-only={String(Boolean(detailsOnly))}
+        data-selected-node={selectedNodeId}
+      >
+        A successful workflow
+        <textarea
+          aria-label="Approval note"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+        <button type="button" onClick={() => onNodeSelect?.("review")}>
+          Select graph review
+        </button>
+      </section>
+    );
+  },
 }));
 const project = { id: "project", can_use: true } as Project;
 beforeEach(() => {
@@ -194,7 +202,7 @@ it("preserves the mounted chat and draft while inspecting the run graph and retu
     "data-details-only",
     "false",
   );
-  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
   expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
   expect(draft).toHaveValue("Unsent exact task draft");
   expect(state.update).not.toHaveBeenCalled();
@@ -207,7 +215,9 @@ it("keeps the same chat scope and unsent draft while collapsing and reopening th
   await userEvent.click(screen.getByRole("button", { name: "Hide work panel" }));
   expect(screen.queryByRole("complementary", { name: "Show work panel" })).not.toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
-  await userEvent.click(screen.getAllByRole("button", { name: "Show work panel" })[0]);
+  const [reopen] = screen.getAllByRole("button", { name: "Show work panel" });
+  if (!reopen) throw new Error("Work panel toggle missing");
+  await userEvent.click(reopen);
   expect(screen.getByRole("complementary", { name: "Show work panel" })).toBeInTheDocument();
   expect(draft).toHaveValue("Draft held through panel changes");
 });
@@ -224,6 +234,19 @@ it("opens the mobile work sheet without replacing the task chat or its draft", a
   expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
   expect(draft).toHaveValue("Mobile draft");
 });
+it("returns focus to the mobile work toggle when its sheet opener has unmounted", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const toggle = screen.getByRole("button", { name: "Show work panel" });
+  await userEvent.click(toggle);
+  await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
+  expect(screen.queryByRole("dialog", { name: "Workflow runs" })).not.toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "Native run" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
+  await waitFor(() =>
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Show work panel"),
+  );
+  expect(document.activeElement).toBe(toggle);
+});
 it("keeps the same discussion draft while a graph selection replaces the left node and context", async () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
   const draft = await screen.findByRole("textbox", { name: "Task draft" });
@@ -233,7 +256,7 @@ it("keeps the same discussion draft while a graph selection replaces the left no
   expect(screen.getByText("Viewing node: Collect evidence")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
   await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
-  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
   expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
     "aria-current",
@@ -242,7 +265,7 @@ it("keeps the same discussion draft while a graph selection replaces the left no
   expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
   expect(draft).toHaveValue("Unsent review notes");
 });
-it("opens one native detail surface in the delivery sheet and keeps selection in sync", async () => {
+it("opens one native detail surface in the persistent inspector and keeps selection in sync", async () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
   await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
   await userEvent.click(screen.getByRole("button", { name: "Review run details" }));
@@ -252,13 +275,55 @@ it("opens one native detail surface in the delivery sheet and keeps selection in
     "data-selected-node",
     "review",
   );
-  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
   await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
   expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
     "aria-current",
     "step",
   );
   expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
+});
+it("retains one native approval draft across graph, delivery, close and reopen", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const chatDraft = await screen.findByRole("textbox", { name: "Task draft" });
+  await waitFor(() => expect(chatDraft).toBeEnabled());
+  await userEvent.type(chatDraft, "Unsent chat");
+  const opener = screen.getByRole("button", { name: "View run graph" });
+  await userEvent.click(opener);
+  const note = screen.getByRole("textbox", { name: "Approval note" });
+  await userEvent.type(note, "Unsent approval proposal");
+  expect(note).toHaveValue("Unsent approval proposal");
+  await userEvent.click(screen.getByRole("tab", { name: "Review run details" }));
+  expect(screen.getByRole("textbox", { name: "Approval note" })).toBe(note);
+  expect(note).toHaveValue("Unsent approval proposal");
+  expect(screen.getAllByRole("region", { name: "Native run" })).toHaveLength(1);
+  const nestedEscape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+  window.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+  window.dispatchEvent(nestedEscape);
+  await waitFor(() => expect(nestedEscape.defaultPrevented).toBe(true));
+  expect(screen.getByRole("textbox", { name: "Approval note" })).toBe(note);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(document.activeElement).toBe(opener));
+  expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(chatDraft);
+  expect(chatDraft).toHaveValue("Unsent chat");
+  await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
+  await userEvent.click(screen.getByRole("button", { name: "Review run details" }));
+  expect(screen.getByRole("textbox", { name: "Approval note" })).toBe(note);
+  expect(note).toHaveValue("Unsent approval proposal");
+  expect(screen.getAllByRole("region", { name: "Native run" })).toHaveLength(1);
+});
+it("clears native draft only when the selected run changes", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
+  await userEvent.type(screen.getByRole("textbox", { name: "Approval note" }), "Run one note");
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
+  await userEvent.selectOptions(
+    screen.getByRole("combobox", { name: "Task workflow run" }),
+    "old-run",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute("data-run", "old-run");
+  expect(screen.getByRole("textbox", { name: "Approval note" })).toHaveValue("");
 });
 it("changes task status only on explicit user selection, not a successful run", () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
