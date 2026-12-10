@@ -659,6 +659,26 @@ describe("the workflows list", () => {
     expect(new URL(window.location.href).searchParams.get("status")).toBe("archived");
   });
 
+  it("keeps project selection, search, filters and fullscreen independently available in the catalog toolbar", async () => {
+    render(<WorkflowsPage />, { wrapper });
+    await screen.findByRole("link", { name: "Open Live" });
+    const search = screen.getByRole("textbox", { name: "Search workflows" });
+    const projects = screen.getByRole("button", { name: "Projects" });
+    const filters = screen.getByRole("button", { name: /^Filters/ });
+    const fullscreen = screen.getByRole("button", { name: "Full screen" });
+    for (const control of [search, projects, filters, fullscreen]) expect(control).toBeVisible();
+    expect(projects.contains(search)).toBe(false);
+    expect(filters.contains(fullscreen)).toBe(false);
+    await userEvent.type(search, "Live");
+    expect(screen.getByRole("link", { name: "Open Live" })).toBeVisible();
+    await userEvent.click(filters);
+    expect(filters).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(filters);
+    await userEvent.click(fullscreen);
+    expect(screen.getByRole("dialog", { name: "Workflows" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Exit full screen" }));
+    expect(screen.queryByRole("dialog", { name: "Workflows" })).toBeNull();
+  });
   it("narrows to one status when one is chosen", async () => {
     render(<WorkflowsPage />, { wrapper });
     await screen.findByRole("link", { name: "Open Live" });

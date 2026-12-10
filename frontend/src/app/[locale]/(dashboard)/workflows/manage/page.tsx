@@ -175,15 +175,20 @@ export default function WorkflowsPage() {
     );
 
   const searchControls = (
-    <div data-tour="workflows-list" className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-      <ProjectFilter
-        value={projectId}
-        onChange={(id) => {
-          setProjectId(id);
-          list.setPage(0);
-        }}
-        fullLabel
-      />
+    <div
+      data-tour="workflows-list"
+      className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:flex sm:flex-wrap"
+    >
+      <div className="col-span-full sm:contents">
+        <ProjectFilter
+          value={projectId}
+          onChange={(id) => {
+            setProjectId(id);
+            list.setPage(0);
+          }}
+          fullLabel
+        />
+      </div>
       <SearchInput
         className="min-w-0 flex-1 sm:flex-none"
         value={queryParam ?? ""}
@@ -239,6 +244,7 @@ export default function WorkflowsPage() {
           </SelectContent>
         </Select>
       </ListFilters>
+      <WorkspaceFullscreenButton expanded={galleryFullscreen} onToggle={toggleGalleryFullscreen} />
     </div>
   );
 
@@ -332,15 +338,7 @@ export default function WorkflowsPage() {
               ? t("shownCount", { count: list.total })
               : t("shownOfTotal", { visible: list.matched, total: list.total })
         }
-        controls={
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {searchControls}
-            <WorkspaceFullscreenButton
-              expanded={galleryFullscreen}
-              onToggle={toggleGalleryFullscreen}
-            />
-          </div>
-        }
+        controls={searchControls}
       >
         <nav
           aria-label={t("filterByStatus")}
