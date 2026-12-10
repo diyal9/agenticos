@@ -107,13 +107,12 @@ describe("WorkflowCard", () => {
       canEdit: true,
     });
     const row = screen.getByRole("article");
-    const open = within(row).getByRole("link", { name: "Open Lead follow-up", exact: true });
-    const runs = within(row).getByRole("link", { name: "Runs of Lead follow-up", exact: true });
+    const open = within(row).getByRole("link", { name: "Open Lead follow-up" });
+    const runs = within(row).getByRole("link", { name: "Runs of Lead follow-up" });
     const duplicate = within(row).getByRole("button", {
       name: "Duplicate Lead follow-up",
-      exact: true,
     });
-    const more = within(row).getByRole("button", { name: "More for Lead follow-up", exact: true });
+    const more = within(row).getByRole("button", { name: "More for Lead follow-up" });
     expect(within(row).getByText("Draft")).toBeVisible();
     expect(open).toHaveAttribute("href", "/workflows/wf");
     expect(runs).toHaveAttribute("href", "/workflows/wf/runs");
@@ -126,9 +125,9 @@ describe("WorkflowCard", () => {
     expect(props.onDuplicate).toHaveBeenCalledOnce();
     expect(props.onArchive).not.toHaveBeenCalled();
     await user.click(more);
-    expect(screen.getByRole("menuitem", { name: "Archive", exact: true })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeVisible();
     expect(props.onDuplicate).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole("menuitem", { name: "Archive", exact: true }));
+    await user.click(screen.getByRole("menuitem", { name: "Archive" }));
     expect(props.onArchive).toHaveBeenCalledOnce();
     expect(props.onDuplicate).toHaveBeenCalledOnce();
   });
