@@ -381,6 +381,7 @@ export function ProjectTaskWorkspace({
               key={run.id}
               runId={run.id}
               detailsOnly={inspectorMode === "delivery"}
+              graphActive={inspectorActive}
               selectedNodeId={selectedNodeId}
               onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
             />

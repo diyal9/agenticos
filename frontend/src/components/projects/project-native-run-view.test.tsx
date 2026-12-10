@@ -309,6 +309,21 @@ it("fits every node in a narrow project canvas, including after Fit View", () =>
   expect(controlFit).toEqual(initialFit);
 });
 
+it("waits for a visible inspector before mounting the canvas without replacing native inputs", () => {
+  const view = render(<ProjectNativeRunView runId="run-1" detailsOnly graphActive={false} />);
+  const input = screen.getByRole("textbox", { name: "question-answer" });
+  fireEvent.change(input, { target: { value: "Keep while canvas is closed" } });
+  expect(screen.queryByTestId("run-graph")).not.toBeInTheDocument();
+  view.rerender(<ProjectNativeRunView runId="run-1" graphActive={false} />);
+  expect(screen.queryByTestId("run-graph")).not.toBeInTheDocument();
+  view.rerender(<ProjectNativeRunView runId="run-1" graphActive />);
+  expect(screen.getByTestId("run-graph")).toBeInTheDocument();
+  view.rerender(<ProjectNativeRunView runId="run-1" detailsOnly graphActive={false} />);
+  expect(screen.queryByTestId("run-graph")).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "question-answer" })).toBe(input);
+  expect(input).toHaveValue("Keep while canvas is closed");
+});
+
 it("shows only selectable run details beside a mounted task chat", () => {
   state.nodes[1] = { ...state.nodes[1], status: "waiting" };
   render(<ProjectNativeRunView runId="run-1" detailsOnly />);

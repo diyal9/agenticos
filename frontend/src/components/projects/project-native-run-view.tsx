@@ -51,11 +51,14 @@ const RUN_FIT_OPTIONS: FitViewOptions = { padding: 0.12, minZoom: RUN_MIN_ZOOM, 
 export function ProjectNativeRunView({
   runId,
   detailsOnly = false,
+  graphActive = true,
   selectedNodeId,
   onNodeSelect,
 }: {
   runId: string;
   detailsOnly?: boolean;
+  /** Mount the canvas only when its host is visible, so initial Fit View has real bounds. */
+  graphActive?: boolean;
   selectedNodeId?: string | null;
   onNodeSelect?: (nodeId: string) => void;
 }) {
@@ -65,6 +68,7 @@ export function ProjectNativeRunView({
       key={runId}
       runId={runId}
       detailsOnly={detailsOnly}
+      graphActive={graphActive}
       selectedNodeId={selectedNodeId}
       onNodeSelect={onNodeSelect}
     />
@@ -159,11 +163,13 @@ export function ProjectWorkflowGraph({
 function RunContent({
   runId,
   detailsOnly,
+  graphActive,
   selectedNodeId,
   onNodeSelect,
 }: {
   runId: string;
   detailsOnly: boolean;
+  graphActive: boolean;
   selectedNodeId?: string | null;
   onNodeSelect?: (nodeId: string) => void;
 }) {
@@ -263,7 +269,7 @@ function RunContent({
           !detailsOnly && detailsOpen && "lg:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)]",
         )}
       >
-        {!detailsOnly && (
+        {!detailsOnly && graphActive && (
           <section
             aria-label={t("graph")}
             className={cn(
