@@ -302,6 +302,24 @@ describe("legacy launch activity component", () => {
   });
 });
 describe("the workflows list", () => {
+  it("opens the team template library from the design directory without creating a workflow", async () => {
+    vi.mocked(apiClient.post).mockClear();
+    render(<WorkflowsPage />, { wrapper });
+    await screen.findByRole("link", { name: "Open Live" });
+    await userEvent.click(screen.getByRole("button", { name: "Workflow templates" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Team templates/ }));
+    expect(
+      await screen.findByText(
+        "No team templates yet. Save a published workflow as a template from its menu.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: "Show archived templates" })).toBeVisible();
+    expect(apiClient.get).toHaveBeenCalledWith("/workflow-templates", expect.anything());
+    expect(apiClient.post).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Categories" }));
+    expect(screen.getByRole("button", { name: /^Team templates/ })).toBeVisible();
+  });
+
   it("defaults to definition management without fetching execution tasks", async () => {
     render(<WorkflowsPage />, { wrapper });
     expect(await screen.findByRole("link", { name: "Open Live" })).toBeVisible();

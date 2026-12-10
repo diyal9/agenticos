@@ -56,19 +56,24 @@ export function ChatWorkspaceProvider({
   children,
   conversationId = null,
   shared = false,
+  tenantId,
   environmentPanels = NO_ENVIRONMENTS,
 }: {
   children: ReactNode;
   conversationId?: string | null;
   shared?: boolean;
+  /** Resolved request tenant from useTenantId; null means startup has not identified it. */
+  tenantId?: string | null;
   environmentPanels?: readonly WorkspaceEnvironment[];
 }) {
   const id = useId();
   const mainChat = useMainChat();
   const params = useSearchParams();
   const orgId = useOrgStore((state) => state.activeOrgId);
-  const workflowOrg = useRef(orgId);
+  const tenant = tenantId === undefined ? orgId : tenantId;
+  const workflowOrg = useRef({ selection: orgId, tenant });
   const [selectedOrg, setSelectedOrg] = useState(orgId);
+  const [selectedTenant, setSelectedTenant] = useState(tenant);
   const requestedRun =
     mainChat && conversationId !== null && params.get("id") === conversationId
       ? params.get("workflowRun")
@@ -190,17 +195,26 @@ export function ChatWorkspaceProvider({
     [rememberOpener, closeSources, writeWorkflowSelection],
   );
   useLayoutEffect(() => {
-    if (workflowOrg.current !== orgId) {
-      workflowOrg.current = orgId;
+    const previous = workflowOrg.current;
+    workflowOrg.current = { selection: orgId, tenant };
+    if (
+      (previous.selection !== null && previous.selection !== orgId) ||
+      (previous.tenant !== null && previous.tenant !== tenant)
+    )
       writeWorkflowSelection(null);
-    }
-  }, [orgId, writeWorkflowSelection]);
-  if (selectedOrg !== orgId) {
+  }, [orgId, tenant, writeWorkflowSelection]);
+  const resetWorkflowScope =
+    (selectedOrg !== null && selectedOrg !== orgId) ||
+    (selectedTenant !== null && selectedTenant !== tenant);
+  if (selectedOrg !== orgId || selectedTenant !== tenant) {
     setSelectedOrg(orgId);
-    setPreviousRequestedRun(requestedRun);
-    setWorkflowRunId(null);
-    setActivePanel(null);
-    setLastPanel(null);
+    setSelectedTenant(tenant);
+    if (resetWorkflowScope) {
+      setPreviousRequestedRun(requestedRun);
+      setWorkflowRunId(null);
+      setActivePanel(null);
+      setLastPanel(null);
+    }
   } else if (previousRequestedRun !== requestedRun) {
     setPreviousRequestedRun(requestedRun);
     if (requestedRun) {
@@ -239,11 +253,11 @@ export function ChatWorkspaceProvider({
     setPreviousConversation(conversationId);
     if (previousConversation !== null) {
       setSelection(null);
-      setWorkflowRunId(requestedRun);
-      setLastPanel(requestedRun ? "workflow" : null);
+      setWorkflowRunId(resetWorkflowScope ? null : requestedRun);
+      setLastPanel(!resetWorkflowScope && requestedRun ? "workflow" : null);
       setEnvironment(null);
       setBrowserEnvironment(false);
-      setActivePanel(requestedRun ? "workflow" : null);
+      setActivePanel(!resetWorkflowScope && requestedRun ? "workflow" : null);
     }
   }
   useEffect(() => {
@@ -258,15 +272,15 @@ export function ChatWorkspaceProvider({
   }, [sourcesOpen, writeWorkflowSelection]);
   useLayoutEffect(() => {
     if (!mainChat || !setWorkspaceOpen) return;
-    setWorkspaceOpen(activePanel !== null);
+    setWorkspaceOpen(activePanel !== null && (activePanel !== "workflow" || tenant !== null));
     return () => setWorkspaceOpen(false);
-  }, [mainChat, setWorkspaceOpen, activePanel]);
+  }, [mainChat, setWorkspaceOpen, activePanel, tenant]);
   return (
     <Context.Provider
       value={{
         id,
         shared,
-        activePanel,
+        activePanel: activePanel === "workflow" && tenant === null ? null : activePanel,
         lastPanel,
         environment,
         environmentPanels,
@@ -276,7 +290,7 @@ export function ChatWorkspaceProvider({
         browserId,
         selection,
         showVisual,
-        workflowRunId,
+        workflowRunId: tenant === null ? null : workflowRunId,
         showWorkflow,
         release,
         slot,

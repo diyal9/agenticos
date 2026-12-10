@@ -2,6 +2,7 @@
 
 import { useWorkflowProjectBindings } from "@/hooks/use-project-flow";
 import { useProjectOfConversation } from "@/hooks/use-projects";
+import { useTenantId } from "@/hooks/use-organizations";
 import type { WorkflowProjectBinding } from "@/lib/project-flow-api";
 import { useWorkingStore } from "@/stores/working-store";
 
@@ -1194,9 +1195,11 @@ interface ChatUIProps {
 }
 
 function ChatUI(props: ChatUIProps) {
+  const tenantId = useTenantId();
   return (
     <ChatWorkspaceProvider
       shared
+      tenantId={tenantId}
       conversationId={props.conversationId}
       environmentPanels={props.environmentControls?.panels}
     >

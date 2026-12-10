@@ -9,6 +9,7 @@ import type { WorkflowApprovalRead, WorkflowRunRead } from "@/lib/workflows/type
 import { useBrowserPanelStore } from "@/stores/browser-panel-store";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
 import { useOrgStore } from "@/stores/org-store";
+import { useTenantId } from "@/hooks/use-organizations";
 import { MainChatContext } from "./main-chat-context";
 import { ChatWorkspaceProvider, useRequiredChatWorkspace } from "./chat-workspace-context";
 import { WorkflowRunCard } from "./workflow-run-card";
@@ -93,25 +94,38 @@ function Shell({
   return (
     <QueryClientProvider client={client}>
       <MainChatContext.Provider value>
-        <ChatWorkspaceProvider shared conversationId={conversationId}>
-          <Controls />
-          {["one", "two"].map((id) => (
-            <WorkflowRunCard
-              key={id}
-              run={{
-                runId: id,
-                workflowId: "wf",
-                workflowName: `Playtest ${id}`,
-                status: "succeeded",
-                error: null,
-              }}
-            />
-          ))}
-          <WorkflowExecutionPanel />
-          {children}
-        </ChatWorkspaceProvider>
+        <ExecutionWorkspace conversationId={conversationId}>{children}</ExecutionWorkspace>
       </MainChatContext.Provider>
     </QueryClientProvider>
+  );
+}
+
+function ExecutionWorkspace({
+  conversationId,
+  children,
+}: {
+  conversationId: string;
+  children?: ReactNode;
+}) {
+  const tenantId = useTenantId();
+  return (
+    <ChatWorkspaceProvider shared conversationId={conversationId} tenantId={tenantId}>
+      <Controls />
+      {["one", "two"].map((id) => (
+        <WorkflowRunCard
+          key={id}
+          run={{
+            runId: id,
+            workflowId: "wf",
+            workflowName: `Playtest ${id}`,
+            status: "succeeded",
+            error: null,
+          }}
+        />
+      ))}
+      <WorkflowExecutionPanel />
+      {children}
+    </ChatWorkspaceProvider>
   );
 }
 
@@ -122,6 +136,8 @@ beforeEach(() => {
   useBrowserPanelStore.setState({ openCallId: null });
   useSourcesPanelStore.getState().close();
   vi.mocked(apiClient.get).mockImplementation((url) => {
+    if (url === "/orgs")
+      return Promise.resolve({ items: [{ id: "org-a", is_default: true }, { id: "org-b" }] });
     if (url === "/me/permissions")
       return Promise.resolve({ permissions: [{ permission: "approvals:decide" }] });
     if (url.endsWith("/graph"))
@@ -175,6 +191,66 @@ it("restores a selected run after refresh with reads only and closes on Escape",
   expect(screen.queryByRole("tabpanel", { name: "Workflow execution" })).toBeNull();
   expect(window.location.search).not.toContain("workflowRun");
   expect(apiClient.post).not.toHaveBeenCalled();
+});
+
+it("preserves a cold deep link as the default organization first becomes selected", async () => {
+  useOrgStore.setState({ activeOrgId: null });
+  window.history.replaceState({}, "", "/chat?id=conversation&workflowRun=one");
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<Shell client={client} />);
+  act(() => useOrgStore.setState({ activeOrgId: "org-a" }));
+  expect(window.location.search).toContain("workflowRun=one");
+  expect(await screen.findByText("Result one", { selector: "p" })).toBeVisible();
+  expect(apiClient.post).not.toHaveBeenCalled();
+});
+
+it("defers execution reads while the initial request tenant is unknown", async () => {
+  useOrgStore.setState({ activeOrgId: null });
+  window.history.replaceState({}, "", "/chat?id=conversation&workflowRun=one");
+  const originalGet = vi.mocked(apiClient.get).getMockImplementation()!;
+  vi.mocked(apiClient.get).mockImplementation((url, options) =>
+    url === "/orgs" ? new Promise(() => {}) : originalGet(url, options),
+  );
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<Shell client={client} />);
+  expect(screen.queryByRole("tabpanel", { name: "Workflow execution" })).toBeNull();
+  expect(
+    vi.mocked(apiClient.get).mock.calls.some(([url]) => url.startsWith("/workflow-runs/")),
+  ).toBe(false);
+  expect(window.location.search).toContain("workflowRun=one");
+  act(() => useOrgStore.setState({ activeOrgId: "org-a" }));
+  expect(await screen.findByText("Result one", { selector: "p" })).toBeVisible();
+  expect(apiClient.post).not.toHaveBeenCalled();
+});
+
+it("clears a run when an unselected but known fallback tenant is replaced by another organization", async () => {
+  useOrgStore.setState({ activeOrgId: null });
+  window.history.replaceState({}, "", "/chat?id=conversation&workflowRun=one");
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(qk.organizations.list(), [
+    { id: "org-a", is_default: true },
+    { id: "org-b" },
+  ]);
+  render(<Shell client={client} />);
+  expect(await screen.findByText("Result one", { selector: "p" })).toBeVisible();
+  act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+  expect(screen.queryByRole("tabpanel", { name: "Workflow execution" })).toBeNull();
+  expect(screen.queryByText("Result one", { selector: "p" })).toBeNull();
+  expect(window.location.search).not.toContain("workflowRun");
+});
+
+it("clears an explicit organization selection even when null would fall back to the same tenant", async () => {
+  window.history.replaceState({}, "", "/chat?id=conversation&workflowRun=one");
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(qk.organizations.list(), [{ id: "org-a", is_default: true }]);
+  render(<Shell client={client} />);
+  expect(await screen.findByText("Result one", { selector: "p" })).toBeVisible();
+  act(() => useOrgStore.setState({ activeOrgId: null }));
+  expect(screen.queryByRole("tabpanel", { name: "Workflow execution" })).toBeNull();
+  expect(screen.queryByText("Result one", { selector: "p" })).toBeNull();
+  expect(window.location.search).not.toContain("workflowRun");
+  act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+  expect(screen.queryByRole("tabpanel", { name: "Workflow execution" })).toBeNull();
 });
 
 it("keeps a source-conversation deep link when the previous citation pane was still open", async () => {
