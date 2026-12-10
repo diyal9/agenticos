@@ -146,7 +146,7 @@ export function WorkflowCard({
               aria-label={t("duplicateWorkflow", { name: workflow.name })}
               title={t("duplicateWorkflow", { name: workflow.name })}
               onClick={onDuplicate}
-              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring touch:min-h-11 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
+              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring touch:min-h-11 touch:min-w-11 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2"
             >
               <Copy className="size-3.5" aria-hidden />
               <span className="max-lg:sr-only">{t("copyDraft")}</span>

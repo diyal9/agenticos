@@ -195,6 +195,12 @@ test("phone catalog filters leave room for search and keep their accessible stat
   for (const [path, seed] of Object.entries(catalogs)) {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(path);
+    if (path === "/workflows/manage") {
+      // The editor fixture is a draft; the management catalog opens on Published.
+      const drafts = page.getByRole("button", { name: "Drafts", exact: true });
+      await drafts.click();
+      await expect(drafts).toHaveAttribute("aria-pressed", "true");
+    }
     // Measure after the page has replaced the loading state with the catalog rows.
     await expect(page.getByRole("main").getByText(seed, { exact: true })).toBeVisible();
     const search = page.locator("[data-search-input]").first();
@@ -242,9 +248,12 @@ test("phone workflow cards and canvas give actions separate touch targets", asyn
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/workflows");
   await page.getByRole("link", { name: "Manage workflows", exact: true }).click();
-  const card = page
-    .locator('[data-slot="resource-card"]')
-    .filter({ has: page.getByRole("heading", { name: PYTHON_EDITOR_WORKFLOW, exact: true }) });
+  const drafts = page.getByRole("button", { name: "Drafts", exact: true });
+  await drafts.click();
+  await expect(drafts).toHaveAttribute("aria-pressed", "true");
+  const card = page.locator("article").filter({
+    has: page.getByRole("link", { name: `Open ${PYTHON_EDITOR_WORKFLOW}`, exact: true }),
+  });
   const actions = [
     card.getByRole("link", { name: `Runs of ${PYTHON_EDITOR_WORKFLOW}` }),
     card.getByRole("button", { name: `Duplicate ${PYTHON_EDITOR_WORKFLOW}` }),

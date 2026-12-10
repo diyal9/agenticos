@@ -19,3 +19,5 @@
 ## 首轮完整检查修正
 
 4ab0a12c4的CodeQL成功且PR15无开放告警，前端1957文件/25696项测试通过；覆盖率汇总定位日常基线的RunHandoff紧凑提示和useProjectArchive失败提示缺少测试。只补两份测试，未改运行代码或阈值。RunHandoff四项100%，use-projects语句/函数/行100%，36项聚焦及完整TypeScript、ESLint、Prettier通过。翻译测试mock显式采用公开AbstractIntlMessages，避免巨型词表泛型推导及namespace类型错误。以补测后的最终SHA重跑完整门槛，首轮不算发布通过。
+
+手机端回归同步新版管理列表：默认已发布视图切换到草稿后定位真实E2E种子，通过article中的精确Open链接识别行；保留44px与不重叠断言。复制按钮实际缺少触摸最小宽度，增加touch:min-w-11，桌面布局不变。13项卡片测试、ESLint、Prettier及两条Playwright解析通过，本地未跑真实端到端，最终完整CI验证。知识编辑清理一次socket hang up缺少HTTP响应，原严格断言保留重跑，不增加自动重试。

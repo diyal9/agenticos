@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -99,6 +99,39 @@ describe("WorkflowCard", () => {
     expect(document.querySelector("svg.lucide-workflow")).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("keeps a draft's editor and run history links separate from duplicate and management actions", async () => {
+    const user = userEvent.setup();
+    const props = card({
+      workflow: workflow({ status: "draft", current_version_id: null }),
+      canCreate: true,
+      canEdit: true,
+    });
+    const row = screen.getByRole("article");
+    const open = within(row).getByRole("link", { name: "Open Lead follow-up", exact: true });
+    const runs = within(row).getByRole("link", { name: "Runs of Lead follow-up", exact: true });
+    const duplicate = within(row).getByRole("button", {
+      name: "Duplicate Lead follow-up",
+      exact: true,
+    });
+    const more = within(row).getByRole("button", { name: "More for Lead follow-up", exact: true });
+    expect(within(row).getByText("Draft")).toBeVisible();
+    expect(open).toHaveAttribute("href", "/workflows/wf");
+    expect(runs).toHaveAttribute("href", "/workflows/wf/runs");
+    expect(runs).not.toBe(open);
+    expect(duplicate.closest("a")).toBeNull();
+    expect(more.closest("a")).toBeNull();
+    expect(open.contains(duplicate)).toBe(false);
+    expect(open.contains(more)).toBe(false);
+    await user.click(duplicate);
+    expect(props.onDuplicate).toHaveBeenCalledOnce();
+    expect(props.onArchive).not.toHaveBeenCalled();
+    await user.click(more);
+    expect(screen.getByRole("menuitem", { name: "Archive", exact: true })).toBeVisible();
+    expect(props.onDuplicate).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("menuitem", { name: "Archive", exact: true }));
+    expect(props.onArchive).toHaveBeenCalledOnce();
+    expect(props.onDuplicate).toHaveBeenCalledOnce();
+  });
   it("duplicates on request", async () => {
     const props = card();
     const copy = screen.getByRole("button", { name: /Duplicate/ });
