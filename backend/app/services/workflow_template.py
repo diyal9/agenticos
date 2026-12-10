@@ -49,7 +49,7 @@ class WorkflowTemplateService:
             target_type="workflow_template",
             target_id=str(template.id),
             details={
-                "source_workflow_id": template.source_workflow_id,
+                "source_workflow_id": str(template.source_workflow_id),
                 "version": template.current_version,
             },
         )
