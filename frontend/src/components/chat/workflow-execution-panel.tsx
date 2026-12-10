@@ -12,7 +12,7 @@ import { RunHandoff } from "@/components/workflows/runs/run-handoff";
 import { WorkflowRunQuestions } from "@/components/workflows/runs/run-questions";
 import { NodeRunStatusLabel, WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { useWorkflowRun } from "@/hooks/use-workflow-runs";
-import { getErrorMessage } from "@/lib/api-error";
+import { getErrorMessage, parseErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import { isRunTerminal } from "@/lib/workflows/types";
 import { pythonCallOf, stepsTaken } from "@/lib/workflows/step-data";
@@ -87,7 +87,7 @@ function WorkflowExecutionContent({ runId }: { runId: string }) {
         <RunHandoff runId={run.id} status={run.status} />
         {run.error && (
           <p role="alert" className="text-destructive text-sm">
-            {run.error.message}
+            {parseErrorMessage({ error: run.error }, errors("unexpected"))}
           </p>
         )}
       </div>

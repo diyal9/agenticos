@@ -2804,7 +2804,16 @@
       "operator": "Operador do fluxo de trabalho",
       "respondent": "Participante solicitado",
       "automatic": "Mecanismo de fluxo de trabalho",
-      "kind": "Execução de fluxo de trabalho"
+      "kind": "Execução de fluxo de trabalho",
+      "viewExecution": "Ver execução",
+      "executionTitle": "Execução de workflow",
+      "closeExecution": "Fechar execução de workflow",
+      "retryRead": "Carregar novamente",
+      "executionId": "Run {id}",
+      "executionOutput": "Saída",
+      "noExecutionOutput": "Ainda não há saída. Os resultados aparecem aqui conforme este run avança.",
+      "executionDecisions": "Decisões",
+      "executionSteps": "Etapas da execução"
     },
     "extras": {
       "remembered": "Lembrado: {note}",
@@ -3003,7 +3012,8 @@
       "allFiles": "Voltar para todos os arquivos",
       "close": "Fechar workspace",
       "desktop": "Ambiente de trabalho",
-      "open": "Abrir workspace"
+      "open": "Abrir workspace",
+      "workflow": "Execução de workflow"
     },
     "environmentView": {
       "agentDriving": "O agente está a utilizar este ambiente. Aguarde até o controlo estar disponível.",
@@ -7539,7 +7549,7 @@
       "viewExecution": "Visualizar esta execução",
       "noLiveRuns": "Ainda não há execuções em andamento",
       "noRunnableFlows": "Nenhum fluxo de trabalho disponível para iniciar",
-      "catalogPurpose": "Encontre um fluxo de trabalho aprovado para tarefas repetíveis. Abra um fluxo de trabalho para visualizar suas etapas.",
+      "catalogPurpose": "Crie e mantenha workflows, versões publicadas e modelos reutilizáveis. Inicie o trabalho em uma conversa ou projeto; os testes técnicos ficam no editor.",
       "triggerTableReadFailed": "Não foi possível ler a tabela do fluxo de trabalho publicado.",
       "createWorkflowHint": "Escolha como este fluxo de trabalho será iniciado. Crie e teste a versão rascunho no editor e, em seguida, publique-a quando estiver pronta.",
       "runMore": "Mais opções",
@@ -7557,7 +7567,37 @@
       "nativeProjectRuns": "Atividade de workflows do projeto",
       "appTaskRuns": "Tarefas de aplicativo",
       "noAppTaskRuns": "Nenhuma tarefa de aplicativo",
-      "bindingError": "Não foi possível carregar os vínculos dos projetos."
+      "bindingError": "Não foi possível carregar os vínculos dos projetos.",
+      "openConversation": "Abrir uma conversa",
+      "teamTemplates": {
+        "saveTitle": "Salvar como modelo de equipe",
+        "sourceHint": "Novos rascunhos ficam visíveis apenas para você por padrão. Somente versões publicadas são usadas. A visibilidade segue as permissões de acesso do workflow de origem. Os vínculos de recursos e as amostras de teste são omitidos; configure cada rascunho independente antes de publicar.",
+        "name": "Nome do modelo",
+        "description": "Descrição",
+        "cancel": "Cancelar",
+        "saving": "Salvando…",
+        "save": "Salvar modelo",
+        "showArchived": "Mostrar modelos arquivados",
+        "loading": "Carregando modelos…",
+        "retry": "Tentar novamente",
+        "empty": "Ainda não há modelos de equipe. Salve um workflow publicado como modelo pelo menu dele.",
+        "archivedVersion": "Arquivado · v{version}",
+        "latestVersion": "Versão mais recente · v{version}",
+        "version": "Versão",
+        "versionNumber": "v{version}",
+        "draftName": "Nome do novo workflow",
+        "creating": "Criando…",
+        "createDraft": "Criar rascunho independente",
+        "needsConfiguration": "Rascunho criado. Vínculos de recursos a configurar antes de publicar: {count}.",
+        "draftCreated": "Rascunho independente criado. A publicação ainda exige uma ação explícita.",
+        "openDraft": "Abrir rascunho",
+        "updateFromPublished": "Salvar a publicação mais recente como próxima versão",
+        "restore": "Restaurar modelo",
+        "archive": "Arquivar modelo"
+      },
+      "teamTemplatesHeading": "Modelos de equipe",
+      "teamTemplatesHint": "Reutilize os processos publicados da sua equipe como rascunhos independentes.",
+      "teamTemplatesMaintained": "Mantidos pela sua equipe"
     },
     "retention": {
       "organizations": "Organizações",
@@ -17395,6 +17435,23 @@
       "start": "Start workflow",
       "round": "Project run",
       "noRun": "Start a round to see its steps, outputs and approvals."
+    },
+    "nativeRuns": {
+      "tasks": "Tarefas de workflow",
+      "pendingMe": "Aguardando minha ação",
+      "ongoing": "Em andamento",
+      "history": "Histórico de execuções",
+      "retry": "Tentar novamente",
+      "noCurrent": "Nenhuma tarefa de workflow em andamento",
+      "noHistory": "Nenhuma tarefa de workflow concluída",
+      "ownershipHint": "Os workflows iniciados nas conversas deste projeto aparecem aqui. Os testes do editor ficam no editor.",
+      "sourceConversation": "Conversa de origem",
+      "handle": "Tomar providências",
+      "viewExecution": "Ver execução",
+      "count": "{count, plural, one {# execução} other {# execuções}}",
+      "mainFlow": "Workflow principal e etapas",
+      "mainFlowHint": "Inicie uma rodada do projeto ou consulte os detalhes das etapas.",
+      "appSubmissions": "Envios e arquivos de aplicativos"
     }
   },
   "voiceGlow": {

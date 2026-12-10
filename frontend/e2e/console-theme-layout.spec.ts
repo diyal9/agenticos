@@ -4,7 +4,7 @@ import { AUTH_STATE, readAppearanceAs } from "./helpers";
 test.use({ storageState: AUTH_STATE });
 const catalogs = [
   ["/agents", "Agents", "/api/agents"],
-  ["/workflows", "Workflows", "/api/workflows"],
+  ["/workflows", "Manage workflows", "/api/workflows"],
   ["/routines", "Routines", "/api/triggers"],
   ["/datasets", "Datasets", "/api/datasets"],
   ["/apps", "Apps", "/api/apps"],

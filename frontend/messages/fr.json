@@ -2736,7 +2736,16 @@
     },
     "workflowRun": {
       "unnamed": "Workflow",
-      "viewSteps": "Voir ses étapes"
+      "viewSteps": "Voir ses étapes",
+      "viewExecution": "Voir l’exécution",
+      "executionTitle": "Exécution du workflow",
+      "closeExecution": "Fermer l’exécution du workflow",
+      "retryRead": "Relire",
+      "executionId": "Exécution {id}",
+      "executionOutput": "Résultat",
+      "noExecutionOutput": "Aucun résultat pour le moment. Les résultats apparaîtront ici au fil de l’exécution.",
+      "executionDecisions": "Décisions",
+      "executionSteps": "Étapes d’exécution"
     },
     "extras": {
       "remembered": "Mémorisé : {note}",
@@ -2921,7 +2930,8 @@
       "allFiles": "Retour à tous les fichiers",
       "close": "Fermer le workspace",
       "desktop": "Bureau",
-      "open": "Ouvrir le workspace"
+      "open": "Ouvrir le workspace",
+      "workflow": "Exécution du workflow"
     },
     "environmentView": {
       "agentDriving": "L’agent utilise cet environnement. Attendez que le contrôle soit disponible.",
@@ -7285,7 +7295,38 @@
       "appTaskRuns": "Tâches d’application",
       "noAppTaskRuns": "Aucune tâche d’application",
       "bindingError": "Impossible de charger les liens des projets.",
-      "designLibrary": "Gérer les workflows"
+      "designLibrary": "Gérer les workflows",
+      "openConversation": "Ouvrir une conversation",
+      "teamTemplates": {
+        "saveTitle": "Enregistrer comme modèle d’équipe",
+        "sourceHint": "Les nouveaux brouillons sont privés par défaut. Seules les versions publiées sont enregistrées. La visibilité dépend de l’accès au workflow source. Les liaisons de ressources et les échantillons de test sont omis ; configurez chaque brouillon indépendant avant de le publier.",
+        "name": "Nom du modèle",
+        "description": "Description",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "save": "Enregistrer le modèle",
+        "showArchived": "Afficher les modèles archivés",
+        "loading": "Chargement des modèles…",
+        "retry": "Réessayer",
+        "empty": "Aucun modèle d’équipe. Enregistrez un workflow publié comme modèle depuis son menu.",
+        "archivedVersion": "Archivé · v{version}",
+        "latestVersion": "Dernière version · v{version}",
+        "version": "Version",
+        "versionNumber": "v{version}",
+        "draftName": "Nom du nouveau workflow",
+        "creating": "Création…",
+        "createDraft": "Créer un brouillon indépendant",
+        "needsConfiguration": "Brouillon créé. Choisissez {count} liaisons de ressources avant publication.",
+        "draftCreated": "Brouillon indépendant créé. La publication reste une action explicite.",
+        "openDraft": "Ouvrir le brouillon",
+        "updateFromPublished": "Enregistrer la dernière publication comme version suivante",
+        "restore": "Restaurer le modèle",
+        "archive": "Archiver le modèle"
+      },
+      "teamTemplatesHeading": "Modèles d’équipe",
+      "teamTemplatesHint": "Réutilisez les processus publiés de votre équipe comme brouillons indépendants.",
+      "teamTemplatesMaintained": "Gérés par votre équipe",
+      "catalogPurpose": "Construisez des workflows, gérez les versions publiées et les modèles réutilisables. Lancez le travail depuis une conversation ou un projet ; les tests techniques restent dans l’éditeur."
     },
     "retention": {
       "organizations": "Organisations",
@@ -15700,6 +15741,23 @@
       "nativeWorkflow": {
         "playCandidate": "Play this candidate"
       }
+    },
+    "nativeRuns": {
+      "tasks": "Tâches de workflow",
+      "pendingMe": "En attente de mon action",
+      "ongoing": "En cours",
+      "history": "Historique des exécutions",
+      "retry": "Réessayer",
+      "noCurrent": "Aucune tâche de workflow en cours",
+      "noHistory": "Aucune tâche de workflow terminée",
+      "ownershipHint": "Les workflows lancés dans les conversations de ce projet apparaissent ici. Les tests restent dans l’éditeur.",
+      "sourceConversation": "Conversation d’origine",
+      "handle": "Traiter",
+      "viewExecution": "Voir l’exécution",
+      "count": "{count, plural, one {# exécution} other {# exécutions}}",
+      "mainFlow": "Workflow principal et étapes",
+      "mainFlowHint": "Lancez un nouveau cycle du projet ou consultez ses étapes.",
+      "appSubmissions": "Soumissions d’application et fichiers"
     }
   },
   "voiceGlow": {

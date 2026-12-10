@@ -2776,7 +2776,16 @@
       "operator": "Người vận hành quy trình làm việc",
       "respondent": "Người tham gia được yêu cầu",
       "automatic": "Bộ máy quy trình làm việc",
-      "kind": "Chạy quy trình làm việc"
+      "kind": "Chạy quy trình làm việc",
+      "viewExecution": "Xem lượt thực thi",
+      "executionTitle": "Thực thi workflow",
+      "closeExecution": "Đóng lượt thực thi workflow",
+      "retryRead": "Đọc lại",
+      "executionId": "Lượt thực thi {id}",
+      "executionOutput": "Đầu ra",
+      "noExecutionOutput": "Chưa có đầu ra. Kết quả sẽ xuất hiện tại đây khi lượt thực thi tiến triển.",
+      "executionDecisions": "Quyết định",
+      "executionSteps": "Các bước thực thi"
     },
     "extras": {
       "remembered": "Đã ghi nhớ: {note}",
@@ -2969,7 +2978,8 @@
       "allFiles": "Quay lại tất cả tệp",
       "close": "Đóng workspace",
       "desktop": "Màn hình",
-      "open": "Mở workspace"
+      "open": "Mở workspace",
+      "workflow": "Thực thi workflow"
     },
     "queuedPaused": "Hàng đợi đã tạm dừng",
     "resumeQueue": "Tiếp tục hàng đợi",
@@ -7616,7 +7626,7 @@
       "viewExecution": "Xem lần chạy này",
       "noLiveRuns": "Chưa có lần chạy nào đang hoạt động",
       "noRunnableFlows": "Không có quy trình làm việc nào khả dụng để bắt đầu",
-      "catalogPurpose": "Tìm một quy trình làm việc đã được phê duyệt cho các công việc lặp lại. Mở một quy trình làm việc để xem các bước của nó.",
+      "catalogPurpose": "Xây dựng workflow, duy trì phiên bản đã phát hành và mẫu có thể tái sử dụng. Bắt đầu công việc trong cuộc trò chuyện hoặc dự án; các lượt thử kỹ thuật vẫn nằm trong trình biên tập.",
       "triggerTableReadFailed": "Không thể đọc bảng của quy trình làm việc đã xuất bản.",
       "createWorkflowHint": "Chọn cách quy trình làm việc này sẽ bắt đầu. Xây dựng và kiểm thử bản nháp trong trình soạn thảo, sau đó xuất bản khi sẵn sàng.",
       "runMore": "Thêm tùy chọn",
@@ -7634,7 +7644,37 @@
       "nativeProjectRuns": "Hoạt động quy trình của dự án",
       "appTaskRuns": "Tác vụ ứng dụng",
       "noAppTaskRuns": "Chưa có tác vụ ứng dụng",
-      "bindingError": "Không thể tải liên kết dự án."
+      "bindingError": "Không thể tải liên kết dự án.",
+      "openConversation": "Mở cuộc trò chuyện",
+      "teamTemplates": {
+        "saveTitle": "Lưu làm mẫu của nhóm",
+        "sourceHint": "Bản nháp mới mặc định chỉ hiển thị với bạn. Chỉ lưu phiên bản đã phát hành. Phạm vi hiển thị phụ thuộc vào quyền truy cập workflow nguồn. Liên kết tài nguyên và mẫu thử được loại bỏ; hãy cấu hình từng bản nháp độc lập trước khi phát hành.",
+        "name": "Tên mẫu",
+        "description": "Mô tả",
+        "cancel": "Hủy",
+        "saving": "Đang lưu…",
+        "save": "Lưu mẫu",
+        "showArchived": "Hiển thị mẫu đã lưu trữ",
+        "loading": "Đang tải mẫu…",
+        "retry": "Thử lại",
+        "empty": "Chưa có mẫu của nhóm. Lưu một workflow đã phát hành làm mẫu từ menu của workflow đó.",
+        "archivedVersion": "Đã lưu trữ · v{version}",
+        "latestVersion": "Mới nhất · v{version}",
+        "version": "Phiên bản",
+        "versionNumber": "v{version}",
+        "draftName": "Tên workflow mới",
+        "creating": "Đang tạo…",
+        "createDraft": "Tạo bản nháp độc lập",
+        "needsConfiguration": "Đã tạo bản nháp. Chọn {count} liên kết tài nguyên trước khi phát hành.",
+        "draftCreated": "Đã tạo bản nháp độc lập. Bạn cần chủ động phát hành bản nháp.",
+        "openDraft": "Mở bản nháp",
+        "updateFromPublished": "Lưu bản phát hành mới nhất làm phiên bản tiếp theo",
+        "restore": "Khôi phục mẫu",
+        "archive": "Lưu trữ mẫu"
+      },
+      "teamTemplatesHeading": "Mẫu của nhóm",
+      "teamTemplatesHint": "Tái sử dụng quy trình đã phát hành của nhóm dưới dạng bản nháp độc lập.",
+      "teamTemplatesMaintained": "Do nhóm của bạn duy trì"
     },
     "retention": {
       "organizations": "Tổ chức",
@@ -17472,6 +17512,23 @@
       "start": "Start workflow",
       "round": "Project run",
       "noRun": "Start a round to see its steps, outputs and approvals."
+    },
+    "nativeRuns": {
+      "tasks": "Tác vụ workflow",
+      "pendingMe": "Đang chờ tôi xử lý",
+      "ongoing": "Đang thực hiện",
+      "history": "Lịch sử thực thi",
+      "retry": "Thử lại",
+      "noCurrent": "Không có tác vụ workflow đang thực hiện",
+      "noHistory": "Chưa có tác vụ workflow đã kết thúc",
+      "ownershipHint": "Workflow được khởi chạy trong cuộc trò chuyện của dự án này sẽ xuất hiện tại đây. Các lượt thử vẫn nằm trong trình biên tập.",
+      "sourceConversation": "Cuộc trò chuyện nguồn",
+      "handle": "Xử lý",
+      "viewExecution": "Xem lượt thực thi",
+      "count": "{count, plural, other {# lượt thực thi}}",
+      "mainFlow": "Workflow chính và các giai đoạn",
+      "mainFlowHint": "Bắt đầu một vòng quy trình mới của dự án hoặc xem chi tiết các giai đoạn.",
+      "appSubmissions": "Lượt gửi qua ứng dụng và tệp"
     }
   },
   "voiceGlow": {

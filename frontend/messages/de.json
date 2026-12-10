@@ -2538,7 +2538,8 @@
       "allFiles": "Zurück zu allen Dateien",
       "close": "Workspace schließen",
       "desktop": "Desktop",
-      "open": "Workspace öffnen"
+      "open": "Workspace öffnen",
+      "workflow": "Workflow-Ausführung"
     },
     "visuals": {
       "drawing": "Zeichnet…",
@@ -2795,7 +2796,16 @@
     },
     "workflowRun": {
       "unnamed": "Workflow",
-      "viewSteps": "Schritte ansehen"
+      "viewSteps": "Schritte ansehen",
+      "viewExecution": "Ausführung anzeigen",
+      "executionTitle": "Workflow-Ausführung",
+      "closeExecution": "Workflow-Ausführung schließen",
+      "retryRead": "Erneut laden",
+      "executionId": "Run {id}",
+      "executionOutput": "Ausgabe",
+      "noExecutionOutput": "Noch keine Ausgabe. Die Ergebnisse erscheinen hier, während dieser Run fortschreitet.",
+      "executionDecisions": "Entscheidungen",
+      "executionSteps": "Ausführungsschritte"
     },
     "extras": {
       "remembered": "Gemerkt: {note}",
@@ -9564,7 +9574,38 @@
       "appTaskRuns": "App-Aufgaben",
       "noAppTaskRuns": "Noch keine App-Aufgaben",
       "bindingError": "Projektverknüpfungen konnten nicht geladen werden.",
-      "designLibrary": "Workflows verwalten"
+      "designLibrary": "Workflows verwalten",
+      "openConversation": "Unterhaltung öffnen",
+      "teamTemplates": {
+        "saveTitle": "Als Teamvorlage speichern",
+        "sourceHint": "Neue Entwürfe sind standardmäßig nur für Sie sichtbar. Es werden nur veröffentlichte Versionen übernommen. Die Sichtbarkeit richtet sich nach den Zugriffsrechten des Quell-Workflows. Ressourcenverknüpfungen und Testbeispiele werden ausgelassen. Konfigurieren Sie jeden unabhängigen Entwurf vor der Veröffentlichung.",
+        "name": "Vorlagenname",
+        "description": "Beschreibung",
+        "cancel": "Abbrechen",
+        "saving": "Wird gespeichert…",
+        "save": "Vorlage speichern",
+        "showArchived": "Archivierte Vorlagen anzeigen",
+        "loading": "Vorlagen werden geladen…",
+        "retry": "Erneut versuchen",
+        "empty": "Noch keine Teamvorlagen. Speichern Sie einen veröffentlichten Workflow über sein Menü als Vorlage.",
+        "archivedVersion": "Archiviert · v{version}",
+        "latestVersion": "Neueste Version · v{version}",
+        "version": "Version",
+        "versionNumber": "v{version}",
+        "draftName": "Name des neuen Workflows",
+        "creating": "Wird erstellt…",
+        "createDraft": "Unabhängigen Entwurf erstellen",
+        "needsConfiguration": "Entwurf erstellt. Vor der Veröffentlichung noch zu konfigurierende Ressourcenverknüpfungen: {count}.",
+        "draftCreated": "Unabhängiger Entwurf erstellt. Die Veröffentlichung muss ausdrücklich erfolgen.",
+        "openDraft": "Entwurf öffnen",
+        "updateFromPublished": "Neueste Veröffentlichung als nächste Version speichern",
+        "restore": "Vorlage wiederherstellen",
+        "archive": "Vorlage archivieren"
+      },
+      "teamTemplatesHeading": "Teamvorlagen",
+      "teamTemplatesHint": "Verwenden Sie veröffentlichte Prozesse Ihres Teams als unabhängige Entwürfe wieder.",
+      "teamTemplatesMaintained": "Von Ihrem Team gepflegt",
+      "catalogPurpose": "Erstellen und pflegen Sie Workflows, veröffentlichte Versionen und wiederverwendbare Vorlagen. Beginnen Sie die Arbeit in einer Unterhaltung oder einem Projekt; technische Tests bleiben im Editor."
     },
     "adminApns": {
       "title": "iPhone-Benachrichtigungen",
@@ -16749,6 +16790,23 @@
       "nativeWorkflow": {
         "playCandidate": "Play this candidate"
       }
+    },
+    "nativeRuns": {
+      "tasks": "Workflow-Aufgaben",
+      "pendingMe": "Wartet auf mich",
+      "ongoing": "In Bearbeitung",
+      "history": "Ausführungsverlauf",
+      "retry": "Erneut versuchen",
+      "noCurrent": "Keine laufenden Workflow-Aufgaben",
+      "noHistory": "Keine abgeschlossenen Workflow-Aufgaben",
+      "ownershipHint": "Workflows, die in den Unterhaltungen dieses Projekts gestartet wurden, erscheinen hier. Tests aus dem Editor bleiben im Editor.",
+      "sourceConversation": "Ursprüngliche Unterhaltung",
+      "handle": "Aktion ausführen",
+      "viewExecution": "Ausführung anzeigen",
+      "count": "{count, plural, one {# Ausführung} other {# Ausführungen}}",
+      "mainFlow": "Hauptworkflow und Phasen",
+      "mainFlowHint": "Starten Sie eine Projektrunde oder sehen Sie sich die Details ihrer Phasen an.",
+      "appSubmissions": "Einreichungen und Dateien aus Anwendungen"
     }
   },
   "voiceGlow": {

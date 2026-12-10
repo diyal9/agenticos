@@ -9,7 +9,10 @@ import { useSidebarStore } from "@/stores/sidebar-store";
 import { ResponsiveChatShell, useResponsiveChatShell } from "./responsive-chat-shell";
 
 let pathname = "/chat";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname,
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 let width = 1600;
 let resize = () => {};
 const disconnect = vi.fn();

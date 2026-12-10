@@ -2804,7 +2804,16 @@
       "operator": "Workflowoperator",
       "respondent": "Aangevraagde deelnemer",
       "automatic": "Workflow-engine",
-      "kind": "Workflowuitvoering"
+      "kind": "Workflowuitvoering",
+      "viewExecution": "Uitvoering bekijken",
+      "executionTitle": "Workflowuitvoering",
+      "closeExecution": "Workflowuitvoering sluiten",
+      "retryRead": "Opnieuw laden",
+      "executionId": "Run {id}",
+      "executionOutput": "Uitvoer",
+      "noExecutionOutput": "Nog geen uitvoer. De resultaten verschijnen hier naarmate deze run vordert.",
+      "executionDecisions": "Beslissingen",
+      "executionSteps": "Uitvoeringsstappen"
     },
     "extras": {
       "remembered": "Onthouden: {note}",
@@ -3003,7 +3012,8 @@
       "allFiles": "Terug naar alle bestanden",
       "close": "Workspace sluiten",
       "desktop": "Bureaublad",
-      "open": "Workspace openen"
+      "open": "Workspace openen",
+      "workflow": "Workflowuitvoering"
     },
     "environmentView": {
       "agentDriving": "De agent gebruikt deze omgeving. Wacht tot bediening beschikbaar is.",
@@ -7539,7 +7549,7 @@
       "viewExecution": "Deze uitvoering bekijken",
       "noLiveRuns": "Nog geen actieve uitvoeringen",
       "noRunnableFlows": "Geen workflows beschikbaar om te starten",
-      "catalogPurpose": "Zoek een goedgekeurde workflow voor herhaalbare werkzaamheden. Open een workflow om de stappen te bekijken.",
+      "catalogPurpose": "Bouw en beheer workflows, gepubliceerde versies en herbruikbare sjablonen. Begin het werk in een gesprek of project; technische tests blijven in de editor.",
       "triggerTableReadFailed": "Kan de tabel van de gepubliceerde workflow niet lezen.",
       "createWorkflowHint": "Kies hoe deze workflow wordt gestart. Bouw en test de conceptversie in de editor, en publiceer deze zodra deze klaar is.",
       "runMore": "Meer opties",
@@ -7557,7 +7567,37 @@
       "nativeProjectRuns": "Workflowactiviteit van het project",
       "appTaskRuns": "Apptaken",
       "noAppTaskRuns": "Nog geen apptaken",
-      "bindingError": "Projectkoppelingen konden niet worden geladen."
+      "bindingError": "Projectkoppelingen konden niet worden geladen.",
+      "openConversation": "Een gesprek openen",
+      "teamTemplates": {
+        "saveTitle": "Opslaan als teamsjabloon",
+        "sourceHint": "Nieuwe concepten zijn standaard alleen zichtbaar voor jou. Alleen gepubliceerde versies worden overgenomen. De zichtbaarheid volgt de toegangsrechten van de bronworkflow. Resourcekoppelingen en testvoorbeelden worden weggelaten; configureer elk onafhankelijk concept voordat je het publiceert.",
+        "name": "Sjabloonnaam",
+        "description": "Beschrijving",
+        "cancel": "Annuleren",
+        "saving": "Bezig met opslaan…",
+        "save": "Sjabloon opslaan",
+        "showArchived": "Gearchiveerde sjablonen tonen",
+        "loading": "Sjablonen laden…",
+        "retry": "Opnieuw proberen",
+        "empty": "Er zijn nog geen teamsjablonen. Sla een gepubliceerde workflow via het bijbehorende menu op als sjabloon.",
+        "archivedVersion": "Gearchiveerd · v{version}",
+        "latestVersion": "Nieuwste versie · v{version}",
+        "version": "Versie",
+        "versionNumber": "v{version}",
+        "draftName": "Naam van nieuwe workflow",
+        "creating": "Bezig met aanmaken…",
+        "createDraft": "Onafhankelijk concept aanmaken",
+        "needsConfiguration": "Concept aangemaakt. Aantal resourcekoppelingen dat nog moet worden geconfigureerd vóór publicatie: {count}.",
+        "draftCreated": "Onafhankelijk concept aangemaakt. Publiceren blijft een afzonderlijke handeling.",
+        "openDraft": "Concept openen",
+        "updateFromPublished": "Nieuwste publicatie opslaan als volgende versie",
+        "restore": "Sjabloon herstellen",
+        "archive": "Sjabloon archiveren"
+      },
+      "teamTemplatesHeading": "Teamsjablonen",
+      "teamTemplatesHint": "Hergebruik de gepubliceerde processen van je team als onafhankelijke concepten.",
+      "teamTemplatesMaintained": "Beheerd door je team"
     },
     "retention": {
       "organizations": "Organisaties",
@@ -17395,6 +17435,23 @@
       "start": "Start workflow",
       "round": "Project run",
       "noRun": "Start a round to see its steps, outputs and approvals."
+    },
+    "nativeRuns": {
+      "tasks": "Workflowtaken",
+      "pendingMe": "Wacht op mij",
+      "ongoing": "Bezig",
+      "history": "Uitvoeringsgeschiedenis",
+      "retry": "Opnieuw proberen",
+      "noCurrent": "Geen lopende workflowtaken",
+      "noHistory": "Geen afgeronde workflowtaken",
+      "ownershipHint": "Workflows die in gesprekken van dit project worden gestart, verschijnen hier. Tests vanuit de editor blijven in de editor.",
+      "sourceConversation": "Oorspronkelijk gesprek",
+      "handle": "Actie ondernemen",
+      "viewExecution": "Uitvoering bekijken",
+      "count": "{count, plural, one {# uitvoering} other {# uitvoeringen}}",
+      "mainFlow": "Hoofdworkflow en fasen",
+      "mainFlowHint": "Start een projectronde of bekijk de details van de fasen.",
+      "appSubmissions": "Inzendingen en bestanden uit applicaties"
     }
   },
   "voiceGlow": {

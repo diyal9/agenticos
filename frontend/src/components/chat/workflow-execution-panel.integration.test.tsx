@@ -233,6 +233,26 @@ it("shows an unavailable run as a refusal with read retry, never as an empty suc
   expect(apiClient.post).not.toHaveBeenCalled();
 });
 
+it("retains the native run's failure diagnosis through the shared envelope reader", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const originalGet = vi.mocked(apiClient.get).getMockImplementation()!;
+  vi.mocked(apiClient.get).mockImplementation((url, options) => {
+    if (url === "/workflow-runs/one")
+      return Promise.resolve(
+        savedRun("one", {
+          status: "failed",
+          output: null,
+          error: { code: "INPUT_INVALID", message: "Input field notes is required" },
+        }),
+      );
+    return originalGet(url, options);
+  });
+  render(<Shell client={client} />);
+  await userEvent.click(screen.getAllByRole("button", { name: "View execution" })[0]!);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Input field notes is required");
+  expect(apiClient.post).not.toHaveBeenCalled();
+});
+
 it.each([true, false])(
   "decides the existing assigned approval with queue permission %s and refreshes the same run",
   async (queuePermission) => {

@@ -17449,7 +17449,7 @@
       "sourceConversation": "来源对话",
       "handle": "去处理",
       "viewExecution": "查看执行",
-      "count": "{count} 次运行",
+      "count": "{count, plural, other {# 次运行}}",
       "mainFlow": "项目主流程与阶段",
       "mainFlowHint": "发起项目新一轮流程，或展开查看阶段详情。",
       "appSubmissions": "应用提交与文件"

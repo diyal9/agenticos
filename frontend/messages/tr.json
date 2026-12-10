@@ -5088,7 +5088,38 @@
       "appTaskRuns": "Uygulama görevleri",
       "noAppTaskRuns": "Henüz uygulama görevi yok",
       "bindingError": "Proje bağlantıları yüklenemedi.",
-      "designLibrary": "İş akışlarını yönet"
+      "designLibrary": "İş akışlarını yönet",
+      "openConversation": "Bir konuşma aç",
+      "teamTemplates": {
+        "saveTitle": "Ekip şablonu olarak kaydet",
+        "sourceHint": "Yeni taslaklar varsayılan olarak yalnızca size görünür. Yalnızca yayımlanmış sürümler kaydedilir. Görünürlük, kaynak workflow için geçerli erişim izinlerine bağlıdır. Kaynak bağlantıları ve test örnekleri dahil edilmez; yayımlamadan önce her bağımsız taslağı yapılandırın.",
+        "name": "Şablon adı",
+        "description": "Açıklama",
+        "cancel": "İptal",
+        "saving": "Kaydediliyor…",
+        "save": "Şablonu kaydet",
+        "showArchived": "Arşivlenmiş şablonları göster",
+        "loading": "Şablonlar yükleniyor…",
+        "retry": "Yeniden dene",
+        "empty": "Henüz ekip şablonu yok. Yayımlanmış bir workflow akışını menüsünden şablon olarak kaydedin.",
+        "archivedVersion": "Arşivlendi · v{version}",
+        "latestVersion": "En son sürüm · v{version}",
+        "version": "Sürüm",
+        "versionNumber": "v{version}",
+        "draftName": "Yeni workflow adı",
+        "creating": "Oluşturuluyor…",
+        "createDraft": "Bağımsız taslak oluştur",
+        "needsConfiguration": "Taslak oluşturuldu. Yayımlamadan önce {count} kaynak bağlantısını yapılandırın.",
+        "draftCreated": "Bağımsız taslak oluşturuldu. Yayımlama için ayrıca işlem yapmanız gerekir.",
+        "openDraft": "Taslağı aç",
+        "updateFromPublished": "En son yayımlanan sürümü bir sonraki sürüm olarak kaydet",
+        "restore": "Şablonu geri yükle",
+        "archive": "Şablonu arşivle"
+      },
+      "teamTemplatesHeading": "Ekip şablonları",
+      "teamTemplatesHint": "Ekibinizin yayımlanmış süreçlerini bağımsız taslaklar olarak yeniden kullanın.",
+      "teamTemplatesMaintained": "Ekibiniz tarafından yönetilir",
+      "catalogPurpose": "Workflow akışlarını, yayımlanmış sürümleri ve yeniden kullanılabilir şablonları oluşturun ve yönetin. Çalışmayı bir konuşmada veya projede başlatın; teknik testler editörde kalır."
     },
     "runs": {
       "aParkedRunIsStill": "Beklemeye alınmış run hâlâ beklemede. Hiçbir karar verilmedi ve hiçbir şeyin süresi dolmadı.",
@@ -11619,7 +11650,8 @@
       "allFiles": "Tüm dosyalara dön",
       "close": "Workspace’i kapat",
       "desktop": "Masaüstü",
-      "open": "Workspace aç"
+      "open": "Workspace aç",
+      "workflow": "Workflow yürütmesi"
     },
     "visuals": {
       "drawing": "Çiziliyor…",
@@ -11876,7 +11908,16 @@
     },
     "workflowRun": {
       "unnamed": "Workflow",
-      "viewSteps": "Adımlarını görüntüle"
+      "viewSteps": "Adımlarını görüntüle",
+      "viewExecution": "Yürütmeyi görüntüle",
+      "executionTitle": "Workflow yürütmesi",
+      "closeExecution": "Workflow yürütmesini kapat",
+      "retryRead": "Yeniden yükle",
+      "executionId": "Run {id}",
+      "executionOutput": "Çıktı",
+      "noExecutionOutput": "Henüz çıktı yok. Bu run ilerledikçe sonuçlar burada görünür.",
+      "executionDecisions": "Kararlar",
+      "executionSteps": "Yürütme adımları"
     },
     "extras": {
       "remembered": "Hatırlandı: {note}",
@@ -14489,6 +14530,23 @@
       "nativeWorkflow": {
         "playCandidate": "Play this candidate"
       }
+    },
+    "nativeRuns": {
+      "tasks": "Workflow görevleri",
+      "pendingMe": "Beni bekleyenler",
+      "ongoing": "Devam ediyor",
+      "history": "Yürütme geçmişi",
+      "retry": "Yeniden dene",
+      "noCurrent": "Devam eden workflow görevi yok",
+      "noHistory": "Tamamlanmış workflow görevi yok",
+      "ownershipHint": "Bu projenin konuşmalarında başlatılan workflow akışları burada görünür. Editör testleri editörde kalır.",
+      "sourceConversation": "Kaynak konuşma",
+      "handle": "İşlem yap",
+      "viewExecution": "Yürütmeyi görüntüle",
+      "count": "{count, plural, one {# yürütme} other {# yürütme}}",
+      "mainFlow": "Ana workflow ve aşamalar",
+      "mainFlowHint": "Bir proje turu başlatın veya aşama ayrıntılarını inceleyin.",
+      "appSubmissions": "Uygulama gönderimleri ve dosyalar"
     }
   },
   "vault": {

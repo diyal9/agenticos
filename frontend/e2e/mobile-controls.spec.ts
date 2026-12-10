@@ -241,7 +241,6 @@ test("phone catalog filters leave room for search and keep their accessible stat
 test("phone workflow cards and canvas give actions separate touch targets", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/workflows");
-  await page.getByRole("link", { name: "Manage workflows", exact: true }).click();
   const card = page
     .locator('[data-slot="resource-card"]')
     .filter({ has: page.getByRole("heading", { name: PYTHON_EDITOR_WORKFLOW, exact: true }) });

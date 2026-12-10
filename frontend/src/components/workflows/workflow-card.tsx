@@ -177,7 +177,7 @@ export function WorkflowCard({
                   <MoreHorizontal className="size-4" aria-hidden />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {live && !archived && onSaveTemplate && (
+                  {canCreate && live && !archived && onSaveTemplate && (
                     <DropdownMenuItem onSelect={onSaveTemplate}>
                       <Library className="h-4 w-4" /> {t("teamTemplates.saveTitle")}
                     </DropdownMenuItem>

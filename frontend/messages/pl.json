@@ -1471,7 +1471,8 @@
       "allFiles": "Wróć do wszystkich plików",
       "close": "Zamknij workspace",
       "desktop": "Pulpit",
-      "open": "Otwórz workspace"
+      "open": "Otwórz workspace",
+      "workflow": "Wykonanie workflow"
     },
     "visuals": {
       "drawing": "Rysuje…",
@@ -1728,7 +1729,16 @@
     },
     "workflowRun": {
       "unnamed": "Workflow",
-      "viewSteps": "Zobacz jego kroki"
+      "viewSteps": "Zobacz jego kroki",
+      "viewExecution": "Pokaż wykonanie",
+      "executionTitle": "Wykonanie workflow",
+      "closeExecution": "Zamknij wykonanie workflow",
+      "retryRead": "Wczytaj ponownie",
+      "executionId": "Run {id}",
+      "executionOutput": "Wynik",
+      "noExecutionOutput": "Nie ma jeszcze wyniku. Wyniki będą się tu pojawiać w miarę postępu tego runu.",
+      "executionDecisions": "Decyzje",
+      "executionSteps": "Kroki wykonania"
     },
     "extras": {
       "remembered": "Zapamiętane: {note}",
@@ -5001,7 +5011,38 @@
       "appTaskRuns": "Zadania aplikacji",
       "noAppTaskRuns": "Brak zadań aplikacji",
       "bindingError": "Nie udało się wczytać powiązań projektów.",
-      "designLibrary": "Zarządzaj workflow"
+      "designLibrary": "Zarządzaj workflow",
+      "openConversation": "Otwórz rozmowę",
+      "teamTemplates": {
+        "saveTitle": "Zapisz jako szablon zespołu",
+        "sourceHint": "Nowe wersje robocze są domyślnie widoczne tylko dla Ciebie. Zapisywane są wyłącznie opublikowane wersje. Widoczność zależy od uprawnień dostępu do źródłowego workflow. Powiązania zasobów i próbki testowe są pomijane. Przed publikacją skonfiguruj każdą niezależną wersję roboczą.",
+        "name": "Nazwa szablonu",
+        "description": "Opis",
+        "cancel": "Anuluj",
+        "saving": "Zapisywanie…",
+        "save": "Zapisz szablon",
+        "showArchived": "Pokaż zarchiwizowane szablony",
+        "loading": "Wczytywanie szablonów…",
+        "retry": "Spróbuj ponownie",
+        "empty": "Nie ma jeszcze szablonów zespołu. Zapisz opublikowany workflow jako szablon, korzystając z jego menu.",
+        "archivedVersion": "Zarchiwizowany · v{version}",
+        "latestVersion": "Najnowsza wersja · v{version}",
+        "version": "Wersja",
+        "versionNumber": "v{version}",
+        "draftName": "Nazwa nowego workflow",
+        "creating": "Tworzenie…",
+        "createDraft": "Utwórz niezależną wersję roboczą",
+        "needsConfiguration": "Utworzono wersję roboczą. Liczba powiązań zasobów do skonfigurowania przed publikacją: {count}.",
+        "draftCreated": "Utworzono niezależną wersję roboczą. Publikacja nadal wymaga osobnego działania.",
+        "openDraft": "Otwórz wersję roboczą",
+        "updateFromPublished": "Zapisz najnowszą publikację jako kolejną wersję",
+        "restore": "Przywróć szablon",
+        "archive": "Zarchiwizuj szablon"
+      },
+      "teamTemplatesHeading": "Szablony zespołu",
+      "teamTemplatesHint": "Wykorzystuj opublikowane procesy zespołu jako niezależne wersje robocze.",
+      "teamTemplatesMaintained": "Utrzymywane przez Twój zespół",
+      "catalogPurpose": "Twórz i utrzymuj workflow, opublikowane wersje oraz szablony wielokrotnego użytku. Rozpoczynaj pracę w rozmowie lub projekcie; testy techniczne pozostają w edytorze."
     },
     "adminApns": {
       "title": "Powiadomienia na iPhone'a",
@@ -13249,6 +13290,23 @@
       "nativeWorkflow": {
         "playCandidate": "Play this candidate"
       }
+    },
+    "nativeRuns": {
+      "tasks": "Zadania workflow",
+      "pendingMe": "Czeka na mnie",
+      "ongoing": "W toku",
+      "history": "Historia wykonań",
+      "retry": "Spróbuj ponownie",
+      "noCurrent": "Brak zadań workflow w toku",
+      "noHistory": "Brak zakończonych zadań workflow",
+      "ownershipHint": "Tutaj pojawiają się workflow uruchomione w rozmowach tego projektu. Testy z edytora pozostają w edytorze.",
+      "sourceConversation": "Rozmowa źródłowa",
+      "handle": "Podejmij działanie",
+      "viewExecution": "Pokaż wykonanie",
+      "count": "{count, plural, one {# wykonanie} few {# wykonania} many {# wykonań} other {# wykonania}}",
+      "mainFlow": "Główny workflow i etapy",
+      "mainFlowHint": "Rozpocznij kolejną rundę projektu lub sprawdź szczegóły jej etapów.",
+      "appSubmissions": "Zgłoszenia i pliki z aplikacji"
     }
   },
   "voiceGlow": {
