@@ -123,6 +123,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Sidebar disclosure arrows share a fixed right-hand column, with separate action
+  targets, consistent row spacing and reduced-motion-aware feedback. Menu names,
+  destinations and remembered collapse states are unchanged.
+
 - Sidebar conversation history uses one continuous list, keeping activity dates
   in row previews and retaining sorting, favourites and incremental expansion.
 

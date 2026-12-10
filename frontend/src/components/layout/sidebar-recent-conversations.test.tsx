@@ -308,3 +308,18 @@ it("uses a single flat list in the caller's merged order", () => {
   expect(list).toHaveAttribute("data-preserve-order", "true");
   expect(list.textContent).toBe("FavoriteRecentShared middle");
 });
+
+it("toggles the same chat disclosure exactly once from its label, blank area and arrow", () => {
+  state.ordinary = [row("ordinary-1", "Quick question", null, 1)];
+  render(<ChatSection collapsed={false} />);
+  const disclosure = screen.getByRole("button", { name: "Chat" });
+  fireEvent.click(within(disclosure).getByText("Chat"));
+  expect(disclosure).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(disclosure);
+  expect(disclosure).toHaveAttribute("aria-expanded", "true");
+  const arrow = disclosure.querySelector("svg:last-of-type");
+  expect(arrow).not.toBeNull();
+  fireEvent.click(arrow!);
+  expect(disclosure).toHaveAttribute("aria-expanded", "false");
+  expect(state.push).not.toHaveBeenCalled();
+});

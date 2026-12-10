@@ -424,6 +424,24 @@ describe("SidebarNav", () => {
     expect(screen.queryByRole("link", { name: "agents" })).toBeNull();
   });
 
+  it("uses one project disclosure for its label, blank row area and far-edge arrow", () => {
+    sidebar.toggleGroup.mockClear();
+    can.mockReturnValue(true);
+    renderNav();
+    const disclosure = within(screen.getByRole("group", { name: "projects" })).getByRole("button", {
+      name: "projects",
+    });
+    const label = within(disclosure).getByText("projects");
+    const arrow = disclosure.querySelector("svg:last-of-type");
+    expect(arrow).not.toBeNull();
+    fireEvent.click(label);
+    expect(sidebar.toggleGroup).toHaveBeenCalledTimes(1);
+    fireEvent.click(disclosure);
+    expect(sidebar.toggleGroup).toHaveBeenCalledTimes(2);
+    fireEvent.click(arrow!);
+    expect(sidebar.toggleGroup).toHaveBeenCalledTimes(3);
+    expect(sidebar.toggleGroup).toHaveBeenLastCalledWith("allProjects");
+  });
   it("opens the full project directory from More when projects are folded", async () => {
     can.mockReturnValue(true);
     sidebar.closedGroups = ["allProjects"];
@@ -432,7 +450,9 @@ describe("SidebarNav", () => {
     render(<SidebarNav onNavigate={onNavigate} />);
     const group = within(screen.getByRole("group", { name: "projects" }));
     const disclosure = group.getByRole("button", { name: "projects" });
+    const foldsBefore = sidebar.toggleGroup.mock.calls.length;
     await user.click(group.getByRole("button", { name: "more" }));
+    expect(sidebar.toggleGroup).toHaveBeenCalledTimes(foldsBefore);
     const directory = screen.getByRole("menuitem", { name: "allProjects" });
     expect(directory).toHaveAttribute("href", "/projects");
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
@@ -448,7 +468,9 @@ describe("SidebarNav", () => {
     render(<SidebarNav onNavigate={onNavigate} />);
     const group = within(screen.getByRole("group", { name: "projects" }));
     const create = group.getByRole("button", { name: "newProject" });
+    const foldsBefore = sidebar.toggleGroup.mock.calls.length;
     await user.click(create);
+    expect(sidebar.toggleGroup).toHaveBeenCalledTimes(foldsBefore);
     expect(screen.getByRole("dialog", { name: "New project" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(create).toHaveFocus();

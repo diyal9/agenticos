@@ -46,6 +46,9 @@ import { WorkshopMenu } from "@/components/layout/workshop-menu";
 import { BrandLink } from "@/components/layout/brand-link";
 import { stripLocale } from "@/lib/active-route";
 import {
+  SIDEBAR_CHEVRON,
+  SIDEBAR_DISCLOSURE,
+  SIDEBAR_GROUP_HEADING,
   SIDEBAR_ICON_ACTION,
   SIDEBAR_NAV_LINK,
   SIDEBAR_SECTION_ACTIONS,
@@ -188,7 +191,7 @@ function ProjectNavigation({
 
   return (
     <div className="min-w-0" role="group" aria-label={t("projects")}>
-      <div className="group/sidebar-section hover:bg-foreground/5 flex min-w-0 items-center rounded-lg">
+      <div className="group/sidebar-section relative min-w-0">
         <button
           type="button"
           aria-expanded={open}
@@ -196,21 +199,15 @@ function ProjectNavigation({
           data-tour={item.dataTour}
           onClick={() => toggle(item.labelKey)}
           className={cn(
-            SIDEBAR_NAV_LINK,
-            "min-w-0 flex-1 gap-2.5 px-2.5 text-start hover:bg-transparent",
+            SIDEBAR_DISCLOSURE,
+            "touch:pe-32 group-hover/sidebar-section:bg-foreground/5 pe-24",
           )}
         >
           <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
           <span className="min-w-0 truncate">{t("projects")}</span>
-          <ChevronRight
-            className={cn(
-              "text-muted-foreground size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
-              open && "rotate-90",
-            )}
-            aria-hidden
-          />
+          <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
         </button>
-        <div className={cn(SIDEBAR_SECTION_ACTIONS, "gap-0.5 pe-1")}>
+        <div className={cn(SIDEBAR_SECTION_ACTIONS, "absolute inset-y-0 end-7 gap-1")}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -390,19 +387,13 @@ function NavGroupBlock({
             onClick={() => toggleGroup(key)}
             disabled={holdsActive}
             aria-expanded={open}
-            className="text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground touch:min-h-10 flex h-7 items-center gap-1 rounded-md px-2.5 text-left text-xs font-medium transition-colors disabled:cursor-default"
+            className={SIDEBAR_GROUP_HEADING}
           >
             <span className="flex-1">{t(group.labelKey)}</span>
-            <ChevronRight
-              className={cn(
-                "size-3.5 transition-transform duration-[var(--duration-fast)]",
-                open && "rotate-90",
-              )}
-              aria-hidden
-            />
+            <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
           </button>
         ) : (
-          <div className="text-muted-foreground touch:min-h-10 flex h-7 items-center px-2.5 text-xs font-medium">
+          <div className="text-muted-foreground touch:min-h-10 flex h-8 items-center px-2.5 text-xs font-medium">
             {t(group.labelKey)}
           </div>
         ))}
