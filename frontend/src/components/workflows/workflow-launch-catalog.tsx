@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, FolderOpen } from "lucide-react";
+import { ArrowRight, FolderOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { useConversationStore } from "@/stores";
@@ -178,13 +178,9 @@ export function ProjectEntries({
 
 export function LaunchDisclosure({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details aria-label={title} className="group bg-card rounded-xl border">
+    <details aria-label={title} className="bg-card rounded-xl border">
       <summary className="hover:bg-muted/40 flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         {title}
-        <ChevronDown
-          aria-hidden
-          className="text-muted-foreground size-4 shrink-0 group-open:rotate-180"
-        />
       </summary>
       <div className="border-t">{children}</div>
     </details>
