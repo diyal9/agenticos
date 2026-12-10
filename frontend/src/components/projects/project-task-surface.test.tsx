@@ -134,3 +134,12 @@ it("shows the compact progress list even when a task workspace query remains", (
   expect(screen.getByRole("button", { name: /Validate prototype/ })).toBeVisible();
   expect(screen.queryByRole("region", { name: "Task workspace" })).toBeNull();
 });
+it("drops a prior task's selected run when opening a task or returning to the list", async () => {
+  state.params.set("taskRun", "another-task-run");
+  render(<ProjectTaskSurface project={project} />);
+  await userEvent.click(screen.getByRole("button", { name: /Validate prototype/ }));
+  expect(state.params.has("taskRun")).toBe(false);
+  state.params.set("taskRun", "old-run");
+  await userEvent.click(screen.getByRole("button", { name: "Return to task list" }));
+  expect(state.params.has("taskRun")).toBe(false);
+});

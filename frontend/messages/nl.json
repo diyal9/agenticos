@@ -16877,6 +16877,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Projectfasen",
+      "noPhaseWorkflow": "Er is geen workflow aan deze fase gekoppeld.",
+      "noPhaseRuns": "Deze fase heeft nog geen uitvoeringen.",
+      "composerPlaceholder": "Bespreek en werk aan deze taak…",
+      "composerSend": "Versturen naar taakgesprek",
       "legacyChats": "Eerdere projectgesprekken",
       "milestoneOnly": "Start deze workflow vanuit de projectfase om fasecontroles en goedkeuringen te behouden.",
       "openMilestone": "Projectfase openen",

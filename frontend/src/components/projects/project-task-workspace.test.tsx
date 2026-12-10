@@ -13,6 +13,10 @@ const state = vi.hoisted(() => ({
   writable: true,
   assignedAgent: null as string | null,
 }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock("@/hooks/use-project-tasks", () => ({
   useProjectTaskWorkspace: () => ({
     data: {
@@ -37,6 +41,14 @@ vi.mock("@/hooks/use-project-tasks", () => ({
           status: "succeeded",
           workflow_version_id: "v1",
           created_at: "2026-12-10",
+        },
+        {
+          id: "old-run",
+          workflow_id: "flow",
+          workflow_name: "Previous review",
+          status: "succeeded",
+          workflow_version_id: "v0",
+          created_at: "2026-12-09",
         },
       ],
     },
@@ -75,6 +87,8 @@ vi.mock("@/components/chat/chat-container", () => ({
     return (
       <textarea
         aria-label="Task draft"
+        placeholder={context?.composerCopy?.placeholder}
+        data-send-label={context?.composerCopy?.sendLabel}
         data-conversation={requestedConversationId}
         data-agent={agent}
         disabled={holdSending || !context?.canWrite}
@@ -98,6 +112,7 @@ vi.mock("./project-native-run-view", () => ({
 const project = { id: "project", can_use: true } as Project;
 beforeEach(() => {
   vi.clearAllMocks();
+  window.history.replaceState({}, "", "/projects/project?tab=chats&task=task&taskRun=task-run");
   state.writable = true;
   state.assignedAgent = null;
   useConversationStore.getState().reset();
@@ -107,6 +122,8 @@ it("uses the working conversation in an isolated scope and never resumes the rou
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
   const draft = await screen.findByRole("textbox", { name: "Task draft" });
   await waitFor(() => expect(draft).toBeEnabled());
+  expect(draft).toHaveAttribute("placeholder", "Discuss and work on this task…");
+  expect(draft).toHaveAttribute("data-send-label", "Send to task conversation");
   expect(state.selected).toHaveBeenCalledWith("working");
   expect(state.selected).not.toHaveBeenCalledWith("source");
   expect(state.selected).not.toHaveBeenCalledWith("routine");
@@ -165,3 +182,29 @@ it.each([null, "assigned-agent"])(
     );
   },
 );
+it("restores the same authorized historical run after remounting without starting work", async () => {
+  const view = render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.selectOptions(
+    screen.getByRole("combobox", { name: "Task workflow run" }),
+    "old-run",
+  );
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute("data-run", "old-run");
+  expect(new URL(window.location.href).searchParams.get("taskRun")).toBe("old-run");
+  view.unmount();
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute("data-run", "old-run");
+  expect(state.ensure).not.toHaveBeenCalled();
+  expect(state.update).not.toHaveBeenCalled();
+});
+it("never opens an unknown or another task's run from the URL", () => {
+  window.history.replaceState({}, "", "/projects/project?task=task&taskRun=foreign-run");
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.getByRole("region", { name: "Native run" })).not.toHaveAttribute(
+    "data-run",
+    "foreign-run",
+  );
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
+    "data-run",
+    "task-run",
+  );
+});

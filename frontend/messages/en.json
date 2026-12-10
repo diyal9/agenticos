@@ -16993,6 +16993,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Project stages",
+      "noPhaseWorkflow": "No workflow is linked to this stage.",
+      "noPhaseRuns": "This stage has no runs yet.",
+      "composerPlaceholder": "Discuss and work on this task…",
+      "composerSend": "Send to task conversation",
       "legacyChats": "Historical project conversations",
       "milestoneOnly": "Start this workflow from its project milestone to keep its stage gates and approvals.",
       "openMilestone": "Open project milestone",

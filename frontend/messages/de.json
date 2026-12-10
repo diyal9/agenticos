@@ -16521,6 +16521,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Projektphasen",
+      "noPhaseWorkflow": "Dieser Phase ist kein Workflow zugeordnet.",
+      "noPhaseRuns": "Für diese Phase gibt es noch keine Ausführungen.",
+      "composerPlaceholder": "Diese Aufgabe besprechen und bearbeiten…",
+      "composerSend": "An Aufgabenunterhaltung senden",
       "legacyChats": "Frühere Projektunterhaltungen",
       "milestoneOnly": "Starten Sie diesen Workflow aus der Projektphase, damit Phasenprüfungen und Freigaben erhalten bleiben.",
       "openMilestone": "Projektphase öffnen",

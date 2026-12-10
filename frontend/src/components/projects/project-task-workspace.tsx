@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from "@/components/states";
 import { ChatContainer } from "@/components/chat/chat-container";
 import { EmbeddedChatContext } from "@/components/chat/embedded-chat-context";
 import { ChatScope, useConversationStore } from "@/stores";
+import { useUrlState } from "@/hooks/use-url-state";
 import { useConversations } from "@/hooks/use-conversations";
 import { useProjectTaskWorkspace } from "@/hooks/use-project-tasks";
 import { getErrorMessage } from "@/lib/api-error";
@@ -31,7 +32,7 @@ export function ProjectTaskWorkspace({
   const errors = useTranslations("errors");
   const workspace = useProjectTaskWorkspace(taskId);
   const [view, setView] = useState<"chat" | "workflow">("chat");
-  const [selectedRun, setSelectedRun] = useState<string | null>(null);
+  const [selectedRun, setSelectedRun] = useUrlState("taskRun");
   if (workspace.isLoading) return <LoadingState variant="skeleton-list" rows={4} />;
   if (workspace.error)
     return (
@@ -206,6 +207,7 @@ function TaskDiscussion({
   const context = useMemo(
     () => ({
       canWrite,
+      composerCopy: { placeholder: t("composerPlaceholder"), sendLabel: t("composerSend") },
       draft: {
         read: () => draft.current,
         write: (value: string) => {
@@ -214,7 +216,7 @@ function TaskDiscussion({
       },
       messageActions: () => null,
     }),
-    [canWrite],
+    [canWrite, t],
   );
   useEffect(() => {
     if (current !== conversationId) void selectConversation(conversationId);

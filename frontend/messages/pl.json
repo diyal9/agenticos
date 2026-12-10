@@ -13021,6 +13021,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Etapy projektu",
+      "noPhaseWorkflow": "Z tym etapem nie powiązano żadnego przepływu.",
+      "noPhaseRuns": "Ten etap nie ma jeszcze uruchomień.",
+      "composerPlaceholder": "Omów i wykonaj to zadanie…",
+      "composerSend": "Wyślij do rozmowy o zadaniu",
       "legacyChats": "Poprzednie rozmowy w projekcie",
       "milestoneOnly": "Uruchom ten workflow z etapu projektu, aby zachować bramki i zatwierdzenia.",
       "openMilestone": "Otwórz etap projektu",

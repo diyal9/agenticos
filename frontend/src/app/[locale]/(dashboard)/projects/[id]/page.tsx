@@ -60,7 +60,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const taskLabels = useTranslations("durableTasks");
   const tNav = useTranslations("nav");
   const tw = useTranslations("projects.workspaceV2");
-  const { project, isLoading, error } = useProject(id);
+  const { project, isLoading, error, refetch } = useProject(id);
   const [tabParam, setTabParam] = useUrlState("tab");
   const canUseProjectWorkflow = project?.can_use === true;
   const tab = resolveProjectView(tabParam, project?.can_use === true);
@@ -75,7 +75,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
     return <ResourceUnavailable back={ROUTES.PROJECTS} label={tNav("allProjects")} />;
   }
   if (error || (project === null && !isLoading)) {
-    return <ErrorState description={getErrorMessage(error, tErrors)} />;
+    return (
+      <ErrorState
+        description={getErrorMessage(error, tErrors)}
+        cta={{ label: taskLabels("retry"), onClick: () => void refetch() }}
+      />
+    );
   }
 
   return (

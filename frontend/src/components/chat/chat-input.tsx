@@ -1013,7 +1013,7 @@ export function ChatInput({
   const sendLabel = workflowName
     ? tWorkbench("runOnce")
     : embedded
-      ? tWorkbench("sendDiscussion")
+      ? (embedded.composerCopy?.sendLabel ?? tWorkbench("sendDiscussion"))
       : t("send");
   const stopLabel = stopDisabled
     ? t("stopping")
@@ -1190,7 +1190,7 @@ export function ChatInput({
                   ? workflowHint
                   : tWorkbench("workflowInput")
                 : embedded
-                  ? tWorkbench("nodeMessage")
+                  ? (embedded.composerCopy?.placeholder ?? tWorkbench("nodeMessage"))
                   : t("placeholder", { agent: agentName ?? "none" })
           }
           disabled={disabled}

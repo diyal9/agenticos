@@ -50,7 +50,7 @@ export function ProjectWorkflowWorkspace({
   const [nodeParam, setNode] = useUrlState("node");
   const labels = useTranslations("projects.production");
   const errors = useTranslations("errors");
-  const t = useTranslations("projects.workflow");
+  const t = useTranslations("projects.taskWorkspace");
   if (flow.isLoading) return <LoadingState variant="skeleton-list" rows={3} />;
   if (flow.error)
     return (
@@ -75,7 +75,7 @@ export function ProjectWorkflowWorkspace({
       node={selected}
       linkedRunId={linkedRunId}
       onNode={setNode}
-      title={t("stages")}
+      title={t("projectStages")}
     />
   );
 }
@@ -96,6 +96,7 @@ function ProjectPhaseRun({
 }) {
   const t = useTranslations("projects.production");
   const native = useTranslations("projects.production.nativeWorkflow");
+  const taskCopy = useTranslations("projects.taskWorkspace");
   const runLabels = useTranslations("projects.workspaceV2");
 
   const errors = useTranslations("errors");
@@ -263,7 +264,6 @@ function ProjectPhaseRun({
                       </option>
                     ))}
                   </select>
-                  {selected && <WorkflowRunStatusBadge status={selected.status} />}
                 </label>
               )}
               {requestedError ? (
@@ -276,7 +276,7 @@ function ProjectPhaseRun({
                 </div>
               ) : (
                 <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
-                  {native("chooseRun")}
+                  {taskCopy(binding.query.data ? "noPhaseRuns" : "noPhaseWorkflow")}
                 </p>
               )}
             </>

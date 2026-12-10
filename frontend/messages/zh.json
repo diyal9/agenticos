@@ -16878,6 +16878,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "项目阶段",
+      "noPhaseWorkflow": "此阶段尚未关联工作流。",
+      "noPhaseRuns": "此阶段暂无运行记录。",
+      "composerPlaceholder": "围绕当前任务讨论和协作…",
+      "composerSend": "发送到任务对话",
       "legacyChats": "历史项目对话",
       "milestoneOnly": "请从项目阶段发起此工作流，保留阶段门禁和原生审批。",
       "openMilestone": "打开项目阶段",

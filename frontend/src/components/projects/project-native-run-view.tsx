@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Background, Controls, ReactFlow, type Edge, type Node } from "@xyflow/react";
+import {
+  Background,
+  Controls,
+  ReactFlow,
+  type Edge,
+  type FitViewOptions,
+  type Node,
+} from "@xyflow/react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 
@@ -28,6 +35,11 @@ import { cn } from "@/lib/utils";
 import { Perm } from "@/types/permissions";
 
 import "@xyflow/react/dist/style.css";
+
+// React Flow defaults to 0.5, which clips a multi-step run in the project's
+// center column. The same bounds serve initial fit and the Fit View control.
+const RUN_MIN_ZOOM = 0.05;
+const RUN_FIT_OPTIONS: FitViewOptions = { padding: 0.12, minZoom: RUN_MIN_ZOOM, maxZoom: 1 };
 
 /**
  * A run snapshot in project context. It deliberately owns its xyflow state:
@@ -172,17 +184,19 @@ function RunContent({ runId, detailsOnly }: { runId: string; detailsOnly: boolea
               <ReactFlow
                 nodes={view.nodes}
                 edges={view.edges}
+                minZoom={RUN_MIN_ZOOM}
                 nodesDraggable={false}
                 nodesConnectable={false}
                 elementsSelectable
                 fitView
+                fitViewOptions={RUN_FIT_OPTIONS}
                 onNodeClick={(_, node) => {
                   setSelectedId(node.id);
                   setMobilePanel("details");
                 }}
               >
                 <Background />
-                <Controls showInteractive={false} />
+                <Controls showInteractive={false} fitViewOptions={RUN_FIT_OPTIONS} />
               </ReactFlow>
             )}
           </section>

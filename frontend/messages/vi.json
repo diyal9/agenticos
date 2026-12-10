@@ -16954,6 +16954,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Các giai đoạn dự án",
+      "noPhaseWorkflow": "Chưa liên kết quy trình với giai đoạn này.",
+      "noPhaseRuns": "Giai đoạn này chưa có lượt chạy.",
+      "composerPlaceholder": "Thảo luận và thực hiện nhiệm vụ này…",
+      "composerSend": "Gửi vào cuộc trò chuyện nhiệm vụ",
       "legacyChats": "Cuộc trò chuyện trước đây của dự án",
       "milestoneOnly": "Khởi chạy quy trình từ giai đoạn dự án để giữ các điều kiện và phê duyệt.",
       "openMilestone": "Mở giai đoạn dự án",

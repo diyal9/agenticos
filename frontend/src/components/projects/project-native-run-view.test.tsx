@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   error: null as Error | null,
   refetch: vi.fn(),
   canvas: vi.fn(),
+  controls: vi.fn(),
   approvals: [] as Record<string, unknown>[],
   approvalQuery: vi.fn(),
   decide: vi.fn(),
@@ -55,14 +56,21 @@ vi.mock("@xyflow/react", () => ({
     nodes,
     edges,
     onNodeClick,
+    minZoom,
+    fitViewOptions,
+    children,
   }: {
     nodes: Array<{ id: string; data: { label: ReactNode } }>;
     edges: Array<{ source: string; target: string }>;
     onNodeClick: (_event: unknown, node: { id: string }) => void;
+    minZoom: number;
+    fitViewOptions: { minZoom: number; padding: number };
+    children: ReactNode;
   }) => {
-    state.canvas(nodes, edges);
+    state.canvas(nodes, edges, minZoom, fitViewOptions);
     return (
       <div data-testid="run-graph">
+        {children}
         {nodes.map((node) => (
           <button key={node.id} onClick={() => onNodeClick({}, node)}>
             {node.data.label}
@@ -72,7 +80,10 @@ vi.mock("@xyflow/react", () => ({
     );
   },
   Background: () => null,
-  Controls: () => null,
+  Controls: ({ fitViewOptions }: { fitViewOptions: { minZoom: number; padding: number } }) => {
+    state.controls(fitViewOptions);
+    return null;
+  },
 }));
 vi.mock("@/components/workflows/runs/run-status", () => ({
   NodeRunStatusLabel: ({ status }: { status: string }) => <span>{status}</span>,
@@ -210,6 +221,29 @@ it("switches graph and details explicitly on narrow screens", () => {
   expect(screen.getByRole("region", { name: "graph" })).toHaveClass("hidden");
   fireEvent.click(screen.getByRole("tab", { name: "graph" }));
   expect(screen.getByRole("region", { name: "graph" })).not.toHaveClass("hidden");
+});
+
+it("fits every node in a narrow project canvas, including after Fit View", () => {
+  state.graph = {
+    ...graph,
+    nodes: Array.from({ length: 5 }, (_, index) => ({
+      ...graph.nodes[0],
+      id: `node-${index}`,
+      layout: { x: index * 240, y: 0 },
+    })),
+    edges: [],
+  };
+  render(<ProjectNativeRunView runId="run-1" />);
+  const [nodes, , minZoom, initialFit] = state.canvas.mock.lastCall!;
+  const controlFit = state.controls.mock.lastCall?.[0];
+  expect(nodes).toHaveLength(5);
+  // Five 180px cards with 240px spacing span 1140px. At 345px the
+  // required fit is below React Flow's 0.5 default, even before padding.
+  const neededZoom = 345 / (4 * 240 + 180);
+  expect(neededZoom).toBeLessThan(0.5);
+  expect(minZoom).toBeLessThan(neededZoom);
+  expect(initialFit.minZoom).toBe(minZoom);
+  expect(controlFit).toEqual(initialFit);
 });
 
 it("shows only selectable run details beside a mounted task chat", () => {

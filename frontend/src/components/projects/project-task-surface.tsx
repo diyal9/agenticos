@@ -22,7 +22,9 @@ export function ProjectTaskSurface({
 }) {
   const [taskId, setTaskId] = useUrlState("task");
   const [, setTab] = useUrlState("tab");
+  const [, setTaskRun] = useUrlState("taskRun");
   const selectTask = (id: string | null) => {
+    setTaskRun(null);
     setTaskId(id);
     if (id) setTab("chats");
   };
@@ -31,7 +33,7 @@ export function ProjectTaskSurface({
       key={taskId}
       project={project}
       taskId={taskId}
-      onBack={() => setTaskId(null)}
+      onBack={() => selectTask(null)}
     />
   ) : (
     <TaskList project={project} creating={!listOnly && taskId === "new"} onSelect={selectTask} />

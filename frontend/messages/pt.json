@@ -16877,6 +16877,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Etapas do projeto",
+      "noPhaseWorkflow": "Nenhum fluxo está associado a esta etapa.",
+      "noPhaseRuns": "Esta etapa ainda não tem execuções.",
+      "composerPlaceholder": "Converse e trabalhe nesta tarefa…",
+      "composerSend": "Enviar à conversa da tarefa",
       "legacyChats": "Conversas anteriores do projeto",
       "milestoneOnly": "Inicie este workflow na etapa do projeto para manter suas verificações e aprovações.",
       "openMilestone": "Abrir etapa do projeto",

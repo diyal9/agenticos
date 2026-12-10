@@ -14281,6 +14281,11 @@
   },
   "projects": {
     "taskWorkspace": {
+      "projectStages": "Proje aşamaları",
+      "noPhaseWorkflow": "Bu aşamaya bağlı bir iş akışı yok.",
+      "noPhaseRuns": "Bu aşamada henüz çalıştırma yok.",
+      "composerPlaceholder": "Bu görevi tartışın ve üzerinde çalışın…",
+      "composerSend": "Görev konuşmasına gönder",
       "legacyChats": "Önceki proje konuşmaları",
       "milestoneOnly": "Aşama kontrolleri ve onayları korumak için bu iş akışını proje aşamasından başlatın.",
       "openMilestone": "Proje aşamasını aç",

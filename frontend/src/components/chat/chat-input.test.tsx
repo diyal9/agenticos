@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 
 import { messageOf } from "./composer-editor";
+import { EmbeddedChatContext } from "./embedded-chat-context";
 import { MainChatContext } from "./main-chat-context";
 import { ChatInput, type ComposerDictation } from "./chat-input";
 import type { DictationState } from "@/hooks/use-dictation";
@@ -1277,3 +1278,36 @@ describe("the empty box", () => {
     expect(screen.getByRole("textbox", { name: "Message your agent" })).toBeInTheDocument();
   });
 });
+it.each([false, true])(
+  "uses optional host composer copy and preserves milestone defaults (%s)",
+  async (custom) => {
+    const onSend = vi.fn();
+    render(
+      <EmbeddedChatContext.Provider
+        value={{
+          canWrite: true,
+          draft: { read: () => "", write: () => {} },
+          messageActions: () => null,
+          ...(custom
+            ? { composerCopy: { placeholder: "Work on this task", sendLabel: "Send task message" } }
+            : {}),
+        }}
+      >
+        <ChatInput onSend={onSend} />
+      </EmbeddedChatContext.Provider>,
+    );
+    const editor = screen.getByRole("textbox", {
+      name: custom ? "Work on this task" : "Discuss this project milestone…",
+    });
+    await userEvent.type(editor, "Exact task message");
+    await userEvent.click(
+      screen.getByRole("button", { name: custom ? "Send task message" : "Send to discussion" }),
+    );
+    expect(onSend).toHaveBeenCalledExactlyOnceWith(
+      "Exact task message",
+      undefined,
+      undefined,
+      undefined,
+    );
+  },
+);
