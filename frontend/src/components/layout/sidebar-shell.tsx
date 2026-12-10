@@ -79,6 +79,7 @@ export function SidebarShell({
         ref={destinations}
         className={cn(
           "flex min-h-0 flex-1 scrollbar-thin flex-col overflow-y-auto overscroll-contain",
+          !collapsed && "[scrollbar-gutter:stable]",
           SCROLL_FADE_Y,
         )}
       >
