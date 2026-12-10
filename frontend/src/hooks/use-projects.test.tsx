@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   uploadPath,
   useProject,
+  useProjectArchive,
   useProjectExecutionReadiness,
   useProjectChats,
   useProjectChatCount,
@@ -304,4 +305,61 @@ describe("useProjectExecutionReadiness", () => {
       expect(api.getProjectExecutionReadiness).not.toHaveBeenCalled();
     },
   );
+});
+
+it.each([true, false])(
+  "refreshes project and launch catalogs after archived=%s succeeds",
+  async (archived) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const projectKey = qk.projects.detail("p-1");
+    const launchKey = qk.workflows.launchCatalog();
+    client.setQueryData(projectKey, PROJECT);
+    client.setQueryData(launchKey, { bindings: [] });
+    const onSuccess = vi.fn();
+    vi.mocked(api.updateProject).mockResolvedValue({
+      ...PROJECT,
+      archived_at: archived ? "2026-12-10T00:00:00Z" : null,
+    });
+    const { result, unmount } = renderHook(() => useProjectArchive("p-1", onSuccess), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await act(() => result.current.mutateAsync(archived));
+    expect(api.updateProject).toHaveBeenCalledWith("p-1", { archived });
+    expect(onSuccess).toHaveBeenCalledOnce();
+    expect(client.getQueryState(projectKey)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(launchKey)?.isInvalidated).toBe(true);
+    expect(toast.success).toHaveBeenCalledWith(archived ? "Project archived" : "Project restored");
+    expect(toast.error).not.toHaveBeenCalled();
+    unmount();
+    client.clear();
+  },
+);
+
+it("reports a refused archive without leaving the project or invalidating successful caches", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const projectKey = qk.projects.detail("p-1");
+  const launchKey = qk.workflows.launchCatalog();
+  client.setQueryData(projectKey, PROJECT);
+  client.setQueryData(launchKey, { bindings: [] });
+  const onSuccess = vi.fn();
+  const refusal = new Error("Project use refused");
+  vi.mocked(api.updateProject).mockRejectedValue(refusal);
+  const { result, unmount } = renderHook(() => useProjectArchive("p-1", onSuccess), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+  await act(async () => {
+    await expect(result.current.mutateAsync(true)).rejects.toBe(refusal);
+  });
+  expect(api.updateProject).toHaveBeenCalledWith("p-1", { archived: true });
+  expect(onSuccess).not.toHaveBeenCalled();
+  expect(client.getQueryState(projectKey)?.isInvalidated).toBe(false);
+  expect(client.getQueryState(launchKey)?.isInvalidated).toBe(false);
+  expect(toast.error).toHaveBeenCalledWith("Project use refused");
+  expect(toast.success).not.toHaveBeenCalled();
+  unmount();
+  client.clear();
 });
