@@ -78,6 +78,7 @@ export const TAB_TRIGGER = `${CONTROL_FOCUS} touch:min-h-11 inline-flex min-h-9 
 export const SIDEBAR_NAV_LINK = `${CONTROL_FOCUS} sidebar-nav-link touch:min-h-11 relative flex h-10 shrink-0 items-center rounded-lg text-sm font-normal text-foreground/80 transition-colors duration-[var(--duration-fast)] focus-visible:-outline-offset-2 hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-foreground/[0.08] aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:hover:bg-foreground/[0.08]`;
 
 /** Root disclosures reserve one far-edge arrow, independent of their actions. */
+// i18n-exempt: CSS utility class tokens, never interface copy.
 export const SIDEBAR_DISCLOSURE = `${SIDEBAR_NAV_LINK} min-w-0 w-full gap-2.5 px-2.5 text-start`;
 export const SIDEBAR_CHEVRON =
   "sidebar-disclosure-chevron text-muted-foreground absolute end-2.5 top-1/2 size-3.5 shrink-0 -translate-y-1/2 transition-transform duration-[160ms] motion-reduce:transition-none";
