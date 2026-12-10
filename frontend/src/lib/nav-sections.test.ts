@@ -11,6 +11,21 @@ describe("navSectionFor", () => {
     expect(navSectionFor("/dashboard")).toMatchObject({ domain: "use", isRoot: true });
   });
 
+  it.each(["/workflows", "/zh/workflows", "/workflows/flow-1", "/zh/workflows/flow-1/runs/run-1"])(
+    "places %s in workflow construction and keeps its existing destination",
+    (path) => {
+      expect(navSectionFor(path)).toMatchObject({
+        domain: "build",
+        item: {
+          labelKey: "workflows",
+          href: "/workflows",
+          permission: "workflows:view",
+          dataTour: "nav-workflows",
+        },
+      });
+    },
+  );
+
   it("places a sub-page in its section without calling it the section's page", () => {
     expect(navSectionFor("/agents/abc")).toMatchObject({ domain: "build", isRoot: false });
   });

@@ -7229,7 +7229,7 @@
       "importChooseFile": "Choisir un fichier de workflow",
       "importDropHint": "Déposez un fichier .workflow.json ici ou cliquez pour parcourir",
       "templatesNeedTables": "Exige la permission de créer et modifier des tables.",
-      "catalogPurpose": "Consultez les workflows publiés ou affichez les brouillons et les workflows archivés.",
+      "catalogPurpose": "Créez et gérez les définitions de workflows. Modifiez les étapes, déboguez les brouillons et publiez des versions. Lancez le travail du projet dans celui-ci, ou choisissez le mode workflow dans une conversation.",
       "productApprovalWorkflows": "Validation du produit",
       "otherCatalogWorkflows": "Autres workflows",
       "noWorkflowsInStatus": "Aucun workflow dans cette vue.",
@@ -7306,7 +7306,7 @@
       "appTaskRuns": "Tâches d’application",
       "noAppTaskRuns": "Aucune tâche d’application",
       "bindingError": "Impossible de charger les liens des projets.",
-      "designLibrary": "Gérer les workflows"
+      "designLibrary": "Éditeur de workflows"
     },
     "retention": {
       "organizations": "Organisations",
@@ -12030,7 +12030,11 @@
       "collapseEditor": "Réduire l'éditeur",
       "workspaceWidth": "Largeur de l'éditeur",
       "fixedOutput": "Sortie de test épinglée",
-      "bindingRequirementUnknown": "Depuis la liaison · caractère obligatoire non déclaré"
+      "bindingRequirementUnknown": "Depuis la liaison · caractère obligatoire non déclaré",
+      "editConfig": "Modifier la configuration",
+      "unsavedChanges": "Modifications non enregistrées",
+      "nextHint": "Ajustez la configuration, puis vérifiez les entrées et testez.",
+      "prepareTest": "Préparer le test de l’étape"
     },
     "pickerWebhookCredentials": "Identifiants de webhook",
     "created": "Workflow créé",
@@ -12942,7 +12946,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Retour à la ligne",
+    "codeFocus": "Édition concentrée",
+    "codeLines": "{count, plural, =1 {# ligne} one {# ligne} other {# lignes}}"
   },
   "artifacts": {
     "title": "Apps",

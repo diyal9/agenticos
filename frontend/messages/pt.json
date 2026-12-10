@@ -7487,7 +7487,7 @@
       "importChooseFile": "Escolha um arquivo de workflow",
       "importDropHint": "Solte um arquivo .workflow.json aqui ou clique para procurar",
       "templatesNeedTables": "Requer permissão para criar e editar tabelas.",
-      "catalogPurpose": "Consulte os fluxos publicados ou mude para os rascunhos e os fluxos arquivados.",
+      "catalogPurpose": "Crie e mantenha definições de fluxos de trabalho. Edite etapas, depure rascunhos e publique versões. Inicie o trabalho do projeto no próprio projeto ou escolha o modo de fluxo de trabalho em uma conversa.",
       "productApprovalWorkflows": "Aprovação do produto",
       "otherCatalogWorkflows": "Outros fluxos de trabalho",
       "noWorkflowsInStatus": "Não há fluxos de trabalho nesta vista.",
@@ -7538,7 +7538,7 @@
       "runPublished": "Executar versão publicada",
       "runPublishedNamed": "Executar a versão publicada de {name}",
       "availableFlows": "Fluxos de trabalho disponíveis",
-      "designLibrary": "Gerenciar workflows",
+      "designLibrary": "Editor de fluxos de trabalho",
       "latestExecution": "Última execução",
       "launchInChat": "Iniciar na conversa",
       "launchManually": "Iniciar execução",
@@ -12672,7 +12672,11 @@
       "collapseEditor": "Recolher editor",
       "workspaceWidth": "Largura do editor",
       "fixedOutput": "Saída de teste fixada",
-      "bindingRequirementUnknown": "Da vinculação · obrigatoriedade não declarada"
+      "bindingRequirementUnknown": "Da vinculação · obrigatoriedade não declarada",
+      "editConfig": "Editar configuração",
+      "unsavedChanges": "Alterações não salvas",
+      "nextHint": "Ajuste a configuração, verifique a entrada e teste.",
+      "prepareTest": "Preparar teste da etapa"
     },
     "pickerWebhookCredentials": "Credenciais de webhook",
     "created": "Workflow criado",
@@ -13605,7 +13609,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Quebrar linhas",
+    "codeFocus": "Edição em foco",
+    "codeLines": "{count, plural, =1 {# linha} other {# linhas}}"
   },
   "artifacts": {
     "title": "Aplicativos",

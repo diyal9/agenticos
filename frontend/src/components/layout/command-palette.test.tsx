@@ -84,6 +84,13 @@ describe("the palette's destinations", () => {
     }
   });
 
+  it("offers workflow construction exactly once and keeps its destination", async () => {
+    await openPalette();
+    expect(screen.getAllByRole("option", { name: "workflows" })).toHaveLength(1);
+    act(() => screen.getByRole("option", { name: "workflows" }).click());
+    expect(push).toHaveBeenCalledWith("/workflows");
+  });
+
   it("hides a destination the caller's role does not allow", async () => {
     // The sidebar filters these out; a palette that did not would hand a Viewer
     // the page the sidebar just declined to offer them.

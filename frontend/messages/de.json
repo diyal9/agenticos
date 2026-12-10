@@ -9510,7 +9510,7 @@
       "importChooseFile": "Workflow-Datei auswählen",
       "importDropHint": ".workflow.json hier ablegen oder zum Auswählen klicken",
       "templatesNeedTables": "Benötigt Rechte zum Erstellen und Bearbeiten von Tabellen.",
-      "catalogPurpose": "Veröffentlichte Workflows ansehen oder zu Entwürfen und archivierten Workflows wechseln.",
+      "catalogPurpose": "Workflow-Definitionen erstellen und pflegen. Schritte bearbeiten, Entwürfe debuggen und Versionen veröffentlichen. Projektarbeit im jeweiligen Projekt starten oder den Workflow-Modus in einem Gespräch wählen.",
       "productApprovalWorkflows": "Produktfreigabe",
       "otherCatalogWorkflows": "Weitere Workflows",
       "noWorkflowsInStatus": "In dieser Ansicht gibt es keine Workflows.",
@@ -9585,7 +9585,7 @@
       "appTaskRuns": "App-Aufgaben",
       "noAppTaskRuns": "Noch keine App-Aufgaben",
       "bindingError": "Projektverknüpfungen konnten nicht geladen werden.",
-      "designLibrary": "Workflows verwalten"
+      "designLibrary": "Workflow-Editor"
     },
     "adminApns": {
       "title": "iPhone-Benachrichtigungen",
@@ -12338,7 +12338,11 @@
       "collapseEditor": "Editor einklappen",
       "workspaceWidth": "Editorbreite",
       "fixedOutput": "Fixierte Testausgabe",
-      "bindingRequirementUnknown": "Aus Zuordnung · Pflichtangabe nicht deklariert"
+      "bindingRequirementUnknown": "Aus Zuordnung · Pflichtangabe nicht deklariert",
+      "editConfig": "Konfiguration bearbeiten",
+      "unsavedChanges": "Ungespeicherte Änderungen",
+      "nextHint": "Konfiguration anpassen, dann Eingabe prüfen und testen.",
+      "prepareTest": "Schritttest vorbereiten"
     },
     "pickerWebhookCredentials": "Webhook-Zugangsdaten",
     "autosaveConflict": "Entwurf wurde anderswo geändert",
@@ -13261,7 +13265,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Zeilen umbrechen",
+    "codeFocus": "Fokusmodus",
+    "codeLines": "{count, plural, =1 {# Zeile} other {# Zeilen}}"
   },
   "artifacts": {
     "title": "Apps",

@@ -26,7 +26,8 @@ export function NodeDebugForm({
   graph,
   workflowId,
   definition,
-}: NodeContractProps & { workflowId: string }) {
+  onEditConfig,
+}: NodeContractProps & { workflowId: string; onEditConfig?: () => void }) {
   const t = useTranslations("workflows.nodeDebug");
   const tw = useTranslations("workflows");
   const errors = useTranslations("errors");
@@ -206,6 +207,7 @@ export function NodeDebugForm({
         graph={graph}
         definition={definition}
         mappedSample={canPrefill ? sample : undefined}
+        onEditConfig={onEditConfig}
         onUnavailable={() => {
           debug.clear();
           record(undefined);
@@ -224,12 +226,15 @@ export function NodeDebugForm({
     );
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2" data-debug-scroll>
-        <p className="text-muted-foreground text-xs">{t("isolated")}</p>
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-1 py-3" data-debug-scroll>
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold">{tw("stepInput")}</h3>
+          <p className="text-muted-foreground text-xs leading-relaxed">{t("isolated")}</p>
+        </div>
         {definition.id !== "core.output" && (
           <p
             role="note"
-            className="rounded-lg border border-amber-300/60 bg-amber-50/40 px-3 py-2 text-xs dark:bg-amber-950/20"
+            className="text-muted-foreground border-border border-l-2 pl-3 text-xs leading-relaxed"
           >
             {t(definition.id === "ai.prompt" ? "modelEffect" : "codeEffect")}
           </p>
@@ -244,32 +249,6 @@ export function NodeDebugForm({
             {t("historyUnavailable")}
           </p>
         )}
-        <NodeDebugSources
-          samples={samples}
-          onSource={(id) => {
-            setRefusedSource(false);
-            debug.setSourceRunId(id);
-          }}
-          disabled={Boolean(pending)}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={pending || !canPrefill}
-            onClick={() => applySample(false)}
-          >
-            {t("useMapped")}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={pending || !canPrefill || input === null}
-            onClick={() => applySample(true)}
-          >
-            {t("fillMissing")}
-          </Button>
-        </div>
         <p className="text-muted-foreground text-xs">
           {t(debug.session.inputText === undefined && canPrefill ? "sample" : "manualInputHint")}
         </p>
@@ -286,6 +265,34 @@ export function NodeDebugForm({
           onMode={debug.setInputMode}
           onFieldDrafts={debug.setFieldDrafts}
         />
+        <div className="space-y-3 border-t pt-4">
+          <NodeDebugSources
+            samples={samples}
+            onSource={(id) => {
+              setRefusedSource(false);
+              debug.setSourceRunId(id);
+            }}
+            disabled={Boolean(pending)}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending || !canPrefill}
+              onClick={() => applySample(false)}
+            >
+              {t("useMapped")}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending || !canPrefill || input === null}
+              onClick={() => applySample(true)}
+            >
+              {t("fillMissing")}
+            </Button>
+          </div>
+        </div>
         {attempted && !input && (
           <p role="alert" className="text-destructive text-xs">
             {tw("stepPinNotObject")}
@@ -333,12 +340,13 @@ export function NodeDebugForm({
         )}
       </div>
       <footer
-        className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-t py-3"
+        className="bg-card flex shrink-0 flex-wrap items-center gap-3 border-t px-1 py-3"
         data-debug-actions
       >
         <Button
           type="button"
           size="sm"
+          className="min-h-11 max-sm:w-full"
           onClick={() => void submit()}
           disabled={
             saving ||

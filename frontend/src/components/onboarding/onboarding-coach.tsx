@@ -21,6 +21,7 @@ import { useOnboardingFlow } from "@/hooks/use-onboarding-flow";
 import { activateTab } from "@/lib/activate-tab";
 import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
+import { NAV_GROUPS } from "@/lib/nav-sections";
 import { AGENT_BUILDER, pageKey } from "@/lib/onboarding/tour";
 import { setUrlParam } from "@/lib/utils";
 import { useChatStore } from "@/stores/chat-store";
@@ -382,6 +383,24 @@ export function OnboardingCoach() {
       // holds the control but renders no copy of it, open the drawer. On a desktop
       // the column is rendered, `onlyHiddenMatches` is false, and the drawer (which
       // is mounted at every width) stays shut.
+      const group = NAV_GROUPS.find(
+        (candidate) =>
+          candidate.collapsible && candidate.items.some((item) => item.dataTour === step.target),
+      );
+      if (group?.labelKey) {
+        const key = group.labelKey;
+        const sidebar = useSidebarStore.getState();
+        if (!sidebar.openGroups.includes(key)) {
+          useSidebarStore.setState({
+            openGroups: [...sidebar.openGroups, key],
+            closedGroups: sidebar.closedGroups.filter((closed) => closed !== key),
+          });
+          // Let the shared column/drawer reveal its retained links before deciding
+          // whether the viewport also requires opening the mobile drawer.
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          if (signal.aborted) return;
+        }
+      }
       if (onlyHiddenMatches(selector)) useSidebarStore.getState().open();
       // No timeout: a coach target must appear, not be skipped. A fixed deadline
       // that lapsed on a cold query or a slow builder left the freeze full-viewport

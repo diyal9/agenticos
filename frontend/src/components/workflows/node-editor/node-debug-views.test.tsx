@@ -175,6 +175,28 @@ beforeEach(() => {
 });
 
 describe("debug recorded data views", () => {
+  it("returns to configuration without clearing the result or retrying execution", () => {
+    const edit = vi.fn();
+    const again = vi.fn();
+    const view = render(<NodeDebugResult {...props} onAgain={again} onEditConfig={edit} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit configuration" }));
+    expect(edit).toHaveBeenCalledOnce();
+    expect(again).not.toHaveBeenCalled();
+    expect(screen.getByText("readable")).toBeVisible();
+    view.rerender(
+      <NodeDebugResult
+        {...props}
+        onAgain={again}
+        onEditConfig={edit}
+        node={{ ...step, config: { code: "repaired" } }}
+      />,
+    );
+    expect(screen.getByText("Historical configuration")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Edit input/ }));
+    expect(again).toHaveBeenCalledWith({ args: {} });
+    expect(edit).toHaveBeenCalledOnce();
+  });
+
   it("identifies real and test sample runs, loads older sources and retries read errors", () => {
     const source = vi.fn();
     const data: DebugSamples = {

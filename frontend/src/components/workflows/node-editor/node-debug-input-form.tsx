@@ -76,7 +76,11 @@ export function NodeDebugInputForm({
   };
   return (
     <div className="space-y-3">
-      <div role="group" aria-label={t("inputView")} className="flex gap-1">
+      <div
+        role="group"
+        aria-label={t("inputView")}
+        className="bg-muted/50 inline-flex max-w-full gap-1 rounded-lg p-1"
+      >
         <Button
           size="sm"
           variant={mode === "fields" ? "secondary" : "ghost"}
@@ -101,7 +105,7 @@ export function NodeDebugInputForm({
           <Textarea
             aria-label={t("handlerInput")}
             dir="ltr"
-            className="field-sizing-fixed h-56 max-h-80 resize-y font-mono text-xs"
+            className="bg-background field-sizing-fixed h-56 max-h-80 resize-y font-mono text-xs leading-relaxed"
             disabled={disabled}
             value={text}
             aria-invalid={input === null}
@@ -122,7 +126,7 @@ export function NodeDebugInputForm({
                 : JSON.stringify(value, null, 2));
           const problem = Object.hasOwn(fieldDrafts, key) ? t("fieldJsonInvalid") : problems[key];
           return (
-            <div key={key} data-debug-field={key} className="space-y-1.5 rounded-lg border p-3">
+            <div key={key} data-debug-field={key} className="space-y-2">
               <label
                 htmlFor={`debug-field-${key}`}
                 className="flex items-center justify-between gap-2 text-xs font-medium"
@@ -144,8 +148,8 @@ export function NodeDebugInputForm({
                 dir={kind === "json" ? "ltr" : undefined}
                 className={
                   kind === "json"
-                    ? "field-sizing-fixed h-40 max-h-64 resize-y font-mono text-xs"
-                    : "field-sizing-fixed min-h-24 resize-y text-sm"
+                    ? "bg-background field-sizing-fixed h-40 max-h-64 resize-y font-mono text-xs leading-relaxed"
+                    : "bg-background field-sizing-fixed min-h-24 resize-y text-sm leading-relaxed"
                 }
                 value={raw}
                 disabled={disabled}

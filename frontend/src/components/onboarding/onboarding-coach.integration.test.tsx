@@ -86,7 +86,7 @@ beforeEach(() => {
     .forEach((node) => node.remove());
   nav.pathname = "/skills";
   flow.state = makeState();
-  useSidebarStore.setState({ isOpen: false });
+  useSidebarStore.setState({ isOpen: false, openGroups: [], closedGroups: [] });
   useChatStore.setState({ messages: [] });
   useConversationStore.getState().reset();
   window.history.replaceState({}, "", "/");
@@ -351,6 +351,31 @@ describe("OnboardingCoach", () => {
     render(<OnboardingCoach />);
     await waitFor(() => expect(useSidebarStore.getState().isOpen).toBe(true));
   });
+
+  it.each([false, true])(
+    "reveals the workflow navigation group before waiting, with mobile drawer needed: %s",
+    async (mobile) => {
+      useSidebarStore.setState({ closedGroups: ["build"] });
+      vi.mocked(onlyHiddenMatches).mockReturnValue(mobile);
+      const back = step({
+        id: "flow-workflow-return-nav",
+        page: undefined,
+        target: "nav-workflows",
+      });
+      flow.state = makeState({ step: back, steps: [back] });
+      render(<OnboardingCoach />);
+      await waitFor(() =>
+        expect(waitForElement).toHaveBeenCalledWith(
+          '[data-tour="nav-workflows"]',
+          expect.any(AbortSignal),
+          null,
+        ),
+      );
+      expect(useSidebarStore.getState().openGroups).toContain("build");
+      expect(useSidebarStore.getState().closedGroups).not.toContain("build");
+      expect(useSidebarStore.getState().isOpen).toBe(mobile);
+    },
+  );
 
   it("leaves the drawer shut where the control is on screen", async () => {
     render(<OnboardingCoach />);

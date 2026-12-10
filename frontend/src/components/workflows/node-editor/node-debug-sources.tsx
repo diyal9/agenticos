@@ -33,7 +33,7 @@ export function NodeDebugSources({
     ].join(" · ");
   };
   return (
-    <section className="space-y-2 rounded-lg border p-3" aria-label={t("sampleSource")}>
+    <section className="space-y-2 border-b pb-4" aria-label={t("sampleSource")}>
       <p className="text-xs font-medium">{t("sampleSource")}</p>
       {samples.runs.length > 0 ? (
         <Select
@@ -41,7 +41,10 @@ export function NodeDebugSources({
           onValueChange={onSource}
           disabled={disabled}
         >
-          <SelectTrigger aria-label={t("chooseSample")} className="h-9 w-full">
+          <SelectTrigger
+            aria-label={t("chooseSample")}
+            className="min-h-10 w-full [&>span]:min-w-0 [&>span]:truncate"
+          >
             <SelectValue placeholder={t("chooseSample")} />
           </SelectTrigger>
           <SelectContent>
@@ -57,7 +60,7 @@ export function NodeDebugSources({
           {t(samples.isLoading ? "loadingSample" : "noRunSamples")}
         </p>
       )}
-      <p className="text-muted-foreground text-xs">{t("sampleSourceHint")}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">{t("sampleSourceHint")}</p>
       {samples.hasMore && (
         <Button
           size="sm"

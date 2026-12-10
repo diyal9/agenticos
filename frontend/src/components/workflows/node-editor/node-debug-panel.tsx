@@ -41,7 +41,7 @@ function unavailable({ node, graph, definition }: NodeContractProps) {
 }
 
 export function NodeDebugPanel(
-  props: NodeContractProps & { workflowId: string; canDebug: boolean },
+  props: NodeContractProps & { workflowId: string; canDebug: boolean; onEditConfig?: () => void },
 ) {
   const t = useTranslations("workflows.nodeDebug");
   const status = useWorkflowEditorStore((state) => state.directTests[props.node.id]?.status.kind);

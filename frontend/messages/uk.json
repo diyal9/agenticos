@@ -7462,7 +7462,7 @@
       "importChooseFile": "Виберіть файл обробки робіт",
       "importDropHint": "Скиньте сюди файл.workflow.json або натисніть, щоб переглянути",
       "templatesNeedTables": "Потрібні права для створення та редагування таблиць.",
-      "catalogPurpose": "Перегляньте опубліковані робочі процеси або перейдіть до чернеток та архіву.",
+      "catalogPurpose": "Створюйте й підтримуйте визначення робочих процесів. Редагуйте кроки, налагоджуйте чернетки та публікуйте версії. Запускайте роботу проєкту в самому проєкті або обирайте режим робочого процесу в розмові.",
       "productApprovalWorkflows": "Затвердження продукту",
       "otherCatalogWorkflows": "Інші робочі процеси",
       "noWorkflowsInStatus": "У цьому поданні немає робочих процесів.",
@@ -7511,7 +7511,7 @@
       "runPublished": "Запустити опубліковану версію",
       "runPublishedNamed": "Запустити опубліковану версію {name}",
       "availableFlows": "Доступні робочі процеси",
-      "designLibrary": "Керування робочими процесами",
+      "designLibrary": "Редактор робочих процесів",
       "latestExecution": "Останній запуск",
       "launchInChat": "Почати в чаті",
       "launchManually": "Запустити",
@@ -12645,7 +12645,11 @@
       "collapseEditor": "Згорнути редактор",
       "workspaceWidth": "Ширина редактора",
       "fixedOutput": "Закріплений результат тесту",
-      "bindingRequirementUnknown": "Зі зв’язку · обов’язковість не оголошено"
+      "bindingRequirementUnknown": "Зі зв’язку · обов’язковість не оголошено",
+      "editConfig": "Редагувати конфігурацію",
+      "unsavedChanges": "Незбережені зміни",
+      "nextHint": "Змініть конфігурацію, перевірте вхідні дані й запустіть тест.",
+      "prepareTest": "Підготувати тест кроку"
     },
     "pickerWebhookCredentials": "Реєстраційні дані веб- kicker",
     "created": "Створено робочий процес",
@@ -13578,7 +13582,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Переносити рядки",
+    "codeFocus": "Зосереджене редагування",
+    "codeLines": "{count, plural, =1 {# рядок} one {# рядок} few {# рядки} many {# рядків} other {# рядка}}"
   },
   "artifacts": {
     "title": "Apps",

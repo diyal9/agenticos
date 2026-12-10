@@ -1,5 +1,9 @@
-import { useId, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useId, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { useTranslations } from "next-intl";
+
+import { Check, Copy, Maximize2, WrapText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
@@ -34,16 +38,27 @@ export function CodeEditorField({
   argKeys,
   actionCalls,
   compact = false,
+  focused = false,
+  onFocus,
+  wrapLines,
+  onWrapChange,
   area,
   underlay,
   highlighted,
 }: CodeEditorProps & {
+  wrapLines: boolean;
+  onWrapChange: (next: boolean) => void;
+  focused?: boolean;
+  onFocus?: (opener: HTMLButtonElement) => void;
   area: RefObject<HTMLTextAreaElement | null>;
   underlay: RefObject<HTMLPreElement | null>;
   highlighted: ReactNode;
 }) {
   const t = useTranslations("workflows");
   const listId = useId();
+  const common = useTranslations("common");
+  const [copyFailed, setCopyFailed] = useState(false);
+  const clipboard = useCopyToClipboard();
   const editor = useCodeEditorField({ area, argKeys, language, onChange, value });
   const open = editor.offered.length > 0;
 
@@ -62,7 +77,50 @@ export function CodeEditorField({
   };
 
   return (
-    <div className="space-y-1.5">
+    <div
+      data-code-editor
+      className={cn("min-w-0 space-y-1.5", focused && "flex min-h-0 flex-1 flex-col space-y-2")}
+    >
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <code className="text-muted-foreground text-[11px] font-medium">{language}</code>
+        <div className="flex items-center gap-0.5">
+          <Button
+            type="button"
+            size="icon-sm"
+            className="aria-pressed:bg-accent aria-pressed:text-foreground touch:size-11 max-md:size-11"
+            variant="ghost"
+            aria-label={t("codeWrap")}
+            aria-pressed={wrapLines}
+            onClick={() => onWrapChange(!wrapLines)}
+          >
+            <WrapText />
+          </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            className="touch:size-11 max-md:size-11"
+            variant="ghost"
+            aria-label={common(clipboard.copied ? "copied" : "copy")}
+            onClick={() => {
+              void clipboard.copy(value).then((ok) => setCopyFailed(!ok));
+            }}
+          >
+            {clipboard.copied ? <Check /> : <Copy />}
+          </Button>
+          {onFocus && (
+            <Button
+              type="button"
+              size="icon-sm"
+              className="touch:size-11 max-md:size-11"
+              variant="ghost"
+              aria-label={t("codeFocus")}
+              onClick={(event) => onFocus(event.currentTarget)}
+            >
+              <Maximize2 />
+            </Button>
+          )}
+        </div>
+      </div>
       <CodeEditorInput
         area={area}
         underlay={underlay}
@@ -70,6 +128,8 @@ export function CodeEditorField({
         pair={editor.pair}
         value={value}
         compact={compact}
+        focused={focused}
+        wrapLines={wrapLines}
         disabled={disabled}
         textareaProps={{
           id,
@@ -103,7 +163,17 @@ export function CodeEditorField({
           {actionCalls}
         </NativeSelect>
       )}
-      <p className="text-muted-foreground text-xs">{t("codeKeysHint")}</p>
+      <div className="text-muted-foreground flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] leading-relaxed">
+        <p>{t("codeKeysHint")}</p>
+        <span className="shrink-0 tabular-nums">
+          {t("codeLines", { count: value.split("\n").length })}
+        </span>
+      </div>
+      {copyFailed && (
+        <p role="status" className="text-destructive text-xs">
+          {common("copyFailed")}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render as renderView, screen } from "@testing-library/react";
+import { act, fireEvent, render as renderView, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps, ReactElement } from "react";
 import type { NodeForm } from "../property-panel/node-form";
@@ -213,3 +213,35 @@ it.each(["ai.prompt", "email.send", "mcp.call"])(
     expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config).toEqual({ temperature: 0.5 });
   },
 );
+
+it("keeps save state and a preparation action available without starting a run", async () => {
+  const saved = node("prepare", "debug.echo");
+  const draft = graph({ entry: saved.id, nodes: [saved] });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  useWorkflowEditorStore.setState({ workflowId: "wf-prepare", isDirty: false });
+  const view = render(
+    <QuickStepEditor
+      canDebug
+      node={saved}
+      graph={draft}
+      catalog={[DEBUG_ECHO]}
+      problems={[]}
+      onClose={vi.fn()}
+      onExpand={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("Saved");
+  act(() => useWorkflowEditorStore.getState().markDirty());
+  expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
+  expect(view.container.querySelector("[data-node-editor-actions]")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Prepare node test" }));
+  expect(screen.getByRole("tab", { name: "Debug step" })).toHaveAttribute("aria-selected", "true");
+  await waitFor(() => expect(screen.getByRole("tab", { name: "Debug step" })).toHaveFocus());
+  expect(
+    screen.getByText(
+      "Isolated execution is available for model prompts, simple Python and workflow outputs.",
+    ),
+  ).toBeVisible();
+  expect(useWorkflowEditorStore.getState().directTests).toEqual({});
+  expect(view.container.querySelector("[data-node-editor-actions]")).toBeNull();
+});

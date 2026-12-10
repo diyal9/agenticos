@@ -1,16 +1,16 @@
 ---
-source_sha: "ceb1f7758fd6"
+source_sha: "1aa432ecc0aa"
 ---
 
 # Workflows { #workflows }
 
-En la página de workflows, elige un proyecto activo en **Avance del proyecto** para ver las etapas de aprobación del producto y de desarrollo del juego. Cada etapa muestra el estado de su ejecución en el intento actual. **Pendiente de mi aprobación** indica una solicitud que puedes resolver. Abre una etapa para ver su ejecución, sus resultados y las aprobaciones disponibles. Las continuaciones vinculadas aparecen si el proyecto no tiene una ejecución nativa o si ha terminado una ejecución con un punto de entrada antiguo. Una ejecución activa muestra su propia cadena. Los enlaces HTML antiguos abren una vista previa de solo lectura del archivo de proyecto verificado.
+Abre **Construir y gestionar → Workflows** para crear y editar definiciones de workflows. El catálogo muestra inicialmente borradores y workflows publicados sin archivar. Abre una definición para editar pasos, vinculaciones y ajustes. Las plantillas integradas y la importación siguen disponibles.
 
-Abre **Workflows del proyecto e historial** para ver las continuaciones, **Workflows disponibles** para ver las herramientas que puedes iniciar y **Ensayos y validación** para ver las ejecuciones aisladas. **Ejecuciones** muestra todo el historial. Las etiquetas `product-stage-01` a `product-stage-05` definen el catálogo de etapas. Para los workflows antiguos de proyecto, usa `project-stage-01` a `project-stage-05`.
+El editor reúne configuración, inspección de entradas y salidas, depuración de nodos, pruebas de borradores y publicación. Las pruebas de nodos y borradores siguen siendo comprobaciones técnicas; **Métodos de inicio y enlaces** lleva a los métodos existentes de inicio de versiones publicadas.
 
-Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado que abre la pestaña de salida, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
+Inicia el trabajo del proyecto desde su vista de workflows existente. Las conversaciones normales conservan su modo de workflow actual. Los workflows manuales y de formulario conservan sus páginas de inicio independientes y los enlaces a la versión publicada en el menú secundario de cada definición.
 
-**Gestionar workflows** abre el catálogo de diseño con borradores y workflows publicados. Selecciona **Archivados** o **Todos** para consultar el archivo. Restablecer los filtros vuelve a ocultar los archivados por defecto. Archivar conserva los registros existentes.
+El enlace secundario **Ejecuciones de workflows** del catálogo abre el historial existente de todos los workflows; el menú de una definición lleva a sus propias ejecuciones. Estas páginas conservan registros y detalles nativos de ejecuciones programadas, por webhook y de otros tipos. El catálogo de definiciones no muestra un tablero de tareas, un resumen de ejecuciones recientes ni el progreso de ejecución del proyecto.
 
 Elige el icono del workflow junto a su nombre en el editor. El catálogo muestra la misma ficha neutra. La selección se conserva al recargar; **Usar icono predeterminado** la restablece. Solo cambia metadatos de presentación, no la revisión del borrador ni el grafo publicado.
 
@@ -432,6 +432,10 @@ conexiones no tiene entre qué elegir. Solo el trigger y el **Loop item** y el
 Un paso apagado puede conservar su política de errores y sus enlaces a archivos o tablas, aunque el recurso ya no sea accesible. No los lee; al volver a encenderlo se comprueban de nuevo. Un paso apartado aparece como **Apagado** en la pestaña de pasos del run, sin un registro de ejecución. Conéctalo a un trigger antes de usar **Test step**.
 
 ### Los datos de un paso, datos de prueba y probar un paso { #a-steps-data-pinning-and-testing-one-step }
+
+Los campos de script muestran números de línea y conservan las líneas largas sin ajuste por defecto. **Ajustar líneas** cambia la vista, **Copiar** copia el script y **Edición en foco** abre un área mayor. Ambas vistas modifican el mismo borrador. El panel del paso usa controles compactos y uniformes en escritorio y áreas táctiles mayores en teléfono. Las acciones principales del editor comparten tamaño.
+
+El panel del paso mantiene la navegación y las acciones fuera de los campos desplazables. La configuración indica los cambios sin guardar y ofrece **Preparar prueba del paso**. Después de una prueba, **Editar configuración** vuelve al mismo paso sin borrar la muestra ni el resultado. Se puede revisar la entrada registrada antes de iniciar explícitamente otra prueba. El estado y los avisos de configuración anterior permanecen visibles; los detalles de tiempo y coste se pueden desplegar.
 
 La edición abre un espacio de trabajo del nodo. Las vistas compacta y ampliada
 comparten configuración, borrador de entrada y prueba en curso; ampliar no cambia

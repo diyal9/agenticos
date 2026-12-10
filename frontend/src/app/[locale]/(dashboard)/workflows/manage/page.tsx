@@ -47,12 +47,12 @@ type Filter = "active" | "all" | WorkflowStatus;
 type Sort = "edited" | "name" | "created";
 
 const FILTERS: readonly Filter[] = ["active", "all", "draft", "published", "archived"];
-const STATUS_VIEWS = ["published", "draft", "archived", "all"] as const;
+const STATUS_VIEWS = ["active", "published", "draft", "archived", "all"] as const;
 const SORTS: readonly Sort[] = ["edited", "name", "created"];
 const ALL_TAGS = "__all__";
 
 function parseFilter(value: string | null): Filter {
-  return FILTERS.includes(value as Filter) ? (value as Filter) : "published";
+  return FILTERS.includes(value as Filter) ? (value as Filter) : "active";
 }
 
 function parseSort(value: string | null): Sort {
@@ -150,7 +150,7 @@ export default function WorkflowsPage() {
   const otherPublished = narrowed.some(formal);
 
   const onFilter = (value: Filter) => {
-    setFilterParam(value);
+    setFilterParam(value === "active" ? null : value);
     list.setPage(0);
   };
   const clearFilters = () => {
@@ -281,9 +281,9 @@ export default function WorkflowsPage() {
         secondaryActions={
           <>
             <Button variant="outline" asChild>
-              <Link href={ROUTES.WORKFLOWS}>
+              <Link href={ROUTES.WORKFLOW_ALL_RUNS}>
                 <Activity className="h-4 w-4" />
-                {t("availableFlows")}
+                {t("allRunsTitle")}
               </Link>
             </Button>
             {canCreate && (
@@ -351,24 +351,22 @@ export default function WorkflowsPage() {
           aria-label={t("filterByStatus")}
           className="border-border flex flex-wrap items-center gap-x-4 gap-y-1 border-b pb-1 sm:gap-x-6"
         >
-          {(filter === "active" ? (["active", ...STATUS_VIEWS] as const) : STATUS_VIEWS).map(
-            (value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={filter === value}
-                className={cn(
-                  "focus-visible:ring-ring -mb-1 min-h-10 border-b-2 border-transparent px-1 text-sm font-medium outline-none focus-visible:ring-2",
-                  filter === value
-                    ? "border-brand text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-                onClick={() => onFilter(value)}
-              >
-                {t(`filter.${value}`)}
-              </button>
-            ),
-          )}
+          {STATUS_VIEWS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              className={cn(
+                "focus-visible:ring-ring -mb-1 min-h-10 border-b-2 border-transparent px-1 text-sm font-medium outline-none focus-visible:ring-2",
+                filter === value
+                  ? "border-brand text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+              onClick={() => onFilter(value)}
+            >
+              {t(`filter.${value}`)}
+            </button>
+          ))}
         </nav>
         {loading ? (
           <CatalogLoading kind="resource" />

@@ -1,0 +1,91 @@
+.workspace {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* This inspector owns its density. Shared product controls stay unchanged. */
+.workspace
+  :global([data-workflow-fields])
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, button[role="combobox"]) {
+  border-radius: 6px;
+  padding-inline: 10px;
+}
+
+.workspace :global([data-workflow-fields]) textarea:not([aria-autocomplete="list"]) {
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.workspace :global([data-workflow-fields]) label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.workspace :global([data-workflow-fields]) p:global(.text-xs) {
+  line-height: 18px;
+}
+
+.workspace
+  :global([data-workflow-fields])
+  button[data-variant]:not(:global([data-code-editor]) button) {
+  border-radius: 6px;
+}
+
+@media (min-width: 768px) {
+  .workspace
+    :global([data-workflow-fields])
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, button[role="combobox"]) {
+    height: 32px;
+    min-height: 32px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .workspace
+    :global([data-workflow-fields])
+    button[data-variant]:not(:global([data-code-editor]) button) {
+    font-size: 13px;
+  }
+
+  .workspace :global([data-workflow-fields]) textarea:not([aria-autocomplete="list"]) {
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  .workspace :global([data-node-workspace-header]) button[data-variant] {
+    height: 32px;
+    min-height: 32px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .workspace :global([data-node-workspace-header]) button[data-node-close] {
+    width: 32px;
+  }
+
+  .workspace :is(:global([data-debug-actions]), :global([data-node-editor-actions])) button {
+    height: 36px;
+    min-height: 36px;
+    border-radius: 7px;
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace
+    :global([data-workflow-fields])
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, button[role="combobox"]) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .workspace :global([data-workflow-fields]) textarea:not([aria-autocomplete="list"]) {
+    font-size: 16px;
+  }
+
+  .workspace :is(:global([data-debug-actions]), :global([data-node-editor-actions])) button {
+    min-height: 44px;
+  }
+}

@@ -1055,7 +1055,11 @@
       "collapseEditor": "Düzenleyiciyi daralt",
       "workspaceWidth": "Düzenleyici genişliği",
       "fixedOutput": "Sabitlenmiş test çıktısı",
-      "bindingRequirementUnknown": "Eşlemeden · zorunluluk belirtilmemiş"
+      "bindingRequirementUnknown": "Eşlemeden · zorunluluk belirtilmemiş",
+      "editConfig": "Yapılandırmayı düzenle",
+      "unsavedChanges": "Kaydedilmemiş değişiklikler",
+      "nextHint": "Yapılandırmayı düzenleyin, girdiyi kontrol edin ve test edin.",
+      "prepareTest": "Adım testini hazırla"
     },
     "pickerWebhookCredentials": "Webhook kimlik bilgileri",
     "conditionOps": {
@@ -1972,7 +1976,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Satırları kaydır",
+    "codeFocus": "Odaklanarak düzenle",
+    "codeLines": "{count, plural, =1 {# satır} other {# satır}}"
   },
   "tables": {
     "cells": {
@@ -5056,7 +5063,7 @@
       "importChooseFile": "Workflow dosyası seç",
       "importDropHint": ".workflow.json dosyasını buraya bırakın veya göz atmak için tıklayın",
       "templatesNeedTables": "Tablo oluşturma ve düzenleme izni gerekir.",
-      "catalogPurpose": "Yayımlanan iş akışlarına göz atın veya taslaklara ve arşivlenen akışlara geçin.",
+      "catalogPurpose": "İş akışı tanımları oluşturun ve yönetin. Adımları düzenleyin, taslaklarda hata ayıklayın ve sürümleri yayımlayın. Proje işini projesinden başlatın veya bir görüşmede iş akışı modunu seçin.",
       "productApprovalWorkflows": "Ürün onayı",
       "otherCatalogWorkflows": "Diğer iş akışları",
       "noWorkflowsInStatus": "Bu görünümde iş akışı yok.",
@@ -5109,7 +5116,7 @@
       "appTaskRuns": "Uygulama görevleri",
       "noAppTaskRuns": "Henüz uygulama görevi yok",
       "bindingError": "Proje bağlantıları yüklenemedi.",
-      "designLibrary": "İş akışlarını yönet"
+      "designLibrary": "İş akışı düzenleyicisi"
     },
     "runs": {
       "aParkedRunIsStill": "Beklemeye alınmış run hâlâ beklemede. Hiçbir karar verilmedi ve hiçbir şeyin süresi dolmadı.",

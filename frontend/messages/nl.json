@@ -7487,7 +7487,7 @@
       "importChooseFile": "Een workflowbestand kiezen",
       "importDropHint": "Zet hier een .workflow.json-bestand neer of klik om te bladeren",
       "templatesNeedTables": "Vereist het recht om tabellen aan te maken en te bewerken.",
-      "catalogPurpose": "Bekijk gepubliceerde workflows of ga naar concepten en gearchiveerde workflows.",
+      "catalogPurpose": "Maak en beheer workflowdefinities. Bewerk stappen, debug concepten en publiceer versies. Start projectwerk vanuit het project of kies de workflowmodus in een gesprek.",
       "productApprovalWorkflows": "Productgoedkeuring",
       "otherCatalogWorkflows": "Overige workflows",
       "noWorkflowsInStatus": "Er staan geen workflows in deze weergave.",
@@ -7538,7 +7538,7 @@
       "runPublished": "Uitvoeren van gepubliceerde versie",
       "runPublishedNamed": "Voer de gepubliceerde versie van {name} uit",
       "availableFlows": "Beschikbare workflows",
-      "designLibrary": "Workflows beheren",
+      "designLibrary": "Workflow-editor",
       "latestExecution": "Laatste uitvoering",
       "launchInChat": "Starten in chat",
       "launchManually": "Uitvoering starten",
@@ -12672,7 +12672,11 @@
       "collapseEditor": "Editor inklappen",
       "workspaceWidth": "Editorbreedte",
       "fixedOutput": "Vastgezette testuitvoer",
-      "bindingRequirementUnknown": "Uit koppeling · verplichting niet opgegeven"
+      "bindingRequirementUnknown": "Uit koppeling · verplichting niet opgegeven",
+      "editConfig": "Configuratie bewerken",
+      "unsavedChanges": "Niet-opgeslagen wijzigingen",
+      "nextHint": "Pas de configuratie aan, controleer de invoer en test.",
+      "prepareTest": "Staptest voorbereiden"
     },
     "pickerWebhookCredentials": "Webhook-inloggegevens",
     "created": "Workflow aangemaakt",
@@ -13605,7 +13609,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Regels afbreken",
+    "codeFocus": "Focusmodus",
+    "codeLines": "{count, plural, =1 {# regel} other {# regels}}"
   },
   "artifacts": {
     "title": "Apps",

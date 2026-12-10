@@ -1,11 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CodeLanguage } from "@/lib/workflows/code-editing";
 
 import { CodeEditor } from "./code-editor";
+
+const platform = vi.hoisted(() => ({ touch: false }));
+vi.mock("@/lib/touch", () => ({ prefersTouch: () => platform.touch }));
+afterEach(() => {
+  platform.touch = false;
+});
 
 function Harness({
   initial = "",
@@ -62,7 +68,7 @@ const editor = () => screen.getByRole("textbox", { name: "Code" }) as HTMLTextAr
 describe("CodeEditor", () => {
   it("keeps short action scripts compact while bounding long scripts without losing text", () => {
     const { rerender } = render(<Harness compact initial="args" />);
-    expect(editor().parentElement).toHaveStyle({ height: "144px" });
+    expect(editor().closest("[data-code-input]")).toHaveStyle({ height: "144px" });
     rerender(
       <CodeEditor
         id="code"
@@ -74,7 +80,7 @@ describe("CodeEditor", () => {
         onChange={vi.fn()}
       />,
     );
-    expect(editor().parentElement).toHaveStyle({ height: "344px" });
+    expect(editor().closest("[data-code-input]")).toHaveStyle({ height: "304px" });
     expect(editor()).toHaveValue("args\n".repeat(40));
   });
 
@@ -137,7 +143,7 @@ describe("CodeEditor", () => {
 
   it("scrolls its highlighted copy with the text", () => {
     const { container } = render(<Harness initial={"x\n".repeat(60)} />);
-    const underlay = container.querySelector("pre") as HTMLPreElement;
+    const underlay = container.querySelector("pre.hljs") as HTMLPreElement;
     editor().scrollTop = 120;
     editor().scrollLeft = 8;
     fireEvent.scroll(editor());
@@ -220,4 +226,65 @@ describe("CodeEditor", () => {
     await userEvent.keyboard("o{Tab}");
     expect(editor().value).toBe("args.rows");
   });
+});
+
+it("uses horizontal script lines and synchronizes the line-number gutter", async () => {
+  render(<Harness initial={"a = 1\n".repeat(30)} />);
+  expect(editor()).toHaveAttribute("wrap", "off");
+  const gutter = document.querySelector("[data-code-lines]") as HTMLPreElement;
+  expect(gutter.textContent?.split("\n")).toHaveLength(31);
+  editor().scrollTop = 100;
+  editor().scrollLeft = 30;
+  fireEvent.scroll(editor());
+  expect(gutter.scrollTop).toBe(100);
+  expect(gutter.scrollLeft).toBe(0);
+  await userEvent.click(screen.getByRole("button", { name: "Wrap lines" }));
+  expect(editor()).toHaveAttribute("wrap", "soft");
+  expect(document.querySelector("[data-code-lines]")).toBeNull();
+  editor().scrollTop = 140;
+  fireEvent.scroll(editor());
+  expect(document.querySelector("pre.hljs")?.scrollTop).toBe(140);
+  expect(screen.getByRole("button", { name: "Wrap lines" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+it("keeps focus editing and inline editing on the same authored value", async () => {
+  const user = userEvent.setup();
+  render(<Harness initial="args" />);
+  await user.click(screen.getByRole("button", { name: "Wrap lines" }));
+  const opener = screen.getByRole("button", { name: "Focus editor" });
+  await user.click(opener);
+  expect(screen.getByRole("dialog", { name: "Code" })).toBeVisible();
+  expect(editor()).toHaveFocus();
+  expect(editor()).toHaveAttribute("wrap", "soft");
+  await user.clear(editor());
+  await user.type(editor(), "2 + 2");
+  await user.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(editor()).toHaveValue("2 + 2");
+  expect(opener).toHaveFocus();
+});
+
+it("copies the current script and reports clipboard refusal", async () => {
+  const user = userEvent.setup();
+  const copy = vi.spyOn(navigator.clipboard, "writeText");
+  copy.mockResolvedValueOnce();
+  render(<Harness initial="args" />);
+  await user.click(screen.getByRole("button", { name: /^Copy$/ }));
+  expect(copy).toHaveBeenCalledWith("args");
+  expect(screen.getByRole("button", { name: /^Copied$/ })).toBeVisible();
+  copy.mockRejectedValueOnce(new Error("Clipboard refused"));
+  await user.click(screen.getByRole("button", { name: /^Copied$/ }));
+  expect(screen.getByRole("status")).toHaveTextContent("Copy failed");
+});
+
+it("does not summon the software keyboard before a touch reader enters the focused script", async () => {
+  platform.touch = true;
+  render(<Harness initial="args" />);
+  await userEvent.click(screen.getByRole("button", { name: "Focus editor" }));
+  expect(screen.getByRole("dialog", { name: "Code" })).toHaveFocus();
+  expect(editor()).not.toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
 });

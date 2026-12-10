@@ -7564,7 +7564,7 @@
       "importChooseFile": "Chọn một tệp quy trình",
       "importDropHint": "Thả tệp .workflow.json vào đây hoặc nhấp để duyệt",
       "templatesNeedTables": "Cần quyền tạo và chỉnh sửa bảng.",
-      "catalogPurpose": "Xem các quy trình đã xuất bản hoặc chuyển sang bản nháp và mục lưu trữ.",
+      "catalogPurpose": "Tạo và duy trì định nghĩa quy trình. Chỉnh sửa các bước, gỡ lỗi bản nháp và xuất bản phiên bản. Bắt đầu công việc của dự án trong dự án hoặc chọn chế độ quy trình trong cuộc trò chuyện.",
       "productApprovalWorkflows": "Duyệt sản phẩm",
       "otherCatalogWorkflows": "Quy trình khác",
       "noWorkflowsInStatus": "Không có quy trình nào trong chế độ xem này.",
@@ -7615,7 +7615,7 @@
       "runPublished": "Chạy phiên bản đã xuất bản",
       "runPublishedNamed": "Chạy phiên bản đã xuất bản của {name}",
       "availableFlows": "Các quy trình làm việc khả dụng",
-      "designLibrary": "Quản lý quy trình",
+      "designLibrary": "Trình chỉnh sửa quy trình",
       "latestExecution": "Chạy gần nhất",
       "launchInChat": "Bắt đầu trong trò chuyện",
       "launchManually": "Bắt đầu chạy",
@@ -12749,7 +12749,11 @@
       "collapseEditor": "Thu gọn trình sửa",
       "workspaceWidth": "Chiều rộng trình sửa",
       "fixedOutput": "Đầu ra kiểm thử được ghim",
-      "bindingRequirementUnknown": "Từ liên kết · chưa khai báo tính bắt buộc"
+      "bindingRequirementUnknown": "Từ liên kết · chưa khai báo tính bắt buộc",
+      "editConfig": "Sửa cấu hình",
+      "unsavedChanges": "Thay đổi chưa lưu",
+      "nextHint": "Điều chỉnh cấu hình, kiểm tra đầu vào rồi chạy thử.",
+      "prepareTest": "Chuẩn bị kiểm thử bước"
     },
     "created": "Đã tạo quy trình",
     "duplicated": "Đã nhân bản quy trình",
@@ -13682,7 +13686,10 @@
       "pinned": "Pinned to {name} · v{version}",
       "invalidVariables": "Enter a JSON object whose values are text.",
       "changed": "This step changed while loading. Review it and apply the prompt again."
-    }
+    },
+    "codeWrap": "Ngắt dòng",
+    "codeFocus": "Chỉnh sửa tập trung",
+    "codeLines": "{count, plural, =1 {# dòng} other {# dòng}}"
   },
   "artifacts": {
     "title": "Ứng dụng",
