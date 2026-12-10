@@ -1,5 +1,5 @@
 ---
-source_sha: "5cf7e8f46699"
+source_sha: "31894062eceb"
 ---
 
 # Workflows { #workflows }
@@ -432,6 +432,8 @@ conexiones no tiene entre qué elegir. Solo el trigger y el **Loop item** y el
 Un paso apagado puede conservar su política de errores y sus enlaces a archivos o tablas, aunque el recurso ya no sea accesible. No los lee; al volver a encenderlo se comprueban de nuevo. Un paso apartado aparece como **Apagado** en la pestaña de pasos del run, sin un registro de ejecución. Conéctalo a un trigger antes de usar **Test step**.
 
 ### Los datos de un paso, datos de prueba y probar un paso { #a-steps-data-pinning-and-testing-one-step }
+
+El panel del paso mantiene la navegación y las acciones fuera de los campos desplazables. La configuración indica los cambios sin guardar y ofrece **Preparar prueba del paso**. Después de una prueba, **Editar configuración** vuelve al mismo paso sin borrar la muestra ni el resultado. Se puede revisar la entrada registrada antes de iniciar explícitamente otra prueba. El estado y los avisos de configuración anterior permanecen visibles; los detalles de tiempo y coste se pueden desplegar.
 
 La edición abre un espacio de trabajo del nodo. Las vistas compacta y ampliada
 comparten configuración, borrador de entrada y prueba en curso; ampliar no cambia

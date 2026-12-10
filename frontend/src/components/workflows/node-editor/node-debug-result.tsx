@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ArrowLeft, ArrowRight, CircleAlert, RotateCcw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, Spinner } from "@/components/ui";
 import { useMoney } from "@/components/providers/currency-provider";
@@ -35,6 +36,7 @@ export function NodeDebugResult({
   mappedSample,
   onAgain,
   onUnavailable,
+  onEditConfig,
 }: {
   runId: string;
   workflowId: string;
@@ -47,6 +49,7 @@ export function NodeDebugResult({
   mappedSample?: Record<string, unknown>;
   onAgain: (input?: Record<string, unknown>, focusField?: string) => void;
   onUnavailable: () => void;
+  onEditConfig?: () => void;
 }) {
   const t = useTranslations("workflows");
   const tp = useTranslations("pages.workflows");
@@ -118,27 +121,49 @@ export function NodeDebugResult({
       aria-label={t("stepTestAndOutput")}
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2" data-debug-scroll>
+      <header className="bg-muted/30 shrink-0 space-y-2 rounded-lg border px-3 py-3">
         <div className="flex flex-wrap items-center gap-2" role="status">
           <WorkflowRunStatusBadge status={run.status} />
           {changed && (
-            <span className="rounded border border-amber-400/50 px-2 py-0.5 text-xs">
+            <span className="rounded border border-amber-400/50 bg-amber-50/50 px-2 py-0.5 text-xs dark:bg-amber-950/20">
               {t("nodeDebug.historicalResult")}
             </span>
           )}
         </div>
-        <p className="text-muted-foreground text-xs">
-          {t("nodeDebug.runContext", {
-            run: run.id.slice(0, 8),
-            time: started ? new Date(started).toLocaleString(locale) : "—",
-          })}
-        </p>
-        {revision !== null && (
-          <p className="text-muted-foreground text-xs">
-            {t("nodeDebug.draftAtStart", { revision })}
-          </p>
-        )}
-        <p className="text-muted-foreground text-xs">
+        <details className="space-y-2">
+          <summary className="text-muted-foreground cursor-pointer text-xs leading-relaxed">
+            {t("nodeDebug.runContext", {
+              run: run.id.slice(0, 8),
+              time: started ? new Date(started).toLocaleString(locale) : "—",
+            })}
+          </summary>
+          {revision !== null && (
+            <p className="text-muted-foreground text-xs">
+              {t("nodeDebug.draftAtStart", { revision })}
+            </p>
+          )}
+          <dl className="text-muted-foreground grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-y py-3 text-xs [&>dd]:text-right [&>dd]:font-medium">
+            <dt>{tp("runColumns.duration")}</dt>
+            <dd>
+              {formatRunDuration(
+                row?.started_at ?? run.started_at,
+                row?.ended_at ?? run.ended_at,
+                locale,
+              )}
+            </dd>
+            <dt>{tp("runColumns.cost")}</dt>
+            <dd>{money.runCost(run.spent_cost, run.cost_is_partial, locale)}</dd>
+          </dl>
+        </details>
+      </header>
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-1 py-4" data-debug-scroll>
+        <p
+          className={
+            changed
+              ? "rounded-md border-l-2 border-amber-400 bg-amber-50/40 px-3 py-2 text-xs leading-relaxed dark:bg-amber-950/20"
+              : "text-muted-foreground text-xs leading-relaxed"
+          }
+        >
           {t(changed ? "nodeDebug.previousDraft" : "nodeDebug.inputOnlyVerified")}
         </p>
         {error && (
@@ -157,9 +182,12 @@ export function NodeDebugResult({
         {stepProblem && (
           <div
             role="alert"
-            className="border-destructive/30 space-y-2 rounded-lg border p-3 text-sm"
+            className="border-destructive/30 bg-destructive/5 space-y-3 rounded-lg border p-3 text-sm"
           >
-            <p>{t("nodeDebug.runtimeFailed")}</p>
+            <p className="flex items-center gap-2 font-medium">
+              <CircleAlert className="text-destructive size-4 shrink-0" aria-hidden />
+              {t("nodeDebug.runtimeFailed")}
+            </p>
             <p className="text-xs">
               {mappedField
                 ? t("nodeDebug.missingMappedField", { field: mappedField.join(".") })
@@ -178,18 +206,6 @@ export function NodeDebugResult({
             </details>
           </div>
         )}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-          <dt>{tp("runColumns.duration")}</dt>
-          <dd>
-            {formatRunDuration(
-              row?.started_at ?? run.started_at,
-              row?.ended_at ?? run.ended_at,
-              locale,
-            )}
-          </dd>
-          <dt>{tp("runColumns.cost")}</dt>
-          <dd>{money.runCost(run.spent_cost, run.cost_is_partial, locale)}</dd>
-        </dl>
         {row?.output != null && (
           <>
             <h3 className="text-sm font-semibold">{t("stepOutput")}</h3>
@@ -206,13 +222,22 @@ export function NodeDebugResult({
         )}
       </div>
       <footer
-        className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-t py-3"
+        className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-t px-1 py-3"
         data-debug-actions
       >
         {terminal ? (
-          <Button size="sm" variant="outline" onClick={() => onAgain(actualInput ?? input)}>
-            {t("nodeDebug.again")}
-          </Button>
+          <>
+            {onEditConfig && (
+              <Button size="sm" variant="outline" className="min-h-10" onClick={onEditConfig}>
+                <ArrowLeft aria-hidden />
+                {t("nodeDebug.editConfig")}
+              </Button>
+            )}
+            <Button size="sm" className="min-h-10" onClick={() => onAgain(actualInput ?? input)}>
+              {stepProblem ? <RotateCcw aria-hidden /> : <ArrowRight aria-hidden />}
+              {t("nodeDebug.again")}
+            </Button>
+          </>
         ) : (
           <Button
             size="sm"

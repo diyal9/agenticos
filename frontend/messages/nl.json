@@ -12672,7 +12672,11 @@
       "collapseEditor": "Editor inklappen",
       "workspaceWidth": "Editorbreedte",
       "fixedOutput": "Vastgezette testuitvoer",
-      "bindingRequirementUnknown": "Uit koppeling · verplichting niet opgegeven"
+      "bindingRequirementUnknown": "Uit koppeling · verplichting niet opgegeven",
+      "editConfig": "Configuratie bewerken",
+      "unsavedChanges": "Niet-opgeslagen wijzigingen",
+      "nextHint": "Pas de configuratie aan, controleer de invoer en test.",
+      "prepareTest": "Staptest voorbereiden"
     },
     "pickerWebhookCredentials": "Webhook-inloggegevens",
     "created": "Workflow aangemaakt",

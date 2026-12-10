@@ -104,6 +104,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Changed
 
+- Node editing keeps preparation actions reachable and offers a direct return to
+  configuration from debug results, preserving the input sample and result.
+  Run details are collapsible and historical-configuration warnings stay visible.
+
 - Workflows lives under Build and manage and opens the definition editor catalog.
   Published starts and run history are secondary actions; project and conversation
   execution keep their existing entry points and runtime behavior.

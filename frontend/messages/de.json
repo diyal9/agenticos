@@ -12338,7 +12338,11 @@
       "collapseEditor": "Editor einklappen",
       "workspaceWidth": "Editorbreite",
       "fixedOutput": "Fixierte Testausgabe",
-      "bindingRequirementUnknown": "Aus Zuordnung · Pflichtangabe nicht deklariert"
+      "bindingRequirementUnknown": "Aus Zuordnung · Pflichtangabe nicht deklariert",
+      "editConfig": "Konfiguration bearbeiten",
+      "unsavedChanges": "Ungespeicherte Änderungen",
+      "nextHint": "Konfiguration anpassen, dann Eingabe prüfen und testen.",
+      "prepareTest": "Schritttest vorbereiten"
     },
     "pickerWebhookCredentials": "Webhook-Zugangsdaten",
     "autosaveConflict": "Entwurf wurde anderswo geändert",

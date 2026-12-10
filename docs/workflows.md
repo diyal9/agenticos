@@ -409,6 +409,8 @@ A switched-off step may keep its saved error policy and file or table bindings e
 
 ### A step's data, test data and testing one step { #a-steps-data-pinning-and-testing-one-step }
 
+The node workspace keeps its navigation and actions outside the scrolling fields. Configuration shows whether changes remain unsaved and offers **Prepare node test**. After a test, **Edit configuration** returns to the same node without clearing its sample or result; **Edit input and test again** opens the recorded input for review before another explicit run. Status and historical-configuration warnings remain visible, while run timing and cost details can be expanded.
+
 Editing a workflow opens a node workspace. Compact and expanded editing share the
 same configuration, input draft and running test. Expanding does not switch to a
 different execution mode. In the expanded configuration, **Input** shows what an

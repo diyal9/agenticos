@@ -868,6 +868,8 @@ describe("isolated node debugger", () => {
     view.rerender(<NodeDebugPanel {...base} />);
     expect(screen.getByRole("alert")).toHaveTextContent("The step could not complete");
     expect(screen.getByText("TEST_FAILED · No match")).toBeInTheDocument();
+    expect(screen.getByText("150 ms")).not.toBeVisible();
+    fireEvent.click(screen.getByText(/debug-ru.*2026/));
     expect(screen.getByText("150 ms")).toBeVisible();
   });
   it("distinguishes an unbound required input from a step without inputs or output fields", () => {

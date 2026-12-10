@@ -12030,7 +12030,11 @@
       "collapseEditor": "Réduire l'éditeur",
       "workspaceWidth": "Largeur de l'éditeur",
       "fixedOutput": "Sortie de test épinglée",
-      "bindingRequirementUnknown": "Depuis la liaison · caractère obligatoire non déclaré"
+      "bindingRequirementUnknown": "Depuis la liaison · caractère obligatoire non déclaré",
+      "editConfig": "Modifier la configuration",
+      "unsavedChanges": "Modifications non enregistrées",
+      "nextHint": "Ajustez la configuration, puis vérifiez les entrées et testez.",
+      "prepareTest": "Préparer le test de l’étape"
     },
     "pickerWebhookCredentials": "Identifiants de webhook",
     "created": "Workflow créé",

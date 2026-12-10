@@ -12645,7 +12645,11 @@
       "collapseEditor": "Згорнути редактор",
       "workspaceWidth": "Ширина редактора",
       "fixedOutput": "Закріплений результат тесту",
-      "bindingRequirementUnknown": "Зі зв’язку · обов’язковість не оголошено"
+      "bindingRequirementUnknown": "Зі зв’язку · обов’язковість не оголошено",
+      "editConfig": "Редагувати конфігурацію",
+      "unsavedChanges": "Незбережені зміни",
+      "nextHint": "Змініть конфігурацію, перевірте вхідні дані й запустіть тест.",
+      "prepareTest": "Підготувати тест кроку"
     },
     "pickerWebhookCredentials": "Реєстраційні дані веб- kicker",
     "created": "Створено робочий процес",

@@ -1,8 +1,8 @@
 "use client";
 
-import { Maximize2, Minimize2, X } from "lucide-react";
+import { ArrowRight, Check, Circle, Maximize2, Minimize2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { NodeTile } from "../node-tile";
@@ -44,10 +44,19 @@ export function QuickStepEditor({
   const t = useTranslations("workflows");
   const common = useTranslations("common");
   const [tab, setTab] = useState("config");
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [debugOpened, setDebugOpened] = useState(false);
   const workflowId = useWorkflowEditorStore((state) => state.workflowId);
   const expanded = useWorkflowEditorStore((state) => state.editingNodeId === node.id);
   const sizing = useWorkspaceWidth();
+  const dirty = useWorkflowEditorStore((state) => state.isDirty);
+  const selectTab = (value: string) => {
+    setTab(value);
+    if (value === "debug") setDebugOpened(true);
+    requestAnimationFrame(() => {
+      tabsRef.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')?.focus();
+    });
+  };
   const { updateNodeConfig, upsertBinding, removeBinding } = useWorkflowEditorStore.getState();
   const index = { items: catalog, total: catalog.length };
   const names = nodeNames(graph, index);
@@ -78,7 +87,7 @@ export function QuickStepEditor({
       data-expanded={expanded}
       aria-label={t("quickStepEditor")}
       style={{ width: expanded ? "min(68rem, 72%)" : `min(${sizing.width}px, 100%)` }}
-      className="bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-lg max-md:!w-full"
+      className="bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-xl max-md:!w-full"
     >
       {!expanded && (
         // WAI-ARIA movable window separators are focusable and respond to arrow keys.
@@ -105,7 +114,7 @@ export function QuickStepEditor({
           }}
         />
       )}
-      <header className="flex items-center gap-2 border-b p-3">
+      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-3">
         <NodeTile
           definitionId={node.definition_id}
           category={definition?.category ?? ""}
@@ -113,7 +122,9 @@ export function QuickStepEditor({
           iconClassName="size-4"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground text-xs">{t("nodeDebug.workspace")}</p>
+          <p className="text-muted-foreground mb-1 text-[11px] font-medium">
+            {definition?.name ?? t("nodeDebug.workspace")}
+          </p>
           <h2 className="text-sm font-semibold wrap-anywhere">
             <StepName
               key={node.id}
@@ -144,16 +155,14 @@ export function QuickStepEditor({
       </header>
       <Tabs
         value={tab}
-        onValueChange={(value) => {
-          setTab(value);
-          if (value === "debug") setDebugOpened(true);
-        }}
-        className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2"
+        onValueChange={selectTab}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-3"
       >
         {definition && (
           <TabsList
+            ref={tabsRef}
             data-tour="workflow-node-inspect"
-            className="flex w-full shrink-0 gap-0 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5"
+            className="bg-muted/50 flex h-10 w-full shrink-0 gap-0 rounded-lg p-1 sm:gap-0 [&>button]:min-w-fit [&>button]:flex-1 [&>button]:px-1.5 [&>button]:text-xs"
           >
             <TabsTrigger value="config">{t("nodeDebug.config")}</TabsTrigger>
             <TabsTrigger value="io">{t("nodeDebug.contract")}</TabsTrigger>
@@ -163,10 +172,10 @@ export function QuickStepEditor({
             <TabsTrigger value="settings">{t("stepTabSettings")}</TabsTrigger>
           </TabsList>
         )}
-        <div className="min-h-0 flex-1 overflow-hidden py-2" data-workflow-fields>
+        <div className="min-h-0 flex-1 overflow-hidden pt-4 pb-2" data-workflow-fields>
           <TabsContent value="config" className="h-full space-y-4 overflow-y-auto">
             {(sources.size > 0 || consumers.size > 0) && (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+              <dl className="bg-muted/30 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-lg px-3 py-3 text-xs">
                 {sources.size > 0 && (
                   <>
                     <dt className="text-muted-foreground">{t("quickInputSources")}</dt>
@@ -256,6 +265,7 @@ export function QuickStepEditor({
               className="flex h-full min-h-0 flex-col overflow-hidden data-[state=inactive]:hidden"
             >
               <NodeDebugPanel
+                onEditConfig={() => selectTab("config")}
                 canDebug={canDebug}
                 workflowId={workflowId}
                 node={node}
@@ -278,6 +288,38 @@ export function QuickStepEditor({
           )}
         </div>
       </Tabs>
+      {definition && tab !== "debug" && (
+        <footer className="bg-card shrink-0 space-y-3 border-t px-4 py-3" data-node-editor-actions>
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <span role="status" className="text-muted-foreground inline-flex items-center gap-1.5">
+              {dirty ? (
+                <Circle className="size-3" aria-hidden />
+              ) : (
+                <Check className="size-3" aria-hidden />
+              )}
+              {t(dirty ? "nodeDebug.unsavedChanges" : "autosaveSaved")}
+            </span>
+            {problems.some((problem) => problem.nodeId === node.id) && (
+              <span className="text-destructive">
+                {t("panelProblemsCount", {
+                  count: problems.filter((problem) => problem.nodeId === node.id).length,
+                })}
+              </span>
+            )}
+          </div>
+          {canDebug && workflowId && (
+            <div className="flex items-center justify-between gap-3 max-sm:flex-wrap">
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                {t("nodeDebug.nextHint")}
+              </p>
+              <Button size="sm" className="shrink-0" onClick={() => selectTab("debug")}>
+                {t("nodeDebug.prepareTest")}
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Button>
+            </div>
+          )}
+        </footer>
+      )}
     </aside>
   );
 }

@@ -1055,7 +1055,11 @@
       "collapseEditor": "Düzenleyiciyi daralt",
       "workspaceWidth": "Düzenleyici genişliği",
       "fixedOutput": "Sabitlenmiş test çıktısı",
-      "bindingRequirementUnknown": "Eşlemeden · zorunluluk belirtilmemiş"
+      "bindingRequirementUnknown": "Eşlemeden · zorunluluk belirtilmemiş",
+      "editConfig": "Yapılandırmayı düzenle",
+      "unsavedChanges": "Kaydedilmemiş değişiklikler",
+      "nextHint": "Yapılandırmayı düzenleyin, girdiyi kontrol edin ve test edin.",
+      "prepareTest": "Adım testini hazırla"
     },
     "pickerWebhookCredentials": "Webhook kimlik bilgileri",
     "conditionOps": {

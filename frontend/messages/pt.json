@@ -12672,7 +12672,11 @@
       "collapseEditor": "Recolher editor",
       "workspaceWidth": "Largura do editor",
       "fixedOutput": "Saída de teste fixada",
-      "bindingRequirementUnknown": "Da vinculação · obrigatoriedade não declarada"
+      "bindingRequirementUnknown": "Da vinculação · obrigatoriedade não declarada",
+      "editConfig": "Editar configuração",
+      "unsavedChanges": "Alterações não salvas",
+      "nextHint": "Ajuste a configuração, verifique a entrada e teste.",
+      "prepareTest": "Preparar teste da etapa"
     },
     "pickerWebhookCredentials": "Credenciais de webhook",
     "created": "Workflow criado",

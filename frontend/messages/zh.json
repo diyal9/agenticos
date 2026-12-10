@@ -12673,7 +12673,11 @@
       "collapseEditor": "收起编辑区",
       "workspaceWidth": "编辑区宽度",
       "fixedOutput": "固定测试输出",
-      "bindingRequirementUnknown": "来自绑定 · 必填性未声明"
+      "bindingRequirementUnknown": "来自绑定 · 必填性未声明",
+      "editConfig": "修改配置",
+      "unsavedChanges": "有未保存更改",
+      "nextHint": "调整配置后，检查输入并调试。",
+      "prepareTest": "检查输入并调试"
     },
     "pickerWebhookCredentials": "Webhook 凭据",
     "created": "已创建工作流",
