@@ -12,6 +12,11 @@ type StepRow = Pick<
 >;
 
 const runs: { runs: Partial<WorkflowRunRead>[] } = { runs: [] };
+const whole: {
+  run: Partial<WorkflowRunRead> | null;
+  data: Record<string, { output: Record<string, unknown> | null; error: null; runId: string }>;
+} = { run: null, data: {} };
+vi.mock("@/hooks/use-node-debug-session", () => ({ useNodeDebugSamples: () => whole }));
 const runsById: Record<string, { run: Partial<WorkflowRunRead> | null; nodes: StepRow[] }> = {};
 const read = vi.fn((runId: string) => runsById[runId] ?? { run: null, nodes: [] });
 vi.mock("@/hooks", () => ({
@@ -23,6 +28,8 @@ const store = useWorkflowEditorStore;
 afterEach(() => {
   store.getState().teardown();
   runs.runs = [];
+  whole.run = null;
+  whole.data = {};
   read.mockClear();
 });
 
@@ -31,6 +38,34 @@ function step(nodeId: string, output: Record<string, unknown>): StepRow {
 }
 
 describe("StepDataFeed", () => {
+  it("lets a newer single-step response replace an untimed full-run baseline", () => {
+    runs.runs = [{ id: "new-target", mode: "test" }];
+    runsById["new-target"] = { run: { status: "succeeded" }, nodes: [] };
+    whole.run = { id: "old-full", status: "succeeded" };
+    whole.data = { target: { output: { n: 1 }, error: null, runId: "old-full" } };
+    const view = render(<StepDataFeed workflowId="wf" />);
+    expect(store.getState().stepData.target?.output).toEqual({ n: 1 });
+    runsById["new-target"] = { run: { status: "succeeded" }, nodes: [step("target", { n: 2 })] };
+    view.rerender(<StepDataFeed workflowId="wf" />);
+    expect(store.getState().stepData.target?.output).toEqual({ n: 2 });
+  });
+  it("retains the full upstream sample after ten independent single-step tests", () => {
+    runs.runs = Array.from({ length: 10 }, (_, index) => ({ id: `step-${index}`, mode: "test" }));
+    for (const run of runs.runs)
+      runsById[run.id!] = {
+        run: { id: run.id, status: "succeeded", created_at: "2026-12-09T12:00:00Z" },
+        nodes: [step("target", { result: 1 })],
+      };
+    whole.run = { id: "full-source", status: "succeeded", created_at: "2026-12-08T12:00:00Z" };
+    whole.data = {
+      trigger: { output: { prompt: "original notes" }, error: null, runId: "full-source" },
+      model: { output: { structured: { groups: [] } }, error: null, runId: "full-source" },
+    };
+    render(<StepDataFeed workflowId="wf" />);
+    expect(store.getState().stepData.trigger?.output).toEqual({ prompt: "original notes" });
+    expect(store.getState().stepData.model?.runId).toBe("full-source");
+    expect(store.getState().stepData.target?.output).toEqual({ result: 1 });
+  });
   it("reads nothing while the workflow has no test run", () => {
     runs.runs = [{ id: "real", mode: "real" }];
     render(<StepDataFeed workflowId="wf" />);

@@ -245,6 +245,10 @@ describe("WorkflowCanvas", () => {
 
     fireEvent.dblClick(card);
     expect(store.getState().editingNodeId).toBe("a");
+    expect(panel()).toHaveAttribute("data-expanded", "true");
+    fireEvent.click(container.querySelector('.react-flow__node[data-id="b"]')!);
+    expect(store.getState().editingNodeId).toBe("b");
+    expect(panel()).toHaveAttribute("data-expanded", "true");
   });
 
   it("opens a step on one click where nothing can be selected", () => {
@@ -256,6 +260,9 @@ describe("WorkflowCanvas", () => {
     fireEvent.click(container.querySelector('.react-flow__node[data-id="b"]')!);
     expect(store.getState().editingNodeId).toBe("b");
     expect(container.querySelector("[data-quick-editor]")).toBeNull();
+    fireEvent.click(container.querySelector(".react-flow__pane")!);
+    fireEvent.click(screen.getByRole("button", { name: "Fit to view" }));
+    expect(store.getState().editingNodeId).toBe("b");
   });
 
   it("inserts on a wired port or branches from it according to the placement choice", async () => {
@@ -312,15 +319,34 @@ describe("WorkflowCanvas", () => {
 
   it("moves an occluded card into view and expands its quick editor", async () => {
     seedTwoActions();
+    const originalRect = HTMLElement.prototype.getBoundingClientRect;
+    const rectangles = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.hasAttribute("data-quick-editor")) return new DOMRect(600, 0, 440, 600);
+        if (this.getAttribute("data-node-id") === "a") return new DOMRect(700, 0, 310, 80);
+        return originalRect.call(this);
+      });
     const { container } = render(<WorkflowCanvas workflow={workflow()} catalog={CATALOG} />);
-    const card = container.querySelector<HTMLElement>('[data-node-id="a"]')!;
-    vi.spyOn(card, "getBoundingClientRect").mockReturnValue(new DOMRect(700, 0, 310, 80));
     const viewport = container.querySelector<HTMLElement>(".react-flow__viewport")!;
     const previous = viewport.style.transform;
     fireEvent.click(container.querySelector('.react-flow__node[data-id="a"]')!);
+    expect(container.querySelector("[data-quick-editor]")!.getBoundingClientRect().left).toBe(600);
+    expect(
+      container
+        .querySelector("[data-workflow-region=canvas]")
+        ?.parentElement?.querySelector("[data-quick-editor]"),
+    ).not.toBeNull();
     await waitFor(() => expect(viewport.style.transform).not.toEqual(previous));
     fireEvent.click(screen.getByRole("button", { name: "Open full editor" }));
     expect(store.getState().editingNodeId).toBe("a");
+    const editor = container.querySelector("[data-quick-editor]");
+    expect(editor).toHaveAttribute("data-expanded", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse editor" }));
+    expect(container.querySelector("[data-quick-editor]")).toBe(editor);
+    expect(editor).toHaveAttribute("data-expanded", "false");
+    expect(store.getState().editingNodeId).toBeNull();
+    rectangles.mockRestore();
   });
 
   it("keeps the viewport still when a selected card cannot yet be measured", () => {
@@ -333,6 +359,25 @@ describe("WorkflowCanvas", () => {
     fireEvent.click(container.querySelector('.react-flow__node[data-id="a"]')!);
     expect(container.querySelector("[data-quick-editor]")).toBeInTheDocument();
     expect(viewport.style.transform).toBe(before);
+  });
+
+  it("leaves a visible card at the same scale and position when opening the editor", async () => {
+    seedTwoActions();
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    const rectangles = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.hasAttribute("data-quick-editor")) return new DOMRect(600, 0, 440, 600);
+        if (this.getAttribute("data-node-id") === "a") return new DOMRect(100, 0, 310, 80);
+        return original.call(this);
+      });
+    const view = render(<WorkflowCanvas workflow={workflow()} catalog={CATALOG} />);
+    const viewport = view.container.querySelector<HTMLElement>(".react-flow__viewport")!;
+    await waitFor(() => expect(viewport.style.transform).not.toBe(""));
+    const previous = viewport.style.transform;
+    fireEvent.click(view.container.querySelector('.react-flow__node[data-id="a"]')!);
+    expect(viewport.style.transform).toBe(previous);
+    rectangles.mockRestore();
   });
 
   it("remembers user viewport changes but ignores an automatic reframe", () => {
@@ -350,6 +395,9 @@ describe("WorkflowCanvas", () => {
     });
     // React Flow passes a null event for a programmatic viewport change.
     const finish = result.current.getState().onMoveEnd!;
+    const measured = result.current.getState().nodeLookup.get("a")!;
+    measured.measured = { width: 310, height: 90 };
+    act(() => store.getState().setSelection({ nodeIds: ["a"], edgeIds: [] }));
     const view = { x: 45, y: 15, zoom: 0.8 };
     act(() => finish(null, view));
     expect(sessionStorage.getItem(key)).toBeNull();

@@ -6,6 +6,7 @@ run has no owner/visibility of its own - it inherits its workflow's), before
 anything about the run itself is touched.
 """
 
+import hashlib
 import json
 import logging
 from collections.abc import Mapping, Sequence
@@ -94,6 +95,7 @@ from app.services.workflow_execution import (
     budget,
     cleanup,
     delivery,
+    direct_step,
     dispatch_queue,
     dispatcher,
     events,
@@ -511,6 +513,28 @@ class WorkflowExecutionService:
         graph, workflow_version_id, draft_snapshot, budget_limit = await self._resolve_start_graph(
             ctx, workflow, mode=mode
         )
+        direct_input = step.input if step is not None else None
+        if direct_input is not None and step is not None:
+            if (
+                mode is not WorkflowRunMode.TEST
+                or payload
+                or entry_node_id is not None
+                or uploads
+                or staged_files
+            ):
+                raise WorkflowRunInputInvalidError(
+                    root="step.input",
+                    problems=[
+                        {
+                            "field": "",
+                            "message": "Use a draft step test without trigger input",
+                            "type": "invalid_step_input",
+                        }
+                    ],
+                )
+            sample = _checked_input(direct_input)
+            graph = direct_step.direct_step_graph(graph, step.node_id, sample)
+            draft_snapshot = graph.model_dump(mode="json")
         candidates = entry_nodes(graph)
         if mode is WorkflowRunMode.REAL:
             allowed = _DOOR_TRIGGERS[triggered_by]
@@ -539,7 +563,7 @@ class WorkflowExecutionService:
             graph = entry_graph(graph, selected.id)
             if mode is WorkflowRunMode.TEST:
                 draft_snapshot = graph.model_dump(mode="json")
-        if step is not None:
+        if step is not None and direct_input is None:
             graph = step_subgraph(graph, step.node_id, step.outputs)
             draft_snapshot = graph.model_dump(mode="json")
         if (
@@ -581,6 +605,22 @@ class WorkflowExecutionService:
             app_task_id=app_task_id,
         )
         await staged_files_module.materialize(self.db, run, given)
+        if direct_input is not None:
+            source = json.dumps(
+                workflow.draft_graph, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            )
+            await record_audit(
+                self.db,
+                actor_user_id=ctx.subject_id,
+                organization_id=ctx.organization_id,
+                action="workflow_run.step_tested",
+                target_type="workflow_run",
+                target_id=str(run.id),
+                details={
+                    "draft_revision": workflow.draft_revision,
+                    "draft_sha256": hashlib.sha256(source.encode()).hexdigest(),
+                },
+            )
         return _read(run)
 
     async def admit_pinned(

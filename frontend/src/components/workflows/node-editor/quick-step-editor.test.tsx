@@ -1,21 +1,52 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render as renderView, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ComponentProps, ReactElement } from "react";
+import type { NodeForm } from "../property-panel/node-form";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { DEBUG_ECHO, graph, node, nodeOutputBinding } from "../validation/fixtures";
 import { QuickStepEditor } from "./quick-step-editor";
+
+function render(ui: ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return renderView(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+}
 
 vi.mock("../property-panel/code-editor", () => ({
   CodeEditor: ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
     <textarea aria-label="Python" value={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
-vi.mock("./step-panes", () => ({
-  OutputPane: ({ workflowId }: { workflowId: string }) => <output>{workflowId}</output>,
+vi.mock("../property-panel/node-form", () => ({
+  NodeForm: ({ node, compact, updateNodeConfig }: ComponentProps<typeof NodeForm>) => (
+    <div data-testid="full-node-form" data-compact={compact}>
+      <button
+        onClick={() =>
+          updateNodeConfig(node.id, { ...node.config, instructions: "Changed instructions" })
+        }
+      >
+        Change instructions
+      </button>
+      <button onClick={() => updateNodeConfig(node.id, { ...node.config })}>
+        Keep instructions
+      </button>
+      <button onClick={() => updateNodeConfig(node.id, { temperature: 0.5 })}>
+        Change another setting
+      </button>
+    </div>
+  ),
 }));
-
+vi.mock("./email-account-setup", () => ({ EmailAccountSetup: () => <p>Email account setup</p> }));
+vi.mock("./langfuse-prompt", () => ({ LangfusePrompt: () => <p>Linked prompt settings</p> }));
+vi.mock("../use-app-connections", () => ({ useMcpAppStep: () => null }));
 afterEach(() => useWorkflowEditorStore.getState().teardown());
 
-it("shows sources and consumers, updates Python, and opens the selected step output", () => {
+it("shows sources and consumers, updates Python, and shows the selected step contract", async () => {
   const script = node("script", "code.python.simple", { code: "2", max_memory_mb: 32 });
   const draft = graph({
     entry: "input",
@@ -48,10 +79,13 @@ it("shows sources and consumers, updates Python, and opens the selected step out
     code: "3",
     max_memory_mb: 32,
   });
-  fireEvent.click(screen.getByRole("button", { name: "Test and output" }));
-  expect(screen.getByText("wf-quick")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Test and output" }));
-  expect(screen.queryByText("wf-quick")).toBeNull();
+  await userEvent.click(screen.getByRole("tab", { name: "Inputs & outputs" }));
+  expect(screen.getByRole("heading", { name: "Input" })).toBeVisible();
+  await userEvent.click(screen.getByRole("tab", { name: "Debug step" }));
+  expect(
+    screen.getByText("Debugging requires edit and run access to this workflow."),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Run this step only" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Open full editor" }));
   expect(props.onExpand).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
@@ -71,5 +105,111 @@ it("explains when a saved step has no matching catalog version", () => {
     />,
   );
   expect(screen.getByText("This node's type is not in the catalog.")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Test and output" })).toBeNull();
+  expect(screen.queryByRole("tab", { name: "Debug step" })).toBeNull();
 });
+
+it("keeps the debug tab mounted while expanding and offers advanced settings in the workspace", async () => {
+  const saved = node("inspect", "debug.echo");
+  const draft = graph({ entry: "source", nodes: [node("source", "debug.echo"), saved] });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  useWorkflowEditorStore.setState({ workflowId: "wf-inspect" });
+  const view = render(
+    <QuickStepEditor
+      node={saved}
+      graph={draft}
+      catalog={[DEBUG_ECHO]}
+      problems={[]}
+      onExpand={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+  await userEvent.click(screen.getByRole("tab", { name: "Debug step" }));
+  const debug = screen.getByText("Debugging requires edit and run access to this workflow.");
+  act(() => useWorkflowEditorStore.getState().editNode(saved.id));
+  expect(view.container.querySelector("[data-quick-editor]")).toHaveAttribute(
+    "data-expanded",
+    "true",
+  );
+  expect(screen.getByRole("tab", { name: "Debug step" })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getByText("Debugging requires edit and run access to this workflow.")).toBe(debug);
+  act(() => useWorkflowEditorStore.getState().editNode(null));
+  expect(screen.getByText("Debugging requires edit and run access to this workflow.")).toBe(debug);
+  await userEvent.click(screen.getByRole("tab", { name: "Settings" }));
+  expect(screen.getByLabelText("Run this step")).toBeEnabled();
+  const notes = screen.getByLabelText("Note");
+  fireEvent.change(notes, { target: { value: "Keep the source reference" } });
+  fireEvent.blur(notes);
+  expect(useWorkflowEditorStore.getState().graph?.nodes[1]?.notes).toBe(
+    "Keep the source reference",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Pinned test output" }));
+  expect(screen.getByRole("button", { name: "Set test data" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Test step" })).toBeNull();
+});
+
+it("resizes by keyboard and expands the complete form with source bindings", () => {
+  const saved = node("bound", "debug.echo");
+  const draft = graph({
+    entry: "source",
+    nodes: [node("source", "debug.echo"), saved],
+    bindings: [nodeOutputBinding(saved.id, "value", "source", "out", ["value"])],
+  });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  render(
+    <QuickStepEditor
+      node={saved}
+      graph={draft}
+      catalog={[DEBUG_ECHO]}
+      problems={[]}
+      onExpand={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+  const handle = screen.getByRole("separator", { name: "Editor width" });
+  const before = Number(handle.getAttribute("aria-valuenow"));
+  fireEvent.keyDown(handle, { key: "Enter" });
+  expect(handle).toHaveAttribute("aria-valuenow", String(before));
+  fireEvent.keyDown(handle, { key: "ArrowLeft" });
+  expect(handle).toHaveAttribute("aria-valuenow", String(before + 40));
+  fireEvent.keyDown(handle, { key: "ArrowRight" });
+  expect(handle).toHaveAttribute("aria-valuenow", String(before));
+  act(() => useWorkflowEditorStore.getState().editNode(saved.id));
+  expect(screen.getByTestId("full-node-form")).toHaveAttribute("data-compact", "false");
+  expect(screen.getByRole("heading", { name: "Input" })).toBeVisible();
+});
+
+it.each(["ai.prompt", "email.send", "mcp.call"])(
+  "retains specialized configuration and updates %s through the complete form",
+  (id) => {
+    const saved = node("special", id, {
+      instructions: "Original instructions",
+      langfuse_prompt: { name: "linked" },
+    });
+    const draft = graph({ entry: saved.id, nodes: [saved] });
+    useWorkflowEditorStore.getState().seedGraph(draft);
+    useWorkflowEditorStore.setState({ workflowId: "wf-special" });
+    render(
+      <QuickStepEditor
+        node={saved}
+        graph={draft}
+        catalog={[{ ...DEBUG_ECHO, id }]}
+        problems={[]}
+        onExpand={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    if (id === "ai.prompt") expect(screen.getByText("Linked prompt settings")).toBeVisible();
+    if (id === "email.send") expect(screen.getByText("Email account setup")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Keep instructions" }));
+    expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config.langfuse_prompt).toEqual({
+      name: "linked",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Change instructions" }));
+    expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config).toEqual({
+      instructions: "Changed instructions",
+      langfuse_prompt: undefined,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Change another setting" }));
+    expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config).toEqual({ temperature: 0.5 });
+  },
+);

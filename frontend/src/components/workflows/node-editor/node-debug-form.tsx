@@ -1,0 +1,360 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Play } from "lucide-react";
+import { Button, Spinner } from "@/components/ui";
+import { useWorkflowRuns } from "@/hooks/use-workflow-runs";
+import { useNodeDebugSamples, useNodeDebugSession } from "@/hooks/use-node-debug-session";
+import { nodeDebugConfigSignature } from "@/lib/workflows/debug-session";
+import { ApiError, fieldProblems, getErrorMessage } from "@/lib/api-error";
+import { ROUTES } from "@/lib/constants";
+import { type DirectStepTest, useWorkflowEditorStore } from "@/stores/workflow-editor-store";
+import { useAuthStore } from "@/stores/auth-store";
+import { useOrgStore } from "@/stores/org-store";
+import type { NodeContractProps } from "./node-data-contract";
+import { NodeDebugResult } from "./node-debug-result";
+import { NodeDebugInputForm } from "./node-debug-input-form";
+import { NodeDebugSources } from "./node-debug-sources";
+import { mappedNodeInput, nodeInputFields } from "./node-input-samples";
+import { debugInputControls, fillMissingDebugInput, parseDebugInput } from "./debug-input-model";
+import { debugInputProblems, debugProblemKind, normalizedDebugField } from "./node-debug-problems";
+
+export function NodeDebugForm({
+  node,
+  graph,
+  workflowId,
+  definition,
+}: NodeContractProps & { workflowId: string }) {
+  const t = useTranslations("workflows.nodeDebug");
+  const tw = useTranslations("workflows");
+  const errors = useTranslations("errors");
+  const debug = useNodeDebugSession(workflowId, node.id);
+  const samples = useNodeDebugSamples(workflowId, debug.session.sourceRunId);
+  const saving = useWorkflowEditorStore((state) => state.isDirty);
+  const storedCurrent = useWorkflowEditorStore((state) => state.directTests[node.id]);
+  const owner = useAuthStore((state) =>
+    state.isAuthenticated ? (state.sessionOwnerId ?? state.user?.id) : null,
+  );
+  const generation = useAuthStore((state) => state.sessionGeneration);
+  const orgId = useOrgStore((state) => state.activeOrgId);
+  const scope = JSON.stringify([owner, generation, orgId, workflowId, node.id]);
+  const current = storedCurrent?.debugScope === scope ? storedCurrent : undefined;
+  const { start } = useWorkflowRuns(workflowId, true, { startFeedback: "inline" });
+  const [attempted, setAttempted] = useState(false);
+  const [focusField, setFocusField] = useState<string>();
+  const [historyUnavailable, setHistoryUnavailable] = useState(false);
+  const [refusedSource, setRefusedSource] = useState(false);
+  if (samples.refused && !refusedSource) {
+    setRefusedSource(true);
+    setHistoryUnavailable(true);
+  }
+  const fields = nodeInputFields(definition, node, graph, samples.data);
+  const incomplete = fields.some(
+    (field) =>
+      (field.required && field.sample === undefined) ||
+      field.sources.some((item) => item.sample === undefined),
+  );
+  const sample = mappedNodeInput(fields);
+  const canPrefill =
+    !refusedSource &&
+    !samples.isLoading &&
+    !samples.error &&
+    !incomplete &&
+    Object.keys(sample).length > 0;
+  const text = samples.refused
+    ? "{}"
+    : (debug.session.inputText ?? JSON.stringify(canPrefill ? sample : {}, null, 2));
+  const input = parseDebugInput(text);
+  const fieldDrafts = samples.refused ? {} : (debug.session.fieldDrafts ?? {});
+  const pending = current?.status.kind === "pending";
+  const failure = current?.status.kind === "error" ? current.status.cause : null;
+  const serverProblems = failure ? fieldProblems(failure) : [];
+  const localProblems = attempted && input ? debugInputProblems(definition, input) : {};
+  const problems: Record<string, string> = Object.fromEntries([
+    ...Object.entries(localProblems).map(([field, kind]) => [field, t(kind)]),
+    ...serverProblems.map((problem) => [
+      normalizedDebugField(problem.field),
+      t(debugProblemKind(problem.message)),
+    ]),
+  ]);
+  const result =
+    current?.status.kind === "run"
+      ? {
+          runId: current.status.id,
+          input: current.input,
+          revision: current.revision,
+          configSignature:
+            debug.session.result?.runId === current.status.id
+              ? debug.session.result.configSignature
+              : "",
+        }
+      : debug.session.result;
+  const uncertain = Boolean(debug.session.submission && !pending && !result);
+  const record = (value: DirectStepTest | undefined) =>
+    useWorkflowEditorStore.setState((state) => ({
+      directTests: { ...state.directTests, [node.id]: value },
+    }));
+  useEffect(() => {
+    if (storedCurrent && storedCurrent.debugScope !== scope) {
+      useWorkflowEditorStore.setState((state) => ({
+        directTests: { ...state.directTests, [node.id]: undefined },
+      }));
+    }
+  }, [scope, node.id, storedCurrent]);
+  const focusProblem = (field: string) => {
+    const available = debugInputControls(fields).some(
+      (control) => control.path.join(".") === field,
+    );
+    debug.setInputMode(available ? "fields" : "json");
+    setFocusField(available ? field : "input");
+  };
+  useEffect(() => {
+    if (samples.refused && debug.session.sourceRunId) debug.clear();
+  }, [samples.refused, debug]);
+  useEffect(() => {
+    if (
+      debug.hydrated &&
+      !refusedSource &&
+      debug.session.sourceRunId === undefined &&
+      samples.selectedRunId !== null &&
+      !samples.isLoading &&
+      !samples.error
+    )
+      debug.setSourceRunId(samples.selectedRunId);
+  }, [debug, samples.selectedRunId, samples.isLoading, samples.error, refusedSource]);
+  useEffect(() => {
+    if (debug.hydrated && debug.session.inputText === undefined && canPrefill)
+      debug.setInputText(text);
+  }, [debug, canPrefill, text]);
+  const edit = (value: string) => {
+    debug.setInputText(value);
+    setAttempted(false);
+    setHistoryUnavailable(false);
+    if (current?.status.kind === "error") record(undefined);
+  };
+  const applySample = (missingOnly: boolean) => {
+    const value = missingOnly && input ? fillMissingDebugInput(input, sample) : sample;
+    debug.setFieldDrafts({});
+    edit(JSON.stringify(value, null, 2));
+  };
+  const submit = async () => {
+    setAttempted(true);
+    if (!input || Object.keys(fieldDrafts).length > 0) return;
+    const invalid = debugInputProblems(definition, input);
+    if (Object.keys(invalid).length > 0) {
+      focusProblem(Object.keys(invalid)[0]!);
+      return;
+    }
+    const editor = useWorkflowEditorStore.getState();
+    if (editor.directTests[node.id]?.status.kind === "pending" || editor.isDirty || uncertain)
+      return;
+    const snapshot = { input, revision: editor.expectedRevision, debugScope: scope };
+    const request: DirectStepTest = { ...snapshot, status: { kind: "pending" } };
+    const configSignature = nodeDebugConfigSignature(node, graph);
+    record(request);
+    debug.setInputText(text);
+    debug.setSubmission({ startedAt: new Date().toISOString() });
+    const ownsRequest = () => {
+      const auth = useAuthStore.getState();
+      const activeOwner = auth.isAuthenticated ? (auth.sessionOwnerId ?? auth.user?.id) : null;
+      const currentEditor = useWorkflowEditorStore.getState();
+      return (
+        activeOwner === owner &&
+        auth.sessionGeneration === generation &&
+        useOrgStore.getState().activeOrgId === orgId &&
+        currentEditor.workflowId === workflowId &&
+        currentEditor.directTests[node.id] === request
+      );
+    };
+    try {
+      const run = await start.mutateAsync({
+        workflow_id: workflowId,
+        mode: "test",
+        step: { node_id: node.id, input },
+      });
+      if (ownsRequest()) {
+        record({ ...snapshot, status: { kind: "run", id: run.id } });
+        debug.setResult({ ...snapshot, runId: run.id, configSignature });
+        editor.watchRun(run.id, node.id);
+      }
+    } catch (cause) {
+      if (ownsRequest()) {
+        record({
+          ...snapshot,
+          status: {
+            kind: "error",
+            cause: cause instanceof Error ? cause : new Error(String(cause)),
+          },
+        });
+        // A transport failure cannot prove that admission did not happen.
+        if (
+          fieldProblems(cause).length > 0 ||
+          (cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
+        )
+          debug.setSubmission(undefined);
+      }
+    }
+  };
+  if (result)
+    return (
+      <NodeDebugResult
+        {...result}
+        workflowId={workflowId}
+        node={node}
+        graph={graph}
+        definition={definition}
+        mappedSample={canPrefill ? sample : undefined}
+        onUnavailable={() => {
+          debug.clear();
+          record(undefined);
+          setHistoryUnavailable(true);
+        }}
+        onAgain={(next, focus) => {
+          debug.setInputText(JSON.stringify(next ?? result.input, null, 2));
+          debug.setFieldDrafts({});
+          debug.clearResult();
+          debug.setInputMode("fields");
+          record(undefined);
+          setAttempted(false);
+          setFocusField(focus);
+        }}
+      />
+    );
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-1 py-2" data-debug-scroll>
+        <p className="text-muted-foreground text-xs">{t("isolated")}</p>
+        {definition.id !== "core.output" && (
+          <p
+            role="note"
+            className="rounded-lg border border-amber-300/60 bg-amber-50/40 px-3 py-2 text-xs dark:bg-amber-950/20"
+          >
+            {t(definition.id === "ai.prompt" ? "modelEffect" : "codeEffect")}
+          </p>
+        )}
+        {!debug.persistent && debug.hydrated && (
+          <p role="status" className="text-muted-foreground text-xs">
+            {t("memoryOnly")}
+          </p>
+        )}
+        {historyUnavailable && (
+          <p role="status" className="text-muted-foreground text-xs">
+            {t("historyUnavailable")}
+          </p>
+        )}
+        <NodeDebugSources
+          samples={samples}
+          onSource={(id) => {
+            setRefusedSource(false);
+            debug.setSourceRunId(id);
+          }}
+          disabled={Boolean(pending)}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending || !canPrefill}
+            onClick={() => applySample(false)}
+          >
+            {t("useMapped")}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={pending || !canPrefill || input === null}
+            onClick={() => applySample(true)}
+          >
+            {t("fillMissing")}
+          </Button>
+        </div>
+        <p className="text-muted-foreground text-xs">
+          {t(debug.session.inputText === undefined && canPrefill ? "sample" : "manualInputHint")}
+        </p>
+        {incomplete && <p className="text-muted-foreground text-xs">{t("incomplete")}</p>}
+        <NodeDebugInputForm
+          fields={fields}
+          text={text}
+          mode={debug.session.inputMode ?? "fields"}
+          fieldDrafts={fieldDrafts}
+          problems={problems}
+          disabled={Boolean(pending)}
+          focusField={focusField}
+          onInputText={edit}
+          onMode={debug.setInputMode}
+          onFieldDrafts={debug.setFieldDrafts}
+        />
+        {attempted && !input && (
+          <p role="alert" className="text-destructive text-xs">
+            {tw("stepPinNotObject")}
+          </p>
+        )}
+        {Object.keys(problems).length > 0 && (
+          <div role="alert" className="space-y-1 text-xs">
+            <p className="text-destructive">{t("inputRejected")}</p>
+            {Object.entries(problems).map(([field, message]) => (
+              <button
+                key={field}
+                className="text-destructive block text-left underline underline-offset-2"
+                onClick={() => {
+                  focusProblem(field);
+                }}
+              >
+                <code>{field}</code> · {message}
+              </button>
+            ))}
+          </div>
+        )}
+        {failure && serverProblems.length === 0 && (
+          <p role="alert" className="text-destructive text-xs">
+            {getErrorMessage(failure, errors)}
+          </p>
+        )}
+        {serverProblems.length > 0 && (
+          <details className="text-xs">
+            <summary className="cursor-pointer">{t("rawDetails")}</summary>
+            <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
+              {JSON.stringify(serverProblems, null, 2)}
+            </pre>
+          </details>
+        )}
+        {uncertain && (
+          <aside role="status" className="space-y-2 rounded-lg border p-3 text-xs">
+            <p>{t("submissionUnknown")}</p>
+            <Link href={ROUTES.WORKFLOW_RUNS(workflowId)} className="underline">
+              {t("checkRuns")}
+            </Link>
+            <Button size="sm" variant="outline" onClick={() => debug.setSubmission(undefined)}>
+              {t("submissionReviewed")}
+            </Button>
+          </aside>
+        )}
+      </div>
+      <footer
+        className="bg-card flex shrink-0 flex-wrap items-center gap-2 border-t py-3"
+        data-debug-actions
+      >
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => void submit()}
+          disabled={
+            saving ||
+            Boolean(pending) ||
+            uncertain ||
+            !debug.hydrated ||
+            Object.keys(fieldDrafts).length > 0
+          }
+        >
+          {pending ? <Spinner /> : <Play />}
+          {t("execute")}
+        </Button>
+        <span className="text-muted-foreground text-xs">
+          {saving ? tw("publishSaving") : t("onlySelected")}
+        </span>
+      </footer>
+    </div>
+  );
+}

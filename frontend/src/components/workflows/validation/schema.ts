@@ -185,7 +185,7 @@ function nonNullMembers(schema: JsonSchema): JsonSchema[] | null {
 }
 
 /** Whether a schema says nothing at all about its value - `Any`, whatever its title. */
-function isAny(schema: JsonSchema): boolean {
+export function isAny(schema: JsonSchema): boolean {
   return (
     schema["type"] === undefined &&
     schema["$ref"] === undefined &&

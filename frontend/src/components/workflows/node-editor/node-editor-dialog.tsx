@@ -61,6 +61,8 @@ import { MODEL_STEPS, StepEvals } from "./step-evals";
 import { LangfusePrompt } from "./langfuse-prompt";
 
 interface NodeEditorDialogProps {
+  /** Editable canvases share the persistent inline workspace; run views keep this dialog. */
+  canvasEditor?: boolean;
   /** The workflow being edited: with it, the step's Input and Output show beside its settings. */
   workflowId?: string;
   /**
@@ -104,6 +106,7 @@ export function NodeEditorDialog({
   catalog,
   readOnly = false,
   runData = false,
+  canvasEditor = false,
 }: NodeEditorDialogProps) {
   const t = useTranslations("workflows");
   const store = usePanelStore();
@@ -142,7 +145,7 @@ export function NodeEditorDialog({
           (item) => item.id === node.definition_id && item.version === node.definition_version,
         ) ?? null);
 
-  if (graph === null || node === null) return null;
+  if ((canvasEditor && !readOnly && !runData) || graph === null || node === null) return null;
   // A model step's evals run the draft, so they are an editor's, as testing is.
   const evaluable = workflowId !== undefined && !readOnly && MODEL_STEPS.has(node.definition_id);
   const pin = resourcePin(node);

@@ -245,7 +245,10 @@ export function OutputPane({
   node,
   definition,
   readOnly = false,
+  showTestAction = true,
 }: {
+  /** Pin-data settings can reuse the output controls without a second debugger. */
+  showTestAction?: boolean;
   /** A run's view: what the step handed on in that run, with nothing to test or pin. */
   readOnly?: boolean;
   workflowId: string;
@@ -366,7 +369,7 @@ export function OutputPane({
     <Pane
       title={t("stepOutput")}
       actions={
-        readOnly ? undefined : (
+        readOnly || !showTestAction ? undefined : (
           <div className="flex items-center gap-1.5">
             {lastStepTest?.nodeId === node.id && (
               <StepTestRun runId={lastStepTest.runId} nodeId={node.id} />
@@ -506,18 +509,20 @@ export function OutputPane({
           )}
         </>
       )}
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={t("stepTestWriteTitle")}
-        description={t("stepTestWriteDescription")}
-        confirmLabel={t("stepTest")}
-        onConfirm={() => {
-          setConfirming(false);
-          begin();
-        }}
-      />
-      {asking && (
+      {showTestAction && (
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t("stepTestWriteTitle")}
+          description={t("stepTestWriteDescription")}
+          confirmLabel={t("stepTest")}
+          onConfirm={() => {
+            setConfirming(false);
+            begin();
+          }}
+        />
+      )}
+      {showTestAction && asking && (
         <StartRunDialog
           open
           onOpenChange={setAsking}

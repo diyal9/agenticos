@@ -409,6 +409,8 @@ export interface StoredWorkflowSettings extends WorkflowSettings {
 }
 
 export interface WorkflowDetail extends WorkflowRead {
+  /** Resolved by the server for this workflow; absent on older deployments. */
+  can_debug?: boolean;
   draft_graph: WorkflowGraph | null;
   settings: StoredWorkflowSettings;
   /** Whether this caller may edit this workflow, resolved server-side; false once archived. */
@@ -796,8 +798,11 @@ export interface WorkflowRunStart {
   workflow_id: Uuid;
   mode?: "real" | "test";
   input?: Record<string, unknown>;
-  /** Test only this step of the draft, with what earlier steps are known to hand on. */
-  step?: { node_id: Uuid; outputs: Record<Uuid, Record<string, unknown>> };
+  /** Seed predecessors, or run only the target with explicit handler input. */
+  step?: { node_id: Uuid } & (
+    | { outputs: Record<Uuid, Record<string, unknown>>; input?: never }
+    | { input: Record<string, unknown>; outputs?: never }
+  );
 }
 
 /** What a run history is narrowed to, and which page of it. */

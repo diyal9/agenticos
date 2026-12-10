@@ -121,6 +121,7 @@ describe("pageKey", () => {
       "workflow-step-view",
       "workflow-python-actions",
       "workflow-python-bind-function",
+      "workflow-node-inspect",
       "workflow-input-contract",
     ]);
   });

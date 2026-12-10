@@ -1117,6 +1117,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
     optional: true,
   },
   {
+    id: "workflow-node-inspect",
+    page: WORKFLOW_DETAIL,
+    target: "workflow-node-inspect",
+    permission: Perm.workflowsEdit,
+    optional: true,
+  },
+  {
     id: "workflow-input-contract",
     page: WORKFLOW_DETAIL,
     target: "workflow-input-contract",

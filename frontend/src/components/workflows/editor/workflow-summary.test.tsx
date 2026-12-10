@@ -13,6 +13,10 @@ import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 
 import { useSummaryPanelStore, WorkflowSummary } from "./workflow-summary";
 
+it("leaves the canvas width available on the first visit", () => {
+  expect(useSummaryPanelStore.getInitialState().collapsed).toBe(true);
+});
+
 const state = vi.hoisted(() => ({
   version: undefined as unknown,
   runs: [] as unknown[],

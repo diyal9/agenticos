@@ -176,6 +176,14 @@ export interface LoadEditorInput {
   expectedRevision: number;
 }
 
+export interface DirectStepTest {
+  /** Debug request ownership; never reuse an in-memory run across account or tenant changes. */
+  debugScope?: string;
+  input: Record<string, unknown>;
+  revision: number | null;
+  status: { kind: "pending" } | { kind: "run"; id: string } | { kind: "error"; cause: Error };
+}
+
 export interface WorkflowEditorState {
   /** The workflow being edited, or null before the first `load` / after `teardown`. */
   workflowId: Uuid | null;
@@ -239,6 +247,7 @@ export interface WorkflowEditorState {
   watchedRunId: string | null;
   /** The step a step test is running for, until its run ends. */
   testingNodeId: Uuid | null;
+  directTests: Record<Uuid, DirectStepTest | undefined>;
   /**
    * The last step test started, kept once it ends - whether that step ran in it -
    * until a whole-workflow run is watched.
@@ -418,6 +427,7 @@ const CLEARED = {
   iterationData: {} as Record<string, StepData>,
   watchedRunId: null as string | null,
   testingNodeId: null as Uuid | null,
+  directTests: {} as Record<Uuid, DirectStepTest | undefined>,
   lastStepTest: null as { nodeId: Uuid; runId: string } | null,
   clipboard: null,
   history: NO_HISTORY,

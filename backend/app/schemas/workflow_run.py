@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, JsonValue, field_validator, model_validator
 
 from app.core.config import settings
 from app.db.models.workflow_approval import WorkflowApprovalStatus
@@ -57,6 +57,19 @@ class WorkflowStepTest(BaseSchema):
         "the size a step's pinned data may be, and all of them together at most "
         "`WORKFLOW_RUN_MAX_INPUT_BYTES` as JSON",
     )
+
+    input: dict[str, JsonValue] | None = Field(
+        default=None,
+        description="Run only the selected handler with these input fields, without its ancestors.",
+    )
+
+    @model_validator(mode="after")
+    def _one_input_source(self) -> WorkflowStepTest:
+        if "input" in self.model_fields_set and (
+            self.input is None or "outputs" in self.model_fields_set
+        ):
+            raise ValueError("Supply a step input object or upstream outputs, separately")
+        return self
 
     @field_validator("outputs")
     @classmethod
@@ -113,6 +126,14 @@ class WorkflowRunStart(BaseSchema):
     def _a_step_is_tested_on_the_draft(self) -> WorkflowRunStart:
         if self.step is not None and self.mode is not WorkflowRunMode.TEST:
             raise ValueError("Only a test run can test a single step")
+        if (
+            self.step is not None
+            and self.step.input is not None
+            and (self.input or self.entry_node_id is not None)
+        ):
+            raise ValueError(
+                "A direct step test takes its input from step.input and has no trigger"
+            )
         return self
 
 

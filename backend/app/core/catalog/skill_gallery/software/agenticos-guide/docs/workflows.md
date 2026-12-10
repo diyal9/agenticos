@@ -407,11 +407,11 @@ A switched-off step may keep its saved error policy and file or table bindings e
 
 ### A step's data, test data and testing one step { #a-steps-data-pinning-and-testing-one-step }
 
-Editing a workflow, the dialog puts a step's parameters between two panes. **Input**
-shows what one earlier step handed on, the nearest first; when there are more, its
-heading picks any step this one may read from. **Output** shows what the step itself
-handed on, both from the last test run started in
-the editor, or the latest one when it opens. **Table** lays the data out as rows, a
+Editing a workflow opens a node workspace. Compact and expanded editing share the
+same configuration, input draft and running test. Expanding does not switch to a
+different execution mode. In the expanded configuration, **Input** shows what an
+earlier step handed on; its heading selects another available source. **Output**
+shows what the step handed on in a recorded run. **Table** lays the data out as rows, a
 list of records as one row each. **JSON** shows it as it is, and **Fields** lists
 every field by path with a plain word for what it holds - text, number, list, ID:
 the paths a later step reads.
@@ -439,15 +439,51 @@ reused. A step that decides the route never keeps test data, and publishing stri
 it all: a published version always runs its steps. A pin icon marks the card, and
 **Remove test data** takes it away.
 
-**Test step** runs the step alone, and is the pane's main button while there is no
-data yet. The run keeps only the step and the steps leading to it, and each of those
-with known output, test data or from the last test run, hands that on instead of
-running. The rest run, and nothing after the step does. A step that writes asks
-first, since the test really writes. A step inside a loop cannot be tested alone,
-because it runs once per item, so test the loop. While the test runs, the square
-beside **Test step** stops it. When it ends without running the step - stopped, sent
-down another branch, or ended before it - a warning sign there says which. Over the
-API, `step` on `POST /api/v1/workflow-runs` does the same.
+The older **upstream-assisted step test** remains a separate API operation using
+`step.outputs` on `POST /api/v1/workflow-runs`. It keeps the target and its ancestors,
+reusing known output where supplied; other ancestors execute, including real model
+calls or writes. Nothing after the target runs. A loop body cannot be tested alone;
+test its enclosing loop instead. The node workspace's single-node debugging action
+does not use this upstream-assisted mode.
+
+The quick editor separates **Configuration**, **Input and output** and **Single-node
+debugging**. Input fields show their declared type, required status and binding
+source. A mapped sample is an example reconstructed from available earlier output,
+not a recording of the exact input a past run received. Missing samples stay
+missing, and an explicit JSON `null` is shown as a value. Output declarations and
+actual run output are labelled separately.
+
+Single-node debugging accepts the selected node's input as a JSON object, entered
+manually or filled from available binding samples. It runs only that node: it
+does not execute an upstream model to obtain missing data, and it never starts a
+downstream step. The first version supports Prompt, Simple Python and Output;
+triggers, control or loop steps and other node kinds explain why they are not
+available. Model calls are real and may incur cost. The result includes the run's
+status, output or error and elapsed time. Testing does not publish the draft.
+
+Over the API, supply `step.input` on a test run for this strict single-node mode.
+This is the node's input, unlike the top-level workflow entry `input`. Do not mix
+it with upstream `step.outputs`. The older **Test step** path described above keeps
+its existing upstream replay behaviour.
+
+The sample selector reads completed whole-workflow runs separately from recent
+single-node tests, so repeated debugging does not push the upstream sample out of
+view. A failed whole run can still supply data produced before it failed. Source
+run, time and mode distinguish a sample from manually edited test input. Selecting
+another source does not silently replace manual edits; explicitly filling from it
+does. Missing fields remain missing rather than being fabricated from other runs.
+
+The current node's input draft, selected source and last debug run are restored
+within the browser session, scoped to the signed-in user, organization and workflow.
+Restoring a run reads its authorized record; it never submits it again. Known fields
+can be edited individually, with JSON available for open objects and advanced input.
+Invalid input retains other edits and points to the affected field where possible.
+
+Run and stop controls remain visible while long input scrolls. Results offer a
+readable preview and raw JSON, together with the run's identity and execution
+context. A result from an earlier configuration is historical, not proof that the
+current configuration passed. Moving a card alone does not invalidate a result.
+The canvas's structural check is separate from a node's actual execution status.
 
 ### Resource pickers { #resource-pickers }
 

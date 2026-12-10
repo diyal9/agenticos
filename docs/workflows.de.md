@@ -448,11 +448,11 @@ Ein ausgeschalteter Schritt darf seine Fehlerstrategie und Datei- oder Tabellenb
 
 ### Die Daten eines Schritts, Testdaten und einen Schritt testen { #a-steps-data-pinning-and-testing-one-step }
 
-Beim Bearbeiten legt der Dialog die Parameter eines Schritts zwischen zwei Bereiche.
-**Input** zeigt, was ein früherer Schritt weitergegeben hat, zunächst der
-nächstgelegene; gibt es mehrere, lässt sich über die Überschrift jeder Schritt wählen,
-aus dem dieser lesen darf. **Output** zeigt, was der Schritt selbst weitergegeben hat,
-beide aus dem letzten im Editor gestarteten Testlauf oder beim Öffnen aus dem neuesten.
+Beim Bearbeiten öffnet sich ein Knoten-Arbeitsbereich. Kompakte und erweiterte
+Ansicht teilen Konfiguration, Eingabeentwurf und laufenden Test; das Vergrößern
+wechselt nicht den Ausführungsmodus. In der erweiterten Konfiguration zeigt
+**Input** die Ausgabe eines früheren Schritts; die Überschrift wählt eine andere
+verfügbare Quelle. **Output** zeigt die Ausgabe des Schritts aus einem gespeicherten Run.
 **Table** legt die Daten als Zeilen aus, eine Liste von Datensätzen mit einer Zeile je
 Datensatz. **JSON** zeigt sie, wie sie sind, und **Fields** listet jedes Feld nach Pfad
 mit einem einfachen Wort dafür, was es hält - text, number, list, ID: die Pfade, die ein
@@ -483,16 +483,56 @@ entscheidet, behält nie Testdaten, und die Veröffentlichung entfernt sie alle:
 veröffentlichte Version führt ihre Schritte immer aus. Ein Stecknadelsymbol markiert die
 Karte, und **Remove test data** entfernt sie.
 
-**Test step** führt den Schritt allein aus und ist der Hauptknopf des Bereichs, solange
-es noch keine Daten gibt. Der Lauf behält nur den Schritt und die Schritte, die zu ihm
-führen, und jeder davon mit bekannter Ausgabe, aus Testdaten oder dem letzten Testlauf,
-gibt diese weiter, statt zu laufen. Der Rest läuft, und nichts nach dem Schritt. Ein
-Schritt, der schreibt, fragt zuerst, denn der Test schreibt wirklich. Ein Schritt in
-einer Schleife lässt sich nicht allein testen, weil er einmal je Element läuft, also
-testen Sie die Schleife. Während der Test läuft, stoppt ihn das Quadrat neben **Test step**.
-Endet er, ohne den Schritt auszuführen - gestoppt, in einen anderen Zweig
-geleitet oder schon davor beendet -, sagt ein Warnzeichen dort, was geschehen ist. Über
-die API tut `step` auf `POST /api/v1/workflow-runs` dasselbe.
+Der ältere **Test mit vorgelagerten Schritten** bleibt eine separate API-Operation:
+`step.outputs` bei `POST /api/v1/workflow-runs`. Er behält Ziel und Vorgänger,
+verwendet mitgelieferte Ausgaben erneut und führt die übrigen Vorgänger aus,
+einschließlich echter Modellaufrufe oder Schreibvorgänge. Nach dem Ziel läuft nichts.
+Ein Schleifenrumpf lässt sich nicht isoliert testen; testen Sie die umgebende Schleife.
+Das Debuggen eines einzelnen Knotens im Arbeitsbereich verwendet diesen Modus nicht.
+
+Der Schnelleditor trennt **Konfiguration**, **Eingabe und Ausgabe** und
+**Einzelnen Schritt debuggen**. Eingabefelder zeigen den deklarierten Typ, den
+Pflichtstatus und die Quelle ihrer Bindung. Ein zugeordnetes Beispiel wird aus
+verfügbaren früheren Ausgaben rekonstruiert; es ist keine Aufzeichnung der genauen
+Eingabe eines früheren Runs. Fehlende Beispiele bleiben als fehlend markiert,
+während ein ausdrückliches JSON-`null` als Wert erscheint. Deklarierte und
+tatsächliche Ausgaben sind getrennt gekennzeichnet.
+
+Beim Debuggen eines einzelnen Schritts wird dessen Eingabe als JSON-Objekt manuell
+eingegeben oder aus verfügbaren Bindungsbeispielen übernommen. Nur dieser Schritt
+wird ausgeführt: Ein vorgelagerter Modellaufruf beschafft keine fehlenden Daten,
+und nachgelagerte Schritte starten nicht. Die erste Version unterstützt Prompt,
+Simple Python und Output. Bei Triggern, Steuerungs- oder Schleifenschritten sowie
+anderen Typen wird erklärt, weshalb sie nicht verfügbar sind. Modellaufrufe sind
+echt und können Kosten verursachen. Das Ergebnis zeigt Status, Ausgabe oder Fehler
+und Laufzeit. Ein Test veröffentlicht den Entwurf nicht.
+
+Für diesen strikten Modus erhält ein Test-Run über die API `step.input`: die
+Eingabe des Schritts, im Unterschied zur Workflow-Eingabe `input` auf oberster
+Ebene. Sie darf nicht mit vorgelagerten `step.outputs` kombiniert werden. Der oben
+beschriebene ältere Pfad **Test step** behält seine bisherige Ausführung
+vorgelagerter Schritte bei.
+
+Die Beispielauswahl liest abgeschlossene vollständige Workflow-Runs getrennt von
+den letzten Einzeltests. Wiederholtes Debuggen verdrängt deshalb keine vorgelagerten
+Beispiele. Auch ein fehlgeschlagener vollständiger Run kann zuvor erzeugte Daten
+liefern. Quell-Run, Zeit und Modus unterscheiden Beispiele von manuell bearbeiteten
+Testeingaben. Eine andere Quelle auszuwählen ersetzt manuelle Änderungen nicht;
+erst das ausdrückliche Übernehmen tut dies. Fehlende Felder werden nicht unbemerkt
+aus anderen Runs ergänzt.
+
+Eingabeentwurf, gewählte Quelle und letzter Debug-Run werden in der Browsersitzung
+für den angemeldeten Benutzer, die Organisation und den Workflow wiederhergestellt.
+Dabei wird der zugängliche Run nur gelesen, niemals erneut gestartet. Bekannte
+Felder lassen sich einzeln bearbeiten; für offene Objekte und erweiterte Eingaben
+steht JSON bereit. Ungültige Eingaben behalten andere Änderungen und verweisen,
+soweit möglich, auf das betroffene Feld.
+
+Start und Stopp bleiben sichtbar, während lange Eingaben scrollen. Ergebnisse bieten
+Vorschau und rohes JSON sowie Run-Identität und Ausführungskontext. Ein Ergebnis aus
+einer früheren Konfiguration ist historisch und belegt keinen erfolgreichen Test der
+aktuellen Konfiguration. Das Verschieben einer Karte allein macht es nicht ungültig.
+Die Strukturprüfung des Canvas ist vom tatsächlichen Ausführungsstatus getrennt.
 
 ### Ressourcen-Auswahlfelder { #resource-pickers }
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { useWorkflowRun, useWorkflowRuns } from "@/hooks";
+import { useNodeDebugSamples } from "@/hooks/use-node-debug-session";
 import { stepDataOf, type StepData } from "@/lib/workflows/step-data";
 import { isRunTerminal } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
@@ -17,6 +18,9 @@ const RECENT_RUNS = 5;
  */
 export function StepDataFeed({ workflowId }: { workflowId: string }) {
   const { runs } = useWorkflowRuns(workflowId);
+  // Full-run history is filtered on the server. A series of single-step tests
+  // cannot evict the only trigger/model sample from the editor's recent window.
+  const whole = useNodeDebugSamples(workflowId);
   const watched = useWorkflowEditorStore((state) => state.watchedRunId);
   const mergeStepData = useWorkflowEditorStore((state) => state.mergeStepData);
   const latest = useRef({
@@ -29,8 +33,9 @@ export function StepDataFeed({ workflowId }: { workflowId: string }) {
       .slice(0, RECENT_RUNS)
       .map((run) => run.id)
       .reverse();
+    if (whole.run && !recent.includes(whole.run.id)) recent.unshift(whole.run.id);
     return watched === null || recent.includes(watched) ? recent : [...recent, watched];
-  }, [runs, watched]);
+  }, [runs, watched, whole.run]);
   const accept = useCallback(
     (runId: string, createdAt: string | null, data: Record<string, StepData>) => {
       if (latest.current.workflowId !== workflowId) {
@@ -58,9 +63,16 @@ export function StepDataFeed({ workflowId }: { workflowId: string }) {
     },
     [ids, mergeStepData, workflowId],
   );
-  return ids.map((runId) => (
-    <RunFeed key={runId} runId={runId} watched={runId === watched} accept={accept} />
-  ));
+  useEffect(() => {
+    if (whole.run && Object.keys(whole.data).length > 0) {
+      accept(whole.run.id, whole.run.created_at ?? whole.run.started_at, whole.data);
+    }
+  }, [whole.run, whole.data, accept]);
+  return ids
+    .filter((runId) => runId !== whole.run?.id || runId === watched)
+    .map((runId) => (
+      <RunFeed key={runId} runId={runId} watched={runId === watched} accept={accept} />
+    ));
 }
 
 function RunFeed({
