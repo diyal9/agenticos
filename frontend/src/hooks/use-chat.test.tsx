@@ -8753,3 +8753,25 @@ it("does not replace live activity with an older legacy frame replayed after rec
   });
   expect(result.current.workspaceActivity).toBe(current);
 });
+
+it("refuses the old composer's send between a New chat click and route consumption", () => {
+  const { result, rerender } = renderHook(
+    ({ id }: { id: string | null }) => useChat({ conversationId: id }),
+    { wrapper, initialProps: { id: "old-thread" as string | null } },
+  );
+  act(() => {
+    useConversationStore.getState().beginChatNavigation("/chat?project=p-next");
+    result.current.sendMessage("must not enter the old thread");
+  });
+  expect(sent.mock.calls.filter(([frame]) => frame.message)).toHaveLength(0);
+  act(() => {
+    const store = useConversationStore.getState();
+    store.setCurrentConversationId(null);
+    store.setPendingProjectId("p-next");
+    store.finishChatNavigation(store.chatNavigationRequest);
+  });
+  rerender({ id: null });
+  act(() => result.current.sendMessage("first intended project turn"));
+  const message = sent.mock.calls.map(([frame]) => frame).find((frame) => frame.message);
+  expect(message).toMatchObject({ conversation_id: null, project_id: "p-next" });
+});

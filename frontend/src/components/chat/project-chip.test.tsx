@@ -80,6 +80,23 @@ beforeEach(() => {
 });
 
 describe("ProjectChip", () => {
+  it("opens project selection from the new chat scope", async () => {
+    const onPickerOpenChange = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ProjectChip
+          showScope
+          conversationId={null}
+          pickerOpen={false}
+          onPickerOpenChange={onPickerOpenChange}
+        />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Work in a project" }));
+    expect(onPickerOpenChange).toHaveBeenCalledWith(true);
+  });
+
   it("names an unbound chat and returns a project discussion to shared history", async () => {
     const view = chip(null, false, true);
     expect(screen.getByText("General chat")).toBeVisible();
@@ -92,13 +109,16 @@ describe("ProjectChip", () => {
       "/projects/p-1?tab=chats",
     );
   });
-  it("drops a project from a link that cannot be read, rather than keep it unseen", async () => {
+  it("keeps an unreadable project scope until the person chooses a general chat", async () => {
     vi.mocked(getProject).mockRejectedValue(new Error("Project not found"));
     useConversationStore.getState().setPendingProjectId("p-gone");
     chip(null);
 
-    await waitFor(() => expect(useConversationStore.getState().pendingProjectId).toBeNull());
+    expect(await screen.findByRole("alert")).toHaveTextContent("Project discussion");
+    expect(useConversationStore.getState().pendingProjectId).toBe("p-gone");
     expect(screen.queryByRole("link")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "General chat" }));
+    expect(useConversationStore.getState().pendingProjectId).toBeNull();
   });
 
   it("lets a new chat leave the project before it starts", async () => {

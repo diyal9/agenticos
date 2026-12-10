@@ -7,6 +7,7 @@ import { ProjectRows } from "./project-rows";
 
 const state = vi.hoisted(() => ({
   pathname: "/projects",
+  projectId: null as string | null,
   id: "",
   chats: [] as ProjectChat[],
   hasMore: false,
@@ -23,6 +24,7 @@ vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ can: () => true }),
 }));
 vi.mock("@/hooks/use-projects", () => ({
+  useProjectOfConversation: () => ({ data: state.projectId }),
   useProjects: () => ({
     projects: [
       { id: "a", name: "Alpha" },
@@ -59,6 +61,7 @@ function chat(index: number): ProjectChat {
 beforeEach(() => {
   useSidebarStore.setState({ openGroups: [], closedGroups: [] });
   state.pathname = "/projects";
+  state.projectId = null;
   state.id = "";
   state.chats = Array.from({ length: 9 }, (_, index) => chat(index));
   state.hasMore = false;
@@ -126,4 +129,13 @@ it("fetches another server page when the next four are not cached", () => {
   state.chats.push(chat(4));
   view.rerender(<ProjectRows collapsed={false} />);
   expect(screen.getAllByRole("link", { name: /Topic/ })).toHaveLength(5);
+});
+
+it("marks the project containing the opened conversation", () => {
+  state.pathname = "/chat";
+  state.id = "chat-1";
+  state.projectId = "a";
+  render(<ProjectRows collapsed={false} />);
+  expect(screen.getByRole("link", { name: "Alpha" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Beta" })).not.toHaveAttribute("aria-current");
 });

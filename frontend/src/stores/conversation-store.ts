@@ -5,7 +5,22 @@ import { create, createStore, type StateCreator } from "zustand";
 import { scopedStore } from "./chat-scope-context";
 import type { ConversationCost, ConversationMessage } from "@/types";
 
+/** Stable identity for an explicit fresh-chat navigation, independent of query order. */
+export function chatNavigationKey(params: Pick<URLSearchParams, "get">): string | null {
+  const project = params.get("project");
+  if (project) return `project:${project}`;
+  const fresh = params.get("new");
+  if (fresh) return `new:${fresh}`;
+  const agent = params.get("with");
+  return agent ? `agent:${agent}` : null;
+}
+
 export interface ConversationState {
+  chatNavigationPending: boolean;
+  chatNavigationRequest: number;
+  chatNavigationTarget: string | null;
+  beginChatNavigation: (href: string) => void;
+  finishChatNavigation: (request: number) => void;
   // UI state only. The conversations LIST is owned by React Query
   // (qk.conversations.list). This store holds the current selection, the
   // loaded messages for that selection, and the fetch/select status.
@@ -60,6 +75,9 @@ export interface ConversationState {
 }
 
 const initialState = {
+  chatNavigationPending: false,
+  chatNavigationRequest: 0,
+  chatNavigationTarget: null as string | null,
   currentConversationId: null,
   createdConversationId: null,
   composerFocusRequest: 0,
@@ -73,6 +91,12 @@ const initialState = {
 
 const conversationState: StateCreator<ConversationState> = (set) => ({
   ...initialState,
+  beginChatNavigation: (href) => {
+    const target = chatNavigationKey(new URL(href, "http://localhost").searchParams);
+    if (target === null) return;
+    set((state) => ({ chatNavigationPending: true, chatNavigationRequest: state.chatNavigationRequest + 1, chatNavigationTarget: target }));
+  },
+  finishChatNavigation: (request) => set((state) => state.chatNavigationRequest === request ? { chatNavigationPending: false, chatNavigationTarget: null } : state),
 
   setCurrentConversationId: (id) =>
     set((state) => ({

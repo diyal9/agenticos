@@ -4,7 +4,7 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
@@ -38,6 +38,7 @@ export function ProjectChip({
   onPickerOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("projects");
+  const common = useTranslations("common");
   const pending = useConversationStore((state) => state.pendingProjectId);
   const setPending = useConversationStore((state) => state.setPendingProjectId);
   const selectAgent = useAgentSelectionStore((state) => state.select);
@@ -47,19 +48,17 @@ export function ProjectChip({
 
   const shell = useShell();
   const local = useProjectFolder(projectId);
-  const { data: project, isError: unreadable } = useQuery({
+  const {
+    data: project,
+    isError: unreadable,
+    refetch,
+  } = useQuery({
     queryKey: qk.projects.detail(projectId ?? ""),
     queryFn: () => getProject(projectId as string),
     enabled: projectId !== null,
     retry: false,
   });
 
-  // A choice that cannot be read - a deleted project, one no longer shared, a
-  // mangled link - is dropped: kept, it drew no chip to clear it by and every
-  // first message was refused for it.
-  useEffect(() => {
-    if (conversationId === null && pending !== null && unreadable) setPending(null);
-  }, [conversationId, pending, unreadable, setPending]);
   useEffect(() => {
     if (conversationId !== null || !isDesktopShell(shell) || !local.available) return;
     if (pending === null) {
@@ -73,11 +72,40 @@ export function ProjectChip({
 
   return (
     <>
-      {showScope && projectId === null && (conversationId === null || started === null) && (
-        <span data-chat-scope-label className="text-muted-foreground text-xs">
-          {t("standaloneDiscussion")}
+      {projectId !== null && unreadable && (
+        <span className="text-destructive inline-flex flex-wrap items-center gap-2 text-xs">
+          <span role="alert">
+            {t("projectDiscussion")} · {common("error")}
+          </span>
+          <button type="button" onClick={() => void refetch()} className="underline">
+            {common("retry")}
+          </button>
+          {conversationId === null && (
+            <button type="button" onClick={() => setPending(null)} className="underline">
+              {t("standaloneDiscussion")}
+            </button>
+          )}
         </span>
       )}
+      {showScope &&
+        projectId === null &&
+        (conversationId === null || started === null) &&
+        (conversationId === null ? (
+          <button
+            type="button"
+            data-chat-scope-label
+            aria-label={t("pickTitle")}
+            onClick={() => onPickerOpenChange(true)}
+            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-md px-1 py-1 text-xs focus-visible:outline-2"
+          >
+            {t("standaloneDiscussion")}
+            <ChevronDown className="size-3" aria-hidden />
+          </button>
+        ) : (
+          <span data-chat-scope-label className="text-muted-foreground text-xs">
+            {t("standaloneDiscussion")}
+          </span>
+        ))}
       {showScope && projectId !== null && project && (
         <span className="text-muted-foreground me-2 shrink-0 text-xs">
           {t("projectDiscussion")}

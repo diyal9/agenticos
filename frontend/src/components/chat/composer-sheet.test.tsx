@@ -180,3 +180,18 @@ describe("the call row", () => {
     expect(run).toHaveBeenCalledOnce();
   });
 });
+
+
+it("keeps one-off workflows inside the main chat tool menu", async () => {
+  render(
+    <MainChatContext.Provider value>
+      <ComposerSheet
+        onAttach={vi.fn()}
+        workflowSlot={<button type="button">Use a workflow once</button>}
+      />
+    </MainChatContext.Provider>,
+  );
+  expect(screen.queryByRole("button", { name: "Use a workflow once" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Add to message" }));
+  expect(screen.getByRole("button", { name: "Use a workflow once" })).toBeVisible();
+});

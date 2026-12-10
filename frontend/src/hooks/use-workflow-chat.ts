@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { refreshRunLists } from "./use-workflow-runs";
 
 import { usePublicConfig } from "@/components/public-config/public-config-provider";
 import { clientId } from "@/lib/ids";
@@ -47,6 +50,7 @@ export function useWorkflowChat({
   onConversationCreated,
 }: UseWorkflowChatOptions) {
   const { wsUrl } = usePublicConfig();
+  const queryClient = useQueryClient();
   const activeOrgId = useOrgStore((state) => state.activeOrgId);
   const conversationApi = useConversationStore.useApi();
   const chatApi = useChatStore.useApi();
@@ -124,6 +128,7 @@ export function useWorkflowChat({
       const url = activeOrgId ? `${base}?organization_id=${encodeURIComponent(activeOrgId)}` : base;
       const socket = new WebSocket(url, token ? [`access_token.${token}`, "workflow"] : undefined);
       sockets.current.add(socket);
+      let receivedRun = false;
       let finished = false;
       const finish = () => {
         if (finished) return;
@@ -151,6 +156,12 @@ export function useWorkflowChat({
         }
         if (frame.type !== "run") return;
         const { run } = frame;
+        if (!receivedRun || isRunTerminal(run.status)) {
+          receivedRun = true;
+          // Run frames omit project ownership. Use the shared unknown-project
+          // refresh, as cancel and retry do, without inferring it from chat scope.
+          void refreshRunLists(queryClient, workflow.id, null);
+        }
         if (!isRunTerminal(run.status)) {
           show({ runId: run.id, status: run.status });
           return;
@@ -172,6 +183,7 @@ export function useWorkflowChat({
     },
     [
       wsUrl,
+      queryClient,
       activeOrgId,
       chatApi,
       conversationApi,

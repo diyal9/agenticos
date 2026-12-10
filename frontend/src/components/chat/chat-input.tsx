@@ -195,6 +195,7 @@ interface ChatInputProps {
   controlsSlot?: ReactNode;
   /** Opens the project picker from the `+`; absent where a chat cannot change project. */
   onProject?: () => void;
+  workflowSlot?: ReactNode;
   /**
    * Icons drawn before the microphone: what the conversation is using, and the
    * model it runs on. Icons, because a line of readings and a model's name took
@@ -297,6 +298,7 @@ export function ChatInput({
   mic,
   controlsSlot,
   onProject,
+  workflowSlot,
   actionsSlot,
   phoneRows,
   call,
@@ -1220,6 +1222,7 @@ export function ChatInput({
             // to its provider.
             onVoice={primary === "mic" || showDictate ? undefined : toggleDictation}
             onProject={onProject}
+            workflowSlot={workflowSlot}
             call={call}
             phoneRows={phoneRows}
             disabled={disabled || isUploading}

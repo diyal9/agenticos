@@ -19,9 +19,11 @@ export function milestoneChoiceId(binding: WorkflowProjectBinding) {
 export function ChatWorkflowPicker({
   binding,
   milestoneOnly = false,
+  menuRow = false,
 }: {
   binding?: WorkflowProjectBinding;
   milestoneOnly?: boolean;
+  menuRow?: boolean;
 }) {
   const t = useTranslations("workspaceHome");
   const { can } = usePermissions();
@@ -49,13 +51,17 @@ export function ChatWorkflowPicker({
           type="button"
           size="sm"
           variant={current ? "secondary" : "ghost"}
-          className="text-muted-foreground hover:text-foreground min-w-0 gap-1.5 px-2"
+          className={
+            menuRow
+              ? "hover:bg-accent min-h-10 w-full justify-start gap-3 px-3 text-sm"
+              : "text-muted-foreground hover:text-foreground min-w-0 gap-1.5 px-2"
+          }
           aria-label={t("chatWorkflowAction")}
           title={current?.name ?? t("chatWorkflowAction")}
         >
           <Workflow className="size-4 shrink-0" aria-hidden />
-          <span className="max-w-28 truncate max-sm:hidden">
-            {current?.name ?? t("chatWorkflowShort")}
+          <span className={menuRow ? "truncate" : "max-w-28 truncate max-sm:hidden"}>
+            {current?.name ?? t(menuRow ? "chatWorkflowAction" : "chatWorkflowShort")}
           </span>
         </Button>
       </PopoverTrigger>

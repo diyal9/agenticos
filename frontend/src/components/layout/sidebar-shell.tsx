@@ -4,9 +4,12 @@
  * switching; recent projects and chats share the scrollable destinations. */
 
 import Link from "next/link";
+import { useConversationStore } from "@/stores";
+import { chatNavigationKey } from "@/stores/conversation-store";
+import { usePathname, useSearchParams } from "next/navigation";
 import { SquarePen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { SidebarDesktopOffer, SidebarPromotions } from "./sidebar-promotions";
 import { useSidebarPromotions } from "@/hooks/use-sidebar-promotions";
@@ -32,6 +35,18 @@ export function SidebarShell({
   drawer?: boolean;
 }) {
   const t = useTranslations("workspaceHome");
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const previousLocation = useRef(`${pathname}?${search}`);
+  useEffect(() => {
+    const location = `${pathname}?${search}`;
+    if (previousLocation.current === location) return;
+    previousLocation.current = location;
+    if (!pathname.endsWith("/chat") || chatNavigationKey(new URLSearchParams(search)) === null) {
+      const navigation = useConversationStore.getState();
+      navigation.finishChatNavigation(navigation.chatNavigationRequest);
+    }
+  }, [pathname, search]);
   // Groups opened past the column's height scroll under the footer; the fade
   // says so instead of half an icon peeking out above it.
   const destinations = useRef<HTMLDivElement>(null);
@@ -44,6 +59,9 @@ export function SidebarShell({
       <div className={cn("flex shrink-0 py-3", collapsed ? "justify-center px-1" : "px-3")}>
         <Link
           href="/chat?new=workspace"
+          onNavigate={() =>
+            useConversationStore.getState().beginChatNavigation("/chat?new=workspace")
+          }
           onClick={onNavigate}
           aria-label={collapsed ? t("newChat") : undefined}
           title={collapsed ? t("newChat") : undefined}

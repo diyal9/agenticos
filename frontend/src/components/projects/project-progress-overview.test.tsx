@@ -1,3 +1,5 @@
+import type { WorkflowRunRead } from "@/lib/workflows/types";
+import { useProjectMilestoneRuns } from "@/hooks/use-project-milestone-runs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useProjectWorkflowEntries } from "@/hooks/use-project-workflow-entries";
@@ -35,6 +37,33 @@ vi.mock("@/components/workflows/workflow-launch-catalog", () => ({
     </div>
   ),
 }));
+function milestoneRun(overrides: Partial<WorkflowRunRead> = {}): WorkflowRunRead {
+  return {
+    id: "run",
+    workflow_id: "wf",
+    workflow_version_id: null,
+    mode: "real",
+    status: "running",
+    triggered_by: "chat",
+    budget_limit: null,
+    spent_cost: 0,
+    cost_is_partial: false,
+    deadline_at: null,
+    paused_reason: null,
+    error: null,
+    output: null,
+    root_run_id: "run",
+    causation_run_id: null,
+    retry_of_run_id: null,
+    depth: 0,
+    can_cancel: false,
+    started_at: null,
+    ended_at: null,
+    created_at: "2026-12-10T00:00:00Z",
+    ...overrides,
+  };
+}
+
 const project = { id: "project-1" } as Project;
 const retryEntries = vi.fn();
 const retryFlow = vi.fn();
@@ -92,7 +121,16 @@ function node(deliverables: DeliverableVersion[], owner: string | null = "Maker"
     deliverables,
   };
 }
+vi.mock("@/hooks/use-project-milestone-runs", () => ({ useProjectMilestoneRuns: vi.fn() }));
 beforeEach(() => {
+  vi.mocked(useProjectMilestoneRuns).mockReturnValue({
+    runs: [],
+    active: [],
+    workflow: null,
+    truncated: false,
+    isLoading: false,
+    error: null,
+  });
   vi.clearAllMocks();
   vi.mocked(usePermissions).mockReturnValue({
     can,
@@ -303,5 +341,25 @@ it("orders signed deliveries by their required signoff dimension rather than an 
   ).toHaveAttribute("href", "/projects/project-1?tab=production&node=brief&version=latest-overall");
   expect(
     screen.queryByRole("link", { name: "Latest accepted delivery · older-overall" }),
+  ).not.toBeInTheDocument();
+});
+
+it("offers the in-flight milestone run even when the project has no resource entrypoint", () => {
+  vi.mocked(useProjectMilestoneRuns).mockReturnValue({
+    runs: [milestoneRun({ id: "milestone-run", workflow_id: "review" })],
+    active: [milestoneRun({ id: "milestone-run", workflow_id: "review" })],
+    workflow: { id: "review", name: "Milestone review", run_ids: ["milestone-run"] },
+    isLoading: false,
+    error: null,
+    truncated: false,
+  } as ReturnType<typeof useProjectMilestoneRuns>);
+  render(<ProjectProgressOverview project={{ ...project, can_use: true }} />);
+  expect(screen.getByText("Milestone review")).toBeVisible();
+  expect(screen.getByRole("link", { name: "View this run" })).toHaveAttribute(
+    "href",
+    "/workflows/review/runs/milestone-run",
+  );
+  expect(
+    screen.queryByText("This project has no workflows waiting or running."),
   ).not.toBeInTheDocument();
 });

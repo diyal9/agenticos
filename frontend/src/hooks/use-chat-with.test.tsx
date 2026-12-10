@@ -32,6 +32,7 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 
 beforeEach(() => {
+  useConversationStore.getState().reset();
   getApi.mockReset().mockResolvedValue({ items: [], total: 0 });
   getProject.mockReset().mockImplementation(async (id) => ({
     id,
@@ -156,7 +157,7 @@ describe("useChatWith", () => {
     );
   });
 
-  it("clears the pending project if its chat link cannot be read", async () => {
+  it("keeps the chosen project if its chat link cannot be read", async () => {
     getProject.mockRejectedValueOnce(new Error("Project not found"));
     window.history.replaceState({}, "", "/chat?project=p-gone");
     params.value = new URLSearchParams(window.location.search);
@@ -164,7 +165,8 @@ describe("useChatWith", () => {
     renderHook(() => useChatWith(), { wrapper: Wrapper });
 
     expect(useConversationStore.getState().pendingProjectId).toBe("p-gone");
-    await waitFor(() => expect(useConversationStore.getState().pendingProjectId).toBeNull());
+    await waitFor(() => expect(getProject).toHaveBeenCalledWith("p-gone"));
+    expect(useConversationStore.getState().pendingProjectId).toBe("p-gone");
     expect(window.location.search).toBe("");
   });
 
@@ -263,4 +265,29 @@ it("does not consume an unchanged request again when another query field changes
   rerender();
   expect(useConversationStore.getState().currentConversationId).toBe("keep-open");
   expect(useAgentSelectionStore.getState().selectedAgentId).toBe("a-1");
+});
+
+it("keeps a newer navigation locked while an older route effect is still on screen", () => {
+  window.history.replaceState({}, "", "/chat?project=p-old");
+  params.value = new URLSearchParams("project=p-old");
+  useConversationStore.getState().beginChatNavigation("/chat?new=workspace");
+  const { rerender } = renderHook(() => useChatWith(), { wrapper: Wrapper });
+  expect(useConversationStore.getState().chatNavigationPending).toBe(true);
+  expect(useConversationStore.getState().currentConversationId).toBe("c-old");
+  params.value = new URLSearchParams("new=workspace");
+  window.history.replaceState({}, "", "/chat?new=workspace");
+  rerender();
+  expect(useConversationStore.getState().chatNavigationPending).toBe(false);
+  expect(useConversationStore.getState().currentConversationId).toBeNull();
+  expect(useConversationStore.getState().pendingProjectId).toBeNull();
+});
+
+it("applies the requested project before releasing the navigation lock", () => {
+  window.history.replaceState({}, "", "/chat?project=p-new");
+  params.value = new URLSearchParams("project=p-new");
+  useConversationStore.getState().beginChatNavigation("/chat?project=p-new");
+  renderHook(() => useChatWith(), { wrapper: Wrapper });
+  expect(useConversationStore.getState().chatNavigationPending).toBe(false);
+  expect(useConversationStore.getState().currentConversationId).toBeNull();
+  expect(useConversationStore.getState().pendingProjectId).toBe("p-new");
 });

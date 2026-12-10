@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, FolderOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
+import { useConversationStore } from "@/stores";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { ROUTES } from "@/lib/constants";
 import { projectWorkflowHref } from "@/lib/project-workflow-navigation";
@@ -231,7 +232,14 @@ function LaunchEntry({ workflow, showStages }: { workflow: WorkflowRead; showSta
         )}
       </div>
       <Button asChild variant="outline" size="sm">
-        <Link href={startHref(workflow)}>
+        <Link
+          href={startHref(workflow)}
+          onNavigate={() => {
+            if (isChattable(workflow)) {
+              useConversationStore.getState().beginChatNavigation(startHref(workflow));
+            }
+          }}
+        >
           {t(isChattable(workflow) ? "launchInChat" : "launchManually")}
         </Link>
       </Button>

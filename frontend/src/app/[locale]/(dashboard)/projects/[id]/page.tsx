@@ -4,6 +4,7 @@ import { ProjectAvatar } from "@/components/projects/project-avatar";
 
 import { use, useId } from "react";
 import Link from "next/link";
+import { useConversationStore } from "@/stores";
 import { Plus, Network, MoreHorizontal } from "lucide-react";
 import { DocumentIcon as Files, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
@@ -149,6 +150,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                   <Button asChild>
                     <Link
                       href={ROUTES.PROJECT_CHAT(project.id)}
+                      onNavigate={() => useConversationStore.getState().beginChatNavigation(ROUTES.PROJECT_CHAT(project.id))}
                       title={t("newChatIn", { name: project.name })}
                       data-tour="project-new-chat"
                     >

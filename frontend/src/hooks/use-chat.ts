@@ -2191,7 +2191,8 @@ export function useChat(options: UseChatOptions = {}) {
       files?: ChatMessageFile[],
       mentions?: Mentionable[],
       agentOverride?: string | null,
-    ): string => {
+    ): string | null => {
+      if (conversationApi.getState().chatNavigationPending) return null;
       stoppedMessageIdRef.current = null;
       resumedRunIdRef.current = undefined;
       stopConfirmedRef.current = false;
@@ -2389,6 +2390,7 @@ export function useChat(options: UseChatOptions = {}) {
 
   const sendChatMessage = useCallback(
     (content: string, fileIds?: string[], files?: ChatMessageFile[], mentions?: Mentionable[]) => {
+      if (conversationApi.getState().chatNavigationPending) return;
       const paused = messageQueueRef.current.some((message) => message.paused);
       // While the agent works a message waits for its answer, as in any chat;
       // "Send now" on the queued message is how it joins the running task
@@ -2417,7 +2419,7 @@ export function useChat(options: UseChatOptions = {}) {
       }
       setSentTurnId(doSend(content, fileIds, files, mentions));
     },
-    [isConnected, doSend, setQueue],
+    [isConnected, doSend, setQueue, conversationApi],
   );
 
   /**
@@ -4070,6 +4072,7 @@ export function useChat(options: UseChatOptions = {}) {
         organization !== useOrgStore.getState().activeOrgId ||
         conversation !== conversationApi.getState().currentConversationId ||
         messageQueueRef.current[0] !== next ||
+        conversationApi.getState().chatNavigationPending ||
         processingRef.current ||
         decidingApprovalRef.current !== null ||
         answeringQuestionRef.current !== null ||
@@ -4083,6 +4086,10 @@ export function useChat(options: UseChatOptions = {}) {
         return;
       setQueue(messageQueueRef.current.slice(1));
       const bubbleId = doSend(next.content, next.fileIds, next.files, next.mentions, next.agentId);
+      if (bubbleId === null) {
+        setQueue([next, ...messageQueueRef.current]);
+        return;
+      }
       unconfirmedRef.current = { message: next, bubbleId };
     }, 100);
     queuedSendTimer.current = timer;
