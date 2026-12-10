@@ -1,0 +1,11 @@
+{
+  "runtime_revision": "11718f95e39131c04c967e6693e8614b97233b29",
+  "environment": "13140 isolated frontend",
+  "symptom": "Chevron moved from x211 to x200.6 when history overflow created a classic scrollbar",
+  "root_cause": "Scroller did not reserve scrollbar width",
+  "repair": "Stable scrollbar gutter only when sidebar is expanded",
+  "regression": {"desktop_arrow_center_x": 200.6, "narrow_arrow_center_x": 247.8, "collapsed_rail_center_x": 28, "expansion_shift_px": 0, "result": "pass"},
+  "checks": ["81 adjacent focused tests", "20 final shell tests", "TSC", "ESLint/Prettier", "i18n", "production build", "IAB disclosure/persistence/keyboard/reduced motion"],
+  "scope": "No navigation structure or backend changes; 3000 untouched",
+  "limitations": ["No physical touch hardware test", "Draft PR skips heavy CI suites"]
+}
