@@ -673,7 +673,11 @@ describe("the workflows list", () => {
     expect(screen.getByRole("link", { name: "Open Live" })).toBeVisible();
     await userEvent.click(filters);
     expect(filters).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(filters);
+    const panelId = filters.getAttribute("aria-controls");
+    const panel = document.getElementById(panelId ?? "");
+    expect(panel).not.toBeNull();
+    expect(within(panel!).getByRole("combobox", { name: "Sort workflows" })).toBeVisible();
+    expect(fullscreen).toBeVisible();
     await userEvent.click(fullscreen);
     expect(screen.getByRole("dialog", { name: "Workflows" })).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Exit full screen" }));

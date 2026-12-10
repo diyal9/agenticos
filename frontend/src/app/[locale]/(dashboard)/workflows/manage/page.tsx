@@ -199,52 +199,59 @@ export default function WorkflowsPage() {
         placeholder={t("searchPlaceholder")}
       />
       <ListFilters compact active={Number(tagParam !== null) + Number(sort !== "edited")}>
-        {tags.length > 0 && (
+        <div className="col-span-full flex min-w-0 flex-wrap items-center gap-2 sm:contents">
+          {tags.length > 0 && (
+            <Select
+              value={tagParam ?? ALL_TAGS}
+              onValueChange={(value) => {
+                setTagParam(value === ALL_TAGS ? null : value);
+                list.setPage(0);
+              }}
+            >
+              <SelectTrigger size="sm" className="w-36" aria-label={t("filterByTag")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_TAGS}>{t("allTags")}</SelectItem>
+                {tags.map((tag) => (
+                  <SelectItem key={tag} value={tag}>
+                    {tag}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Select
-            value={tagParam ?? ALL_TAGS}
+            value={sort}
             onValueChange={(value) => {
-              setTagParam(value === ALL_TAGS ? null : value);
+              setSortParam(value === "edited" ? null : value);
               list.setPage(0);
             }}
           >
-            <SelectTrigger size="sm" className="w-36" aria-label={t("filterByTag")}>
+            <SelectTrigger
+              size="sm"
+              icon={ArrowDownWideNarrow}
+              className="w-40"
+              aria-label={t("sortBy")}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_TAGS}>{t("allTags")}</SelectItem>
-              {tags.map((tag) => (
-                <SelectItem key={tag} value={tag}>
-                  {tag}
+              {SORTS.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t(`sort.${value}`)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        )}
-        <Select
-          value={sort}
-          onValueChange={(value) => {
-            setSortParam(value === "edited" ? null : value);
-            list.setPage(0);
-          }}
-        >
-          <SelectTrigger
-            size="sm"
-            icon={ArrowDownWideNarrow}
-            className="w-40"
-            aria-label={t("sortBy")}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SORTS.map((value) => (
-              <SelectItem key={value} value={value}>
-                {t(`sort.${value}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        </div>
       </ListFilters>
-      <WorkspaceFullscreenButton expanded={galleryFullscreen} onToggle={toggleGalleryFullscreen} />
+      <div className="col-start-3 row-start-2 sm:contents">
+        <WorkspaceFullscreenButton
+          expanded={galleryFullscreen}
+          onToggle={toggleGalleryFullscreen}
+        />
+      </div>
     </div>
   );
 

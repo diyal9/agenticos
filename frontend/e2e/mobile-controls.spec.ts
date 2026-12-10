@@ -221,6 +221,24 @@ test("phone catalog filters leave room for search and keep their accessible stat
     }
     await filters.click();
     await expect(filters).toHaveAttribute("aria-expanded", "true");
+    if (path === "/workflows/manage") {
+      const fullscreen = page.getByRole("button", { name: "Full screen", exact: true });
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expectTouchTarget(filters);
+        await expectTouchTarget(fullscreen);
+        const [inputBox, filterBox, fullscreenBox] = await Promise.all([
+          search.boundingBox(),
+          filters.boundingBox(),
+          fullscreen.boundingBox(),
+        ]);
+        expect(inputBox!.width, "expanded workflow search at " + width + "px").toBeGreaterThan(120);
+        expect(inputBox!.height).toBeCloseTo(filterBox!.height, 0);
+        expect(inputBox!.y).toBeCloseTo(filterBox!.y, 0);
+        expect(fullscreenBox!.y).toBeCloseTo(filterBox!.y, 0);
+        expect(fullscreenBox!.x + fullscreenBox!.width).toBeLessThanOrEqual(width - 12);
+      }
+    }
     if (path === "/agents") {
       const panel = page.getByRole("dialog", { name: "Filters" });
       await panel.getByRole("combobox", { name: "Filter by status" }).click();
