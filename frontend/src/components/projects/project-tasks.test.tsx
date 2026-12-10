@@ -6,6 +6,13 @@ import type { OpenTableTask } from "@/components/tables/table-detail";
 import type { TaskBoard } from "@/lib/tasks-api";
 import { ProjectTasks } from "./project-tasks";
 
+vi.mock("./project-tracking-control", () => ({
+  ProjectTrackingControl: ({
+    children,
+  }: {
+    children: (item: import("react").ReactNode) => import("react").ReactNode;
+  }) => children(null),
+}));
 const state = vi.hoisted(() => ({
   boards: [] as TaskBoard[],
   loading: false,

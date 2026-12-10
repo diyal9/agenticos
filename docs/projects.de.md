@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "c35142da8979"
+source_sha: "8b84bf06a72c"
 ---
 
 # Projekte { #projects }
@@ -11,9 +11,9 @@ source_sha: "c35142da8979"
 
 Fortschritt und Aufgabengespräche verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt erhält die verwaltete Tabelle, Kanban und Listenansicht einschließlich Filtern und Bearbeitungswerkzeugen. Eine geöffnete Aufgabe bleibt derselbe Datensatz innerhalb der Projektnavigation. Vorhandene Gespräche bleiben über **Frühere Projektgespräche** in den Projektoptionen zugänglich und werden nicht stillschweigend in Aufgaben umgewandelt.
 
-Aufgabengespräche zeigen links echte Workflow-Knoten, in der Mitte ein dauerhaftes Arbeitsgespräch und rechts Ergebnisse. Das Aufklappen öffnet tatsächliche Ausgaben, Fragen und Genehmigungen. Aktualisieren startet keine Arbeit. Eine Antwort oder erfolgreiche Ausführung schließt die Aufgabe nicht ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
+Eine geöffnete Aufgabe behält die kompakte Projektnavigation über einem Gespräch in voller Höhe. Ein einklappbares rechtes Panel enthält echte Workflow-Knoten und Ergebnisse. Das Aufklappen öffnet Ausgaben, Fragen und Genehmigungen. Panelwechsel erhalten dasselbe Gespräch und seinen Entwurf. Aktualisieren startet keine Arbeit. Eine Antwort oder erfolgreiche Ausführung schließt die Aufgabe nicht ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
 
-Der Workflow-Arbeitsbereich zeigt rechts Projektphasen und links den Workflow der gewählten Phase. Vor einer Ausführung zeigt er die veröffentlichte Definition; eine gewählte Ausführung verwendet ihren gespeicherten Graphen und tatsächlichen Status. Konfiguration und Bindungen sind von Laufzeiteingaben getrennt. Historische Ergebnisse werden gesondert gekennzeichnet.
+Der Workflow-Arbeitsbereich zeigt rechts Projektphasen und links den Workflow der gewählten Phase. Der Graph füllt den Ausführungsbereich; Knotendetails öffnen sich bei Bedarf. Vor einer Ausführung zeigt er die veröffentlichte Definition; eine gewählte Ausführung verwendet ihren gespeicherten Graphen und tatsächlichen Status. Konfiguration und Bindungen sind von Laufzeiteingaben getrennt. Historische Ergebnisse werden gesondert gekennzeichnet.
 
 **Alle Projekte** listet standardmäßig aktive Projekte. Unter **Archiviert**
 findest du frühere Projekte. Wer ein Projekt bearbeiten darf, kann es auf der

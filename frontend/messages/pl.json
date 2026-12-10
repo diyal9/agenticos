@@ -13021,6 +13021,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Pokaż panel pracy",
+      "hideWorkPanel": "Ukryj panel pracy",
+      "moreActions": "Więcej działań zadania",
       "publishedStage": "Opublikowana wersja {version}",
       "phaseUnpublished": "Przepływ tego etapu nie ma opublikowanej wersji.",
       "conversations": "Rozmowy o zadaniach",

@@ -152,14 +152,42 @@ function ProjectPhaseRun({
       <div className="bg-card grid min-h-0 flex-1 overflow-hidden rounded-xl border lg:grid-cols-[minmax(0,1fr)_14rem]">
         <section
           className={
-            "min-h-0 flex-col gap-3 overflow-auto p-3 lg:flex " +
+            "min-h-0 min-w-0 flex-col overflow-auto lg:flex " +
             (panel === "run" ? "flex" : "hidden")
           }
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">{t("stages." + node.key)}</h2>
+          <div className="flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b px-4 py-3">
+            <h2 className="min-w-0 flex-1 text-sm font-semibold">{t("stages." + node.key)}</h2>
+            {runs.length > 0 && (
+              <label className="min-w-0 max-sm:order-last max-sm:w-full">
+                <span className="sr-only">
+                  {selected && !isRunTerminal(selected.status)
+                    ? runLabels("currentExecution")
+                    : runLabels("history")}
+                </span>
+                <select
+                  className="border-input bg-background h-9 max-w-full rounded-lg border px-3 text-sm max-sm:h-11 max-sm:w-full"
+                  value={selected?.id ?? ""}
+                  onChange={(event) => setSelectedId(event.target.value)}
+                >
+                  {runs.map((run) => (
+                    <option key={run.id} value={run.id}>
+                      {run.created_at ? formatDateTime(run.created_at, locale) : run.id.slice(0, 8)}
+                      {" · "}
+                      {run.id.slice(0, 8)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {canStart && (
-              <Button size="sm" variant="outline" onClick={() => setStarting(!starting)}>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-9 max-sm:min-h-11"
+                aria-expanded={starting}
+                onClick={() => setStarting(!starting)}
+              >
                 {native("start")}
               </Button>
             )}
@@ -175,7 +203,7 @@ function ProjectPhaseRun({
             <>
               {starting && canStart && (
                 <form
-                  className="space-y-2 rounded-lg border p-3"
+                  className="bg-muted/20 space-y-3 border-b p-4"
                   onSubmit={(event) => {
                     event.preventDefault();
                     binding.start.mutate(
@@ -206,7 +234,11 @@ function ProjectPhaseRun({
                       onChange={(event) => setReference(event.target.value)}
                     />
                   </label>
-                  <Button size="sm" disabled={!brief.trim() || binding.start.isPending}>
+                  <Button
+                    size="sm"
+                    className="h-9 max-sm:min-h-11"
+                    disabled={!brief.trim() || binding.start.isPending}
+                  >
                     {native("start")}
                   </Button>
                   {binding.start.error && (
@@ -214,39 +246,18 @@ function ProjectPhaseRun({
                   )}
                 </form>
               )}
-              {runs.length > 0 && (
-                <label className="flex flex-wrap items-center gap-2 text-sm">
-                  {selected && !isRunTerminal(selected.status)
-                    ? runLabels("currentExecution")
-                    : runLabels("history")}
-                  <select
-                    className="border-input bg-background min-h-10 rounded-lg border px-2"
-                    value={selected?.id ?? ""}
-                    onChange={(event) => setSelectedId(event.target.value)}
-                  >
-                    {runs.map((run) => (
-                      <option key={run.id} value={run.id}>
-                        {run.created_at
-                          ? formatDateTime(run.created_at, locale)
-                          : run.id.slice(0, 8)}{" "}
-                        · {run.id.slice(0, 8)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
               {requestedError ? (
                 <ErrorState description={getErrorMessage(requestedError, errors)} />
               ) : queries.some((query) => query.isLoading) && !selected ? (
                 <LoadingState variant="pending" />
               ) : selected ? (
-                <div className="flex min-h-[32rem] flex-1 flex-col">
+                <div className="flex min-h-[24rem] min-w-0 flex-1 flex-col lg:min-h-0">
                   <ProjectNativeRunView key={selected.id} runId={selected.id} />
                 </div>
               ) : binding.query.data ? (
                 <StagePublishedGraph workflowId={binding.query.data.id} />
               ) : (
-                <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
+                <p className="text-muted-foreground flex flex-1 items-center justify-center p-8 text-center text-sm">
                   {taskCopy("noPhaseWorkflow")}
                 </p>
               )}
@@ -256,11 +267,11 @@ function ProjectPhaseRun({
         <aside
           aria-label={title}
           className={
-            "min-h-0 space-y-3 overflow-auto border-b p-3 lg:block lg:border-b-0 lg:border-l " +
+            "bg-muted/15 min-h-0 space-y-3 overflow-auto border-b p-4 lg:block lg:border-b-0 lg:border-l " +
             (panel === "stages" ? "" : "hidden")
           }
         >
-          <h2 className="px-2 font-semibold">{title}</h2>
+          <h2 className="px-2 text-sm font-semibold">{title}</h2>
           <ol className="space-y-1">
             {nodes.map((phase) => (
               <li key={phase.id}>
@@ -312,14 +323,10 @@ function StagePublishedGraph({ workflowId }: { workflowId: string }) {
       />
     );
   if (!versionId || !snapshot.version)
-    return (
-      <p className="text-muted-foreground rounded-xl border p-8 text-center text-sm">
-        {t("phaseUnpublished")}
-      </p>
-    );
+    return <p className="text-muted-foreground p-8 text-center text-sm">{t("phaseUnpublished")}</p>;
   return (
-    <div className="flex min-h-[28rem] flex-1 flex-col gap-2">
-      <p className="text-muted-foreground flex flex-wrap gap-2 text-sm">
+    <div className="flex min-h-[24rem] flex-1 flex-col lg:min-h-0">
+      <p className="text-muted-foreground flex shrink-0 flex-wrap gap-2 border-b px-4 py-2 text-xs">
         <span>{t("noPhaseRuns")}</span>
         <span>{t("publishedStage", { version: snapshot.version.version })}</span>
       </p>

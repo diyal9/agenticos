@@ -10,9 +10,9 @@ description: A project gives ongoing work one container of files and one set of 
 
 Progress and Task conversations use the same shared task records. Progress retains the managed data table, Kanban and list views, including filters and editing tools. Opening a task continues the same record inside the project navigation. Existing discussions remain available from **Historical project discussions** in project options, without being silently converted into tasks.
 
-Task conversations show real workflow nodes on the left, a stable working discussion in the middle, and deliverables on the right. Expand a deliverable to inspect actual outputs, questions and approvals. Refreshing or reopening does not start work. A reply or successful run does not mark the task done. Project, table, conversation and workflow permissions are checked separately.
+Opening a task keeps compact project navigation above a full-height discussion. A collapsible right panel contains real workflow nodes and deliverables. Expand a deliverable to inspect actual outputs, questions and approvals. Panel changes preserve the same discussion and its draft. Refreshing or reopening does not start work. A reply or successful run does not mark the task done. Project, table, conversation and workflow permissions are checked separately.
 
-The workflow workspace puts project stages on the right and the selected stage's workflow on the left. Before a run, it displays the published definition; a selected execution uses its frozen graph and real status. Configuration and bindings are distinguished from actual runtime inputs. Historical results are labelled separately from the current execution.
+The workflow workspace puts project stages on the right and the selected stage's workflow on the left. The graph fills the execution area; node details open on demand. Before a run, it displays the published definition; a selected execution uses its frozen graph and real status. Configuration and bindings are distinguished from actual runtime inputs. Historical results are labelled separately from the current execution.
 
 **All projects** lists active work by default. Open **Archived** to find past
 projects. A project editor can archive or restore a project from its card.

@@ -16877,6 +16877,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Werkpaneel tonen",
+      "hideWorkPanel": "Werkpaneel verbergen",
+      "moreActions": "Meer taakacties",
       "publishedStage": "Gepubliceerde versie {version}",
       "phaseUnpublished": "De workflow van deze fase heeft geen gepubliceerde versie.",
       "conversations": "Taakgesprekken",

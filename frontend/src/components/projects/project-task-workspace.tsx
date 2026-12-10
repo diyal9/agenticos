@@ -2,8 +2,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft } from "lucide-react";
-import { Button, Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui";
+import { ArrowLeft, MoreHorizontal, PanelRightClose, PanelRightOpen } from "lucide-react";
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui";
 import { ErrorState, LoadingState } from "@/components/states";
 import { RunAnswer } from "@/components/workflows/runs/run-answer";
 import { NodeRunStatusLabel, WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
@@ -18,6 +31,7 @@ import { getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 import type { Project } from "@/types/projects";
 import type { TaskStatus } from "@/lib/tasks-api";
+import type { TaskWorkflowRun } from "@/lib/project-task-api";
 import type { WorkflowNodeRunRead } from "@/lib/workflows/types";
 import { ProjectNativeRunView } from "./project-native-run-view";
 import { TaskWorkflowLauncher } from "./task-workflow-launcher";
@@ -35,9 +49,9 @@ export function ProjectTaskWorkspace({
   const taskLabels = useTranslations("durableTasks");
   const errors = useTranslations("errors");
   const workspace = useProjectTaskWorkspace(taskId);
-  const [mobileView, setMobileView] = useState<"nodes" | "discussion" | "deliverables">(
-    "discussion",
-  );
+  const [panelTab, setPanelTab] = useState<"workflow" | "deliverables">("workflow");
+  const [desktopPanelOpen, setDesktopPanelOpen] = useState(true);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [graphOpen, setGraphOpen] = useState(false);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [selectedNode, setSelectedNode] = useState<{ runId: string; nodeId: string } | null>(null);
@@ -58,22 +72,31 @@ export function ProjectTaskWorkspace({
   const selectedNodeId =
     selectedNode && run && selectedNode.runId === run.id ? selectedNode.nodeId : null;
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-3" aria-label={data.task.title}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:flex sm:flex-wrap sm:items-start">
-        <Button variant="ghost" size="sm" onClick={onBack} className="justify-self-start">
+    <section
+      className="bg-background flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border"
+      aria-label={data.task.title}
+    >
+      <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b px-2 py-1 sm:flex sm:min-h-12 sm:px-3 sm:py-0">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onBack}
+          aria-label={t("back")}
+          className="col-start-1 row-start-1 shrink-0 max-sm:size-11 max-sm:px-0 sm:min-h-9"
+        >
           <ArrowLeft className="size-4" aria-hidden />
-          {t("back")}
+          <span className="hidden sm:inline">{t("back")}</span>
         </Button>
-        <div className="col-span-2 row-start-2 min-w-0 sm:col-auto sm:row-auto sm:flex-1">
-          <h2 className="text-lg font-semibold break-words">{data.task.title}</h2>
-          {data.task.description && (
-            <p className="text-muted-foreground line-clamp-2 text-sm">{data.task.description}</p>
-          )}
-        </div>
-        <label className="text-muted-foreground col-start-2 row-start-1 flex items-center gap-2 justify-self-end text-sm sm:col-auto sm:row-auto">
-          {t("status")}
+        <h2
+          className="col-start-2 row-start-1 min-w-0 flex-1 truncate text-sm font-semibold"
+          title={data.task.title}
+        >
+          {data.task.title}
+        </h2>
+        <label className="text-muted-foreground col-span-2 col-start-2 row-start-2 flex shrink-0 items-center gap-2 justify-self-end text-sm sm:col-auto sm:row-auto">
+          <span className="sr-only sm:not-sr-only">{t("status")}</span>
           <select
-            className="bg-background border-input min-h-10 rounded-lg border px-2"
+            className="bg-background border-input touch:min-h-11 min-h-9 max-w-32 rounded-lg border px-2 text-xs"
             aria-label={t("status")}
             disabled={!data.can_edit || workspace.update.isPending}
             value={data.task.status}
@@ -95,107 +118,84 @@ export function ProjectTaskWorkspace({
             ))}
           </select>
         </label>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden shrink-0 md:inline-flex md:size-9"
+          aria-label={desktopPanelOpen ? t("hideWorkPanel") : t("showWorkPanel")}
+          aria-expanded={desktopPanelOpen}
+          onClick={() => setDesktopPanelOpen((value) => !value)}
+        >
+          {desktopPanelOpen ? (
+            <PanelRightClose className="size-4" aria-hidden />
+          ) : (
+            <PanelRightOpen className="size-4" aria-hidden />
+          )}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="col-start-1 row-start-2 size-11 shrink-0 md:hidden"
+          aria-label={mobilePanelOpen ? t("hideWorkPanel") : t("showWorkPanel")}
+          aria-expanded={mobilePanelOpen}
+          onClick={() => setMobilePanelOpen((value) => !value)}
+        >
+          {mobilePanelOpen ? (
+            <PanelRightClose className="size-4" aria-hidden />
+          ) : (
+            <PanelRightOpen className="size-4" aria-hidden />
+          )}
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="col-start-3 row-start-1 shrink-0 max-sm:size-11 sm:size-9"
+              aria-label={t("moreActions")}
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="max-w-80">
+            {data.source_conversation && (
+              <DropdownMenuItem asChild>
+                <Link
+                  href={ROUTES.CHAT + "?id=" + encodeURIComponent(data.source_conversation.id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("source")}
+                </Link>
+              </DropdownMenuItem>
+            )}
+            {data.source_conversation && <DropdownMenuSeparator />}
+            {data.task.description && (
+              <>
+                <DropdownMenuLabel className="text-xs font-medium">
+                  {taskLabels("description")}
+                </DropdownMenuLabel>
+                <p className="text-muted-foreground max-h-40 overflow-auto px-2.5 pb-2 text-xs break-words whitespace-pre-wrap">
+                  {data.task.description}
+                </p>
+                <DropdownMenuSeparator />
+              </>
+            )}
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal whitespace-normal">
+              {t("completionHint")}
+            </DropdownMenuLabel>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <p className="text-muted-foreground text-xs">{t("completionHint")}</p>
       {workspace.update.error && (
         <ErrorState description={getErrorMessage(workspace.update.error, errors)} />
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 lg:hidden" role="tablist" aria-label={t("workflow")}>
-          {(["nodes", "discussion", "deliverables"] as const).map((panel) => (
-            <Button
-              key={panel}
-              role="tab"
-              aria-selected={mobileView === panel}
-              variant={mobileView === panel ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => {
-                setMobileView(panel);
-                setGraphOpen(false);
-              }}
-            >
-              {t(panel)}
-            </Button>
-          ))}
-        </div>
-        {run && (
-          <Button
-            size="sm"
-            variant={graphOpen ? "secondary" : "ghost"}
-            onClick={() => setGraphOpen((value) => !value)}
-          >
-            {graphOpen ? t("discussion") : t("openRunGraph")}
-          </Button>
-        )}
-        {data.source_conversation && (
-          <Button asChild size="sm" variant="ghost">
-            <Link
-              href={ROUTES.CHAT + "?id=" + encodeURIComponent(data.source_conversation.id)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("source")}
-            </Link>
-          </Button>
-        )}
-      </div>
-      <div
-        className={
-          (graphOpen ? "hidden" : "grid") +
-          " min-h-0 flex-1 gap-3 lg:grid-cols-[12rem_minmax(0,1fr)_16rem] 2xl:grid-cols-[14rem_minmax(0,1fr)_18rem]"
-        }
-      >
-        <aside
-          aria-label={t("nodes")}
-          className={
-            (graphOpen || mobileView !== "nodes" ? "hidden lg:flex" : "flex") +
-            (graphOpen ? " lg:hidden" : "") +
-            " min-h-0 min-w-0 flex-col gap-3 overflow-auto rounded-xl border p-3"
-          }
-        >
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold">{t("nodes")}</h3>
-            <select
-              className="border-input bg-background min-h-10 w-full rounded-lg border px-2 text-sm"
-              aria-label={t("selectRun")}
-              disabled={!data.runs.length}
-              value={run?.id ?? ""}
-              onChange={(event) => setSelectedRun(event.target.value)}
-            >
-              {!data.runs.length && <option value="">{t("noRuns")}</option>}
-              {data.runs.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.workflow_name} · {item.id.slice(0, 8)}
-                </option>
-              ))}
-            </select>
-            {data.can_run && (
-              <TaskWorkflowLauncher
-                taskId={taskId}
-                revision={data.task.revision}
-                onStarted={(id) => setSelectedRun(id)}
-              />
-            )}
-          </div>
-          {run ? (
-            <TaskRunNodes
-              runId={run.id}
-              selectedNodeId={selectedNodeId}
-              onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
-            />
-          ) : (
-            <p className="text-muted-foreground p-2 text-sm">{t("noRuns")}</p>
-          )}
-        </aside>
+      <div className="relative flex min-h-0 min-w-0 flex-1">
         <div
-          hidden={graphOpen}
-          inert={graphOpen}
-          aria-hidden={graphOpen || undefined}
-          className={
-            (graphOpen || mobileView !== "discussion" ? "hidden lg:flex" : "flex") +
-            (graphOpen ? " lg:hidden" : "") +
-            " min-h-0 min-w-0 flex-col"
-          }
+          hidden={mobilePanelOpen}
+          inert={mobilePanelOpen}
+          aria-hidden={mobilePanelOpen || undefined}
+          className="flex min-h-0 min-w-0 flex-1 flex-col"
         >
           {run && selectedNodeId && <SelectedNodeContext runId={run.id} nodeId={selectedNodeId} />}
           {conversation ? (
@@ -209,7 +209,7 @@ export function ProjectTaskWorkspace({
               />
             </ChatScope>
           ) : (
-            <div className="bg-card flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border p-6">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6">
               <p className="text-muted-foreground text-sm">{t("noDiscussion")}</p>
               {data.can_edit && project.can_use && (
                 <Button
@@ -227,31 +227,83 @@ export function ProjectTaskWorkspace({
             </div>
           )}
         </div>
-        <aside
-          aria-label={t("deliverables")}
-          className={
-            (graphOpen || mobileView !== "deliverables" ? "hidden lg:flex" : "flex") +
-            (graphOpen ? " lg:hidden" : "") +
-            " min-h-0 min-w-0 flex-col gap-3 overflow-auto rounded-xl border p-3"
-          }
-        >
-          <h3 className="text-sm font-semibold">{t("deliverables")}</h3>
-          {run ? (
-            <TaskDeliverySummary runId={run.id} onOpen={() => setDeliveryOpen(true)} />
-          ) : (
-            <p className="text-muted-foreground p-2 text-sm">{t("noDelivery")}</p>
-          )}
-        </aside>
+        {desktopPanelOpen && (
+          <aside
+            aria-label={t("showWorkPanel")}
+            className="bg-muted/10 hidden min-h-0 w-72 shrink-0 flex-col border-l md:flex"
+          >
+            <TaskWorkPanel
+              taskId={taskId}
+              revision={data.task.revision}
+              runs={data.runs}
+              run={run}
+              canRun={data.can_run}
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={(nodeId) => {
+                if (run) setSelectedNode({ runId: run.id, nodeId });
+              }}
+              onRunChange={setSelectedRun}
+              panelTab={panelTab}
+              onPanelTabChange={setPanelTab}
+              onOpenGraph={() => {
+                setDeliveryOpen(false);
+                setGraphOpen(true);
+              }}
+              onOpenDelivery={() => {
+                setGraphOpen(false);
+                setDeliveryOpen(true);
+              }}
+            />
+          </aside>
+        )}
       </div>
-      {graphOpen && run && (
-        <div className="min-h-[28rem] min-w-0 flex-1 overflow-hidden rounded-xl border">
-          <ProjectNativeRunView
-            runId={run.id}
+      <Sheet open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
+        <SheetContent side="right" className="w-full max-w-[min(24rem,100vw)] p-0">
+          <SheetHeader>
+            <SheetTitle>{t(panelTab)}</SheetTitle>
+            <SheetClose onClick={() => setMobilePanelOpen(false)} />
+          </SheetHeader>
+          <TaskWorkPanel
+            taskId={taskId}
+            revision={data.task.revision}
+            runs={data.runs}
+            run={run}
+            canRun={data.can_run}
             selectedNodeId={selectedNodeId}
-            onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
+            onNodeSelect={(nodeId) => {
+              if (run) setSelectedNode({ runId: run.id, nodeId });
+            }}
+            onRunChange={setSelectedRun}
+            panelTab={panelTab}
+            onPanelTabChange={setPanelTab}
+            onOpenGraph={() => {
+              setMobilePanelOpen(false);
+              setDeliveryOpen(false);
+              setGraphOpen(true);
+            }}
+            onOpenDelivery={() => {
+              setMobilePanelOpen(false);
+              setGraphOpen(false);
+              setDeliveryOpen(true);
+            }}
           />
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
+      <Sheet open={graphOpen} onOpenChange={setGraphOpen}>
+        <SheetContent side="right" className="w-full max-w-[min(72rem,100vw)] p-0">
+          <SheetHeader>
+            <SheetTitle>{t("openRunGraph")}</SheetTitle>
+            <SheetClose onClick={() => setGraphOpen(false)} />
+          </SheetHeader>
+          {run && (
+            <ProjectNativeRunView
+              runId={run.id}
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={(nodeId) => setSelectedNode({ runId: run.id, nodeId })}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
       <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
         <SheetContent side="right" className="w-full max-w-[min(44rem,100vw)] p-0">
           <SheetHeader>
@@ -272,6 +324,104 @@ export function ProjectTaskWorkspace({
   );
 }
 
+function TaskWorkPanel({
+  taskId,
+  revision,
+  runs,
+  run,
+  canRun,
+  selectedNodeId,
+  onNodeSelect,
+  onRunChange,
+  panelTab,
+  onPanelTabChange,
+  onOpenGraph,
+  onOpenDelivery,
+}: {
+  taskId: string;
+  revision: number;
+  runs: TaskWorkflowRun[];
+  run: TaskWorkflowRun | undefined;
+  canRun: boolean;
+  selectedNodeId: string | null;
+  onNodeSelect: (nodeId: string) => void;
+  onRunChange: (runId: string) => void;
+  panelTab: "workflow" | "deliverables";
+  onPanelTabChange: (tab: "workflow" | "deliverables") => void;
+  onOpenGraph: () => void;
+  onOpenDelivery: () => void;
+}) {
+  const t = useTranslations("projects.taskWorkspace");
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 border-b p-2" role="tablist" aria-label={t("showWorkPanel")}>
+        {(["workflow", "deliverables"] as const).map((tab) => (
+          <Button
+            key={tab}
+            role="tab"
+            aria-selected={panelTab === tab}
+            size="sm"
+            variant={panelTab === tab ? "secondary" : "ghost"}
+            className="touch:min-h-11 h-9 min-w-0 flex-1"
+            onClick={() => onPanelTabChange(tab)}
+          >
+            {t(tab)}
+          </Button>
+        ))}
+      </div>
+      {panelTab === "workflow" ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3">
+          <select
+            className="border-input bg-background touch:min-h-11 min-h-9 w-full rounded-lg border px-2 text-sm"
+            aria-label={t("selectRun")}
+            disabled={!runs.length}
+            value={run?.id ?? ""}
+            onChange={(event) => onRunChange(event.target.value)}
+          >
+            {!runs.length && <option value="">{t("noRuns")}</option>}
+            {runs.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.workflow_name} · {item.id.slice(0, 8)}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-2">
+            {canRun && (
+              <TaskWorkflowLauncher taskId={taskId} revision={revision} onStarted={onRunChange} />
+            )}
+            {run && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onOpenGraph}
+                className="touch:min-h-11 h-9"
+              >
+                {t("openRunGraph")}
+              </Button>
+            )}
+          </div>
+          {run ? (
+            <TaskRunNodes
+              runId={run.id}
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={onNodeSelect}
+            />
+          ) : (
+            <p className="text-muted-foreground p-2 text-sm">{t("noRuns")}</p>
+          )}
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3">
+          {run ? (
+            <TaskDeliverySummary runId={run.id} onOpen={onOpenDelivery} />
+          ) : (
+            <p className="text-muted-foreground p-2 text-sm">{t("noDelivery")}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 function TaskRunNodes({
   runId,
   selectedNodeId,
@@ -401,7 +551,7 @@ function TaskDiscussion({
     if (current !== conversationId) void selectConversation(conversationId);
   }, [current, conversationId, selectConversation]);
   return (
-    <div className="relative flex min-h-[24rem] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {error ? (
         <div role="alert" className="p-4 text-sm">
           {error}

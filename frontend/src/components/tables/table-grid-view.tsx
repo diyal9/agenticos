@@ -157,6 +157,7 @@ export function TableGridView({
   onEditRecord,
   canEdit,
   onAddRecord,
+  emptyTitle,
   columnActions,
   onAddColumn,
   onEndReached,
@@ -175,6 +176,8 @@ export function TableGridView({
   onSort: (sort: RecordSort) => void;
   onOpenRecord: (record: RecordRead) => void;
   onEditRecord?: (record: RecordRead) => void;
+  /** Host-specific empty results; suppresses the generic records explanation. */
+  emptyTitle?: string;
   canEdit: boolean;
   /**
    * Offered from the empty state when records may be added, and from the
@@ -547,8 +550,8 @@ export function TableGridView({
         onSort={(next: TableSort) => onSort({ by: next.by, direction: next.dir })}
         empty={
           <EmptyState
-            title={tEmpty("title")}
-            description={tEmpty("description")}
+            title={emptyTitle ?? tEmpty("title")}
+            description={emptyTitle === undefined ? tEmpty("description") : undefined}
             cta={onAddRecord ? { label: tEmpty("add"), onClick: () => onAddRecord() } : undefined}
           />
         }

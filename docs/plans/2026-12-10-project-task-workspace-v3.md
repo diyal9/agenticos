@@ -1,4 +1,19 @@
-# 统一项目任务工作区 v3 / v4
+# 统一项目任务工作区 v3 / v4 / v5
+
+## Current iteration v5 · 2026-12-11
+
+Kind: software, an authenticated enterprise project workspace. The user explicitly requests design-taste-frontend and a restrained continuation of the existing console. Existing tokens, typography, icons and neutral surfaces are the design source. Applicable skill principles are equal edges, consistent controls, minimal nesting, action hierarchy, readable copy and responsive focus/feedback. Marketing heroes, random palettes/fonts, photographs, shaders and decorative moments conflict with this product brief and are not introduced. The skill gate is recorded separately; an anonymous login page is not evidence for the authenticated workspace.
+
+The latest reference supersedes v4's three permanent cards: an opened task occupies the full right workspace under compact project navigation, with the traditional discussion as the main surface and an optional right workflow/delivery panel. The same task, working conversation and native runs remain authoritative. Progress keeps the real table, with two aligned toolbar groups and low-frequency actions under one menu. Workflow stages remain on the right; the real graph gets the main execution area and details open on demand.
+
+| ID | Owner | Dependency | Criterion | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V5-1 | Console | existing task table | two coherent toolbar rows, one primary new-task action, all view/admin/tracker controls reachable with original authority | implementing | pending |
+| V5-2 | Console | stable task conversation | compact project navigation; full-height traditional chat; collapsible right workflow/delivery panel; no draft/session reset | implementing | pending |
+| V5-3 | Lead | original native execution | right stages, main graph, aligned run/start tools, on-demand details; real output/questions/approvals preserved | implementing | pending |
+| V5-4 | QA/Lead | V5-1–3 | independent review, production build, authenticated IAB at1440/1024/768/390, real task/run paths and zero daily changes | pending | pending |
+
+Base source: fa9668448552d53c4e5b60faeca7b455c2d36094; existing isolated runtime c3fd6a027. Continue13170/18170 with its guarded clone/cache/media; do not change3000,13140,13160 or the independent editor13180. No backend runtime, migration, permission or workflow scheduling change is planned. Existing task creation identity, grid editing/conflict recovery and native approval authority are required regressions. Final evidence goes in project-task-workspace-v5 under this chat's delivery directory; no Feishu publication.
 
 ## Current iteration v4 · 2026-12-11
 

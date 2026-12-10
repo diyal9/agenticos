@@ -8,7 +8,6 @@ import { DocumentIcon as Files } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/dashboard/page-header";
-import { ProjectTrackingControl } from "@/components/projects/project-tracking-control";
 import { ProjectResources } from "@/components/projects/project-resources";
 import { ProjectInviteButton } from "@/components/projects/project-invite-button";
 import { ProjectApps } from "@/components/projects/project-apps";
@@ -63,7 +62,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const tw = useTranslations("projects.workspaceV2");
   const { project, isLoading, error, refetch } = useProject(id);
   const [tabParam, setTabParam] = useUrlState("tab");
-  const [, setTask] = useUrlState("task");
+  const [taskId, setTask] = useUrlState("task");
   const [, setTaskRun] = useUrlState("taskRun");
   const openTask = (taskId: string) => {
     setTaskRun(null);
@@ -72,6 +71,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   };
   const canUseProjectWorkflow = project?.can_use === true;
   const tab = resolveProjectView(tabParam, project?.can_use === true);
+  const taskOpen = tab === "chats" && Boolean(taskId && taskId !== "new");
   const section = projectSection(tab);
   const navigate = (value: string) => {
     useUnsavedChangesStore.getState().leave(() => setTabParam(value), [`project-settings:${id}`]);
@@ -102,23 +102,27 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
           { label: project?.name ?? "" },
         ]}
         title={
-          <span className="flex items-center gap-3">
-            {project ? (
-              <ProjectAvatar name={project.name} size="lg" />
-            ) : (
-              <Skeleton className="size-10 rounded-xl" />
-            )}
-            {project?.name ?? (
-              <span
-                aria-hidden
-                className="bg-muted inline-block h-7 w-48 animate-pulse rounded-md"
-              />
-            )}
-          </span>
+          taskOpen ? (
+            (project?.name ?? <Skeleton className="h-6 w-32" />)
+          ) : (
+            <span className="flex items-center gap-3">
+              {project ? (
+                <ProjectAvatar name={project.name} size="lg" />
+              ) : (
+                <Skeleton className="size-10 rounded-xl" />
+              )}
+              {project?.name ?? (
+                <span
+                  aria-hidden
+                  className="bg-muted inline-block h-7 w-48 animate-pulse rounded-md"
+                />
+              )}
+            </span>
+          )
         }
-        description={project?.description ?? undefined}
+        description={taskOpen ? undefined : (project?.description ?? undefined)}
         badges={
-          project ? (
+          taskOpen ? null : project ? (
             <AudienceChip visibility={project.visibility} groups={project.shared_groups} />
           ) : (
             <Skeleton className="h-5 w-20" />
@@ -227,12 +231,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         {tab === "progress" && (
           <TabsContent value="progress" className="min-h-0 flex-1 overflow-auto">
             {project ? (
-              <>
-                <div className="flex justify-end">
-                  {project.can_use && <ProjectTrackingControl project={project} />}
-                </div>
-                <ProjectTasks project={project} onOpenTask={openTask} />
-              </>
+              <ProjectTasks project={project} onOpenTask={openTask} />
             ) : (
               <LoadingState variant="skeleton-list" rows={3} />
             )}
@@ -273,15 +272,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         {tab === "taskTable" && (
           <TabsContent value="progress" className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {project ? (
-              <>
-                <div className="flex justify-end pb-3">
-                  {project.can_use &&
-                    !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
-                      <ProjectTrackingControl project={project} />
-                    )}
-                </div>
-                <ProjectTasks project={project} onOpenTask={openTask} />
-              </>
+              <ProjectTasks project={project} onOpenTask={openTask} />
             ) : (
               <LoadingState variant="skeleton-list" rows={4} />
             )}

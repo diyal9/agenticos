@@ -15472,6 +15472,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Afficher le panneau de travail",
+      "hideWorkPanel": "Masquer le panneau de travail",
+      "moreActions": "Autres actions de la tâche",
       "publishedStage": "Version publiée {version}",
       "phaseUnpublished": "Le workflow de cette étape n’a aucune version publiée.",
       "conversations": "Conversations des tâches",

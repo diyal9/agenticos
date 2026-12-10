@@ -106,7 +106,11 @@ vi.mock("@/components/workflows/runs/run-files", () => ({
 }));
 vi.mock("@/components/workflows/runs/run-handoff", () => ({ RunHandoff: () => null }));
 vi.mock("@/components/workflows/runs/run-questions", () => ({
-  WorkflowRunQuestions: () => <div data-testid="run-questions" />,
+  WorkflowRunQuestions: () => (
+    <div data-testid="run-questions">
+      <textarea aria-label="question-answer" />
+    </div>
+  ),
 }));
 vi.mock("@/components/ui/json-view", () => ({
   JsonView: ({ value }: { value: unknown }) => <pre>{JSON.stringify(value)}</pre>,
@@ -211,6 +215,7 @@ it("draws the native run graph and inspects the selected node without editor act
     "/workflows/workflow-1/runs/run-1",
   );
   fireEvent.click(screen.getByRole("button", { name: /Review/ }));
+  expect(screen.getByRole("combobox", { name: "selectNode" })).toHaveFocus();
   expect(screen.getByText("approval:approved")).toBeInTheDocument();
   expect(screen.getByText("inputUnavailable")).toBeInTheDocument();
   expect(screen.getByText('{"final":"yes"}')).toBeInTheDocument();
@@ -261,15 +266,24 @@ it("offers authorized run artifacts beside the answer in delivery details", () =
   expect(screen.getByText("report.pdf")).toBeInTheDocument();
 });
 
-it("switches graph and details explicitly on narrow screens", () => {
+it("opens details on demand and preserves unsent native input when hidden", () => {
   render(<ProjectNativeRunView runId="run-1" />);
-  const details = screen.getByRole("region", { name: "details" });
-  expect(details).toHaveClass("hidden");
-  fireEvent.click(screen.getByRole("tab", { name: "details" }));
-  expect(details).not.toHaveClass("hidden");
-  expect(screen.getByRole("region", { name: "graph" })).toHaveClass("hidden");
-  fireEvent.click(screen.getByRole("tab", { name: "graph" }));
-  expect(screen.getByRole("region", { name: "graph" })).not.toHaveClass("hidden");
+  const toggle = screen.getByRole("button", { name: "details" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("region", { name: "details" })).not.toBeInTheDocument();
+  fireEvent.click(toggle);
+  expect(screen.getByRole("region", { name: "details" })).toBeVisible();
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const input = screen.getByRole("textbox", { name: "question-answer" });
+  fireEvent.change(input, { target: { value: "Unsubmitted answer" } });
+  input.focus();
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(toggle).toHaveFocus();
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("textbox", { name: "question-answer" })).not.toBeInTheDocument();
+  fireEvent.click(toggle);
+  expect(screen.getByRole("textbox", { name: "question-answer" })).toBe(input);
+  expect(input).toHaveValue("Unsubmitted answer");
 });
 
 it("fits every node in a narrow project canvas, including after Fit View", () => {
@@ -316,6 +330,7 @@ it("keeps native question and pending approval entrypoints without deciding for 
   render(<ProjectNativeRunView runId="run-1" />);
   expect(screen.getByTestId("run-questions")).toBeInTheDocument();
   expect(state.approvalQuery.mock.lastCall?.[0].queryKey).toContain("run-1");
+  fireEvent.click(screen.getByRole("button", { name: "details" }));
   fireEvent.click(screen.getByRole("button", { name: "Decide approval-1" }));
   expect(state.decide).toHaveBeenCalledWith({
     id: "approval-1",

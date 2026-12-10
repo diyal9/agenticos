@@ -16850,6 +16850,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Показати робочу панель",
+      "hideWorkPanel": "Сховати робочу панель",
+      "moreActions": "Інші дії із завданням",
       "publishedStage": "Опублікована версія {version}",
       "phaseUnpublished": "Робочий процес цього етапу не має опублікованої версії.",
       "conversations": "Розмови завдань",

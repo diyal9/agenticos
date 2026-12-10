@@ -2,7 +2,7 @@
 
 import { TABLE_SYSTEM_COLUMNS } from "@/lib/table-system-columns";
 
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useAuthStore } from "@/stores/auth-store";
@@ -144,12 +144,19 @@ export function TableDetail({
   embedded = false,
   onOpenTask,
   projectTaskBoard,
+  presentation = "default",
+  projectMenuItems,
 }: {
   id: string;
   embedded?: boolean;
   onOpenTask?: OpenTableTask;
   projectTaskBoard?: TaskBoard;
+  presentation?: "default" | "project";
+  projectMenuItems?: ReactNode;
 }) {
+  const projectPresentation = presentation === "project";
+  const tSettings = useTranslations("tables.viewSettings");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const t = useTranslations("pages.tables.detail");
   const tViews = useTranslations("pages.tables.views");
   const meId = useAuthStore((state) => state.user?.id ?? null);
@@ -159,6 +166,7 @@ export function TableDetail({
   const formulaProblem = useFormulaProblem();
   const tc = useTranslations("common");
   const tTasks = useTranslations("durableTasks");
+  const taskCopy = useTranslations("projects.taskWorkspace");
   const [creatingTask, setCreatingTask] = useState(false);
   const taskBoards = useDurableTasks(undefined, 0, {
     loadBoards: projectTaskBoard?.table_id !== id,
@@ -590,8 +598,134 @@ export function TableDetail({
       </DropdownMenu>
     </>
   );
-  const primaryAction = canEdit && (
-    <Button size="sm" onClick={() => (taskBoard ? setCreatingTask(true) : addRecord())}>
+  const saveCurrentView = () => {
+    if (!activeView?.can_manage) return;
+    void updateView
+      .mutateAsync({
+        viewId: activeView.id,
+        data: { config: { ...activeView.config, ...working } },
+      })
+      .then(
+        () => toast.success(t("viewSaved")),
+        (error: unknown) => toast.error(getErrorMessage(error, tErrors)),
+      );
+  };
+  const viewSettings = (
+    <ViewSettingsPopover
+      asPanel={projectPresentation}
+      controls={
+        tab === "kanban" && groupBy !== null && groupable.length > 1 ? (
+          <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
+            {t("kanbanGroupBy")}
+            <Select
+              value={groupBy ?? ""}
+              disabled={groupingPending}
+              onValueChange={(value) => void chooseGrouping(value)}
+            >
+              <SelectTrigger className="h-9 w-36" aria-label={t("kanbanGroupBy")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {groupable.map((column) => (
+                  <SelectItem key={column.id} value={column.id}>
+                    {column.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null
+      }
+      actions={
+        canManage && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={groupingPending || defaultView.isPending || isDefaultView}
+            title={tViews("defaultHint")}
+            onClick={() =>
+              defaultView.mutate(
+                {
+                  view: activeView,
+                  kind: tab,
+                  config: { ...emptyViewConfig(), ...working },
+                  names: views.map((view) => view.name),
+                },
+                {
+                  onSuccess: (view) => {
+                    setViewIdParam(view.id);
+                    setTab(view.kind);
+                  },
+                },
+              )
+            }
+          >
+            {tViews(isDefaultView ? "isDefault" : "setDefault")}
+          </Button>
+        )
+      }
+      columns={allColumns}
+      visible={visible}
+      display={display}
+      onChange={setDisplay}
+      onToggle={(column, shown) => {
+        if (column.system) {
+          const key = column.system;
+          setDisplay((current) => ({
+            ...current,
+            hidden_system_columns: shown
+              ? current.hidden_system_columns.filter((item) => item !== key)
+              : [...current.hidden_system_columns, key],
+          }));
+        } else setShown(column.id, shown);
+      }}
+    />
+  );
+  const projectActions = (
+    <>
+      <DropdownMenuSeparator />
+      {canManage && (
+        <DropdownMenuItem
+          data-tour="table-columns"
+          onSelect={() => {
+            changeSchema.reset();
+            setSchemaOpen(true);
+          }}
+        >
+          <Settings2 className="size-4" aria-hidden />
+          {t("columns")}
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuItem data-tour="table-triggers" onSelect={() => setTriggersOpen(true)}>
+        <Zap className="size-4" aria-hidden />
+        {tTriggers("button")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+        <Settings2 className="size-4" aria-hidden />
+        {tSettings("title")}
+      </DropdownMenuItem>
+      {unsaved && (
+        <DropdownMenuItem onSelect={saveCurrentView}>
+          <Save className="size-4" aria-hidden />
+          {t("saveView")}
+        </DropdownMenuItem>
+      )}
+      {projectMenuItems}
+      <DropdownMenuSeparator />
+      {menuActions.map(({ key, icon: Icon, label, onSelect, disabled }) => (
+        <DropdownMenuItem key={key} disabled={disabled} onSelect={onSelect}>
+          <Icon className="size-4" aria-hidden />
+          {label}
+        </DropdownMenuItem>
+      ))}
+    </>
+  );
+  const primaryAction = canEdit && (!projectPresentation || Boolean(taskBoard)) && (
+    <Button
+      size="sm"
+      className={projectPresentation ? "touch:h-11 touch:min-h-11 h-9 min-h-9 px-3" : undefined}
+      onClick={() => (taskBoard ? setCreatingTask(true) : addRecord())}
+    >
       <Plus className="h-4 w-4" /> {taskBoard ? tTasks("newTask") : t("addRecord")}
     </Button>
   );
@@ -601,7 +735,7 @@ export function TableDetail({
       {/* Embedded in a project's Tasks tab the project is the page: the
           table's name and breadcrumbs would be a second header inside it, so
           only its actions stay, above the records. */}
-      {embedded ? (
+      {projectPresentation ? null : embedded ? (
         <div className="mb-3 flex shrink-0 flex-wrap items-center justify-end gap-2">
           {secondaryActions}
           {primaryAction}
@@ -663,6 +797,19 @@ export function TableDetail({
         />
       )}
 
+      {projectPresentation && (
+        <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <DialogContent
+            className="flex max-h-[85dvh] max-w-md flex-col gap-0 overflow-hidden p-0"
+            aria-describedby={undefined}
+          >
+            <DialogHeader className="sr-only">
+              <DialogTitle>{tSettings("title")}</DialogTitle>
+            </DialogHeader>
+            {viewSettings}
+          </DialogContent>
+        </Dialog>
+      )}
       {creatingTask && taskBoard && canEdit && (
         <CreateTaskDialog
           open
@@ -687,7 +834,12 @@ export function TableDetail({
           "bg-card border-border flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border",
         )}
       >
-        <div className="bg-background/40 flex shrink-0 flex-col items-start gap-2 border-b px-3 py-3 sm:gap-3 sm:px-5 sm:py-4">
+        <div
+          className={cn(
+            "bg-background/40 flex shrink-0 flex-col items-start gap-2 border-b px-3 py-3 sm:gap-3 sm:px-5 sm:py-4",
+            projectPresentation && "bg-background gap-2 sm:gap-2 sm:px-4 sm:py-3",
+          )}
+        >
           {/* What the records are laid out as, and which saved view of them - one group. */}
           <div className="flex w-full min-w-0 items-center gap-2 sm:justify-between sm:gap-3">
             <div className="flex flex-col gap-1" data-tour="table-view-tabs">
@@ -696,7 +848,10 @@ export function TableDetail({
               </span>
               <div className="sm:hidden">
                 <Select value={tab} onValueChange={(next) => changeFormat(parseTab(next))}>
-                  <SelectTrigger aria-label={t("formatLabel")} className="w-24 text-[13px]">
+                  <SelectTrigger
+                    aria-label={t("formatLabel")}
+                    className={cn("w-24 text-[13px]", projectPresentation && "touch:min-h-11 h-9")}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -718,13 +873,20 @@ export function TableDetail({
               >
                 <TabsList
                   aria-labelledby="table-format-label"
-                  className="bg-foreground/[0.04] gap-1 rounded-lg p-1 shadow-none"
+                  className={cn(
+                    "bg-foreground/[0.04] gap-1 rounded-lg p-1 shadow-none",
+                    projectPresentation && "touch:h-11 h-9 bg-transparent p-0",
+                  )}
                 >
                   {VIEW_TABS.map(({ kind, icon: Icon }) => (
                     <TabsTrigger
                       key={kind}
                       value={kind}
-                      className="data-[state=active]:bg-card gap-1.5 rounded-md border-0 px-3 py-2 text-xs data-[state=active]:border-transparent data-[state=active]:shadow-sm"
+                      className={cn(
+                        "data-[state=active]:bg-card gap-1.5 rounded-md border-0 px-3 py-2 text-xs data-[state=active]:border-transparent data-[state=active]:shadow-sm",
+                        projectPresentation &&
+                          "touch:h-11 data-[state=active]:bg-muted h-9 py-0 text-sm data-[state=active]:shadow-none",
+                      )}
                     >
                       <Icon aria-hidden="true" className="size-3.5" />
                       {t(`tabs.${kind}`)}
@@ -734,6 +896,9 @@ export function TableDetail({
               </Tabs>
             </div>
             <ViewSelect
+              compact={projectPresentation}
+              extraMenuItems={projectPresentation ? projectActions : undefined}
+              menuLabel={projectPresentation ? t("more") : undefined}
               kind={tab}
               views={views}
               activeViewId={activeView?.id ?? null}
@@ -785,16 +950,25 @@ export function TableDetail({
                 )
               }
             />
+            {projectPresentation && primaryAction}
           </div>
           <div
             data-table-view-toolbar
-            className="flex w-full flex-wrap items-center gap-2 [&>button]:min-h-9"
+            className={cn(
+              "flex w-full flex-wrap items-center gap-2 [&>button]:min-h-9",
+              projectPresentation &&
+                "touch:[&>button]:min-h-11 touch:[&>button]:min-w-11 flex-nowrap",
+            )}
           >
             <SearchInput
               value={searchDraft}
               onChange={setSearchDraft}
               placeholder={t("search")}
-              className="min-w-0 max-sm:basis-full sm:w-56 sm:flex-none max-sm:[&>input]:h-11"
+              className={
+                projectPresentation
+                  ? "touch:[&>input]:min-h-11 min-w-0 flex-1 sm:max-w-md [&>input]:h-9"
+                  : "min-w-0 max-sm:basis-full sm:w-56 sm:flex-none max-sm:[&>input]:h-11"
+              }
             />
             <RecordFiltersPopover
               columns={liveColumns.filter(filterable)}
@@ -802,96 +976,32 @@ export function TableDetail({
               onChange={setFilters}
             />
             <RecordSortPopover columns={allColumns} sort={sort} onChange={setSort} />
-            <ViewSettingsPopover
-              controls={
-                tab === "kanban" && groupBy !== null && groupable.length > 1 ? (
-                  <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-                    {t("kanbanGroupBy")}
-                    <Select
-                      value={groupBy ?? ""}
-                      disabled={groupingPending}
-                      onValueChange={(value) => void chooseGrouping(value)}
-                    >
-                      <SelectTrigger className="h-9 w-36" aria-label={t("kanbanGroupBy")}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {groupable.map((column) => (
-                          <SelectItem key={column.id} value={column.id}>
-                            {column.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ) : null
-              }
-              actions={
-                canManage && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={groupingPending || defaultView.isPending || isDefaultView}
-                    title={tViews("defaultHint")}
-                    onClick={() =>
-                      defaultView.mutate(
-                        {
-                          view: activeView,
-                          kind: tab,
-                          config: { ...emptyViewConfig(), ...working },
-                          names: views.map((view) => view.name),
-                        },
-                        {
-                          onSuccess: (view) => {
-                            setViewIdParam(view.id);
-                            setTab(view.kind);
-                          },
-                        },
-                      )
-                    }
+            {!projectPresentation && viewSettings}
+            {!projectPresentation &&
+              tab === "kanban" &&
+              groupBy !== null &&
+              groupable.length > 1 && (
+                <div className="text-muted-foreground hidden items-center gap-2 text-xs sm:flex">
+                  {t("kanbanGroupBy")}
+                  <Select
+                    value={groupBy ?? ""}
+                    disabled={groupingPending}
+                    onValueChange={(value) => void chooseGrouping(value)}
                   >
-                    {tViews(isDefaultView ? "isDefault" : "setDefault")}
-                  </Button>
-                )
-              }
-              columns={allColumns}
-              visible={visible}
-              display={display}
-              onChange={setDisplay}
-              onToggle={(column, shown) => {
-                if (column.system) {
-                  const key = column.system;
-                  setDisplay((current) => ({
-                    ...current,
-                    hidden_system_columns: shown
-                      ? current.hidden_system_columns.filter((item) => item !== key)
-                      : [...current.hidden_system_columns, key],
-                  }));
-                } else setShown(column.id, shown);
-              }}
-            />
-            {tab === "kanban" && groupBy !== null && groupable.length > 1 && (
-              <div className="text-muted-foreground hidden items-center gap-2 text-xs sm:flex">
-                {t("kanbanGroupBy")}
-                <Select
-                  value={groupBy ?? ""}
-                  disabled={groupingPending}
-                  onValueChange={(value) => void chooseGrouping(value)}
-                >
-                  <SelectTrigger className="h-9 w-36" aria-label={t("kanbanGroupBy")}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {groupable.map((column) => (
-                      <SelectItem key={column.id} value={column.id}>
-                        {column.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-            {hidden.length > 0 && (
+                    <SelectTrigger className="h-9 w-36" aria-label={t("kanbanGroupBy")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {groupable.map((column) => (
+                        <SelectItem key={column.id} value={column.id}>
+                          {column.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            {!projectPresentation && hidden.length > 0 && (
               <div className="col-span-full sm:col-auto">
                 <HiddenColumnsPopover
                   hidden={hidden}
@@ -900,24 +1010,12 @@ export function TableDetail({
                 />
               </div>
             )}
-            {unsaved && (
+            {unsaved && !projectPresentation && (
               <Button
                 variant="outline"
                 size="sm"
                 className="col-span-full sm:col-auto"
-                onClick={() =>
-                  void updateView
-                    .mutateAsync({
-                      viewId: activeView.id,
-                      data: { config: { ...activeView.config, ...working } },
-                    })
-                    .then(
-                      () => toast.success(t("viewSaved")),
-                      // The hook leaves a refused update to its caller; there is
-                      // no dialog here to show it in.
-                      (error: unknown) => toast.error(getErrorMessage(error, tErrors)),
-                    )
-                }
+                onClick={saveCurrentView}
               >
                 <Save className="h-4 w-4" /> {t("saveView")}
               </Button>
@@ -947,11 +1045,18 @@ export function TableDetail({
                 // A bounded height, so the grid scrolls its own rows and draws only those in view.
                 <div className="flex min-h-0 flex-1 flex-col">
                   <TableGridView
+                    emptyTitle={
+                      projectPresentation
+                        ? search || applied.length > 0
+                          ? taskCopy("noMatches")
+                          : tTasks("empty")
+                        : undefined
+                    }
                     recordColumns={liveColumns}
                     tableId={id}
                     viewId={activeView?.id ?? ALL_RECORDS_VIEW_ID}
                     canEdit={canEdit}
-                    onAddRecord={canEdit ? addRecord : undefined}
+                    onAddRecord={canEdit && !projectPresentation ? addRecord : undefined}
                     columnActions={canEdit ? columnActions : undefined}
                     onAddColumn={canManage ? () => setAddingColumn(true) : undefined}
                     columns={columns}
@@ -1030,11 +1135,18 @@ export function TableDetail({
               {tab === "list" && (
                 <>
                   <TableListView
+                    emptyTitle={
+                      projectPresentation
+                        ? search || applied.length > 0
+                          ? taskCopy("noMatches")
+                          : tTasks("empty")
+                        : undefined
+                    }
                     columns={columns}
                     records={records}
                     isLoading={recordsLoading}
                     onOpenRecord={openRecordInContext}
-                    onAddRecord={canEdit ? () => addRecord() : undefined}
+                    onAddRecord={canEdit && !projectPresentation ? () => addRecord() : undefined}
                   />
                   {(page > 0 || hasMore) && (
                     <div className="mt-3">
@@ -1144,7 +1256,7 @@ export function TableDetail({
         />
       )}
 
-      {canEdit && (
+      {canEdit && !projectPresentation && (
         <NewRecordDialog
           tableId={id}
           columns={table.columns}

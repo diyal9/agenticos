@@ -16877,6 +16877,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Mostrar painel de trabalho",
+      "hideWorkPanel": "Ocultar painel de trabalho",
+      "moreActions": "Mais ações da tarefa",
       "publishedStage": "Versão publicada {version}",
       "phaseUnpublished": "O fluxo desta etapa não tem uma versão publicada.",
       "conversations": "Conversas das tarefas",

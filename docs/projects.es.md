@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "c35142da8979"
+source_sha: "8b84bf06a72c"
 ---
 
 # Proyectos { #projects }
@@ -11,9 +11,9 @@ source_sha: "c35142da8979"
 
 Progreso y Conversaciones de tareas usan los mismos registros compartidos. Progreso conserva la tabla administrada, Kanban y lista, con filtros y herramientas de edición. Abrir una tarea permite continuar el mismo registro dentro de la navegación del proyecto. Las conversaciones existentes siguen disponibles desde **Conversaciones anteriores del proyecto** en las opciones, sin convertirse silenciosamente en tareas.
 
-Las conversaciones de tareas muestran nodos reales de workflow a la izquierda, una conversación estable en el centro y entregables a la derecha. Expandir un entregable abre sus resultados, preguntas y aprobaciones reales. Actualizar no inicia trabajo. Una respuesta o ejecución correcta no completa la tarea. Los permisos de proyecto, tabla, conversación y workflow se comprueban por separado.
+Una tarea abierta conserva la navegación compacta del proyecto sobre una conversación a toda altura. Un panel derecho plegable contiene los nodos reales del workflow y los entregables. Expandir un entregable abre sus resultados, preguntas y aprobaciones. Cambiar de panel conserva la misma conversación y su borrador. Actualizar no inicia trabajo. Una respuesta o ejecución correcta no completa la tarea. Los permisos de proyecto, tabla, conversación y workflow se comprueban por separado.
 
-El espacio de workflow coloca las etapas del proyecto a la derecha y el workflow elegido a la izquierda. Antes de ejecutar muestra la definición publicada; una ejecución seleccionada usa su grafo guardado y estado real. La configuración y los vínculos se distinguen de las entradas reales. Los resultados históricos se identifican por separado.
+El espacio de workflow coloca las etapas del proyecto a la derecha y el workflow elegido a la izquierda. El grafo ocupa el área de ejecución y los detalles de los nodos se abren cuando se necesitan. Antes de ejecutar muestra la definición publicada; una ejecución seleccionada usa su grafo guardado y estado real. La configuración y los vínculos se distinguen de las entradas reales. Los resultados históricos se identifican por separado.
 
 **Todos los proyectos** muestra por defecto el trabajo activo. Abre
 **Archivados** para consultar proyectos anteriores. Quien pueda editar un

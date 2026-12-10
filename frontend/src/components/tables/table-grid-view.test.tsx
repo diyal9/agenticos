@@ -855,3 +855,10 @@ it("opens the conflict sheet without navigating to a task workspace", async () =
   expect(props.onOpenRecord).not.toHaveBeenCalled();
   expect(useTableViewStore.getState().conflicts.r1?.c1?.pendingValues).toEqual({ c1: "Grace" });
 });
+
+it("names project task search results without generic add-record guidance", () => {
+  renderEditable({ records: [], emptyTitle: "No tasks match these filters." });
+  expect(screen.getByText("No tasks match these filters.")).toBeVisible();
+  expect(screen.queryByText("No records yet")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add record" })).toBeNull();
+});

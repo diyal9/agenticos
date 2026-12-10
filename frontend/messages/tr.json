@@ -14281,6 +14281,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Çalışma panelini göster",
+      "hideWorkPanel": "Çalışma panelini gizle",
+      "moreActions": "Diğer görev işlemleri",
       "publishedStage": "Yayımlanan sürüm {version}",
       "phaseUnpublished": "Bu aşamanın iş akışının yayımlanmış sürümü yok.",
       "conversations": "Görev konuşmaları",

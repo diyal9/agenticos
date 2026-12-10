@@ -16993,6 +16993,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Show work panel",
+      "hideWorkPanel": "Hide work panel",
+      "moreActions": "More task actions",
       "publishedStage": "Published version {version}",
       "phaseUnpublished": "This stage workflow has no published version.",
       "conversations": "Task conversations",

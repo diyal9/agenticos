@@ -16878,6 +16878,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "展开工作面板",
+      "hideWorkPanel": "收起工作面板",
+      "moreActions": "更多任务操作",
       "publishedStage": "已发布版本 {version}",
       "phaseUnpublished": "此阶段工作流尚未发布。",
       "conversations": "任务对话",

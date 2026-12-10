@@ -16521,6 +16521,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Arbeitsbereich anzeigen",
+      "hideWorkPanel": "Arbeitsbereich ausblenden",
+      "moreActions": "Weitere Aufgabenaktionen",
       "publishedStage": "Veröffentlichte Version {version}",
       "phaseUnpublished": "Der Workflow dieser Phase hat keine veröffentlichte Version.",
       "conversations": "Aufgabenunterhaltungen",

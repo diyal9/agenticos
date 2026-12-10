@@ -154,6 +154,9 @@ export function ViewSelect({
   meId,
   canCreate,
   matching,
+  compact = false,
+  extraMenuItems,
+  menuLabel,
 }: {
   kind: ViewKind;
   views: TableViewRead[];
@@ -173,6 +176,9 @@ export function ViewSelect({
    * is known; counting every view would be a request per view nobody asked for.
    */
   matching?: RecordCount | null;
+  compact?: boolean;
+  extraMenuItems?: ReactNode;
+  menuLabel?: string;
 }) {
   const t = useTranslations("pages.tables.views");
   const [createOpen, setCreateOpen] = useState(false);
@@ -183,12 +189,17 @@ export function ViewSelect({
   const active = views.find((view) => view.id === activeViewId) ?? null;
 
   return (
-    <div className="min-w-0 flex-1 sm:flex-none">
+    <div className={cn("min-w-0 flex-1 sm:flex-none", compact && "ms-auto")}>
       {/* Said in words: a dropdown reading "All records" did not say it holds views. */}
       <span className="sr-only">{t("label")}</span>
       <div className="flex min-w-0 flex-wrap items-center gap-1">
         {/* The view and saving the screen as a new one read as one control. */}
-        <div className="border-input bg-field touch:min-h-10 flex h-10 min-w-0 flex-1 items-stretch rounded-lg sm:h-9 sm:flex-none">
+        <div
+          className={cn(
+            "border-input bg-field touch:min-h-10 flex h-10 min-w-0 flex-1 items-stretch rounded-lg sm:h-9 sm:flex-none",
+            compact && "touch:h-11 touch:min-h-11 h-9",
+          )}
+        >
           <Select
             value={activeViewId ?? "__default__"}
             onValueChange={(id) => onSelect(id === "__default__" ? null : id)}
@@ -197,6 +208,7 @@ export function ViewSelect({
               className={cn(
                 "h-full min-w-0 flex-1 bg-transparent text-[13px] shadow-none sm:w-48 sm:flex-none",
                 (canCreate || active?.can_manage || active?.can_delete) && "max-sm:rounded-r-none",
+                compact && "touch:h-11 h-9 rounded-r-none sm:w-40",
                 canCreate && "sm:rounded-r-none",
               )}
               aria-label={t("selectViewFor", { kind })}
@@ -219,14 +231,17 @@ export function ViewSelect({
               ))}
             </SelectContent>
           </Select>
-          {(active?.can_manage || active?.can_delete) && (
+          {(compact || active?.can_manage || active?.can_delete) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label={t("label")}
-                  title={t("label")}
-                  className="border-input text-muted-foreground hover:bg-accent focus-visible:outline-foreground/60 touch-hit flex min-h-10 min-w-9 shrink-0 touch-manipulation items-center justify-center rounded-r-lg border border-l-0 focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
+                  aria-label={menuLabel ?? t("label")}
+                  title={menuLabel ?? t("label")}
+                  className={cn(
+                    "border-input text-muted-foreground hover:bg-accent focus-visible:outline-foreground/60 touch-hit flex min-h-10 min-w-9 shrink-0 touch-manipulation items-center justify-center rounded-r-lg border border-l-0 focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden",
+                    compact && "touch:h-11 touch:min-h-11 touch:min-w-11 h-9 min-h-9 sm:flex",
+                  )}
                 >
                   <MoreHorizontal className="size-4" aria-hidden />
                 </button>
@@ -243,7 +258,7 @@ export function ViewSelect({
                     {t("newView")}
                   </DropdownMenuItem>
                 )}
-                {active.can_manage && active.owner_user_id === meId && (
+                {active?.can_manage && active.owner_user_id === meId && (
                   <DropdownMenuItem
                     onSelect={() =>
                       void onSetVisibility(
@@ -260,13 +275,13 @@ export function ViewSelect({
                     {active.visibility === "private" ? t("makeShared") : t("makePrivate")}
                   </DropdownMenuItem>
                 )}
-                {active.can_manage && (
+                {active?.can_manage && (
                   <DropdownMenuItem onSelect={() => setRenaming(active)}>
                     <Pencil className="size-4" />
                     {t("rename")}
                   </DropdownMenuItem>
                 )}
-                {active.can_delete && (
+                {active?.can_delete && (
                   <DropdownMenuItem
                     className="text-destructive"
                     onSelect={() => setDeleting(active)}
@@ -275,10 +290,11 @@ export function ViewSelect({
                     {t("delete")}
                   </DropdownMenuItem>
                 )}
+                {extraMenuItems}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {canCreate && (
+          {!compact && canCreate && (
             <button
               type="button"
               data-tour="table-view-new"
@@ -299,7 +315,7 @@ export function ViewSelect({
         </div>
         {/* The owner's alone: an admin may manage anyone's view, but sharing a
             person's own filters is theirs to choose. */}
-        {active?.can_manage && active.owner_user_id === meId && (
+        {!compact && active?.can_manage && active.owner_user_id === meId && (
           <Button
             type="button"
             variant="ghost"
@@ -321,7 +337,7 @@ export function ViewSelect({
             {active.visibility === "private" ? t("private") : t("shared")}
           </Button>
         )}
-        {active?.can_manage && (
+        {!compact && active?.can_manage && (
           <Button
             type="button"
             variant="ghost"
@@ -334,7 +350,7 @@ export function ViewSelect({
             <Pencil className="h-4 w-4" />
           </Button>
         )}
-        {active?.can_delete && (
+        {!compact && active?.can_delete && (
           <Button
             type="button"
             variant="destructive-ghost"

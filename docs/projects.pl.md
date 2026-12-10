@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "c35142da8979"
+source_sha: "8b84bf06a72c"
 ---
 
 # Projekty { #projects }
@@ -11,9 +11,9 @@ source_sha: "c35142da8979"
 
 Postęp i Rozmowy o zadaniach korzystają z tych samych współdzielonych rekordów zadań. Postęp zachowuje tabelę zarządzaną, Kanban i listę oraz filtry i narzędzia edycji. Otwarcie zadania pozwala kontynuować ten sam rekord w nawigacji projektu. Dotychczasowe rozmowy pozostają dostępne przez **Historyczne rozmowy projektu** w opcjach projektu i nie są po cichu zamieniane w zadania.
 
-Rozmowy o zadaniach pokazują rzeczywiste węzły workflow po lewej, stałą rozmowę roboczą w środku i rezultaty po prawej. Rozwinięcie rezultatu otwiera rzeczywiste wyniki, pytania i zatwierdzenia. Odświeżenie nie rozpoczyna pracy. Odpowiedź ani udany przebieg nie kończą zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
+Otwarcie zadania zachowuje zwartą nawigację projektu nad rozmową na pełną wysokość. Zwijany prawy panel zawiera rzeczywiste węzły workflow i rezultaty. Rozwinięcie rezultatu otwiera wyniki, pytania i zatwierdzenia. Zmiana panelu zachowuje tę samą rozmowę i szkic. Odświeżenie nie rozpoczyna pracy. Odpowiedź ani udany przebieg nie kończą zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
 
-Obszar workflow pokazuje etapy projektu po prawej i workflow wybranego etapu po lewej. Przed uruchomieniem wyświetla opublikowaną definicję; wybrane wykonanie używa utrwalonego grafu i rzeczywistego stanu. Konfiguracja i wiązania są odróżniane od rzeczywistych danych wejściowych wykonania. Wyniki historyczne są oznaczone oddzielnie od bieżącego wykonania.
+Obszar workflow pokazuje etapy projektu po prawej i workflow wybranego etapu po lewej. Graf wypełnia obszar wykonania, a szczegóły węzłów otwierają się na żądanie. Przed uruchomieniem wyświetla opublikowaną definicję; wybrane wykonanie używa utrwalonego grafu i rzeczywistego stanu. Konfiguracja i wiązania są odróżniane od rzeczywistych danych wejściowych wykonania. Wyniki historyczne są oznaczone oddzielnie od bieżącego wykonania.
 
 **Wszystkie projekty** domyślnie pokazują aktywną pracę. W widoku
 **Zarchiwizowane** znajdziesz wcześniejsze projekty. Osoba z prawem edycji może

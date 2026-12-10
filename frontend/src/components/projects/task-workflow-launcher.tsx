@@ -59,7 +59,14 @@ export function TaskWorkflowLauncher({
   if (!workspace.data?.can_run) return null;
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{t("startWorkflow")}</Button>
+      <Button
+        variant="outline"
+        size="sm"
+        className="touch:min-h-11 h-9"
+        onClick={() => setOpen(true)}
+      >
+        {t("startWorkflow")}
+      </Button>
       <Dialog open={open && !selected} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>

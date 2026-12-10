@@ -44,8 +44,13 @@ import { useConversationStore } from "@/stores";
 let project: Project | null = null;
 let projectError: Error | null = null;
 let tab = "files";
+let task: string | null = null;
 const setTab = vi.fn<(value: string) => void>();
-vi.mock("@/hooks/use-url-state", () => ({ useUrlState: () => [tab, setTab] }));
+const setTask = vi.fn<(value: string | null) => void>();
+vi.mock("@/hooks/use-url-state", () => ({
+  useUrlState: (key: string) =>
+    key === "tab" ? [tab, setTab] : key === "task" ? [task, setTask] : [null, vi.fn()],
+}));
 vi.mock("@/lib/locale-navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/hooks/use-projects", async () => {
   const actual =
@@ -103,7 +108,27 @@ beforeEach(() => {
   project = null;
   projectError = null;
   tab = "files";
+  task = null;
   setTab.mockClear();
+  setTask.mockClear();
+});
+
+it("keeps a compact project identity and options above an opened task", async () => {
+  tab = "chats";
+  task = "task-1";
+  project = {
+    ...trackingProject,
+    id: "p-1",
+    name: "Launch",
+    description: "Full project description",
+  };
+  await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
+  expect(screen.getByRole("heading", { level: 1, name: "Launch" })).toBeInTheDocument();
+  expect(screen.queryByText("Full project description")).not.toBeInTheDocument();
+  expect(screen.queryByText("L")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Project options" })).toBeInTheDocument();
+  expect(screen.getByRole("tablist")).toBeInTheDocument();
+  expect(screen.getByText("Project task records")).toBeInTheDocument();
 });
 
 describe("project loading layout", () => {
@@ -247,7 +272,7 @@ describe("a project that is gone or private", () => {
 it("keeps legacy project conversations discoverable inside the same project shell", async () => {
   project = { ...trackingProject, id: "p-1", can_use: true };
   tab = "legacyChats";
-  render(<ProjectPage params={Promise.resolve({ id: project!.id })} />, { wrapper });
+  await mount(<ProjectPage params={Promise.resolve({ id: project!.id })} />);
   expect(await screen.findByText("Historical project conversations")).toBeVisible();
   expect(screen.getByRole("tab", { name: "Task conversations" })).toHaveAttribute(
     "aria-selected",

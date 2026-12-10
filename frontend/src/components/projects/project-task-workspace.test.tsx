@@ -167,14 +167,19 @@ it("uses the working conversation in an isolated scope and never resumes the rou
   expect(state.selected).not.toHaveBeenCalledWith("source");
   expect(state.selected).not.toHaveBeenCalledWith("routine");
   expect(useConversationStore.getState().currentConversationId).toBe("global-chat");
-  expect(screen.getByRole("link", { name: "View source discussion" })).toHaveAttribute(
-    "href",
-    "/chat?id=source",
-  );
   expect(screen.getByRole("list", { name: "Workflow nodes" })).toHaveTextContent(
     "Collect evidence",
   );
-  expect(screen.getByRole("complementary", { name: "Delivery" })).toHaveTextContent(
+  await userEvent.click(screen.getByRole("button", { name: "More task actions" }));
+  expect(screen.getByRole("menu")).toHaveTextContent("Task requirement");
+  expect(screen.getByRole("menuitem", { name: "View source discussion" })).toHaveAttribute(
+    "href",
+    "/chat?id=source",
+  );
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+  await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
+  expect(screen.getByRole("complementary", { name: "Show work panel" })).toHaveTextContent(
     "Delivered answer",
   );
 });
@@ -189,10 +194,35 @@ it("preserves the mounted chat and draft while inspecting the run graph and retu
     "data-details-only",
     "false",
   );
-  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
   expect(draft).toHaveValue("Unsent exact task draft");
   expect(state.update).not.toHaveBeenCalled();
+});
+it("keeps the same chat scope and unsent draft while collapsing and reopening the work panel", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const draft = await screen.findByRole("textbox", { name: "Task draft" });
+  await waitFor(() => expect(draft).toBeEnabled());
+  await userEvent.type(draft, "Draft held through panel changes");
+  await userEvent.click(screen.getByRole("button", { name: "Hide work panel" }));
+  expect(screen.queryByRole("complementary", { name: "Show work panel" })).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
+  await userEvent.click(screen.getAllByRole("button", { name: "Show work panel" })[0]);
+  expect(screen.getByRole("complementary", { name: "Show work panel" })).toBeInTheDocument();
+  expect(draft).toHaveValue("Draft held through panel changes");
+});
+it("opens the mobile work sheet without replacing the task chat or its draft", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const draft = await screen.findByRole("textbox", { name: "Task draft" });
+  await waitFor(() => expect(draft).toBeEnabled());
+  await userEvent.type(draft, "Mobile draft");
+  await userEvent.click(screen.getByRole("button", { name: "Show work panel" }));
+  expect(screen.getByRole("dialog", { name: "Workflow runs" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
+  expect(screen.getByRole("dialog", { name: "Delivery" })).toHaveTextContent("Delivered answer");
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
+  expect(draft).toHaveValue("Mobile draft");
 });
 it("keeps the same discussion draft while a graph selection replaces the left node and context", async () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
@@ -203,7 +233,7 @@ it("keeps the same discussion draft while a graph selection replaces the left no
   expect(screen.getByText("Viewing node: Collect evidence")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
   await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
-  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
     "aria-current",
@@ -214,6 +244,7 @@ it("keeps the same discussion draft while a graph selection replaces the left no
 });
 it("opens one native detail surface in the delivery sheet and keeps selection in sync", async () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
   await userEvent.click(screen.getByRole("button", { name: "Review run details" }));
   expect(screen.getAllByRole("region", { name: "Native run" })).toHaveLength(1);
   await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
@@ -222,6 +253,7 @@ it("opens one native detail surface in the delivery sheet and keeps selection in
     "review",
   );
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
   expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
     "aria-current",
     "step",
@@ -259,7 +291,8 @@ it("restores the same authorized historical run after remounting without startin
     screen.getByRole("combobox", { name: "Task workflow run" }),
     "old-run",
   );
-  expect(screen.getByRole("complementary", { name: "Delivery" })).toHaveTextContent(
+  await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
+  expect(screen.getByRole("complementary", { name: "Show work panel" })).toHaveTextContent(
     "Delivered answer",
   );
   expect(new URL(window.location.href).searchParams.get("taskRun")).toBe("old-run");
@@ -278,10 +311,11 @@ it("renders an empty workflow state with no selected run or node", () => {
   state.noRuns = true;
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
   expect(screen.getByRole("combobox", { name: "Task workflow run" })).toBeDisabled();
-  expect(screen.getByRole("complementary", { name: "Workflow nodes" })).toHaveTextContent(
+  expect(screen.getByRole("complementary", { name: "Show work panel" })).toHaveTextContent(
     "No workflow has run for this task yet.",
   );
-  expect(screen.getByRole("complementary", { name: "Delivery" })).toHaveTextContent(
+  fireEvent.click(screen.getByRole("tab", { name: "Delivery" }));
+  expect(screen.getByRole("complementary", { name: "Show work panel" })).toHaveTextContent(
     "No final output yet",
   );
   expect(screen.queryByText(/Viewing node:/)).not.toBeInTheDocument();

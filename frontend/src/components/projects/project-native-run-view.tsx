@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, PanelRightClose, PanelRightOpen } from "lucide-react";
 import Link from "next/link";
 import {
   Background,
@@ -175,7 +176,30 @@ function RunContent({
     if (selectedNodeId === undefined) setSelectedId(nodeId);
     onNodeSelect?.(nodeId);
   };
-  const [mobilePanel, setMobilePanel] = useState<"graph" | "details">("graph");
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = useId();
+  const detailsButton = useRef<HTMLButtonElement>(null);
+  const detailsRegion = useRef<HTMLElement>(null);
+  const nodeSelect = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (!detailsOnly && detailsOpen) nodeSelect.current?.focus({ preventScroll: true });
+  }, [detailsOnly, detailsOpen]);
+  useEffect(() => {
+    if (detailsOnly || !detailsOpen) return;
+    const closeInspector = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        !detailsRegion.current?.contains(document.activeElement)
+      )
+        return;
+      event.preventDefault();
+      setDetailsOpen(false);
+      detailsButton.current?.focus();
+    };
+    window.addEventListener("keydown", closeInspector);
+    return () => window.removeEventListener("keydown", closeInspector);
+  }, [detailsOnly, detailsOpen]);
   const currentNodeId =
     nodeRuns.find((row) => ["needs_attention", "waiting", "running"].includes(row.status))
       ?.node_instance_id ??
@@ -199,44 +223,52 @@ function RunContent({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-project-native-run={runId}>
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2">
-        <div className="space-y-1">
+      <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
+        <div className="min-w-0 space-y-1">
           <WorkflowRunStatusBadge status={run.status} />
           <RunHandoff runId={run.id} status={run.status} projectRun />
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>{t("openRun")}</Link>
-        </Button>
-      </div>
-      {!detailsOnly && (
-        <div className="flex shrink-0 gap-1 border-b p-2 lg:hidden" role="tablist">
-          {(["graph", "details"] as const).map((panel) => (
+        <div className="flex items-center gap-1">
+          {!detailsOnly && (
             <Button
-              key={panel}
-              type="button"
-              role="tab"
-              aria-selected={mobilePanel === panel}
-              variant={mobilePanel === panel ? "secondary" : "ghost"}
+              ref={detailsButton}
+              variant={detailsOpen ? "secondary" : "ghost"}
               size="sm"
-              onClick={() => setMobilePanel(panel)}
+              className="h-9 max-sm:min-h-11"
+              aria-label={t("details")}
+              aria-expanded={detailsOpen}
+              aria-controls={detailsId}
+              onClick={() => setDetailsOpen((open) => !open)}
             >
-              {t(panel)}
+              {detailsOpen ? (
+                <PanelRightClose className="size-4" aria-hidden />
+              ) : (
+                <PanelRightOpen className="size-4" aria-hidden />
+              )}
+              {t("details")}
             </Button>
-          ))}
+          )}
+          <Button asChild variant="ghost" size="sm" className="h-9 max-sm:min-h-11">
+            <Link href={ROUTES.WORKFLOW_RUN_DETAIL(run.workflow_id, run.id)}>
+              {t("openRun")}
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </Link>
+          </Button>
         </div>
-      )}
+      </div>
       <div
         className={cn(
           "min-h-0 min-w-0 flex-1",
-          !detailsOnly && "grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]",
+          !detailsOnly && "grid",
+          !detailsOnly && detailsOpen && "lg:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)]",
         )}
       >
         {!detailsOnly && (
           <section
             aria-label={t("graph")}
             className={cn(
-              "min-h-[26rem] min-w-0 overflow-hidden lg:min-h-0 lg:border-r",
-              mobilePanel === "details" && "hidden lg:block",
+              "min-h-[24rem] min-w-0 overflow-hidden lg:min-h-0",
+              detailsOpen && "hidden lg:block",
             )}
           >
             <ProjectWorkflowGraph
@@ -245,27 +277,37 @@ function RunContent({
               selectedNodeId={inspectedId}
               onNodeSelect={(nodeId) => {
                 selectNode(nodeId);
-                setMobilePanel("details");
+                setDetailsOpen(true);
               }}
             />
           </section>
         )}
         <aside
+          ref={detailsRegion}
+          id={detailsId}
           role="region"
           aria-label={t("details")}
+          hidden={!detailsOnly && !detailsOpen}
+          inert={!detailsOnly && !detailsOpen}
           className={cn(
             "min-h-0 min-w-0 space-y-4 overflow-auto p-4",
-            !detailsOnly && mobilePanel === "graph" && "hidden lg:block",
+            !detailsOnly && "lg:border-l",
           )}
         >
-          {detailsOnly && graph.nodes.length > 0 && (
+          {graph.nodes.length > 0 && (
             <label className="block text-sm">
               <span className="text-muted-foreground">{t("selectNode")}</span>
               <select
+                ref={nodeSelect}
                 className="bg-background mt-1 block w-full rounded-md border px-2 py-2"
                 value={inspectedId ?? ""}
                 onChange={(event) => selectNode(event.target.value)}
               >
+                {!inspectedId && (
+                  <option value="" disabled>
+                    {t("selectNode")}
+                  </option>
+                )}
                 {graph.nodes.map((node) => (
                   <option key={node.id} value={node.id}>
                     {nodeName(node)}

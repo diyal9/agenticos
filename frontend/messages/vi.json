@@ -16954,6 +16954,9 @@
   },
   "projects": {
     "taskWorkspace": {
+      "showWorkPanel": "Mở bảng làm việc",
+      "hideWorkPanel": "Thu gọn bảng làm việc",
+      "moreActions": "Thao tác nhiệm vụ khác",
       "publishedStage": "Phiên bản đã phát hành {version}",
       "phaseUnpublished": "Quy trình của giai đoạn này chưa có phiên bản được phát hành.",
       "conversations": "Cuộc trò chuyện nhiệm vụ",

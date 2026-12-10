@@ -22,8 +22,9 @@ Two things are versioned separately from this file and worth knowing about:
 ### Added
 
 - Projects share one durable task record between table, Kanban and list progress
-  views and task conversations. The task workspace keeps real workflow nodes,
-  discussion and expandable deliverables together. Project stages sit beside
+  views and task conversations, with aligned table controls and one action menu.
+  Tasks open a full discussion workspace with a collapsible execution panel.
+  Project stages sit beside
   their published workflows and frozen execution graphs; native outputs and
   approvals retain their original authority without replacing editor drafts.
 
