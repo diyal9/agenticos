@@ -2,10 +2,18 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "1d9f801f57e8"
+source_sha: "727ec54146b6"
 ---
 
 # Projekty { #projects }
+
+## Obszar pracy zadania projektu { #project-task-workspace }
+
+Postęp i Zadania korzystają z tych samych współdzielonych rekordów zadań. Postęp pokazuje zwartą listę; otwarcie wiersza pozwala kontynuować zadanie z zachowaniem nawigacji projektu. Opcje zadania udostępniają zaawansowaną tabelę i śledzenie. Dotychczasowe rozmowy pozostają dostępne i nie są po cichu zmieniane w ukończone zadania.
+
+Zadanie ma stałą rozmowę roboczą i może wskazywać kilka jawnie uruchomionych przebiegów workflow. Odświeżenie lub ponowne otwarcie nie rozpoczyna pracy. Odpowiedź modelu ani udany przebieg nie oznaczają automatycznie ukończenia zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
+
+Obszar workflow pokazuje etapy projektu po lewej, utrwalony graf wybranego przebiegu w środku oraz szczegóły i wyniki węzła po prawej. Konfiguracja i wiązania są odróżniane od rzeczywistych danych wejściowych wykonania. Wyniki historyczne są oznaczone oddzielnie od bieżącego wykonania.
 
 **Wszystkie projekty** domyślnie pokazują aktywną pracę. W widoku
 **Zarchiwizowane** znajdziesz wcześniejsze projekty. Osoba z prawem edycji może
@@ -76,8 +84,7 @@ instalacji.
 
 Dwie drogi:
 
-- **Nowy czat** na stronie projektu otwiera czat z wybranym już projektem i jego
-  domyślnym agentem.
+- **Nowe zadanie** na stronie zadań projektu tworzy rekord zadania. Rozmowa robocza pozostaje w projekcie z widoczną nawigacją projektu.
 - Menu **+** w polu wiadomości oferuje **Pracuj w projekcie** przed pierwszą
   wiadomością, podobnie jak `@`: wybrany tam projekt zaczyna w nim czat, zamiast
   wpisywać jego nazwę do wiadomości. Chip obok wyboru agenta pokazuje projekt; jego **×** zaczyna czat
@@ -464,7 +471,7 @@ sprawdzany ponownie przy rozpoczęciu chatu lub uruchomieniu workflow. W
 projekcie dostępnym całej organizacji sprawdzaj uczestników w miarę dołączania;
 jedno sprawdzenie nie gwarantuje dostępu przyszłym członkom.
 
-Projekt domyślnie otwiera kartę **Chaty**; link wskazujący konkretną kartę nadal ją otwiera. Otwórz projekt i wybierz **Nowy czat** w jego nagłówku. Projekty tylko do odczytu nie oferują tej akcji.
+Projekt otwiera się w widoku **Postęp**. Wybierz **Zadania**, aby utworzyć lub kontynuować zadanie w obszarze projektu. Jawne łącza nadal wybierają właściwy widok; dostęp jest sprawdzany przed pokazaniem treści i działań.
 
 ## Wspólny skoroszyt z prywatną umiejętnością { #private-skill-workbook }
 

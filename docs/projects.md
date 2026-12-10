@@ -6,6 +6,14 @@ description: A project gives ongoing work one container of files and one set of 
 
 # Projects
 
+## Project task workspace { #project-task-workspace }
+
+Progress and Tasks use the same shared task records. Progress shows a compact list; opening a row continues that task inside the project navigation. Task options retain the advanced table and tracking controls. Existing discussions remain available without being silently converted into completed tasks.
+
+Each task has a stable working conversation and can reference several explicitly started workflow runs. Refreshing or reopening it does not start work. A model reply or a successful run does not itself mark the task done. Project, table, conversation and workflow permissions are checked separately.
+
+The workflow workspace shows project stages on the left, the selected run's frozen graph in the middle, and node details and results on the right. Configuration and bindings are distinguished from actual runtime inputs. Historical results are labelled separately from the current execution.
+
 **All projects** lists active work by default. Open **Archived** to find past
 projects. A project editor can archive or restore a project from its card.
 Archiving preserves project links, files, approvals, and workflow history.
@@ -73,8 +81,7 @@ guide apply to new installations.
 
 Two ways in:
 
-- **New chat** on the project's page opens the chat with the project and its
-  default agent already chosen.
+- **New task** in the project's task page creates a task record. Its working conversation stays inside the project, with the project navigation visible.
 - The composer's **+** menu offers **Work in a project** before the first
   message, and so does `@`: picking a project there starts the chat in it
   instead of writing its name into the message. The chip beside the agent picker shows the project; its **×** starts
@@ -457,7 +464,7 @@ when a member starts a chat or workflow run. For a project open to the whole
 organization, check the intended participants as they join rather than treating
 one check as a permanent guarantee for future members.
 
-A project opens on **Chats** by default; an explicit tab link still opens that tab. Open a project and use **New chat** in its header to start a chat there. Read-only projects do not offer this action.
+A project opens on **Progress**. Open **Tasks** to create or continue a task inside the project workspace. Explicit links still select their target view; access is checked before showing its content or actions.
 
 ## Generate a shared workbook with a private skill { #private-skill-workbook }
 

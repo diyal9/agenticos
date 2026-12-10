@@ -2,10 +2,18 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "1d9f801f57e8"
+source_sha: "727ec54146b6"
 ---
 
 # Projekte { #projects }
+
+## Arbeitsbereich für Projektaufgaben { #project-task-workspace }
+
+Fortschritt und Aufgaben verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt zeigt eine kompakte Liste; eine Zeile öffnet die Aufgabe innerhalb der Projektnavigation. Die Aufgabenoptionen erhalten die erweiterte Tabelle und Nachverfolgung. Vorhandene Gespräche bleiben zugänglich und werden nicht stillschweigend in abgeschlossene Aufgaben umgewandelt.
+
+Jede Aufgabe hat ein dauerhaftes Arbeitsgespräch und kann mehrere ausdrücklich gestartete Workflow-Ausführungen referenzieren. Aktualisieren oder erneutes Öffnen startet keine Arbeit. Eine Modellantwort oder erfolgreiche Ausführung schließt die Aufgabe nicht automatisch ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
+
+Der Workflow-Arbeitsbereich zeigt links die Projektphasen, in der Mitte den gespeicherten Graphen der gewählten Ausführung und rechts Knotendetails und Ergebnisse. Konfiguration und Bindungen sind von tatsächlichen Laufzeiteingaben getrennt. Historische Ergebnisse werden gesondert von der aktuellen Ausführung gekennzeichnet.
 
 **Alle Projekte** listet standardmäßig aktive Projekte. Unter **Archiviert**
 findest du frühere Projekte. Wer ein Projekt bearbeiten darf, kann es auf der
@@ -80,8 +88,7 @@ Projects-Leitfaden gelten für neue Installationen.
 
 Zwei Wege hinein:
 
-- **Neuer Chat** auf der Seite des Projekts öffnet den Chat mit dem Projekt und
-  seinem Standard-Agent bereits gewählt.
+- **Neue Aufgabe** auf der Aufgabenseite des Projekts erstellt einen Aufgaben-Datensatz. Das Arbeitsgespräch bleibt innerhalb des Projekts mit sichtbarer Projektnavigation.
 - Das **+**-Menü des Eingabefelds bietet vor der ersten Nachricht **In einem
   Projekt arbeiten** an, und `@` ebenso: Ein dort gewähltes Projekt beginnt den
   Chat darin, statt seinen Namen in die Nachricht zu schreiben. Der Chip neben der Agent-Auswahl zeigt das Projekt; sein
@@ -494,7 +501,7 @@ Runs wird der Zugriff erneut geprüft. Prüfe in organisationsweit zugänglichen
 Projekten die vorgesehenen Beteiligten, wenn sie hinzukommen: Eine einzelne
 Prüfung garantiert keinen Zugriff für künftige Mitglieder.
 
-Ein Projekt öffnet standardmäßig **Chats**; ein Link mit einem bestimmten Tab öffnet weiterhin diesen Tab. Öffne ein Projekt und wähle in seiner Kopfzeile **Neuer Chat**. Schreibgeschützte Projekte bieten diese Aktion nicht an.
+Ein Projekt öffnet **Fortschritt**. Unter **Aufgaben** erstellst du Aufgaben oder setzt sie innerhalb des Projekts fort. Explizite Links wählen weiterhin die Zielansicht; vor Inhalten und Aktionen wird der Zugriff geprüft.
 
 ## Gemeinsame Arbeitsmappe mit privatem Skill { #private-skill-workbook }
 

@@ -21,6 +21,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Added
 
+- Projects share one durable task record between compact progress and the task
+  execution workspace. Stable working conversations and explicit workflow runs
+  stay linked to that task; project execution shows stages, a frozen run graph
+  and node details without replacing the workflow editor draft.
+
 - Workflows opens its definition and template catalog. Team templates retain
   immutable published snapshots and create independent private drafts; template
   versions can be updated, archived and restored.

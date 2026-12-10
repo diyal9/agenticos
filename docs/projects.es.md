@@ -2,10 +2,18 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "1d9f801f57e8"
+source_sha: "727ec54146b6"
 ---
 
 # Proyectos { #projects }
+
+## Espacio de tareas del proyecto { #project-task-workspace }
+
+Progreso y Tareas usan los mismos registros de tareas compartidos. Progreso muestra una lista compacta; abrir una fila permite continuar la tarea dentro de la navegación del proyecto. Las opciones conservan la tabla avanzada y el seguimiento. Las conversaciones existentes siguen disponibles y no se convierten silenciosamente en tareas completadas.
+
+Cada tarea tiene una conversación de trabajo estable y puede enlazar varias ejecuciones de workflow iniciadas expresamente. Actualizar o volver a abrir no inicia trabajo. Una respuesta del modelo o una ejecución correcta no completan automáticamente la tarea. Los permisos de proyecto, tabla, conversación y workflow se comprueban por separado.
+
+El espacio de workflow muestra las etapas del proyecto a la izquierda, el grafo guardado de la ejecución elegida en el centro y los detalles y resultados del nodo a la derecha. La configuración y los vínculos se distinguen de las entradas reales de ejecución. Los resultados históricos se identifican aparte de la ejecución actual.
 
 **Todos los proyectos** muestra por defecto el trabajo activo. Abre
 **Archivados** para consultar proyectos anteriores. Quien pueda editar un
@@ -79,8 +87,7 @@ se aplican a instalaciones nuevas.
 
 Dos formas de entrar:
 
-- **Nuevo chat** en la página del proyecto abre el chat con el proyecto y su agent
-  predeterminado ya elegidos.
+- **Nueva tarea** en la página de tareas del proyecto crea un registro de tarea. Su conversación de trabajo permanece dentro del proyecto con la navegación visible.
 - El menú **+** del campo de mensaje ofrece **Trabajar en un proyecto** antes del
   primer mensaje, y también `@`: un proyecto elegido ahí empieza el chat en él en
   lugar de escribir su nombre en el mensaje. La etiqueta junto al selector de agent muestra el proyecto; su
@@ -488,7 +495,7 @@ acceso al iniciar un chat o ejecutar un workflow. En proyectos abiertos a toda
 la organización, comprueba a los participantes previstos cuando se incorporen:
 una comprobación no garantiza acceso a futuros miembros.
 
-Un proyecto abre **Chats** por defecto; un enlace a una pestaña concreta sigue abriendo esa pestaña. Abre el proyecto y elige **Nuevo chat** en su encabezado. Los proyectos de solo lectura no ofrecen esta acción.
+Un proyecto abre **Progreso**. En **Tareas** puedes crear o continuar tareas dentro del proyecto. Los enlaces explícitos siguen eligiendo su vista de destino; se comprueba el acceso antes de mostrar contenido o acciones.
 
 ## Libro compartido con una habilidad privada { #private-skill-workbook }
 
