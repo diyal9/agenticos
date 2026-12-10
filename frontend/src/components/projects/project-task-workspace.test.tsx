@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   ensure: vi.fn(),
   writable: true,
   assignedAgent: null as string | null,
+  noRuns: false,
 }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -33,24 +34,26 @@ vi.mock("@/hooks/use-project-tasks", () => ({
       },
       working_conversation: { id: "working", title: "Task work" },
       source_conversation: { id: "source", title: "Source discussion" },
-      runs: [
-        {
-          id: "task-run",
-          workflow_id: "flow",
-          workflow_name: "Feedback review",
-          status: "succeeded",
-          workflow_version_id: "v1",
-          created_at: "2026-12-10",
-        },
-        {
-          id: "old-run",
-          workflow_id: "flow",
-          workflow_name: "Previous review",
-          status: "succeeded",
-          workflow_version_id: "v0",
-          created_at: "2026-12-09",
-        },
-      ],
+      runs: state.noRuns
+        ? []
+        : [
+            {
+              id: "task-run",
+              workflow_id: "flow",
+              workflow_name: "Feedback review",
+              status: "succeeded",
+              workflow_version_id: "v1",
+              created_at: "2026-12-10",
+            },
+            {
+              id: "old-run",
+              workflow_id: "flow",
+              workflow_name: "Previous review",
+              status: "succeeded",
+              workflow_version_id: "v0",
+              created_at: "2026-12-09",
+            },
+          ],
     },
     isLoading: false,
     error: null,
@@ -150,6 +153,7 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/projects/project?tab=chats&task=task&taskRun=task-run");
   state.writable = true;
   state.assignedAgent = null;
+  state.noRuns = false;
   useConversationStore.getState().reset();
   useConversationStore.getState().setCurrentConversationId("global-chat");
 });
@@ -269,4 +273,17 @@ it("never opens an unknown or another task's run from the URL", () => {
   window.history.replaceState({}, "", "/projects/project?task=task&taskRun=foreign-run");
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
   expect(screen.getByRole("combobox", { name: "Task workflow run" })).toHaveValue("task-run");
+});
+it("renders an empty workflow state with no selected run or node", () => {
+  state.noRuns = true;
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.getByRole("combobox", { name: "Task workflow run" })).toBeDisabled();
+  expect(screen.getByRole("complementary", { name: "Workflow nodes" })).toHaveTextContent(
+    "No workflow has run for this task yet.",
+  );
+  expect(screen.getByRole("complementary", { name: "Delivery" })).toHaveTextContent(
+    "No final output yet",
+  );
+  expect(screen.queryByText(/Viewing node:/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Native run" })).not.toBeInTheDocument();
 });

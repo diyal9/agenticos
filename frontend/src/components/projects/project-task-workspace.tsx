@@ -55,7 +55,8 @@ export function ProjectTaskWorkspace({
     return <ErrorState description={errors("forbidden")} />;
   const conversation = data.working_conversation;
   const run = data.runs.find((item) => item.id === selectedRun) ?? data.runs[0];
-  const selectedNodeId = selectedNode?.runId === run?.id ? selectedNode.nodeId : null;
+  const selectedNodeId =
+    selectedNode && run && selectedNode.runId === run.id ? selectedNode.nodeId : null;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3" aria-label={data.task.title}>
       <div className="flex flex-wrap items-start gap-3">
