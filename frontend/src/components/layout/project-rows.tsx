@@ -84,7 +84,7 @@ function ProjectRow({
       }
       className={cn(
         SIDEBAR_NAV_LINK,
-        "min-w-0",
+        "h-9 min-w-0",
         collapsed ? "touch:min-w-10 w-9 justify-center" : "w-full gap-2.5 px-2.5",
       )}
     >

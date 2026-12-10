@@ -15,8 +15,9 @@ import {
 } from "@/components/chat/conversation-filters";
 import {
   CONTROL_FOCUS,
+  SIDEBAR_CHEVRON,
+  SIDEBAR_DISCLOSURE,
   SIDEBAR_ICON_ACTION,
-  SIDEBAR_NAV_LINK,
   SIDEBAR_SECTION_ACTIONS,
 } from "@/components/ui/control-styles";
 import {
@@ -174,25 +175,19 @@ function RecentHistory({
             if (userId && tenant) setHistoryCollapsed(userId, tenant, open);
           }}
           className={cn(
-            SIDEBAR_NAV_LINK,
-            "group-hover/sidebar-section:bg-foreground/5 w-full gap-2.5 px-2.5 text-start",
+            SIDEBAR_DISCLOSURE,
+            "group-hover/sidebar-section:bg-foreground/5 touch:pe-20 pe-16",
           )}
         >
           <MessageSquare className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-          <span className={cn("min-w-0 truncate", open && "touch:me-10 me-8")}>{nav("chat")}</span>
-          <ChevronRight
-            className={cn(
-              "text-muted-foreground ms-auto size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
-              open && "rotate-90",
-            )}
-            aria-hidden
-          />
+          <span className="min-w-0 truncate">{nav("chat")}</span>
+          <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
         </button>
         {open && (
           <div
             className={cn(
               SIDEBAR_SECTION_ACTIONS,
-              "touch:end-9 touch:[&_button]:w-9 touch:[&_button]:after:content-none absolute inset-y-0 end-7",
+              "touch:[&_button]:size-11 absolute inset-y-0 end-7 [&_button]:size-7 [&_button]:after:content-none",
             )}
           >
             <ConversationFilters

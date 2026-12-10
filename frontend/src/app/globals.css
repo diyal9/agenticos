@@ -3220,8 +3220,19 @@ body .tour-spotlight {
 .sidebar-group-links {
   overflow: hidden;
 }
+[data-conversation-sidebar="workspace"] [data-conversation-layout] {
+  min-height: 36px;
+}
+@media (hover: none) {
+  [data-conversation-sidebar="workspace"] [data-conversation-layout] {
+    min-height: 44px;
+  }
+}
+:root[data-motion="reduce"] .sidebar-disclosure-chevron {
+  transition: none;
+}
 .sidebar-nav-link:active {
-  background-color: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+  background-color: color-mix(in oklab, var(--color-foreground) 12%, transparent);
 }
 .pressable-icon:active {
   background-color: var(--color-control-active);
