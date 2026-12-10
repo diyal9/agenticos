@@ -87,7 +87,7 @@ export function QuickStepEditor({
       data-expanded={expanded}
       aria-label={t("quickStepEditor")}
       style={{ width: expanded ? "min(68rem, 72%)" : `min(${sizing.width}px, 100%)` }}
-      className="bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-xl max-md:!w-full"
+      className="bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-xl max-md:fixed max-md:inset-2 max-md:z-40 max-md:!w-auto max-md:rounded-xl max-md:border"
     >
       {!expanded && (
         // WAI-ARIA movable window separators are focusable and respond to arrow keys.
