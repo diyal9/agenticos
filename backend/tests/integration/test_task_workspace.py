@@ -138,6 +138,7 @@ async def test_board_read_does_not_create_and_workspace_conversation_is_stable(
     assert (await service.workspace(ctx, task.id)).working_conversation == first
 
 
+@pytest.mark.security
 async def test_hidden_source_and_cross_tenant_task_are_not_disclosed(db: AsyncSession) -> None:
     ctx, project, user = await _world(db)
     service = TaskWorkspaceService(db)
@@ -542,6 +543,7 @@ async def test_concurrent_duplicate_workflow_requests_admit_one_run(
         assert await reader.scalar(select(func.count()).select_from(TaskWorkflowRunLink)) == 1
 
 
+@pytest.mark.security
 async def test_board_and_task_use_live_read_and_edit_permissions(db: AsyncSession) -> None:
     ctx, project, _ = await _world(db)
     service = TaskWorkspaceService(db)
