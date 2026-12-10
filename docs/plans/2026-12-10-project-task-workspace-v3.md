@@ -6,14 +6,22 @@
 
 页面固定进度/任务/工作流/资料。进度去掉概况/里程碑二级导航，搜索/必要筛选/新建与三点紧凑排列；任务页新建、继续、刷新均留在项目壳内；工作流左里程碑阶段、中真实run图、右节点IO/结果/原生审批，历史与当前轮分开。窄屏三区有明确切换。
 
-| ID | Owner | Dependency | Observable criterion | Status |
-| --- | --- | --- | --- | --- |
-| P1 | Lead/Product | 749 | task identity and API contract frozen; no parallel records | complete: existing task record + additive execution links |
-| P2 | Backend | P1 | same durable record across list/workspace, idempotent creation, project/conversation/run access enforced | implementing; migration up/down/up/check passed in own DB |
-| P3 | Console | P2 contract | compact progress and task composer embedded in project, reload/find same task | implemented, focused integration checks pending |
-| P4 | Console/Backend | P2 | explicit workflow execution linked to task; real IO/status/results; no auto-complete on reply | implemented, admission and UI verification pending |
-| P5 | Console | P4 | left stage / center real run graph / right details synchronize, preserve old links | repairing phase authorization/status and legacy chat discoverability |
-| P6 | QA | P2–P5 | independent diff/refusal checks and actual isolated UI, failed case retest | static review active; IAB not yet run |
-| P7 | Lead | P6 | isolated frontend/API/worker same tested runtime, daily/other previews unchanged | pending |
+| ID | Owner | Dependency | Observable criterion | Status  Evidence |
+| --- | --- | --- | --- | ---  --- |
+| P1 | Lead/Product | 749 | task identity and API contract frozen; no parallel records | passed | existing durable task identity; additive nullable links |
+| P2 | Backend | P1 | same durable record across list/workspace, idempotent creation, project/conversation/run access enforced | passed | HTTP/concurrency/refusal tests; QA API U12/U13 |
+| P3 | Console | P2 contract | compact progress and task composer embedded in project, reload/find same task | passed | IAB U01-U04/U09/U11; same task and stable project conversation |
+| P4 | Console/Backend | P2 | explicit workflow execution linked to task; real IO/status/results; no auto-complete on reply | passed within preview | IAB U05/U06; actual outputs, explicit status; same backend tree proof |
+| P5 | Console | P4 | left stage / center real run graph / right details synchronize, preserve old links | passed | IAB U07/U08/U10; five-node fit bounds all inside |
+| P6 | QA | P2–P5 | independent diff/refusal checks and actual isolated UI, failed case retest | passed scoped preview | independent static review + seven API cases; final IAB repair retest |
+| P7 | Lead | P6 | isolated frontend/API/worker same tested runtime, daily/other previews unchanged | passed | f20 three services healthy; eight protected container identities unchanged |
 
 Isolation planned13170/18170 with new guarded cloneDB/cache/media, old queued jobs cancelled only in clone and schedules/bots disabled, no production service recreation or migration. UAT: newtask→send→refresh→same record; progress→task→continue→return; explicitworkflow→steps/tools/results→same run afterrefresh; stageswitch coherent; no-access refusal; ordinarychat separate; legacydeep links;390px. Use synthetic sample and only required model/tool calls; no real business approvals or milestone transitions. Full local suites prohibited, use focused tests and CI for full gates. Reuse frontend-feature/review-fix and repository backend/security/migration/test skills. Shared translation workbook one console writer. First edition excludes dependency scheduling, workflow engine rewrites and approval rule changes.
+
+## Isolated delivery evidence
+
+Tested runtime: `f20a64beb4338788a417facef0ba0ade9aca1331`, frontend/API/worker all healthy at13170/18170. The final production frontend build, TypeScript and focused regression checks passed. Independent API evidence ran against1984; both backend trees are exactly `b6c264500789bde9ad58ca445b7d00974c13945f`, and final runtime identities/results were read back separately.
+
+Local delivery evidence: `project-task-workspace-v3/acceptance.md`, `qa-api-acceptance.json`, `ui-first-pass.json`, `final-runtime-crosscheck.json` and `checked-backend-source.json` under this chat’s visualizations directory. Right-side IAB verified new task→reply→refresh/find, continue→progress→return, explicit pure workflow output, scoped synthetic approval, historical run memory, legacy conversations, ordinary chat independence and responsive views. Real business approvals and milestones were not advanced.
+
+This is an isolated preview handoff, not production release acceptance. PR19 stays draft; complete CI/CodeQL has not been claimed. Actual node inputs absent from the existing runtime API remain explicitly unavailable. A second-account IAB permission matrix and production rollout are not part of this handoff. Daily3000 and the prior previews remain untouched.
