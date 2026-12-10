@@ -26,7 +26,6 @@ function startHref(workflow: WorkflowRead) {
 export function ContinuationActions({
   workflow,
   binding,
-  canRun,
   showStart = true,
 }: {
   workflow: WorkflowRead;
@@ -38,7 +37,8 @@ export function ContinuationActions({
   const active = binding.active_run ?? binding.unscoped_active_run;
   const result = binding.latest_result ?? binding.unscoped_result;
   const status = active ?? result;
-  const canStart = showStart && canRun && binding.can_start && hasPublishedManualEntry(workflow);
+  // The catalog already resolves project-use and workflow-run resource grants.
+  const canStart = showStart && binding.can_start && hasPublishedManualEntry(workflow);
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {status && (
@@ -95,7 +95,13 @@ export function MainEntries({ workflows }: { workflows: WorkflowRead[] }) {
             )}
           </div>
           <Button asChild size="sm">
-            <Link href={startHref(workflow)} onNavigate={() => { if (isChattable(workflow)) useConversationStore.getState().beginChatNavigation(startHref(workflow)); }}>
+            <Link
+              href={startHref(workflow)}
+              onNavigate={() => {
+                if (isChattable(workflow))
+                  useConversationStore.getState().beginChatNavigation(startHref(workflow));
+              }}
+            >
               {t(isChattable(workflow) ? "launchInChat" : "launchManually")}{" "}
               <ArrowRight aria-hidden />
             </Link>
@@ -203,7 +209,15 @@ export function OrdinaryEntries({ workflows }: { workflows: WorkflowRead[] }) {
             {w.description && <p className="text-muted-foreground mt-1 text-sm">{w.description}</p>}
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link href={startHref(w)} onNavigate={() => { if (isChattable(w)) useConversationStore.getState().beginChatNavigation(startHref(w)); }}>{t(isChattable(w) ? "launchInChat" : "launchManually")}</Link>
+            <Link
+              href={startHref(w)}
+              onNavigate={() => {
+                if (isChattable(w))
+                  useConversationStore.getState().beginChatNavigation(startHref(w));
+              }}
+            >
+              {t(isChattable(w) ? "launchInChat" : "launchManually")}
+            </Link>
           </Button>
         </li>
       ))}

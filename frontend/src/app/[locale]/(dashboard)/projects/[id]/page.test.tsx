@@ -1,3 +1,17 @@
+// Keep Next's anchor rendering, and invoke its client-navigation boundary explicitly:
+// jsdom has no App Router to complete a real same-tab navigation.
+const clientNavigations = vi.hoisted(() => new Map<string, (() => void) | undefined>());
+vi.mock("next/link", async (importOriginal) => {
+  const original = await importOriginal<typeof import("next/link")>();
+  return {
+    default: (props: import("react").ComponentProps<typeof original.default>) => {
+      clientNavigations.set(String(props.href), () =>
+        props.onNavigate?.({ preventDefault: () => {} }),
+      );
+      return <original.default {...props} />;
+    },
+  };
+});
 vi.mock("@/components/projects/project-tracking-control", () => ({
   ProjectTrackingControl: () => null,
 }));
@@ -22,6 +36,7 @@ import type { Project } from "@/types/projects";
 import { trackingProject } from "@/test-utils/project-tracking";
 import { ApiError } from "@/lib/api-error";
 import ProjectPage from "./page";
+import { useConversationStore } from "@/stores";
 
 let project: Project | null = null;
 let projectError: Error | null = null;
@@ -80,6 +95,8 @@ async function mount(page: ReactNode): Promise<MountedPage> {
 }
 
 beforeEach(() => {
+  useConversationStore.getState().reset();
+  clientNavigations.clear();
   project = null;
   projectError = null;
   tab = "files";
@@ -216,6 +233,12 @@ it.each([0, 12])("shows %s chats in the tab without a separate count toolbar", a
   };
   await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
   expect(await screen.findAllByRole("link", { name: "New chat" })).toHaveLength(1);
+  expect(useConversationStore.getState().chatNavigationPending).toBe(false);
+  act(() => clientNavigations.get("/chat?project=p-1")?.());
+  expect(useConversationStore.getState()).toMatchObject({
+    chatNavigationPending: true,
+    chatNavigationTarget: "project:p-1",
+  });
   const chatsTab = screen.getByRole("tab", { name: "Conversations" });
   for (const trigger of screen.getAllByRole("tab")) {
     expect(trigger).toHaveClass("gap-2");

@@ -2182,9 +2182,7 @@ function ChatUIContent({
                               // Who answers first and largest: it is the most
                               // consequential choice in the composer.
                               workflowSlot={
-                                mainChat && !isEmbedded ? (
-                                  <ChatWorkflowPicker menuRow />
-                                ) : undefined
+                                mainChat && !isEmbedded ? <ChatWorkflowPicker menuRow /> : undefined
                               }
                               controlsSlot={
                                 <span

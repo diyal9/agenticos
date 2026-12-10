@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import WorkflowsPage from "./manage/page";
 import EmployeeHome from "./page";
+import { ContinuationActions } from "@/components/workflows/workflow-launch-catalog";
 import { apiClient } from "@/lib/api-client";
 import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
 import { useAuthStore, useOrgStore } from "@/stores";
@@ -117,6 +118,13 @@ function serve(
   });
 }
 
+async function openProjectContinuations() {
+  const summary = await screen.findByText("Project workflows and history", { selector: "summary" });
+  await userEvent.click(summary);
+  const details = summary.parentElement;
+  if (!details) throw new Error("Project continuation summary has no container");
+  return details;
+}
 async function showFilters() {
   const toggle = screen.queryByRole("button", { name: /^Filters/ });
   if (toggle?.getAttribute("aria-expanded") === "false") await userEvent.click(toggle);
@@ -197,9 +205,9 @@ describe("employee workflow home", () => {
       useAuthStore.setState({ user: priorUser });
       useOrgStore.setState({ activeOrgId: priorOrg });
     });
-    const projects = await screen.findByRole("region", { name: "Continue a project" });
+    const projects = await openProjectContinuations();
     const main = screen.getByRole("region", { name: "Main workflows" });
-    const active = await screen.findByRole("region", { name: "Run in progress" });
+    const active = await screen.findByRole("region", { name: "Current work" });
     expect(within(active).getByRole("link", { name: "View this run" })).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/earlier-active",
@@ -207,21 +215,21 @@ describe("employee workflow home", () => {
     expect(
       active.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(main.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(active.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(main.compareDocumentPosition(projects) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(main).getByText(/Intake → Playtest/)).toBeVisible();
     expect(within(projects).getByRole("link", { name: "Launch team" })).toHaveAttribute(
       "href",
-      "/projects/p1?tab=resources",
+      "/projects/p1",
     );
-    expect(
-      within(projects)
-        .getAllByRole("link", { name: "Continue" })
-        .map((link) => link.getAttribute("href")),
-    ).toEqual([
+    expect(within(projects).getByRole("link", { name: "Start run" })).toHaveAttribute(
+      "href",
       "/workflows/Review-id/runs?start=published&project=p1",
+    );
+    expect(within(projects).getByRole("link", { name: "View this run" })).toHaveAttribute(
+      "href",
       "/workflows/Review-id/runs/p2-pending",
-    ]);
+    );
     expect(within(projects).getAllByRole("link", { name: "View result" })[0]).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/r1?tab=output",
@@ -257,7 +265,8 @@ describe("employee workflow home", () => {
       },
     ]);
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+    const projects = await openProjectContinuations();
+    expect(within(projects).getByRole("link", { name: "View this run" })).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs/legacy",
     );
@@ -268,13 +277,32 @@ describe("employee workflow home", () => {
     perms.can = (permission) => permission !== "workflows:run";
     serve([linked, ...WORKFLOWS], [{ ...binding, latest_result: null }]);
     render(<EmployeeHome />, { wrapper });
-    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+    const projects = await openProjectContinuations();
+    expect(within(projects).getByRole("link", { name: "Start run" })).toHaveAttribute(
       "href",
       "/workflows/Review-id/runs?start=published&project=p1",
     );
     expect(screen.queryByRole("region", { name: "Available workflows" })).toBeNull();
   });
 
+  it("does not launch a project binding refused by the catalog despite general run permission", async () => {
+    serve([linked], [{ ...binding, can_start: false, latest_result: null }]);
+    render(<EmployeeHome />, { wrapper });
+    const projects = await openProjectContinuations();
+    expect(within(projects).getByRole("link", { name: "Launch team" })).toHaveAttribute(
+      "href",
+      "/projects/p1",
+    );
+    expect(within(projects).queryByRole("link", { name: "Start run" })).toBeNull();
+  });
+  it("keeps a history-only continuation from starting a new run even with an allowed binding", () => {
+    render(<ContinuationActions workflow={linked} binding={binding} canRun showStart={false} />);
+    expect(screen.queryByRole("link", { name: "Start run" })).toBeNull();
+    expect(screen.getByRole("link", { name: "View result" })).toHaveAttribute(
+      "href",
+      "/workflows/Review-id/runs/r1?tab=output",
+    );
+  });
   it("keeps chat-only continuations launchable as ordinary tools without an empty project row", async () => {
     const chat = { ...linked, live_trigger: "trigger.chat" };
     serve([chat], [{ ...binding, latest_result: null }]);
@@ -284,7 +312,7 @@ describe("employee workflow home", () => {
       "/chat?new=workflow&workflow=Review-id",
     );
     await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith("/workflows/launch-catalog"));
-    expect(screen.queryByRole("region", { name: "Continue a project" })).toBeNull();
+    expect(screen.queryByText("Project workflows and history", { selector: "summary" })).toBeNull();
   });
 
   it("offers published chat and manual entries apart from the design catalog", async () => {
