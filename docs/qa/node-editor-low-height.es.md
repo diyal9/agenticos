@@ -1,5 +1,5 @@
 ---
-source_sha: "bdc04fe8f23e"
+source_sha: "6d714b90706e"
 ---
 
 # Panel del paso en pantallas de teléfono bajas { #node-workspace-on-short-phone-viewports }
@@ -13,3 +13,5 @@ Evidencia del navegador con 4eafb9ba9: el panel dentro del lienzo comenzaba en y
 Corrección: por debajo del punto de adaptación medio existente, el mismo panel montado usa una posición fija con margen. En escritorio sigue acoplado al lienzo. Cerrar devuelve al lienzo. No se crea otro editor, estado de entrada, hook de ejecución ni sesión. Se mantienen los tokens y controles existentes del producto. La comprobación incluye 390×700, metadatos desplegados, desplazamiento del resultado, las mismas entradas y resultados al ampliar y actualizar, y ningún inicio automático. API y worker conservan la imagen inmutable daily82cf.
 
 Las evidencias de la nueva prueba acompañan al candidato final inmutable en el informe aislado de aceptación node-editor-debug-polish. No hace falta una refactorización amplia: el defecto procede de una única restricción adaptable de posición.
+
+La revisión posterior de la barra del script encontró botones de 32 px en teléfono con solo 2 px de separación. Sus áreas táctiles ampliadas podían solaparse; por ello la barra usa botones reales de 44 px en teléfonos y con punteros táctiles. La preparación de la prueba queda al principio del pie, lejos de la esquina habitual del asistente flotante. La nueva prueba comprueba dimensiones calculadas y pulsaciones reales. Los controles globales y la ejecución no cambian.

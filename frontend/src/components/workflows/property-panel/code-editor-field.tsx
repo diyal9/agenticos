@@ -87,6 +87,7 @@ export function CodeEditorField({
           <Button
             type="button"
             size="icon-sm"
+            className="aria-pressed:bg-accent aria-pressed:text-foreground touch:size-11 max-md:size-11"
             variant="ghost"
             aria-label={t("codeWrap")}
             aria-pressed={wrapLines}
@@ -97,6 +98,7 @@ export function CodeEditorField({
           <Button
             type="button"
             size="icon-sm"
+            className="touch:size-11 max-md:size-11"
             variant="ghost"
             aria-label={common(clipboard.copied ? "copied" : "copy")}
             onClick={() => {
@@ -109,6 +111,7 @@ export function CodeEditorField({
             <Button
               type="button"
               size="icon-sm"
+              className="touch:size-11 max-md:size-11"
               variant="ghost"
               aria-label={t("codeFocus")}
               onClick={(event) => onFocus(event.currentTarget)}

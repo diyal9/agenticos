@@ -325,10 +325,7 @@ export function QuickStepEditor({
             )}
           </div>
           {canDebug && workflowId && (
-            <div className="flex items-center justify-between gap-3 max-sm:flex-wrap">
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                {t("nodeDebug.nextHint")}
-              </p>
+            <div className="flex flex-wrap items-center gap-3">
               <Button
                 size="sm"
                 className="h-9 min-h-9 shrink-0 max-md:h-11 max-md:min-h-11"
@@ -337,6 +334,9 @@ export function QuickStepEditor({
                 {t("nodeDebug.prepareTest")}
                 <ArrowRight className="size-3.5" aria-hidden />
               </Button>
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                {t("nodeDebug.nextHint")}
+              </p>
             </div>
           )}
         </footer>

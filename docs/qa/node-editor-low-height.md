@@ -21,3 +21,5 @@ starts. Runtime image remains the immutable daily82cf API/worker image.
 Retest evidence is recorded with the final immutable candidate in the isolated
 node-editor-debug-polish acceptance report. A broad editor refactor is unnecessary;
 this defect comes from one responsive positioning constraint.
+
+The later script-toolbar review found 32px phone buttons separated by only 2px. Their expanded touch rings could overlap, so the toolbar now uses actual 44px buttons on phone and coarse-pointer layouts. The inspector preparation action also stays at the start of its footer, away from the default floating-assistant corner. Retest uses real computed dimensions and pointer activation; shared global controls and execution handlers are unchanged.
