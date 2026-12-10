@@ -6,12 +6,16 @@ User feedback supersedes the v3 presentation choice: Progress restores the exist
 
 | ID | Owner | Dependency | Criterion | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| V4-1 | Console | durable table contract | Progress actual grid/Kanban/list; rows/new task open same task conversation; ordinary table default unchanged | implementing | focused table/task tests pending |
-| V4-2 | Console | native run selection contract | task conversation left nodes / middle chat / right expandable deliverables, stable taskRun/node context, no parallel conversations | planning | pending |
-| V4-3 | Console | original stage binding/runtime | right stage selection changes left real workflow/run, native start/approval/error/history preserved | implementing | pending |
-| V4-4 | QA/Lead | V4-1–3 | isolated browser paths, native run/outputs, expanded deliverables, refresh and 390px; zero daily changes | pending | pending |
+| V4-1 | Console | durable table contract | Progress actual grid/Kanban/list; rows/new task open same task conversation; ordinary table default unchanged | passed scoped preview | IAB three views/search/Notes Sheet/explicit task open; table regressions |
+| V4-2 | Console | native run selection contract | task conversation left nodes / middle chat / right expandable deliverables, stable taskRun/node context, no parallel conversations | passed scoped preview | IAB same conversation/draft, node selection, one native approval surface |
+| V4-3 | Console | original stage binding/runtime | right stage selection changes left real workflow/run, native start/approval/error/history preserved | passed scoped preview | published v1 before run; synthetic f2df three-node run/output; unbound stage clears old graph |
+| V4-4 | QA/Lead | V4-1–3 | isolated browser paths, native run/outputs, expanded deliverables, refresh and 390px; zero daily changes | passed scoped preview | c3 final build/IAB/mobile header retest, same task results, protected identities unchanged |
 
 The existing13170/18170 isolated DB/cache/media and same synthetic fixtures are retained; no data reset or inferred legacy conversion. Only the isolated candidate will be replaced after focused checks/build and actual right-side IAB testing. Existing approved v3 evidence below remains historical and is not proof of this iteration.
+
+V4 tested runtime is `c3fd6a027c4f736648706c4bc0aaa90c2f2a206b`, with all three isolated application images built from the same source. Local evidence is `project-task-workspace-v4/acceptance.md`, `ui-runtime-crosscheck.json`, `deployment-health.json` and production build logs under this chat's visualizations directory. IAB created taskbef5316b with conversation24bd20bb, received the real model reply, reloaded and recovered it through the actual task table. Its synthetic native approval run64798984 succeeded without marking the task done. Stageidea's published definition was previewed before runf2df7604 returned checked=true; no business milestone was accepted.
+
+Independent diff review and focused regression batches passed; the final production frontend build includes full TypeScript checking. The final mobile-only header adjustment was rebuilt and rechecked at390px and1280px, with viewport overrides reset. Actual attachments download and a new question-answer scenario were not exercised because the synthetic fixture has neither; existing native components are retained. Full CI/CodeQL are not claimed and PR19 remains draft. No3000,13140 or13160 container identity changed; no F9 or rolling-hoop business workflow was advanced.
 
 用户已确认统一任务主记录，规划后直接开发、先隔离体验及右侧IAB验收，禁止更新3000。基线749df620fc7cd126e8c41ea8d23ed4bcddd7f0ff，保留已合入的构建目录/团队模板、侧栏/Workshop与所有已有权限。
 
