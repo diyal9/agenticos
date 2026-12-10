@@ -2,14 +2,14 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "727ec54146b6"
+source_sha: "de7f859b19a3"
 ---
 
 # Projekte { #projects }
 
 ## Arbeitsbereich für Projektaufgaben { #project-task-workspace }
 
-Fortschritt und Aufgaben verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt zeigt eine kompakte Liste; eine Zeile öffnet die Aufgabe innerhalb der Projektnavigation. Die Aufgabenoptionen erhalten die erweiterte Tabelle und Nachverfolgung. Vorhandene Gespräche bleiben zugänglich und werden nicht stillschweigend in abgeschlossene Aufgaben umgewandelt.
+Fortschritt und Aufgaben verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt zeigt eine kompakte Liste; eine Zeile öffnet die Aufgabe innerhalb der Projektnavigation. Die Aufgabenoptionen erhalten die erweiterte Tabelle und Nachverfolgung. Vorhandene Gespräche bleiben über **Frühere Projektgespräche** in den Projektoptionen zugänglich und werden nicht stillschweigend in Aufgaben umgewandelt.
 
 Jede Aufgabe hat ein dauerhaftes Arbeitsgespräch und kann mehrere ausdrücklich gestartete Workflow-Ausführungen referenzieren. Aktualisieren oder erneutes Öffnen startet keine Arbeit. Eine Modellantwort oder erfolgreiche Ausführung schließt die Aufgabe nicht automatisch ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
 

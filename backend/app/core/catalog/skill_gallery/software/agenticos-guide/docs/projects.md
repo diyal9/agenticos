@@ -8,7 +8,7 @@ description: A project gives ongoing work one container of files and one set of 
 
 ## Project task workspace { #project-task-workspace }
 
-Progress and Tasks use the same shared task records. Progress shows a compact list; opening a row continues that task inside the project navigation. Task options retain the advanced table and tracking controls. Existing discussions remain available without being silently converted into completed tasks.
+Progress and Tasks use the same shared task records. Progress shows a compact list; opening a row continues that task inside the project navigation. Task options retain the advanced table and tracking controls. Existing discussions remain available from **Historical project discussions** in the project options, without being silently converted into tasks.
 
 Each task has a stable working conversation and can reference several explicitly started workflow runs. Refreshing or reopening it does not start work. A model reply or a successful run does not itself mark the task done. Project, table, conversation and workflow permissions are checked separately.
 

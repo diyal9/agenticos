@@ -2,14 +2,14 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "727ec54146b6"
+source_sha: "de7f859b19a3"
 ---
 
 # Proyectos { #projects }
 
 ## Espacio de tareas del proyecto { #project-task-workspace }
 
-Progreso y Tareas usan los mismos registros de tareas compartidos. Progreso muestra una lista compacta; abrir una fila permite continuar la tarea dentro de la navegación del proyecto. Las opciones conservan la tabla avanzada y el seguimiento. Las conversaciones existentes siguen disponibles y no se convierten silenciosamente en tareas completadas.
+Progreso y Tareas usan los mismos registros de tareas compartidos. Progreso muestra una lista compacta; abrir una fila permite continuar la tarea dentro de la navegación del proyecto. Las opciones conservan la tabla avanzada y el seguimiento. Las conversaciones existentes siguen disponibles desde **Conversaciones anteriores del proyecto** en las opciones del proyecto, sin convertirse silenciosamente en tareas.
 
 Cada tarea tiene una conversación de trabajo estable y puede enlazar varias ejecuciones de workflow iniciadas expresamente. Actualizar o volver a abrir no inicia trabajo. Una respuesta del modelo o una ejecución correcta no completan automáticamente la tarea. Los permisos de proyecto, tabla, conversación y workflow se comprueban por separado.
 

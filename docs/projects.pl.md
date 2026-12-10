@@ -2,14 +2,14 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "727ec54146b6"
+source_sha: "de7f859b19a3"
 ---
 
 # Projekty { #projects }
 
 ## Obszar pracy zadania projektu { #project-task-workspace }
 
-Postęp i Zadania korzystają z tych samych współdzielonych rekordów zadań. Postęp pokazuje zwartą listę; otwarcie wiersza pozwala kontynuować zadanie z zachowaniem nawigacji projektu. Opcje zadania udostępniają zaawansowaną tabelę i śledzenie. Dotychczasowe rozmowy pozostają dostępne i nie są po cichu zmieniane w ukończone zadania.
+Postęp i Zadania korzystają z tych samych współdzielonych rekordów zadań. Postęp pokazuje zwartą listę; otwarcie wiersza pozwala kontynuować zadanie z zachowaniem nawigacji projektu. Opcje zadania udostępniają zaawansowaną tabelę i śledzenie. Dotychczasowe rozmowy pozostają dostępne przez **Historyczne rozmowy projektu** w opcjach projektu i nie są po cichu zamieniane w zadania.
 
 Zadanie ma stałą rozmowę roboczą i może wskazywać kilka jawnie uruchomionych przebiegów workflow. Odświeżenie lub ponowne otwarcie nie rozpoczyna pracy. Odpowiedź modelu ani udany przebieg nie oznaczają automatycznie ukończenia zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
 

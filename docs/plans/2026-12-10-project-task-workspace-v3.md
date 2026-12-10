@@ -8,12 +8,12 @@
 
 | ID | Owner | Dependency | Observable criterion | Status |
 | --- | --- | --- | --- | --- |
-| P1 | Lead/Product | 749 | task identity and API contract frozen; no parallel records | in progress |
-| P2 | Backend | P1 | same durable record across list/workspace, idempotent creation, project/conversation/run access enforced | pending |
-| P3 | Console | P2 contract | compact progress and task composer embedded in project, reload/find same task | pending |
-| P4 | Console/Backend | P2 | explicit workflow execution linked to task; real IO/status/results; no auto-complete on reply | pending |
-| P5 | Console | P4 | left stage / center real run graph / right details synchronize, preserve old links | pending |
-| P6 | QA | P2–P5 | independent diff/refusal checks and actual isolated UI, failed case retest | pending |
+| P1 | Lead/Product | 749 | task identity and API contract frozen; no parallel records | complete: existing task record + additive execution links |
+| P2 | Backend | P1 | same durable record across list/workspace, idempotent creation, project/conversation/run access enforced | implementing; migration up/down/up/check passed in own DB |
+| P3 | Console | P2 contract | compact progress and task composer embedded in project, reload/find same task | implemented, focused integration checks pending |
+| P4 | Console/Backend | P2 | explicit workflow execution linked to task; real IO/status/results; no auto-complete on reply | implemented, admission and UI verification pending |
+| P5 | Console | P4 | left stage / center real run graph / right details synchronize, preserve old links | repairing phase authorization/status and legacy chat discoverability |
+| P6 | QA | P2–P5 | independent diff/refusal checks and actual isolated UI, failed case retest | static review active; IAB not yet run |
 | P7 | Lead | P6 | isolated frontend/API/worker same tested runtime, daily/other previews unchanged | pending |
 
 Isolation planned13170/18170 with new guarded cloneDB/cache/media, old queued jobs cancelled only in clone and schedules/bots disabled, no production service recreation or migration. UAT: newtask→send→refresh→same record; progress→task→continue→return; explicitworkflow→steps/tools/results→same run afterrefresh; stageswitch coherent; no-access refusal; ordinarychat separate; legacydeep links;390px. Use synthetic sample and only required model/tool calls; no real business approvals or milestone transitions. Full local suites prohibited, use focused tests and CI for full gates. Reuse frontend-feature/review-fix and repository backend/security/migration/test skills. Shared translation workbook one console writer. First edition excludes dependency scheduling, workflow engine rewrites and approval rule changes.
