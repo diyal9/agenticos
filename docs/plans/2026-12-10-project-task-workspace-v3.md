@@ -8,12 +8,16 @@ The latest reference supersedes v4's three permanent cards: an opened task occup
 
 | ID | Owner | Dependency | Criterion | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| V5-1 | Console | existing task table | two coherent toolbar rows, one primary new-task action, all view/admin/tracker controls reachable with original authority | implementing | pending |
-| V5-2 | Console | stable task conversation | compact project navigation; full-height traditional chat; collapsible right workflow/delivery panel; no draft/session reset | implementing | pending |
-| V5-3 | Lead | original native execution | right stages, main graph, aligned run/start tools, on-demand details; real output/questions/approvals preserved | implementing | pending |
-| V5-4 | QA/Lead | V5-1–3 | independent review, production build, authenticated IAB at1440/1024/768/390, real task/run paths and zero daily changes | pending | pending |
+| V5-1 | Console | existing task table | two coherent toolbar rows, one primary new-task action, all view/admin/tracker controls reachable with original authority | passed scoped preview | IAB actual table/board/list, settings/tracker dialogs, empty/zero-match routes; focused regressions |
+| V5-2 | Console | stable task conversation | compact project navigation; full-height traditional chat; collapsible right workflow/delivery panel; no draft/session reset | passed scoped preview | same task339b/conversation9b44, real reply and refresh/find, preserved chat and editable approval drafts |
+| V5-3 | Lead | original native execution | right stages, main graph, aligned run/start tools, on-demand details; real output/questions/approvals preserved | passed scoped preview | existing phase f2df output; native confirmation3fdd/dad0; initial-fit and nested-Escape defects fixed/retested |
+| V5-4 | QA/Lead | V5-1–3 | independent review, production build, authenticated IAB at1440/1024/768/390, real task/run paths and zero daily changes | passed scoped preview | finala323 same-SHA three images/200 health, four-size IAB, protected container identities unchanged |
 
 Base source: fa9668448552d53c4e5b60faeca7b455c2d36094; existing isolated runtime c3fd6a027. Continue13170/18170 with its guarded clone/cache/media; do not change3000,13140,13160 or the independent editor13180. No backend runtime, migration, permission or workflow scheduling change is planned. Existing task creation identity, grid editing/conflict recovery and native approval authority are required regressions. Final evidence goes in project-task-workspace-v5 under this chat's delivery directory; no Feishu publication.
+
+V5 final runtime is `a323eff4324707c3ae6e4ff5cd33d80fc70301af`. Evidence is `project-task-workspace-v5/acceptance.md`, `ui-runtime-crosscheck.json`, `deployment-health.json` and production/focused logs. The real task reply and native approval paths were exercised during the repair loop; the final commit only changes three responsive breakpoints. Final IAB confirms 768/1024px discussion widths402/658px, 390px no page overflow and all three graph nodes inside after Fit View. Project navigation remains visible. The task stays planned after two synthetic successful confirmation runs. No business approval, milestone or rolling-hoop run was advanced.
+
+Independent review closed the native-form unmount defect; IAB additionally exposed zero-size initial graph fitting, browser Escape listener ordering and tablet chat compression. All were repaired and retested. The skill's unmodified fresh-profile gate reached the existing unauthenticated login page and reported `GATE: FAIL 25 (round 1 of 3)`. It is not counted as authenticated workspace acceptance; no cookies were copied, checker altered or findings waived. Actual authenticated acceptance uses the requested IAB. Full CI/CodeQL are not claimed; PR19 stays draft. The preview's inherited749 template history must be excluded/reconciled against the then-current daily baseline before any future authorized release.
 
 ## Current iteration v4 · 2026-12-11
 
