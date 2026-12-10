@@ -59,18 +59,18 @@ export function ProjectTaskWorkspace({
     selectedNode && run && selectedNode.runId === run.id ? selectedNode.nodeId : null;
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3" aria-label={data.task.title}>
-      <div className="flex flex-wrap items-start gap-3">
-        <Button variant="ghost" size="sm" onClick={onBack}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:flex sm:flex-wrap sm:items-start">
+        <Button variant="ghost" size="sm" onClick={onBack} className="justify-self-start">
           <ArrowLeft className="size-4" aria-hidden />
           {t("back")}
         </Button>
-        <div className="min-w-0 flex-1">
+        <div className="col-span-2 row-start-2 min-w-0 sm:col-auto sm:row-auto sm:flex-1">
           <h2 className="text-lg font-semibold break-words">{data.task.title}</h2>
           {data.task.description && (
             <p className="text-muted-foreground line-clamp-2 text-sm">{data.task.description}</p>
           )}
         </div>
-        <label className="text-muted-foreground flex items-center gap-2 text-sm">
+        <label className="text-muted-foreground col-start-2 row-start-1 flex items-center gap-2 justify-self-end text-sm sm:col-auto sm:row-auto">
           {t("status")}
           <select
             className="bg-background border-input min-h-10 rounded-lg border px-2"
