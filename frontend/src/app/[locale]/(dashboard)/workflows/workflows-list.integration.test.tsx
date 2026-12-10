@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import WorkflowsPage from "./manage/page";
 import EmployeeHome from "./page";
 import { apiClient } from "@/lib/api-client";
+import type { ProjectWorkflowRun } from "@/lib/project-workflow-api";
 import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
 import { useAuthStore, useOrgStore } from "@/stores";
 import type { WorkflowRead } from "@/lib/workflows/types";
@@ -89,6 +90,8 @@ function serve(
   rows: WorkflowRead[],
   bindings: WorkflowProjectBinding[] | Error = [],
   history: { id: string; workflow_id: string; status: string; started_at?: string }[] = [],
+  projectRuns: Record<string, ProjectWorkflowRun[]> = {},
+  approvals: Record<string, { title: string; status: string; can_decide: boolean }[]> = {},
 ) {
   vi.mocked(apiClient.get).mockImplementation((path: string, config?: unknown) => {
     if (path === "/projects/flow/workflow-bindings") return Promise.resolve([]);
@@ -96,6 +99,13 @@ function serve(
       return Promise.resolve({ graph: { nodes: [], edges: [], bindings: [], scopes: [] } });
     if (path === "/workflows/launch-catalog")
       return bindings instanceof Error ? Promise.reject(bindings) : Promise.resolve({ bindings });
+    const project = /^\/projects\/([^/]+)\/workflow$/.exec(path)?.[1];
+    if (project) return Promise.resolve({ runs: projectRuns[project] ?? [] });
+    if (path === "/workflow-approvals") {
+      const query = new URLSearchParams((config as { params: [string, string][] }).params);
+      const items = approvals[query.get("workflow_run_id") ?? ""] ?? [];
+      return Promise.resolve({ items, total: items.length });
+    }
     if (path === "/workflow-runs") {
       const raw = (config as { params: Record<string, string> | [string, string][] }).params;
       const query = new URLSearchParams(raw);
@@ -357,8 +367,45 @@ describe("employee workflow home", () => {
       live_trigger: "trigger.chat" as const,
       tags: ["internal-validation"],
     };
+    const intake = { ...workflow("Requirements", "published"), tags: ["product-stage-01"] };
+    const prototype = {
+      ...workflow("Playable prototype", "published"),
+      tags: ["product-stage-02"],
+    };
+    const kickoff = { ...workflow("Legacy kickoff", "published"), tags: ["project-stage-04"] };
+    const implementation = {
+      ...workflow("Old development", "published"),
+      tags: ["project-stage-05"],
+    };
+    const run = (
+      id: string,
+      workflowId: string,
+      status: ProjectWorkflowRun["status"],
+      root = id,
+    ): ProjectWorkflowRun => ({
+      id,
+      workflow_id: workflowId,
+      workflow_version_id: "v1",
+      root_run_id: root,
+      retry_of_run_id: null,
+      causation_run_id: root === id ? null : root,
+      depth: root === id ? 0 : 1,
+      status,
+      triggered_by: "member",
+      created_at: root === "old-root" ? "2026-11-01" : "2026-12-01",
+    });
     serve(
-      [rehearsal, legacy, tool, experiment, ...WORKFLOWS],
+      [
+        rehearsal,
+        legacy,
+        tool,
+        experiment,
+        intake,
+        prototype,
+        kickoff,
+        implementation,
+        ...WORKFLOWS,
+      ],
       [
         { ...binding, workflow_id: rehearsal.id, project_name: "Ball duel", is_entrypoint: true },
         {
@@ -369,11 +416,38 @@ describe("employee workflow home", () => {
           is_entrypoint: true,
         },
         { ...binding, workflow_id: legacy.id, project_name: "Ball duel", is_entrypoint: false },
+        {
+          ...binding,
+          workflow_id: kickoff.id,
+          project_id: "p2",
+          active_run: { ...linked.last_run, id: "hoop-kickoff", status: "waiting_approval" },
+          latest_result: null,
+        },
+        {
+          ...binding,
+          workflow_id: implementation.id,
+          project_id: "p2",
+          latest_result: null,
+          unscoped_result: { ...linked.last_run, id: "unscoped-implementation" },
+        },
       ],
       [
         { id: "old-pending", workflow_id: tool.id, status: "waiting_approval" },
         { id: "daily-pending", workflow_id: legacy.id, status: "running" },
       ],
+      {
+        p1: [
+          run("root", rehearsal.id, "running"),
+          run("intake", intake.id, "succeeded", "root"),
+          run("prototype", prototype.id, "waiting_approval", "root"),
+          run("old-root", rehearsal.id, "succeeded"),
+          run("previous-implementation", implementation.id, "succeeded", "old-root"),
+        ],
+      },
+      {
+        prototype: [{ title: "Confirm playtest feedback", status: "pending", can_decide: true }],
+        "hoop-kickoff": [{ title: "Other approver", status: "pending", can_decide: false }],
+      },
     );
     const { unmount } = render(<EmployeeHome />, { wrapper });
     onTestFinished(() => {
@@ -382,20 +456,39 @@ describe("employee workflow home", () => {
       useOrgStore.setState({ activeOrgId: priorOrg });
     });
     const main = within(await screen.findByRole("region", { name: "Project workflows" }));
-    expect(main.getByRole("link", { name: "Ball duel Product rehearsal" })).toHaveAttribute(
+    expect(main.getByRole("button", { name: "Ball duel" })).toHaveAttribute("aria-pressed", "true");
+    expect(main.getByRole("link", { name: "Open project workflow" })).toHaveAttribute(
       "href",
       "/projects/p1?tab=workflow&workflowView=current",
     );
-    expect(main.getByRole("link", { name: "Hoop roll Intake" })).toHaveAttribute(
+    expect(await main.findByRole("link", { name: /Confirm playtest feedback/ })).toHaveAttribute(
+      "href",
+      "/projects/p1?tab=workflow&workflowView=current&workflowRun=prototype",
+    );
+    expect(main.getByText("Awaiting my approval")).toBeVisible();
+    expect(main.getByRole("link", { name: /Requirements intake/ })).toHaveAttribute(
+      "href",
+      "/projects/p1?tab=workflow&workflowView=current&workflowRun=intake",
+    );
+    expect(main.queryByRole("link", { name: /Implement, retest and confirm/ })).toBeNull();
+    await userEvent.click(main.getByRole("button", { name: "Hoop roll" }));
+    expect(new URL(window.location.href).searchParams.get("workflowProject")).toBe("p2");
+    expect(main.getByRole("link", { name: "Open project workflow" })).toHaveAttribute(
       "href",
       "/projects/p2?tab=workflow&workflowView=current",
     );
+    expect(
+      await main.findByRole("link", { name: /PRD and kickoff.*Waiting for approval/ }),
+    ).toHaveAttribute("href", "/workflows/Legacy kickoff-id/runs/hoop-kickoff");
+    expect(main.queryByText("Awaiting my approval")).toBeNull();
+    expect(main.queryByText("Confirm playtest feedback")).toBeNull();
+    expect(main.queryByRole("link", { name: /Implement, retest and confirm/ })).toBeNull();
     expect(main.queryByRole("link", { name: "Start run" })).toBeNull();
     const active = within(screen.getByRole("region", { name: "Current work" }));
     expect(await active.findByText("Intake")).toBeVisible();
     expect(active.queryByText("Already waiting")).toBeNull();
-    const ordinary = within(screen.getByRole("region", { name: "Available workflows" }));
-    expect(ordinary.queryByText("Standalone experiment")).toBeNull();
+    const tools = await openWorkflowGroup("Available workflows");
+    expect(tools.queryByText("Standalone experiment")).toBeNull();
     const validation = await openWorkflowGroup("Rehearsals and validation");
     expect(validation.getByRole("link", { name: "View this run" })).toHaveAttribute(
       "href",

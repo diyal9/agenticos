@@ -1,12 +1,12 @@
 ---
-source_sha: "91927e13afe7"
+source_sha: "47644ee18c67"
 ---
 
 # Workflows { #workflows }
 
-La página de workflows muestra primero el trabajo actual. **Workflows de los proyectos** abre el espacio de workflows de cada proyecto activo con un punto de entrada publicado. Los workflows independientes con la etiqueta `main-entry` tienen sus propios enlaces de inicio. Despliega **Workflows del proyecto e historial** para ver las continuaciones vinculadas y sus resultados, o **Ensayos y validación** para ver los workflows con `rehearsal` o `internal-validation` y sus ejecuciones pendientes. Un ensayo vinculado como entrada de un proyecto está disponible desde ese proyecto. **Ejecuciones** incluye todo el historial.
+En la página de workflows, elige un proyecto activo en **Avance del proyecto** para ver las etapas de aprobación del producto y de desarrollo del juego. Cada etapa muestra el estado de su ejecución en el intento actual. **Pendiente de mi aprobación** indica una solicitud que puedes resolver. Abre una etapa para ver su ejecución, sus resultados y las aprobaciones disponibles. Las continuaciones antiguas aparecen si están vinculadas al proyecto seleccionado y aún no hay una ejecución nativa.
 
-**Etapas del workflow** agrupa las etapas configuradas de aprobación del producto y desarrollo del juego. Selecciona una etapa para abrir sus ejecuciones. La lista utiliza workflows publicados con las etiquetas `product-stage-01` a `product-stage-05`. Cuando una etapa también tiene un ensayo configurado, se prioriza el workflow formal.
+Abre **Workflows del proyecto e historial** para ver las continuaciones, **Workflows disponibles** para ver las herramientas que puedes iniciar y **Ensayos y validación** para ver las ejecuciones aisladas. **Ejecuciones** muestra todo el historial. Las etiquetas `product-stage-01` a `product-stage-05` definen el catálogo de etapas. Para los workflows antiguos de proyecto, usa `project-stage-01` a `project-stage-05`.
 
 Las continuaciones de proyecto abren primero una ejecución de producción accesible y pendiente. Las pruebas no sustituyen esa ejecución. Los resultados tienen un enlace separado que abre la pestaña de salida, incluso si solo contienen texto. Las ejecuciones antiguas sin proyecto se identifican como historial del workflow. Iniciar desde un proyecto registra su identidad y exige permiso para usar tanto el proyecto como el workflow.
 

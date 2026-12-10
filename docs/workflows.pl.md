@@ -1,12 +1,12 @@
 ---
-source_sha: "91927e13afe7"
+source_sha: "47644ee18c67"
 ---
 
 # Workflows { #workflows }
 
-Strona główna workflow pokazuje najpierw bieżącą pracę. **Workflow projektów** otwiera obszar pracy każdego aktywnego projektu z opublikowanym punktem wejścia. Samodzielne workflow z tagiem `main-entry` mają własne linki startowe. Rozwiń **Przepływy projektu i historia**, aby zobaczyć powiązane kontynuacje i wyniki, lub **Próby i weryfikacja**, aby zobaczyć workflow z tagiem `rehearsal` lub `internal-validation` i ich oczekujące przebiegi. Próba przypisana jako punkt wejścia jest dostępna z poziomu projektu. **Uruchomienia** zawierają pełną historię.
+Na stronie głównej workflow wybierz aktywny projekt w sekcji **Postęp projektu**, by zobaczyć etapy zatwierdzania produktu i produkcji gry. Każdy etap pokazuje stan uruchomienia w bieżącej próbie. **Czeka na moją akceptację** oznacza wniosek, o którym możesz zdecydować. Otwórz etap, aby zobaczyć uruchomienie, wyniki i dostępne zatwierdzenia. Starsze kontynuacje pojawiają się, gdy są powiązane z wybranym projektem i nie ma on natywnego uruchomienia.
 
-**Etapy workflow** grupują skonfigurowane etapy zatwierdzania produktu i produkcji gry. Wybierz etap, aby otworzyć jego przebiegi. Lista używa opublikowanych workflow z tagami od `product-stage-01` do `product-stage-05`. Jeśli dla danego etapu skonfigurowano także próbę, pierwszeństwo ma właściwy workflow.
+Rozwiń **Przepływy projektu i historia**, aby zobaczyć kontynuacje, **Dostępne workflow**, aby zobaczyć narzędzia do uruchomienia, lub **Próby i weryfikacja**, aby zobaczyć przebiegi izolowane. **Uruchomienia** pokazują całą historię. Tagi `product-stage-01` do `product-stage-05` określają katalog etapów. Dla starszych workflow projektu użyj tagów `project-stage-01` do `project-stage-05`.
 
 Kontynuacja projektu najpierw otwiera dostępny, niezakończony przebieg produkcyjny. Testy go nie zastępują. Wyniki mają osobny link otwierający kartę wyniku, także gdy zawierają wyłącznie tekst. Starsze przebiegi bez projektu pozostają oznaczone jako historia workflow. Uruchomienie z projektu zapisuje jego tożsamość i wymaga uprawnienia do użycia projektu oraz workflow.
 

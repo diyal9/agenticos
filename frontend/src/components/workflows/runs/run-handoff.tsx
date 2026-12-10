@@ -11,10 +11,12 @@ export function RunHandoff({
   runId,
   status,
   projectRun = false,
+  compact = false,
 }: {
   runId: string;
   status: WorkflowRunStatus;
   projectRun?: boolean;
+  compact?: boolean;
 }) {
   const t = useTranslations("chat.workflowRun");
   const locale = useLocale();
@@ -35,6 +37,14 @@ export function RunHandoff({
   const active =
     nodes.data?.items.filter((n) => ["running", "waiting", "needs_attention"].includes(n.status)) ??
     [];
+  if (compact) {
+    const definition = graph.data?.nodes.find((node) => node.id === active[0]?.node_instance_id);
+    return definition ? (
+      <span className="text-muted-foreground line-clamp-2 text-xs">
+        {definition.label || definition.definition_id}
+      </span>
+    ) : null;
+  }
   return (
     <div className="space-y-1 text-xs">
       {active.map((step) => {

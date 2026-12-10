@@ -1,12 +1,12 @@
 ---
-source_sha: "91927e13afe7"
+source_sha: "47644ee18c67"
 ---
 
 # Workflows { #workflows }
 
-Die Workflow-Startseite zeigt zuerst die laufende Arbeit. **Projektworkflows** öffnet den Workflow-Arbeitsbereich jedes aktiven Projekts mit veröffentlichtem Einstieg. Eigenständige Workflows mit dem Tag `main-entry` haben eigene Startlinks. **Projektworkflows und Verlauf** zeigt verknüpfte Fortsetzungen und ihre Ergebnisse. **Probeläufe und Validierung** enthält Workflows mit `rehearsal` oder `internal-validation` und ihre offenen Läufe. Ein Probelauf, der als Projekteinstieg verknüpft ist, bleibt über das Projekt erreichbar. **Ausführungen** enthält den vollständigen Verlauf.
+Wählen Sie auf der Workflow-Startseite unter **Projektfortschritt** ein aktives Projekt aus. Jede Phase der Produktfreigabe und Spielentwicklung zeigt den Ausführungsstatus des aktuellen Versuchs. **Wartet auf meine Freigabe** kennzeichnet eine Anfrage, über die Sie entscheiden können. Öffnen Sie eine Phase, um ihre Ausführung, Ergebnisse und verfügbaren Freigaben zu sehen. Ältere Fortsetzungen erscheinen in der Phasenansicht, wenn sie dem ausgewählten Projekt zugeordnet sind und es dort noch keinen nativen Lauf gibt.
 
-**Workflow-Phasen** gruppiert die konfigurierten Phasen der Produktfreigabe und Spielentwicklung. Wählen Sie eine Phase, um ihre Ausführungen zu öffnen. Veröffentlichte Workflows mit den Tags `product-stage-01` bis `product-stage-05` erscheinen in der Liste. Wenn für eine Phase auch ein Probelauf konfiguriert ist, hat der reguläre Workflow Vorrang.
+**Projektworkflows und Verlauf** zeigt verknüpfte Fortsetzungen, **Verfügbare Workflows** startbare Werkzeuge und **Probeläufe und Validierung** isolierte Läufe. **Ausführungen** zeigt den gesamten Verlauf. Die Tags `product-stage-01` bis `product-stage-05` bestimmen den Phasenkatalog. Für ältere Projektworkflows gelten `project-stage-01` bis `project-stage-05`.
 
 Projektfortsetzungen öffnen zuerst einen zugänglichen, noch nicht abgeschlossenen Produktionslauf. Tests verdrängen diesen Lauf nicht. Ergebnisse haben einen eigenen Link zur Ausgabe-Registerkarte, auch bei reiner Textausgabe. Ältere Läufe ohne Projekt bleiben als Workflow-Verlauf gekennzeichnet. Ein Start aus einem Projekt speichert dessen Identität und erfordert die Nutzungsberechtigung für Projekt und Workflow.
 

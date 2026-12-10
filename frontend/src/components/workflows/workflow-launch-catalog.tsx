@@ -2,13 +2,12 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, FolderOpen } from "lucide-react";
+import { ArrowRight, ChevronDown, FolderOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
 import { useConversationStore } from "@/stores";
 import { WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
 import { ROUTES } from "@/lib/constants";
-import { projectWorkflowHref } from "@/lib/project-workflow-navigation";
 import { hasPublishedManualEntry, isChattable } from "@/lib/workflows/triggers";
 import type { WorkflowRead } from "@/lib/workflows/types";
 import type { WorkflowProjectBinding } from "@/lib/workflows/workflows-api";
@@ -83,46 +82,16 @@ export function ContinuationActions({
   );
 }
 
-export function MainEntries({
-  workflows,
-  projects,
-}: {
-  workflows: WorkflowRead[];
-  projects: WorkflowProjectBinding[];
-}) {
+export function MainEntries({ workflows }: { workflows: WorkflowRead[] }) {
   const t = useTranslations("pages.workflows");
-  const byId = new Map(workflows.map((workflow) => [workflow.id, workflow]));
-  const title = t(projects.length ? "projectEntries" : "mainEntries");
+  const title = t("mainEntries");
   return (
     <section aria-label={title} className="space-y-2.5">
       <h2 className="text-lg font-semibold">{title}</h2>
       <ul className="bg-card divide-y rounded-xl border">
-        {projects.map((project) => (
-          <li key={project.project_id}>
-            <Link
-              href={projectWorkflowHref(project.project_id)}
-              className="hover:bg-muted/50 focus-visible:ring-ring flex items-center gap-3 rounded-lg px-4 py-3.5 focus-visible:ring-2 focus-visible:outline-none sm:px-5"
-            >
-              <FolderOpen aria-hidden className="text-muted-foreground size-4 shrink-0" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium break-words">{project.project_name}</span>{" "}
-                <span className="text-muted-foreground block text-sm">
-                  {byId.get(project.workflow_id)?.name}
-                </span>
-              </span>
-              <ArrowRight aria-hidden className="text-muted-foreground size-4 shrink-0" />
-            </Link>
-          </li>
+        {workflows.map((workflow) => (
+          <LaunchEntry key={workflow.id} workflow={workflow} showStages />
         ))}
-        {workflows
-          .filter(
-            (workflow) =>
-              !workflow.tags.includes("product-approval-entry") &&
-              !projects.some((project) => project.workflow_id === workflow.id),
-          )
-          .map((workflow) => (
-            <LaunchEntry key={workflow.id} workflow={workflow} showStages />
-          ))}
       </ul>
     </section>
   );
@@ -209,9 +178,13 @@ export function ProjectEntries({
 
 export function LaunchDisclosure({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details aria-label={title} className="bg-card rounded-xl border">
+    <details aria-label={title} className="group bg-card rounded-xl border">
       <summary className="hover:bg-muted/40 flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         {title}
+        <ChevronDown
+          aria-hidden
+          className="text-muted-foreground size-4 shrink-0 group-open:rotate-180"
+        />
       </summary>
       <div className="border-t">{children}</div>
     </details>
