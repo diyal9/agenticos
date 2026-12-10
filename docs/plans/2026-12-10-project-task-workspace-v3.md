@@ -6,8 +6,8 @@
 
 页面固定进度/任务/工作流/资料。进度去掉概况/里程碑二级导航，搜索/必要筛选/新建与三点紧凑排列；任务页新建、继续、刷新均留在项目壳内；工作流左里程碑阶段、中真实run图、右节点IO/结果/原生审批，历史与当前轮分开。窄屏三区有明确切换。
 
-| ID | Owner | Dependency | Observable criterion | Status  Evidence |
-| --- | --- | --- | --- | ---  --- |
+| ID | Owner | Dependency | Observable criterion | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
 | P1 | Lead/Product | 749 | task identity and API contract frozen; no parallel records | passed | existing durable task identity; additive nullable links |
 | P2 | Backend | P1 | same durable record across list/workspace, idempotent creation, project/conversation/run access enforced | passed | HTTP/concurrency/refusal tests; QA API U12/U13 |
 | P3 | Console | P2 contract | compact progress and task composer embedded in project, reload/find same task | passed | IAB U01-U04/U09/U11; same task and stable project conversation |
