@@ -13048,7 +13048,6 @@
       "openRun": "Otwórz pełne wykonanie",
       "retry": "Ponów"
     },
-
     "archive": {
       "listFilter": "Stan projektów",
       "active": "Aktywne",
@@ -13583,7 +13582,6 @@
       "handlerInput": "Wejście kroku (JSON)",
       "useMapped": "Wstaw powiązane przykłady",
       "execute": "Uruchom tylko ten krok",
-      "again": "Zmień dane i przetestuj ponownie",
       "inputView": "Widok wejścia",
       "fieldView": "Pola",
       "advancedJson": "Zaawansowany JSON",
@@ -13638,7 +13636,9 @@
       "editConfig": "Edytuj konfigurację",
       "unsavedChanges": "Niezapisane zmiany",
       "nextHint": "Zmień konfigurację, a następnie sprawdź dane wejściowe i przetestuj.",
-      "prepareTest": "Przygotuj test kroku"
+      "prepareTest": "Przygotuj test kroku",
+      "retrySameInput": "Ponów z tym samym wejściem",
+      "editInput": "Edytuj wejście"
     },
     "pickerWebhookCredentials": "Dane logowania webhooka",
     "autosaveConflict": "Wersję roboczą zmieniono gdzie indziej",

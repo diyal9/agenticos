@@ -155,6 +155,8 @@ function samples(): DebugSamples {
   };
 }
 const props = {
+  onRetry: vi.fn(),
+  retryDisabled: false,
   runId: "observed-run",
   workflowId: "wf",
   node: step,
@@ -420,4 +422,20 @@ describe("debug recorded data views", () => {
     }
     expect(props.onUnavailable).toHaveBeenCalled();
   });
+});
+
+it("exposes the recorded native error before raw details and retries only actual recorded input", () => {
+  state.read.mockReturnValue({
+    ...result(),
+    run: recordedRun({
+      status: "failed",
+      error: { code: "PYTHON_ERROR", message: "ZeroDivisionError: division by zero" },
+    }),
+  });
+  const retry = vi.fn();
+  render(<NodeDebugResult {...props} onRetry={retry} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("ZeroDivisionError: division by zero");
+  expect(screen.getByText("ZeroDivisionError: division by zero")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Retry with same input" }));
+  expect(retry).toHaveBeenCalledExactlyOnceWith({ args: {} });
 });

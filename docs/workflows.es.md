@@ -1,5 +1,5 @@
 ---
-source_sha: "1aa432ecc0aa"
+source_sha: "4b5f13c6ad90"
 ---
 
 # Workflows { #workflows }
@@ -7,6 +7,8 @@ source_sha: "1aa432ecc0aa"
 Abre **Construir y gestionar → Workflows** para crear y editar definiciones de workflows. El catálogo muestra inicialmente borradores y workflows publicados sin archivar. Abre una definición para editar pasos, vinculaciones y ajustes. Las plantillas integradas y la importación siguen disponibles.
 
 El editor reúne configuración, inspección de entradas y salidas, depuración de nodos, pruebas de borradores y publicación. Las pruebas de nodos y borradores siguen siendo comprobaciones técnicas; **Métodos de inicio y enlaces** lleva a los métodos existentes de inicio de versiones publicadas.
+
+En el depurador de nodos, un run fallido muestra directamente el motivo de error registrado. **Reintentar con la misma entrada** inicia una única prueba nativa del nodo mediante una acción explícita, con la entrada real registrada y la configuración guardada actual; **Editar entrada** abre el editor de muestras. Los resultados históricos siguen identificados después de cambiar la configuración. Recargar la misma pestaña del navegador restaura el último nodo abierto, la pestaña del editor y el estado ampliado sin iniciar un run. Esta posición se separa por cuenta, organización y workflow; si el nodo ya no existe, se vuelve al lienzo.
 
 Inicia el trabajo del proyecto desde su vista de workflows existente. Las conversaciones normales conservan su modo de workflow actual. Los workflows manuales y de formulario conservan sus páginas de inicio independientes y los enlaces a la versión publicada en el menú secundario de cada definición.
 

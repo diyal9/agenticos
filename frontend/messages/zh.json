@@ -12622,7 +12622,6 @@
       "handlerInput": "节点入参（JSON）",
       "useMapped": "填入映射样例",
       "execute": "仅运行此节点",
-      "again": "修改入参并重新调试",
       "inputView": "输入视图",
       "fieldView": "字段表单",
       "advancedJson": "高级 JSON",
@@ -12677,7 +12676,9 @@
       "editConfig": "修改配置",
       "unsavedChanges": "有未保存更改",
       "nextHint": "调整配置后，检查输入并调试。",
-      "prepareTest": "检查输入并调试"
+      "prepareTest": "检查输入并调试",
+      "retrySameInput": "用相同输入重试",
+      "editInput": "修改输入"
     },
     "pickerWebhookCredentials": "Webhook 凭据",
     "created": "已创建工作流",

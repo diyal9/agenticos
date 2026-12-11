@@ -12737,7 +12737,6 @@
       "handlerInput": "Step input (JSON)",
       "useMapped": "Use mapped samples",
       "execute": "Run this step only",
-      "again": "Edit input and test again",
       "inputView": "Input view",
       "fieldView": "Fields",
       "advancedJson": "Advanced JSON",
@@ -12792,7 +12791,9 @@
       "editConfig": "Edit configuration",
       "unsavedChanges": "Unsaved changes",
       "nextHint": "Adjust configuration, then check the input and test.",
-      "prepareTest": "Prepare node test"
+      "prepareTest": "Prepare node test",
+      "retrySameInput": "Retry with same input",
+      "editInput": "Edit input"
     },
     "pickerWebhookCredentials": "Webhook credentials",
     "created": "Workflow created",

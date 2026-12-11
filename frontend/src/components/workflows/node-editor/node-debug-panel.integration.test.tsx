@@ -955,3 +955,41 @@ describe("isolated node debugger", () => {
     expect(screen.getByText("Last observed output")).toBeVisible();
   });
 });
+
+it("retries the recorded actual input once using current saved configuration", async () => {
+  const key = nodeDebugSessionKey({
+    userId: "debug-tester",
+    orgId: "debug-org",
+    workflowId: "wf",
+    nodeId: "python",
+  });
+  writeNodeDebugSession(key, {
+    inputText: '{"args":{"value":"edited-but-not-tested"}}',
+    result: {
+      runId: "previous",
+      input: { args: { value: false } },
+      revision: 7,
+      configSignature: "old-config",
+    },
+  });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  let resolve!: (value: { id: string }) => void;
+  requests.start.mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  );
+  render(<NodeDebugPanel {...base} />);
+  const retry = screen.getByRole("button", { name: "Retry with same input" });
+  fireEvent.click(retry);
+  fireEvent.click(retry);
+  expect(requests.start).toHaveBeenCalledExactlyOnceWith({
+    workflow_id: "wf",
+    mode: "test",
+    step: { node_id: "python", input: { args: { value: false } } },
+  });
+  await act(async () => resolve({ id: "new-run" }));
+  expect(readNodeDebugSession(key).session.result?.runId).toBe("new-run");
+  expect(readNodeDebugSession(key).session.result?.revision).toBe(9);
+});

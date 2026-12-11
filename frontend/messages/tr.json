@@ -1004,7 +1004,6 @@
       "handlerInput": "Adım girdisi (JSON)",
       "useMapped": "Eşlenen örnekleri kullan",
       "execute": "Yalnız bu adımı çalıştır",
-      "again": "Girdiyi değiştir ve yine sına",
       "inputView": "Girdi görünümü",
       "fieldView": "Alanlar",
       "advancedJson": "Gelişmiş JSON",
@@ -1059,7 +1058,9 @@
       "editConfig": "Yapılandırmayı düzenle",
       "unsavedChanges": "Kaydedilmemiş değişiklikler",
       "nextHint": "Yapılandırmayı düzenleyin, girdiyi kontrol edin ve test edin.",
-      "prepareTest": "Adım testini hazırla"
+      "prepareTest": "Adım testini hazırla",
+      "retrySameInput": "Aynı girdiyle yeniden dene",
+      "editInput": "Girdiyi düzenle"
     },
     "pickerWebhookCredentials": "Webhook kimlik bilgileri",
     "conditionOps": {
@@ -14354,7 +14355,6 @@
       "openRun": "Tam çalıştırmayı aç",
       "retry": "Yeniden dene"
     },
-
     "archive": {
       "listFilter": "Proje durumu",
       "active": "Etkin",

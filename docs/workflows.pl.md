@@ -1,5 +1,5 @@
 ---
-source_sha: "1aa432ecc0aa"
+source_sha: "4b5f13c6ad90"
 ---
 
 # Workflows { #workflows }
@@ -7,6 +7,8 @@ source_sha: "1aa432ecc0aa"
 Otwórz **Tworzenie i zarządzanie → Workflow**, aby tworzyć i edytować definicje workflow. Katalog domyślnie pokazuje niezarchiwizowane wersje robocze i opublikowane workflow. Otwórz definicję, aby edytować kroki, powiązania i ustawienia. Wbudowane szablony i import pozostają dostępne.
 
 Edytor łączy konfigurację, podgląd wejść i wyjść, debugowanie węzłów, testy wersji roboczych i publikowanie. Testy węzłów i wersji roboczych służą sprawdzeniu technicznemu; **Sposoby uruchamiania i linki** prowadzą do istniejących metod uruchamiania opublikowanej wersji.
+
+W debugerze węzła nieudany run pokazuje bezpośrednio zapisaną przyczynę błędu. **Ponów z tym samym wejściem** uruchamia jeden jawny natywny test węzła z rzeczywistym zapisanym wejściem i bieżącą zapisaną konfiguracją; **Edytuj wejście** otwiera edytor próbki. Po zmianie konfiguracji wyniki historyczne pozostają oznaczone. Odświeżenie tej samej karty przeglądarki przywraca ostatni otwarty węzeł, kartę edytora i stan rozwinięcia bez uruchamiania runu. Pozycja widoku jest oddzielona według konta, organizacji i workflow; brakujący węzeł powoduje powrót do płótna.
 
 Pracę projektową uruchamiaj w istniejącym widoku workflow projektu. Zwykłe rozmowy zachowują obecny tryb workflow. Workflow ręczne i formularzowe zachowują osobne strony uruchamiania oraz linki do opublikowanej wersji w menu dodatkowym definicji.
 

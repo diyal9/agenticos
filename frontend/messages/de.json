@@ -12287,7 +12287,6 @@
       "handlerInput": "Schritteingabe (JSON)",
       "useMapped": "Beispiele übernehmen",
       "execute": "Nur diesen Schritt ausführen",
-      "again": "Eingabe ändern und erneut testen",
       "inputView": "Eingabeansicht",
       "fieldView": "Felder",
       "advancedJson": "Erweitertes JSON",
@@ -12342,7 +12341,9 @@
       "editConfig": "Konfiguration bearbeiten",
       "unsavedChanges": "Ungespeicherte Änderungen",
       "nextHint": "Konfiguration anpassen, dann Eingabe prüfen und testen.",
-      "prepareTest": "Schritttest vorbereiten"
+      "prepareTest": "Schritttest vorbereiten",
+      "retrySameInput": "Mit gleicher Eingabe erneut testen",
+      "editInput": "Eingabe bearbeiten"
     },
     "pickerWebhookCredentials": "Webhook-Zugangsdaten",
     "autosaveConflict": "Entwurf wurde anderswo geändert",
@@ -16555,7 +16556,6 @@
       "openRun": "Vollständige Ausführung öffnen",
       "retry": "Erneut versuchen"
     },
-
     "archive": {
       "listFilter": "Projektstatus",
       "active": "Aktiv",
