@@ -2234,7 +2234,7 @@ describe("the table's own controls", () => {
       await user.click(await screen.findByRole("button", { name: "New task" }));
       const dialog = screen.getByRole("dialog", { name: "New task" });
       await user.type(within(dialog).getByLabelText("Task", { exact: true }), "Next project task");
-      await user.click(within(dialog).getByRole("button", { name: "Create task", exact: true }));
+      await user.click(within(dialog).getByRole("button", { name: "Create task" }));
       await waitFor(() =>
         expect(openTask).toHaveBeenCalledExactlyOnceWith("created-task", { created: true }),
       );
