@@ -1,8 +1,14 @@
 ---
-source_sha: "4acfa33d0586"
+source_sha: "332a55522f67"
 ---
 
 # Regression des Anfangszustands bei der Wiederherstellung der Editorposition — 2026-12-11 { #editor-position-recovery-initial-state-regression-2026-12-11 }
+
+## Prüfung des Arbeitsbereich-Indikators — 2026-12-12 { #workspace-indicator-verification }
+
+Der erste Screenshot der isolierten Abnahme von data-loop v4 zeigte die Tab-Unterstreichung zwischen Ein-/Ausgabe und Debug, obwohl der geteilte Code-/Debug-Bereich bereits sichtbar war. Dies war ein Übergangsbild, kein Nachweis einer dauerhaften falschen Auswahl. Pro Animationsframe wurden `aria-selected`, berechnete Transformation und Breite des Indikators sowie die Grenzen des aktiven Tabs gelesen: Ein-/Ausgabe und Debug waren nach ungefähr 233 bzw. 243 ms ausgerichtet; erst nach drei aufeinanderfolgenden passenden Frames entstand das endgültige Bild. Bei dieser schreibgeschützten Prüfung startete kein Run. Übergangsbild und Frame-Protokoll bleiben vom stabilen Bild getrennt erhalten.
+
+Die Invariante verlangt, dass der Indikator zum ausgewählten Tab konvergiert und der Auswahlzustand zum sichtbaren Bereich passt. Die eingestellte Übergangsdauer und ein sofortiger Screenshot beweisen das nicht. Ein vorhandener Neuigkeiten-Dialog blockierte den ersten Versuch; sein echter Schließen-Button korrigierte die Testvorbereitung ohne Produktänderung. Weder modulübergreifendes Refactoring noch eine Ausführungsänderung waren nötig.
 
 ## Beobachtete Regression { #observed-regression }
 

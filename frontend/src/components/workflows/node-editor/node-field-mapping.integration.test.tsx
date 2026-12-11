@@ -101,7 +101,13 @@ describe("individual input mapping through the real binding control", () => {
     const root = graph({
       entry: step.id,
       nodes: [step],
-      bindings: [{ target_node_id: step.id, target_field: "args", source: { kind: "literal", value: { count: 2 } } }],
+      bindings: [
+        {
+          target_node_id: step.id,
+          target_field: "args",
+          source: { kind: "literal", value: { count: 2 } },
+        },
+      ],
     });
     render(
       <NodeFieldMapping

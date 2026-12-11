@@ -1,8 +1,14 @@
 ---
-source_sha: "4acfa33d0586"
+source_sha: "332a55522f67"
 ---
 
 # Regresja stanu początkowego przy przywracaniu pozycji edytora — 2026-12-11 { #editor-position-recovery-initial-state-regression-2026-12-11 }
+
+## Weryfikacja wskaźnika obszaru roboczego — 2026-12-12 { #workspace-indicator-verification }
+
+Pierwszy zrzut izolowanego odbioru data-loop v4 uchwycił podkreślenie karty między wejściem/wyjściem a debugowaniem, gdy podzielony obszar kodu i debugowania był już widoczny. Była to klatka przejścia, nie dowód trwałej niezgodności wyboru. W kolejnych klatkach animacji odczytano `aria-selected`, obliczoną transformację i szerokość wskaźnika oraz granice aktywnej karty: wejście/wyjście i debugowanie wyrównały się po około 233 i 243 ms. Końcowy zrzut wykonano po trzech zgodnych klatkach z rzędu. Ta kontrola tylko do odczytu nie uruchomiła żadnego runu. Obraz przejścia i zapis klatek zachowano oddzielnie od obrazu ustabilizowanego.
+
+Niezmiennik wymaga zbieżności wskaźnika do wybranej karty i zgodności wyboru z widocznym panelem. Zadany czas przejścia ani natychmiastowy zrzut nie dowodzą poprawności. Istniejące okno nowości zablokowało pierwszą próbę; zamknięcie go prawdziwym przyciskiem poprawiło przygotowanie testu bez zmiany produktu. Nie było potrzeby refaktoryzacji między modułami ani zmiany wykonywania.
 
 ## Zaobserwowana regresja { #observed-regression }
 
