@@ -163,9 +163,22 @@ test("an agent goes from a stored key to a run with a cost", async ({ page, brow
   }
 
   const keyPicker = page.locator('[id$="-add-model-key"]:visible');
+  const singleKey = page.getByText(`Using ${keyLabel}`);
+  // A missing picker can mean credentials are still loading, not that the
+  // fixture key was selected. Wait for a choice or this exact key's single-key
+  // summary before deciding which UI path is available.
+  await expect(
+    keyPicker.or(singleKey),
+    "the model form must load its credential choices or name this journey's only key",
+  ).toBeVisible();
   if (await keyPicker.isVisible()) {
     await keyPicker.click();
     await page.getByRole("option", { name: new RegExp(keyLabel) }).click();
+    await expect(keyPicker, "the model must use this journey's endpoint-bound key").toContainText(
+      keyLabel,
+    );
+  } else {
+    await expect(singleKey, "the sole credential must be this journey's stored key").toBeVisible();
   }
 
   // Where the request goes, which is the whole reason this journey can run at
