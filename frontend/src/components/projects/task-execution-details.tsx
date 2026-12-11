@@ -249,7 +249,9 @@ export function TaskExecutionDetails({
             <ol className="space-y-2">
               {eventRows.map((event) => (
                 <li key={event.id} className="flex flex-wrap items-center gap-2 border-t pt-2">
-                  <span title={event.kind}>{eventLabels[event.kind] ?? event.kind}</span>
+                  <span title={event.kind}>
+                    {Object.hasOwn(eventLabels, event.kind) ? eventLabels[event.kind] : event.kind}
+                  </span>
                   <time dateTime={event.created_at}>{date(event.created_at)}</time>
                   {event.node_run_id && (
                     <span className="text-muted-foreground" title={event.node_run_id}>

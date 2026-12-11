@@ -274,3 +274,12 @@ it("lets a node-filtered inspector return to the whole run explicitly", () => {
   fireEvent.change(screen.getByRole("combobox", { name: "chooseNode" }), { target: { value: "" } });
   expect(props.onNodeSelect).toHaveBeenCalledWith(null);
 });
+
+it.each(["__proto__", "constructor", "toString"])(
+  "renders an unknown inherited event identifier safely: %s",
+  (kind) => {
+    state.events = [{ ...event("event-1", "row-a"), kind }];
+    mount({ tab: "trace" });
+    expect(screen.getByText(kind)).toBeInTheDocument();
+  },
+);
