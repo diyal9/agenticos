@@ -12698,7 +12698,6 @@
       "handlerInput": "Đầu vào của bước (JSON)",
       "useMapped": "Dùng mẫu từ liên kết",
       "execute": "Chỉ chạy bước này",
-      "again": "Sửa đầu vào và thử lại",
       "inputView": "Chế độ nhập liệu",
       "fieldView": "Các trường",
       "advancedJson": "JSON nâng cao",
@@ -12753,7 +12752,9 @@
       "editConfig": "Sửa cấu hình",
       "unsavedChanges": "Thay đổi chưa lưu",
       "nextHint": "Điều chỉnh cấu hình, kiểm tra đầu vào rồi chạy thử.",
-      "prepareTest": "Chuẩn bị kiểm thử bước"
+      "prepareTest": "Chuẩn bị kiểm thử bước",
+      "retrySameInput": "Thử lại với cùng đầu vào",
+      "editInput": "Chỉnh sửa đầu vào"
     },
     "created": "Đã tạo quy trình",
     "duplicated": "Đã nhân bản quy trình",
@@ -17027,7 +17028,6 @@
       "openRun": "Mở toàn bộ lần chạy",
       "retry": "Thử lại"
     },
-
     "archive": {
       "listFilter": "Trạng thái dự án",
       "active": "Đang hoạt động",

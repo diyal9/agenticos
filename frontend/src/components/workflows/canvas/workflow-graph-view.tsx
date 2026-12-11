@@ -28,6 +28,7 @@ import { readNodeDragData } from "@/components/workflows/palette";
 import { fittingMergeConfigs } from "@/components/workflows/property-panel/merge-config";
 import { problemText } from "@/components/workflows/property-panel/problems";
 import { graphWarnings, validateGraph, withTableDrift } from "@/components/workflows/validation";
+import { useWorkflowEditorPosition } from "@/hooks/use-workflow-editor-position";
 import { useNarrowScreen } from "@/hooks/use-narrow-screen";
 import { useResolvedTheme } from "@/hooks/use-resolved-theme";
 import type { NodeDefinition, WorkflowGraph } from "@/lib/workflows/types";
@@ -126,9 +127,9 @@ export function WorkflowGraphView({
   const viewportReady = useStore(
     (state) => state.width > 0 && state.height > 0 && state.panZoom !== null,
   );
-  const [quickId, setQuickId] = useState<string | null>(null);
 
   const graph = useWorkflowEditorStore((state) => state.graph);
+  const { quickId, setQuickId, tab, setTab } = useWorkflowEditorPosition(graph, readOnly, canDebug);
   const tableDrift = useWorkflowEditorStore((state) => state.tableDrift);
   const scopePath = useWorkflowEditorStore((state) => state.scopePath);
   const applyNodeChanges = useWorkflowEditorStore((state) => state.applyNodeChanges);
@@ -679,6 +680,8 @@ export function WorkflowGraphView({
       {quickNode && graph && (
         <QuickStepEditor
           canDebug={canDebug}
+          activeTab={tab}
+          onTabChange={setTab}
           key={quickNode.id}
           node={quickNode}
           graph={graph}

@@ -11979,7 +11979,6 @@
       "handlerInput": "Entrée de l’étape (JSON)",
       "useMapped": "Utiliser les exemples liés",
       "execute": "Exécuter cette étape seule",
-      "again": "Modifier l’entrée et retester",
       "inputView": "Vue des entrées",
       "fieldView": "Champs",
       "advancedJson": "JSON avancé",
@@ -12034,7 +12033,9 @@
       "editConfig": "Modifier la configuration",
       "unsavedChanges": "Modifications non enregistrées",
       "nextHint": "Ajustez la configuration, puis vérifiez les entrées et testez.",
-      "prepareTest": "Préparer le test de l’étape"
+      "prepareTest": "Préparer le test de l’étape",
+      "retrySameInput": "Réessayer avec la même entrée",
+      "editInput": "Modifier l’entrée"
     },
     "pickerWebhookCredentials": "Identifiants de webhook",
     "created": "Workflow créé",
@@ -15545,7 +15546,6 @@
       "openRun": "Ouvrir l'exécution complète",
       "retry": "Réessayer"
     },
-
     "archive": {
       "listFilter": "État des projets",
       "active": "Actifs",

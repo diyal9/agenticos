@@ -26,6 +26,8 @@ import { InputPane } from "./step-panes";
 
 interface QuickStepEditorProps {
   canDebug?: boolean;
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
   node: NodeInstance;
   graph: WorkflowGraph;
   catalog: NodeDefinition[];
@@ -36,6 +38,8 @@ interface QuickStepEditorProps {
 
 export function QuickStepEditor({
   canDebug = false,
+  activeTab,
+  onTabChange,
   node,
   graph,
   catalog,
@@ -45,15 +49,17 @@ export function QuickStepEditor({
 }: QuickStepEditorProps) {
   const t = useTranslations("workflows");
   const common = useTranslations("common");
-  const [tab, setTab] = useState("config");
+  const [localTab, setLocalTab] = useState("config");
+  const tab = activeTab ?? localTab;
   const tabsRef = useRef<HTMLDivElement>(null);
-  const [debugOpened, setDebugOpened] = useState(false);
+  const [debugOpened, setDebugOpened] = useState(tab === "debug");
   const workflowId = useWorkflowEditorStore((state) => state.workflowId);
   const expanded = useWorkflowEditorStore((state) => state.editingNodeId === node.id);
   const sizing = useWorkspaceWidth();
   const dirty = useWorkflowEditorStore((state) => state.isDirty);
   const selectTab = (value: string) => {
-    setTab(value);
+    setLocalTab(value);
+    onTabChange?.(value);
     if (value === "debug") setDebugOpened(true);
     requestAnimationFrame(() => {
       tabsRef.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]')?.focus();
@@ -272,7 +278,7 @@ export function QuickStepEditor({
               <NodeDataContract node={node} definition={definition} graph={graph} names={names} />
             </TabsContent>
           )}
-          {debugOpened && workflowId && definition && (
+          {(debugOpened || tab === "debug") && workflowId && definition && (
             <TabsContent
               forceMount
               value="debug"

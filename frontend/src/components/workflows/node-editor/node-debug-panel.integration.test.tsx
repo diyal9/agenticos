@@ -955,3 +955,87 @@ describe("isolated node debugger", () => {
     expect(screen.getByText("Last observed output")).toBeVisible();
   });
 });
+
+it("retries the recorded actual input once using current saved configuration", async () => {
+  const key = nodeDebugSessionKey({
+    userId: "debug-tester",
+    orgId: "debug-org",
+    workflowId: "wf",
+    nodeId: "python",
+  });
+  writeNodeDebugSession(key, {
+    inputText: '{"args":{"value":"edited-but-not-tested"}}',
+    result: {
+      runId: "previous",
+      input: { args: { value: false } },
+      revision: 7,
+      configSignature: "old-config",
+    },
+  });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  let resolve!: (value: { id: string }) => void;
+  requests.start.mockImplementation(
+    () =>
+      new Promise((done) => {
+        resolve = done;
+      }),
+  );
+  render(<NodeDebugPanel {...base} />);
+  const retry = screen.getByRole("button", { name: "Retry with same input" });
+  fireEvent.click(retry);
+  fireEvent.click(retry);
+  expect(requests.start).toHaveBeenCalledExactlyOnceWith({
+    workflow_id: "wf",
+    mode: "test",
+    step: { node_id: "python", input: { args: { value: false } } },
+  });
+  await act(async () => resolve({ id: "new-run" }));
+  expect(readNodeDebugSession(key).session.result?.runId).toBe("new-run");
+  expect(readNodeDebugSession(key).session.result?.revision).toBe(9);
+});
+
+it("returns a restored run's input to the form when the current schema rejects retry", () => {
+  const key = nodeDebugSessionKey({
+    userId: "debug-tester",
+    orgId: "debug-org",
+    workflowId: "wf",
+    nodeId: "python",
+  });
+  const actualInput = { args: { value: false } };
+  writeNodeDebugSession(key, {
+    inputText: '{"args":"a different untested draft"}',
+    fieldDrafts: { "args.value": "{" },
+    result: {
+      runId: "previous",
+      input: actualInput,
+      revision: 7,
+      configSignature: "older-schema",
+    },
+  });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  render(
+    <NodeDebugPanel
+      {...base}
+      definition={{
+        ...definition,
+        input_schema: {
+          type: "object",
+          properties: { args: { type: "string" } },
+          required: ["args"],
+        },
+      }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Retry with same input" }));
+  expect(button()).toBeVisible();
+  expect(screen.getByRole("alert")).toHaveTextContent("args");
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter text.");
+  fireEvent.click(screen.getByRole("button", { name: "Advanced JSON" }));
+  expect(screen.getByRole("textbox")).toHaveValue(JSON.stringify(actualInput, null, 2));
+  const session = readNodeDebugSession(key).session;
+  expect(session.inputText).toBe(JSON.stringify(actualInput, null, 2));
+  expect(session.fieldDrafts).toEqual({});
+  expect(session.result).toBeUndefined();
+  expect(useWorkflowEditorStore.getState().directTests.python).toBeUndefined();
+  expect(requests.start).not.toHaveBeenCalled();
+});

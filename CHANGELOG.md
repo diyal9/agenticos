@@ -19,6 +19,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- Show node debug failure reasons directly, retry recorded inputs in one action,
+  and restore the last node editor position after reloading a browser tab.
+
 ### Security
 
 - Replace vulnerable transitive orjson with the security-maintained meteorjson

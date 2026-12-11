@@ -12621,7 +12621,6 @@
       "handlerInput": "Entrada da etapa (JSON)",
       "useMapped": "Usar amostras mapeadas",
       "execute": "Executar só esta etapa",
-      "again": "Editar entrada e testar novamente",
       "inputView": "Vista de entrada",
       "fieldView": "Campos",
       "advancedJson": "JSON avançado",
@@ -12676,7 +12675,9 @@
       "editConfig": "Editar configuração",
       "unsavedChanges": "Alterações não salvas",
       "nextHint": "Ajuste a configuração, verifique a entrada e teste.",
-      "prepareTest": "Preparar teste da etapa"
+      "prepareTest": "Preparar teste da etapa",
+      "retrySameInput": "Tentar novamente com a mesma entrada",
+      "editInput": "Editar entrada"
     },
     "pickerWebhookCredentials": "Credenciais de webhook",
     "created": "Workflow criado",
@@ -16950,7 +16951,6 @@
       "openRun": "Abrir execução completa",
       "retry": "Tentar novamente"
     },
-
     "archive": {
       "listFilter": "Estado dos projetos",
       "active": "Ativos",

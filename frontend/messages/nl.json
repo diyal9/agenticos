@@ -12621,7 +12621,6 @@
       "handlerInput": "Stapinvoer (JSON)",
       "useMapped": "Gekoppelde voorbeelden gebruiken",
       "execute": "Alleen deze stap uitvoeren",
-      "again": "Invoer wijzigen en opnieuw testen",
       "inputView": "Invoerweergave",
       "fieldView": "Velden",
       "advancedJson": "Geavanceerde JSON",
@@ -12676,7 +12675,9 @@
       "editConfig": "Configuratie bewerken",
       "unsavedChanges": "Niet-opgeslagen wijzigingen",
       "nextHint": "Pas de configuratie aan, controleer de invoer en test.",
-      "prepareTest": "Staptest voorbereiden"
+      "prepareTest": "Staptest voorbereiden",
+      "retrySameInput": "Opnieuw proberen met dezelfde invoer",
+      "editInput": "Invoer bewerken"
     },
     "pickerWebhookCredentials": "Webhook-inloggegevens",
     "created": "Workflow aangemaakt",
@@ -16950,7 +16951,6 @@
       "openRun": "Volledige uitvoering openen",
       "retry": "Opnieuw proberen"
     },
-
     "archive": {
       "listFilter": "Projectstatus",
       "active": "Actief",

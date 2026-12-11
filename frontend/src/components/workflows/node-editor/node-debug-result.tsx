@@ -35,6 +35,8 @@ export function NodeDebugResult({
   configSignature,
   mappedSample,
   onAgain,
+  onRetry,
+  retryDisabled,
   onUnavailable,
   onEditConfig,
 }: {
@@ -47,6 +49,8 @@ export function NodeDebugResult({
   revision: number | null;
   configSignature: string;
   mappedSample?: Record<string, unknown>;
+  onRetry: (input: Record<string, unknown>) => void;
+  retryDisabled: boolean;
   onAgain: (input?: Record<string, unknown>, focusField?: string) => void;
   onUnavailable: () => void;
   onEditConfig?: () => void;
@@ -188,6 +192,10 @@ export function NodeDebugResult({
               <CircleAlert className="text-destructive size-4 shrink-0" aria-hidden />
               {t("nodeDebug.runtimeFailed")}
             </p>
+            {/* The authorized run records handler diagnostics, not an HTTP refusal. */}
+            <p className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
+              {stepProblem.message}
+            </p>
             <p className="text-xs">
               {mappedField
                 ? t("nodeDebug.missingMappedField", { field: mappedField.join(".") })
@@ -233,9 +241,23 @@ export function NodeDebugResult({
                 {t("nodeDebug.editConfig")}
               </Button>
             )}
-            <Button size="sm" className="min-h-11" onClick={() => onAgain(actualInput ?? input)}>
-              {stepProblem ? <RotateCcw aria-hidden /> : <ArrowRight aria-hidden />}
-              {t("nodeDebug.again")}
+            <Button
+              size="sm"
+              className="min-h-11"
+              disabled={retryDisabled || actualInput === null}
+              onClick={() => actualInput && onRetry(actualInput)}
+            >
+              <RotateCcw aria-hidden />
+              {t("nodeDebug.retrySameInput")}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="min-h-11"
+              onClick={() => onAgain(actualInput ?? input)}
+            >
+              <ArrowRight aria-hidden />
+              {t("nodeDebug.editInput")}
             </Button>
           </>
         ) : (

@@ -245,3 +245,36 @@ it("keeps save state and a preparation action available without starting a run",
   expect(useWorkflowEditorStore.getState().directTests).toEqual({});
   expect(view.container.querySelector("[data-node-editor-actions]")).toBeNull();
 });
+
+it("keeps configuration problems scoped to the selected node in the editor footer", () => {
+  const selected = node("selected", "debug.echo");
+  const draft = graph({ entry: selected.id, nodes: [selected] });
+  useWorkflowEditorStore.getState().seedGraph(draft);
+  render(
+    <QuickStepEditor
+      node={selected}
+      graph={draft}
+      catalog={[DEBUG_ECHO]}
+      problems={[
+        {
+          nodeId: selected.id,
+          edgeId: null,
+          field: null,
+          code: "unreachable-node",
+          message: "Selected step problem",
+        },
+        {
+          nodeId: "other",
+          edgeId: null,
+          field: null,
+          code: "unreachable-node",
+          message: "Another step problem",
+        },
+      ]}
+      onExpand={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("1 problem")).toBeVisible();
+  expect(screen.queryByText("2 problems")).toBeNull();
+});

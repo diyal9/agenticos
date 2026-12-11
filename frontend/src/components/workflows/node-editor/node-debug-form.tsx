@@ -140,22 +140,35 @@ export function NodeDebugForm({
     debug.setFieldDrafts({});
     edit(JSON.stringify(value, null, 2));
   };
-  const submit = async () => {
+  const submit = async (retryInput?: Record<string, unknown>) => {
+    const submittedInput = retryInput ?? input;
     setAttempted(true);
-    if (!input || Object.keys(fieldDrafts).length > 0) return;
-    const invalid = debugInputProblems(definition, input);
+    if (!submittedInput || (!retryInput && Object.keys(fieldDrafts).length > 0)) return;
+    const invalid = debugInputProblems(definition, submittedInput);
     if (Object.keys(invalid).length > 0) {
+      if (retryInput) {
+        debug.setInputText(JSON.stringify(retryInput, null, 2));
+        debug.setFieldDrafts({});
+        debug.clearResult();
+        record(undefined);
+      }
       focusProblem(Object.keys(invalid)[0]!);
       return;
     }
     const editor = useWorkflowEditorStore.getState();
     if (editor.directTests[node.id]?.status.kind === "pending" || editor.isDirty || uncertain)
       return;
-    const snapshot = { input, revision: editor.expectedRevision, debugScope: scope };
+    const snapshot = {
+      input: submittedInput,
+      revision: editor.expectedRevision,
+      debugScope: scope,
+    };
     const request: DirectStepTest = { ...snapshot, status: { kind: "pending" } };
     const configSignature = nodeDebugConfigSignature(node, graph);
     record(request);
-    debug.setInputText(text);
+    debug.setInputText(JSON.stringify(submittedInput, null, 2));
+    debug.setFieldDrafts({});
+    debug.clearResult();
     debug.setSubmission({ startedAt: new Date().toISOString() });
     const ownsRequest = () => {
       const auth = useAuthStore.getState();
@@ -173,7 +186,7 @@ export function NodeDebugForm({
       const run = await start.mutateAsync({
         workflow_id: workflowId,
         mode: "test",
-        step: { node_id: node.id, input },
+        step: { node_id: node.id, input: submittedInput },
       });
       if (ownsRequest()) {
         record({ ...snapshot, status: { kind: "run", id: run.id } });
@@ -208,6 +221,8 @@ export function NodeDebugForm({
         definition={definition}
         mappedSample={canPrefill ? sample : undefined}
         onEditConfig={onEditConfig}
+        retryDisabled={saving || Boolean(pending) || uncertain || !debug.hydrated}
+        onRetry={(value) => void submit(value)}
         onUnavailable={() => {
           debug.clear();
           record(undefined);

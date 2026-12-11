@@ -4,6 +4,8 @@ Open **Build & manage → Workflows** to create and edit workflow definitions. T
 
 The editor keeps configuration, input/output inspection, node debugging, draft testing and publishing together. Node and draft tests remain technical checks; **Start methods and links** leads to the existing published launch methods.
 
+In the node debugger, a failed run shows its recorded error reason directly. **Retry with same input** starts one explicit native node test with the recorded actual input and the current saved configuration; **Edit input** opens the sample editor instead. Historical results stay labelled after configuration changes. Reloading the same browser tab restores the last open node, editor tab and expanded state without starting a run. This view position is separated by account, organization and workflow; missing nodes fall back to the canvas.
+
 Run project work from the project's existing workflow view. Ordinary conversations retain their current workflow mode. Manual and form workflows keep their separate start pages and published-version links in each definition's secondary menu.
 
 Use the catalog's secondary **Workflow runs** link for the existing cross-workflow history, or a definition's menu for its own runs. These pages retain scheduled, webhook and other native run records and details. The definition catalog does not display a task board, recent-run summary or project execution progress.

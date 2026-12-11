@@ -1,5 +1,5 @@
 ---
-source_sha: "1aa432ecc0aa"
+source_sha: "4b5f13c6ad90"
 ---
 
 # Workflows { #workflows }
@@ -7,6 +7,8 @@ source_sha: "1aa432ecc0aa"
 Öffnen Sie **Erstellen und verwalten → Workflows**, um Workflow-Definitionen zu erstellen und zu bearbeiten. Der Katalog zeigt zunächst nicht archivierte Entwürfe und veröffentlichte Workflows. Öffnen Sie eine Definition, um Schritte, Bindungen und Einstellungen zu bearbeiten. Integrierte Vorlagen und Import bleiben verfügbar.
 
 Der Editor vereint Konfiguration, Ein- und Ausgabeansicht, Knoten-Debugging, Entwurfstests und Veröffentlichung. Knoten- und Entwurfstests bleiben technische Prüfungen; **Startmethoden und Links** führt zu den vorhandenen Startmethoden veröffentlichter Versionen.
+
+Im Knoten-Debugger zeigt ein fehlgeschlagener Run seinen aufgezeichneten Fehlergrund direkt an. **Mit gleicher Eingabe erneut testen** startet einen ausdrücklich ausgelösten nativen Knotentest mit der tatsächlich aufgezeichneten Eingabe und der aktuell gespeicherten Konfiguration; **Eingabe bearbeiten** öffnet stattdessen den Beispieleditor. Nach Konfigurationsänderungen bleiben historische Ergebnisse gekennzeichnet. Das Neuladen desselben Browser-Tabs stellt den zuletzt geöffneten Knoten, den Editor-Tab und den aufgeklappten Zustand wieder her, ohne einen Run zu starten. Diese Ansichtsposition ist nach Konto, Organisation und Workflow getrennt; fehlende Knoten führen zurück zur Zeichenfläche.
 
 Starten Sie Projektarbeit in der vorhandenen Workflow-Ansicht des Projekts. Normale Gespräche behalten ihren bisherigen Workflow-Modus. Manuelle und formularbasierte Workflows behalten ihre eigenen Startseiten sowie Links zur veröffentlichten Version im Zusatzmenü der Definition.
 
