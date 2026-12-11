@@ -500,7 +500,11 @@ test("an agent goes from a stored key to a run with a cost", async ({ page, brow
       response.request().method() === "POST" &&
       response.status() !== 401,
   );
-  await page.getByRole("button", { name: "Create task", exact: true }).click();
+  await submitDialog(page, {
+    dialog: page.getByRole("dialog"),
+    submit: page.getByRole("button", { name: "Create task", exact: true }),
+    path: `/api/projects/${projectId}/task-board/tasks`,
+  });
   const taskResponse = await taskCreated;
   expect(taskResponse.status()).toBe(201);
   const createdTask = (await taskResponse.json()) as { id: string };
