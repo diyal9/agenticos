@@ -110,6 +110,9 @@ it("remembers explicit node and tab changes, ignores unknown tabs and restores t
   act(() => view.result.current.setQuickId("script"));
   expect(view.result.current.tab).toBe("io");
   view.unmount();
+  // A browser reload creates a newly loaded editor store, unlike remounting a canvas with an explicit selection.
+  useWorkflowEditorStore.getState().load({ workflowId: "wf", expectedRevision: 1 });
+  useWorkflowEditorStore.getState().seedGraph(draft);
   const restored = renderHook(() => useWorkflowEditorPosition(draft, false));
   expect(restored.result.current.quickId).toBe("script");
   expect(restored.result.current.tab).toBe("io");
@@ -142,4 +145,44 @@ it("keeps editing usable when browser position storage is refused", () => {
     read.mockRestore();
     write.mockRestore();
   }
+});
+
+it.each([
+  null,
+  { nodeId: null, tab: "config", expanded: false },
+  { nodeId: "script", tab: "debug", expanded: true },
+  { nodeId: "stale", tab: "debug", expanded: true },
+])("keeps an explicit canvas selection when the saved position is %j", (saved) => {
+  if (saved) sessionStorage.setItem(key, JSON.stringify(saved));
+  useWorkflowEditorStore.getState().setSelection({ nodeIds: ["script"], edgeIds: [] });
+  const view = renderHook(() => useWorkflowEditorPosition(draft, false));
+  expect(useWorkflowEditorStore.getState().selection.nodeIds).toEqual(["script"]);
+  expect(view.result.current.quickId).toBeNull();
+  expect(useWorkflowEditorStore.getState().editingNodeId).toBeNull();
+});
+
+it.each([
+  { scopePath: ["loop"] },
+  { revealNodeId: "script" },
+  { selection: { nodeIds: [], edgeIds: ["wire"] } },
+  { editingNodeId: "script" },
+])(
+  "preserves explicit navigation state %j rather than applying remembered inspector",
+  (initial) => {
+    sessionStorage.setItem(key, JSON.stringify({ nodeId: "script", tab: "debug", expanded: true }));
+    useWorkflowEditorStore.setState(initial);
+    renderHook(() => useWorkflowEditorPosition(draft, false));
+    for (const [field, value] of Object.entries(initial))
+      expect(
+        useWorkflowEditorStore.getState()[
+          field as keyof ReturnType<typeof useWorkflowEditorStore.getState>
+        ],
+      ).toEqual(value);
+  },
+);
+
+it("leaves an initial loop scope untouched without any saved inspector", () => {
+  useWorkflowEditorStore.setState({ scopePath: ["loop"] });
+  renderHook(() => useWorkflowEditorPosition(draft, false));
+  expect(useWorkflowEditorStore.getState().scopePath).toEqual(["loop"]);
 });

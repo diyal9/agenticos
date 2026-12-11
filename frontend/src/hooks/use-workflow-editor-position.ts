@@ -86,6 +86,9 @@ export function useWorkflowEditorPosition(
       : null;
   const scope = JSON.stringify([key, generation]);
   const restored = useRef<string | null>(null);
+  const authority = useRef<{ key: string | null; scope: string; workflow: string | null } | null>(
+    null,
+  );
   const [view, setView] = useState<{ scope: string; nodeId: string | null; tab: EditorTab }>({
     scope: "",
     nodeId: null,
@@ -107,23 +110,45 @@ export function useWorkflowEditorPosition(
   useEffect(() => {
     if (!graph || readOnly || restored.current === scope) return;
     restored.current = scope;
+    const priorAuthority = authority.current;
+    authority.current = { key, scope, workflow };
+    const store = useWorkflowEditorStore.getState();
+    if (
+      priorAuthority?.key &&
+      priorAuthority.scope !== scope &&
+      priorAuthority.workflow === workflow
+    ) {
+      // An already mounted editor must hide the previous authority's open inspector.
+      // This is distinct from the first mount, where an explicit navigation target wins.
+      useWorkflowEditorStore.setState({ scopePath: [] });
+      store.setSelection({ nodeIds: [], edgeIds: [] });
+      store.editNode(null);
+    }
+    const current = useWorkflowEditorStore.getState();
+    const pristine =
+      current.selection.nodeIds.length === 0 &&
+      current.selection.edgeIds.length === 0 &&
+      current.editingNodeId === null &&
+      current.scopePath.length === 0 &&
+      current.revealNodeId === null;
     const previous = key ? readEditorPosition(key) : null;
     const node = previous?.nodeId
       ? graph.nodes.find((item) => item.id === previous.nodeId)
       : undefined;
-    const valid = node ?? null;
+    const valid = pristine ? (node ?? null) : null;
     setView({
       scope,
       nodeId: valid?.id ?? null,
       tab: valid && (previous!.tab !== "debug" || canDebug) ? previous!.tab : "config",
     });
-    const store = useWorkflowEditorStore.getState();
-    useWorkflowEditorStore.setState({ scopePath: valid ? scopePathTo(graph, valid.id) : [] });
-    store.setSelection({ nodeIds: valid ? [valid.id] : [], edgeIds: [] });
-    store.editNode(valid && previous?.expanded ? valid.id : null);
-    if (key && previous && !valid)
+    if (valid) {
+      useWorkflowEditorStore.setState({ scopePath: scopePathTo(graph, valid.id) });
+      store.setSelection({ nodeIds: [valid.id], edgeIds: [] });
+      store.editNode(previous?.expanded ? valid.id : null);
+    }
+    if (key && previous && !node)
       writePosition(key, { nodeId: null, tab: "config", expanded: false });
-  }, [scope, graph, key, canDebug, readOnly]);
+  }, [scope, graph, key, canDebug, readOnly, workflow]);
   useEffect(() => {
     if (!key || !graph || restored.current !== scope || view.scope !== scope) return;
     const selected = nodeId ?? expandedNode;
