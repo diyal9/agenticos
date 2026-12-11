@@ -335,8 +335,7 @@ function ExecutionRow({ row }: { row: WorkflowNodeRunRead }) {
       {row.error && (
         <div role="alert" className="text-destructive">
           <span className="font-medium">{common("error")}</span>
-          <code className="ms-2">{row.error.code}</code>
-          <p className="break-words whitespace-pre-wrap">{row.error.message}</p>
+          <JsonView value={row.error} />
         </div>
       )}
     </>

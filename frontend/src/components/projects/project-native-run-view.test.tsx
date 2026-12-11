@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
+import { ApiError } from "@/lib/api-error";
+
 import { ProjectNativeRunView, ProjectWorkflowGraph } from "./project-native-run-view";
 
 const state = vi.hoisted(() => ({
@@ -371,4 +373,25 @@ it("distinguishes no run, loading, failure and an empty run graph", () => {
   state.graph = { ...graph, nodes: [], edges: [] };
   view.rerender(<ProjectNativeRunView runId="run-1" />);
   expect(screen.getByText("noGraph")).toBeInTheDocument();
+});
+
+it("keeps recorded workflow failure code, message and details inspectable", () => {
+  const first = state.nodes[0];
+  if (!first) throw new Error("The fixture must provide a node run");
+  const problem = {
+    code: "NODE_FAILED",
+    message: "Recorded node failure",
+    details: { checkpoint: "delivery-check" },
+  };
+  state.nodes = [{ ...first, status: "failed", output: null, error: problem }];
+  render(<ProjectNativeRunView runId="run-1" />);
+  fireEvent.click(screen.getByRole("button", { name: /Plan/ }));
+  expect(screen.getByRole("alert")).toHaveTextContent(JSON.stringify(problem));
+});
+
+it("still localizes a refused run request instead of displaying its raw BFF message", () => {
+  state.error = new ApiError(503, "Do not display raw refusal", { code: "BACKEND_UNAVAILABLE" });
+  render(<ProjectNativeRunView runId="run-1" />);
+  expect(screen.getByRole("alert")).toHaveTextContent("backendUnavailable");
+  expect(screen.queryByText("Do not display raw refusal")).not.toBeInTheDocument();
 });

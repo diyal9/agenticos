@@ -8,6 +8,7 @@ import type {
   WorkflowLogEntry,
 } from "@/lib/workflows/types";
 import type { WorkflowRunEvent } from "@/lib/workflows/run-events-api";
+import { ApiError } from "@/lib/api-error";
 import { TaskExecutionDetails, type TaskExecutionDetailsProps } from "./task-execution-details";
 
 const state = vi.hoisted(() => ({
@@ -223,7 +224,11 @@ it("preserves separate real execution rows and scoped events without rendering a
       attempts: 2,
       scope_path: [{ action: "second", index: 1 }],
       status: "failed",
-      error: { code: "NODE_FAILED", message: "Recorded failure" },
+      error: {
+        code: "NODE_FAILED",
+        message: "Recorded failure",
+        details: { checkpoint: "trace-check" },
+      },
     }),
   ];
   state.events = [
@@ -236,6 +241,8 @@ it("preserves separate real execution rows and scoped events without rendering a
   expect(rows).toHaveLength(2);
   expect(within(rows[0] as HTMLElement).getByText("row-a")).toBeTruthy();
   expect(within(rows[1] as HTMLElement).getByText("Recorded failure")).toBeTruthy();
+  expect(within(rows[1] as HTMLElement).getByRole("alert")).toHaveTextContent("NODE_FAILED");
+  expect(within(rows[1] as HTMLElement).getByRole("alert")).toHaveTextContent("trace-check");
   expect(screen.getByText("event-kind-event-1")).toBeTruthy();
   expect(screen.getByText("event-kind-event-2")).toBeTruthy();
   expect(screen.queryByText("event-kind-event-3")).toBeNull();
@@ -283,3 +290,10 @@ it.each(["__proto__", "constructor", "toString"])(
     expect(screen.getByText(kind)).toBeInTheDocument();
   },
 );
+
+it("keeps request refusal localization separate from stored node failure data", () => {
+  state.error = new ApiError(503, "Do not display raw refusal", { code: "BACKEND_UNAVAILABLE" });
+  mount({ tab: "trace" });
+  expect(screen.getByRole("alert")).toHaveTextContent("backendUnavailable");
+  expect(screen.queryByText("Do not display raw refusal")).not.toBeInTheDocument();
+});

@@ -348,9 +348,9 @@ function RunContent({
                         <p className="text-muted-foreground text-sm">{noOutput("noOutput")}</p>
                       )}
                       {row.error && (
-                        <p role="alert" className="text-destructive text-sm">
-                          {row.error.message}
-                        </p>
+                        <div role="alert" className="text-destructive text-sm">
+                          <JsonView value={row.error} />
+                        </div>
                       )}
                     </div>
                   ))
