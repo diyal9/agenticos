@@ -488,7 +488,7 @@ async def test_http_project_task_routes_return_the_declared_workspace_shape(
     base = settings.API_V1_STR
     try:
         async with AsyncClient(
-            transport=ASGITransport(app=app),
+            transport=ASGITransport(app=app, raise_app_exceptions=False),
             base_url="http://test",
             headers={"X-Organization-Id": str(ctx.organization_id)},
         ) as client:
@@ -520,7 +520,7 @@ async def test_http_project_task_routes_return_the_declared_workspace_shape(
                 f"{base}/projects/{project.id}/task-board", params={"q": "   "}
             )
             assert blank.status_code == 200 and blank.json()["items"][0]["id"] == task_id
-            for invalid in ({"q": "x" * 161}, {"status": "unknown"}):
+            for invalid in ({"q": "x" * 161}, {"status": "unknown"}, {"q": "\x00"}):
                 refused = await client.get(
                     f"{base}/projects/{project.id}/task-board", params=invalid
                 )

@@ -63,6 +63,7 @@ from app.schemas.workspace import WorkspaceFileRead, WorkspaceListing
 from app.services.sandbox_workspace import owner_label, stored_ceiling
 
 router = APIRouter(dependencies=[PUBLIC])
+_NO_NUL = r"^[^\x00]*$"
 
 
 @router.get("/{project_id}/task-board", response_model=ProjectTaskBoardRead)
@@ -72,7 +73,7 @@ async def project_task_board(
     ctx: Auth,
     skip: int = Query(0, ge=0, le=10000),
     limit: int = Query(50, ge=1, le=100),
-    q: str | None = Query(None, max_length=160),
+    q: str | None = Query(None, max_length=160, pattern=_NO_NUL),
     status: TaskStatus | None = Query(None),
 ) -> Any:
     """Read existing project tasks; search and status are applied before pagination."""
