@@ -39,12 +39,28 @@ function sidebar(page: Page) {
 
 /** Fail unless exactly one sidebar entry is marked, and it is `entry`. */
 async function expectMarked(page: Page, entry: string): Promise<void> {
-  const marked = sidebar(page).locator('[aria-current="page"]');
-
-  // Both halves matter: none marked is the reported bug, two marked is a nav
-  // entry that has begun swallowing another's section.
-  await expect(marked, "the sidebar marks no section, or more than one").toHaveCount(1);
+  const more = sidebar(page).locator('[data-tour="nav-more"]');
+  await expect(more).toHaveCount(1);
+  await expect(more).toHaveAttribute("data-active", "true");
+  await expect(sidebar(page).locator('[aria-current="page"]')).toHaveCount(0);
+  await more.click();
+  const panel = page.getByRole("dialog", { name: "More", exact: true });
+  const marked = panel.locator('[aria-current="page"]');
+  await expect(marked, "More marks exactly the destination actually loaded").toHaveCount(1);
   await expect(marked).toHaveText(entry);
+  const group =
+    entry === "Knowledge bases"
+      ? "Knowledge"
+      : entry === "Agents"
+        ? "Build & manage"
+        : "Connections";
+  await expect(panel.getByRole("button", { name: group, exact: true })).toHaveAttribute(
+    "data-active",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await expect(panel).not.toBeVisible();
+  await expect(more).toBeFocused();
 }
 
 test.describe("Sidebar section marking", () => {

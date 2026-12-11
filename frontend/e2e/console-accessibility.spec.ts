@@ -54,7 +54,17 @@ test("browser titles follow destinations after client navigation and reload", as
     (answer) =>
       new URL(answer.url()).pathname === "/api/datasets" && answer.request().method() === "GET",
   );
-  await page.getByRole("link", { name: "Datasets", exact: true }).click();
+  const more = page.getByRole("navigation", { name: "Primary" }).locator('[data-tour="nav-more"]');
+  await expect(more).toHaveCount(1);
+  await more.click();
+  const panel = page.getByRole("dialog", { name: "More", exact: true });
+  // Agents and Datasets share Build & manage: the current route opens that
+  // group, while the panel remains the real client-navigation entry point.
+  await expect(panel.getByRole("button", { name: "Build & manage", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await panel.getByRole("link", { name: "Datasets", exact: true }).click();
   expect((await response).status()).toBe(200);
   await expect(page).toHaveTitle(/^Datasets \| /);
 });

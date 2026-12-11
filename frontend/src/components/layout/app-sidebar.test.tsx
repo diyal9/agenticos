@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConsolePresentationContext } from "@/components/settings/console-experience-provider";
 import { scrollWithin } from "@/lib/scroll-within";
+import { useSidebarStore as moreStore } from "@/stores/sidebar-store";
 import { Perm } from "@/types/permissions";
 import { NAV_GROUPS, SidebarNav, isActive } from "./app-sidebar";
 
@@ -100,10 +101,23 @@ vi.mock("@/stores", () => ({
 
 beforeEach(() => {
   sidebar.closedGroups = [];
+  moreStore.setState({ isMoreOpen: false, moreGroup: null, isOpen: false });
+  currentPath.mockReturnValue("/dashboard");
+  can.mockReturnValue(true);
   push.mockClear();
   approvals.mockReturnValue(0);
   questions.mockReturnValue(0);
 });
+
+function openMore(group?: string) {
+  const trigger = document.querySelector<HTMLElement>('[data-tour="nav-more"]');
+  if (!trigger) throw new Error("More trigger missing");
+  if (trigger.getAttribute("aria-expanded") !== "true") fireEvent.click(trigger);
+  if (group) {
+    const button = screen.getByRole("button", { name: group });
+    if (button.getAttribute("aria-expanded") !== "true") fireEvent.click(button);
+  }
+}
 
 function renderNav() {
   return render(<SidebarNav />);
@@ -166,8 +180,15 @@ describe("SidebarNav", () => {
 
     renderNav();
 
-    for (const label of ["dashboard", "agents", "skills", "activity", "routines"]) {
-      expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "dashboard" })).toBeInTheDocument();
+    for (const [group, labels] of [
+      ["build", ["agents", "routines"]],
+      ["knowledge", ["skills"]],
+      ["monitoring", ["activity"]],
+    ] as const) {
+      openMore(group);
+      for (const label of labels)
+        expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
     }
   });
 
@@ -181,8 +202,11 @@ describe("SidebarNav", () => {
 
     renderNav();
 
-    expect(screen.queryByRole("link", { name: "skills" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "eventSources" })).not.toBeInTheDocument();
+    openMore("build");
+    expect(screen.queryByRole("link", { name: "skills", hidden: true })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "eventSources", hidden: true }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "agents" })).toBeInTheDocument();
   });
 
@@ -195,6 +219,7 @@ describe("SidebarNav", () => {
 
     renderNav();
 
+    openMore("connections");
     expect(screen.getByRole("link", { name: "vault" })).toBeInTheDocument();
   });
 
@@ -204,7 +229,8 @@ describe("SidebarNav", () => {
 
     renderNav();
 
-    expect(screen.queryByRole("link", { name: "vault" })).not.toBeInTheDocument();
+    openMore("connections");
+    expect(screen.queryByRole("link", { name: "vault", hidden: true })).not.toBeInTheDocument();
   });
 
   it("reveals nothing while permissions are still loading", () => {
@@ -246,37 +272,34 @@ describe("SidebarNav", () => {
 
     renderNav();
 
+    openMore("build");
     expect(screen.getByRole("link", { name: "agents" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "chat" })).not.toHaveAttribute("aria-current");
   });
 
-  it("folds a set-up-once group to its heading until somebody opens it", () => {
-    can.mockReturnValue(true);
-    currentPath.mockReturnValue("/dashboard");
-    sidebar.openGroups = [];
-
+  it("keeps configuration groups inside More and toggles them inline", () => {
     renderNav();
-
+    expect(screen.queryByRole("button", { name: "connections" })).not.toBeInTheDocument();
+    openMore();
+    const group = screen.getByRole("button", { name: "connections" });
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(group);
+    expect(group).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "mcpServers" })).toBeInTheDocument();
+    fireEvent.click(group);
     expect(screen.queryByRole("link", { name: "mcpServers" })).not.toBeInTheDocument();
-    // Folded, the group is a "⋯" button rather than a rule.
-    expect(screen.getByRole("button", { name: "connections" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "connections" }).querySelector("svg")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "connections" }));
-    expect(sidebar.toggleGroup).toHaveBeenCalledWith("connections");
   });
 
-  it("never folds the group holding the page you are on", () => {
-    can.mockReturnValue(true);
+  it("marks More and opens the group holding the current route", () => {
     currentPath.mockReturnValue("/channels");
-    sidebar.openGroups = [];
-
     renderNav();
-
+    expect(document.querySelector('[data-tour="nav-more"]')).toHaveAttribute("data-active", "true");
+    openMore();
     expect(screen.getByRole("link", { name: "channels" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("button", { name: "connections" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "connections" })).toHaveAttribute(
+      "data-active",
+      "true",
+    );
   });
 
   it("shows the Integrations catalog for the persisted mcpServers navigation entry", () => {
@@ -298,6 +321,7 @@ describe("SidebarNav", () => {
       </ConsolePresentationContext.Provider>,
     );
 
+    openMore("connections");
     expect(screen.getByRole("link", { name: "mcpServers" })).toHaveAttribute(
       "href",
       "/mcp-servers",
@@ -401,14 +425,8 @@ describe("SidebarNav", () => {
     render(<SidebarNav collapsed />);
 
     expect(screen.queryByRole("link", { name: "mcpServers" })).not.toBeInTheDocument();
-    // Folded, the group is a "⋯" button rather than a rule.
-    expect(screen.getByRole("button", { name: "connections" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "connections" }).querySelector("svg")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "connections" }));
-    expect(sidebar.toggleGroup).toHaveBeenCalledWith("connections");
+    openMore("connections");
+    expect(screen.getByRole("link", { name: "mcpServers" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Q3 launch" })).toHaveAttribute("title", "Q3 launch");
     expect(screen.getByRole("link", { name: "projects" })).toHaveAttribute("aria-current", "page");
     recentProjects.mockReturnValue([]);
@@ -596,25 +614,18 @@ describe("daily-work navigation", () => {
     expect(screen.getByRole("button", { name: "projects" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "chat" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "backgroundWork" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "monitoring" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "knowledge" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "build" })).toHaveAttribute("aria-expanded", "false");
+    for (const group of ["monitoring", "knowledge", "build", "connections"])
+      expect(screen.queryByRole("button", { name: group })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-tour="nav-more"]')).toBeInTheDocument();
   });
 
   it.each(["/workflows", "/zh/workflows/flow-1", "/workflows/flow-1/runs/run-1"])(
-    "reveals workflow construction for %s on the column, rail and shared mobile list",
+    "reveals workflow construction inside More for %s and closes after choosing it",
     (path) => {
-      can.mockReturnValue(true);
       currentPath.mockReturnValue(path);
-      sidebar.openGroups = [];
       const onNavigate = vi.fn();
-      const view = render(<SidebarNav onNavigate={onNavigate} />);
+      render(<SidebarNav onNavigate={onNavigate} />);
+      openMore();
       const workflow = screen.getByRole("link", { name: "workflows" });
       expect(workflow).toHaveAttribute("href", "/workflows");
       expect(workflow).toHaveAttribute("data-tour", "nav-workflows");
@@ -624,16 +635,9 @@ describe("daily-work navigation", () => {
         "aria-expanded",
         "true",
       );
-      expect(screen.getByRole("button", { name: "build" })).toBeDisabled();
       fireEvent.click(workflow);
       expect(onNavigate).toHaveBeenCalledOnce();
-      view.rerender(<SidebarNav collapsed onNavigate={onNavigate} />);
-      expect(screen.getAllByRole("link", { name: "workflows" })).toHaveLength(1);
-      expect(screen.getByRole("link", { name: "workflows" })).toHaveAttribute("title", "workflows");
-      expect(screen.getByRole("button", { name: "build" })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      expect(screen.queryByRole("dialog", { name: "more" })).not.toBeInTheDocument();
     },
   );
 
@@ -642,30 +646,21 @@ describe("daily-work navigation", () => {
     sidebar.openGroups = ["build"];
     can.mockImplementation((permission) => permission !== Perm.workflowsView);
     renderNav();
+    openMore("build");
     expect(screen.queryByRole("link", { name: "workflows", hidden: true })).toBeNull();
   });
 
-  it("folds knowledge until opened and always reveals its active destination", () => {
-    can.mockReturnValue(true);
-    currentPath.mockReturnValue("/chat");
-    sidebar.openGroups = [];
-    const { rerender } = renderNav();
+  it("opens only one configuration group at a time", () => {
+    renderNav();
+    openMore("knowledge");
+    expect(screen.getByRole("link", { name: "skills" })).toBeInTheDocument();
+    openMore("build");
+    expect(screen.queryByRole("link", { name: "skills" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "knowledge" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
-    expect(screen.queryByRole("link", { name: "skills" })).not.toBeInTheDocument();
-    const hiddenLink = screen.getByRole("link", { name: "skills", hidden: true });
-    expect(hiddenLink.closest("[inert]")).toHaveAttribute("aria-hidden", "true");
-    sidebar.openGroups = ["knowledge"];
-    rerender(<SidebarNav />);
-    expect(screen.getByRole("link", { name: "skills" })).toBe(hiddenLink);
-    expect(hiddenLink.closest("[inert]")).toBeNull();
-    sidebar.openGroups = [];
-    currentPath.mockReturnValue("/skills");
-    rerender(<SidebarNav />);
-    expect(screen.getByRole("link", { name: "skills" })).toBe(hiddenLink);
-    expect(screen.getByRole("button", { name: "knowledge" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "agents" })).toBeInTheDocument();
   });
 });
 
@@ -676,7 +671,7 @@ it("keeps the active destination in view when collapsing the navigation", () => 
   vi.mocked(scrollWithin).mockClear();
   view.rerender(<SidebarNav collapsed />);
   expect(scrollWithin).toHaveBeenCalledWith(
-    screen.getByRole("link", { name: "agents" }),
+    document.querySelector('[data-tour="nav-more"]'),
     "nearest",
     "instant",
   );
@@ -737,16 +732,14 @@ describe("the More row", () => {
     expect(screen.queryByRole("link", { name: "agents" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "more" }));
 
-    const menu = await screen.findByRole("menu");
+    const menu = await screen.findByRole("dialog", { name: "more" });
+    fireEvent.click(within(menu).getByRole("button", { name: "build" }));
     expect(
       within(menu)
-        .getAllByRole("menuitem")
+        .getAllByRole("link")
         .map((item) => item.textContent),
     ).toEqual(["agents", "eventSources"]);
-    expect(within(menu).getByRole("menuitem", { name: "agents" })).toHaveAttribute(
-      "href",
-      "/agents",
-    );
+    expect(within(menu).getByRole("link", { name: "agents" })).toHaveAttribute("href", "/agents");
   });
 
   it("is absent when the reader's selection hides nothing", () => {
@@ -770,7 +763,8 @@ describe("the More row", () => {
     expect(trigger).toHaveAttribute("title", "more");
     expect(trigger).not.toHaveTextContent("more");
     await userEvent.click(trigger);
-    await userEvent.click(await screen.findByRole("menuitem", { name: "agents" }));
+    await userEvent.click(screen.getByRole("button", { name: "build" }));
+    await userEvent.click(screen.getByRole("link", { name: "agents" }));
     expect(onNavigate).toHaveBeenCalledOnce();
   });
 });
@@ -791,4 +785,98 @@ it("keeps the workshop menu and both external destinations alongside the console
   );
   fireEvent.click(workshop);
   expect(screen.queryByRole("link", { name: "creativeWorkshop" })).not.toBeInTheDocument();
+});
+
+describe("More panel interaction and presentation boundaries", () => {
+  it("keeps an organization-filtered group and personally hidden links without duplicates", () => {
+    render(
+      <ConsolePresentationContext.Provider
+        value={{
+          navigation: ["workflows", "dashboard"],
+          hiddenNavigation: ["workflows", "agents", "agents"],
+          dashboardDefault: null,
+          pending: false,
+          desktopInstallPrompt: false,
+          productNotices: false,
+          problem: false,
+        }}
+      >
+        <SidebarNav />
+      </ConsolePresentationContext.Provider>,
+    );
+    openMore("build");
+    expect(screen.getAllByRole("link", { name: "workflows" })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: "agents" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "connections" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "vault", hidden: true })).toBeNull();
+  });
+
+  it("closes with Escape and returns keyboard focus to More", async () => {
+    renderNav();
+    openMore("build");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "more" })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-tour="nav-more"]')).toHaveFocus();
+  });
+
+  it("mounts one mobile panel while the hidden desktop copy remains closed", () => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const spy = vi.spyOn(window, "matchMedia").mockReturnValue({ ...media, matches: true });
+    try {
+      moreStore.setState({ isOpen: true });
+      render(
+        <>
+          <div data-testid="desktop-nav">
+            <SidebarNav />
+          </div>
+          <div data-testid="drawer-nav">
+            <SidebarNav drawer />
+          </div>
+        </>,
+      );
+      fireEvent.click(
+        screen.getByTestId("drawer-nav").querySelector<HTMLElement>('[data-tour="nav-more"]')!,
+      );
+      expect(screen.getAllByRole("dialog", { name: "more" })).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "build" }));
+      expect(screen.getAllByRole("link", { name: "workflows" })).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("does not leak a desktop portal on a phone with its drawer closed", () => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const spy = vi.spyOn(window, "matchMedia").mockReturnValue({ ...media, matches: true });
+    try {
+      moreStore.setState({ isOpen: false, isMoreOpen: true, moreGroup: "build" });
+      renderNav();
+      expect(screen.queryByRole("dialog", { name: "more" })).not.toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+it("keeps a personally hidden project-directory entry exact on project detail routes", () => {
+  currentPath.mockReturnValue("/zh/projects/project-1");
+  render(
+    <ConsolePresentationContext.Provider
+      value={{
+        navigation: ["dashboard"],
+        hiddenNavigation: ["allProjects"],
+        dashboardDefault: null,
+        pending: false,
+        desktopInstallPrompt: false,
+        productNotices: false,
+        problem: false,
+      }}
+    >
+      <SidebarNav />
+    </ConsolePresentationContext.Provider>,
+  );
+  openMore();
+  expect(screen.getByRole("link", { name: "allProjects" })).toHaveAttribute("href", "/projects");
+  expect(screen.getByRole("link", { name: "allProjects" })).not.toHaveAttribute("aria-current");
+  expect(document.querySelector('[data-tour="nav-more"]')).not.toHaveAttribute("data-active");
 });

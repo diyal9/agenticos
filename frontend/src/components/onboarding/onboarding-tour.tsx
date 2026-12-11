@@ -15,6 +15,7 @@ import { FETCHED_DETAIL_PAGES, useDetailTargets } from "@/components/onboarding/
 import {
   createTourDriver,
   isTypingTarget,
+  onlyHiddenMatches,
   keepClearOf,
   prefersReducedMotion,
   pulse,
@@ -29,6 +30,9 @@ import { useChooseLocale } from "@/hooks/use-choose-locale";
 import { activateTab } from "@/lib/activate-tab";
 import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
+import { NAV_GROUPS } from "@/lib/nav-sections";
+import { isMoreNavigationGroup } from "@/lib/sidebar-navigation";
+import { useSidebarStore } from "@/stores/sidebar-store";
 import { flowForPage } from "@/lib/onboarding/flows";
 import { ARTIFACT_DETAIL, pageKey } from "@/lib/onboarding/tour";
 import { useAuthStore, useOnboardingStore } from "@/stores";
@@ -294,6 +298,23 @@ export function OnboardingTour() {
       await pulse(control, signal, REVEAL_MS);
     };
 
+    const revealRoute = async (href: string) => {
+      const group = NAV_GROUPS.find(
+        (candidate) =>
+          isMoreNavigationGroup(candidate) &&
+          candidate.items.some((item) => stripLocale(href) === item.href),
+      );
+      if (group?.labelKey) {
+        const sidebar = useSidebarStore.getState();
+        if (onlyHiddenMatches('[data-tour="nav-more"]')) sidebar.open();
+        sidebar.setMoreOpen(true, group.labelKey);
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        if (signal.aborted) return;
+      }
+      await reveal(`a[href$="${href}"]`);
+      if (group) useSidebarStore.getState().close();
+    };
+
     void (async () => {
       // Get to the right page first, showing the control that leads there. The
       // overlay is not torn down across the navigation, so the pinned caption
@@ -301,7 +322,7 @@ export function OnboardingTour() {
       if (detail) {
         if (pageKey(here) !== step.page) {
           if (detail.href) {
-            await reveal(`a[href$="${detail.href}"]`);
+            await revealRoute(detail.href);
             if (signal.aborted) return;
             router.push(detail.href);
             return;
@@ -319,7 +340,7 @@ export function OnboardingTour() {
           void show(undefined);
           return;
         }
-        await reveal(`a[href$="${step.page}"]`);
+        await revealRoute(step.page);
         if (signal.aborted) return;
         router.push(step.page);
         return;

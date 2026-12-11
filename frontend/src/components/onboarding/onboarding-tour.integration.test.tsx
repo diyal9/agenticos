@@ -10,13 +10,14 @@ import { DeploymentSettingsLayout } from "@/components/admin/deployment-settings
 import { WorkspaceFiles } from "@/components/chat/workspace-files";
 import { ChatWorkspaceProvider } from "@/components/chat/chat-workspace-context";
 import { RestartTourButton } from "./restart-tour-button";
-import { pulse, waitForElement } from "@/components/onboarding/spotlight";
+import { pulse, waitForElement, onlyHiddenMatches } from "@/components/onboarding/spotlight";
 import { activateTab } from "@/lib/activate-tab";
 import { apiClient } from "@/lib/api-client";
 import { ROUTES } from "@/lib/constants";
 import { qk } from "@/lib/query-keys";
 import { stepsForPage, visibleTourSteps } from "@/lib/onboarding/tour";
 import { useAuthStore, useOnboardingStore } from "@/stores";
+import { useSidebarStore } from "@/stores/sidebar-store";
 import { Perm, type Permission } from "@/types/permissions";
 import type { DriveStep } from "driver.js";
 import type { User } from "@/types";
@@ -53,6 +54,7 @@ vi.mock("@/components/onboarding/spotlight", () => ({
   waitForElement: vi.fn(async () => ({}) as Element),
   pulse: vi.fn(async () => {}),
   isTypingTarget: vi.fn(() => false),
+  onlyHiddenMatches: vi.fn(() => false),
   revealDisclosures: vi.fn(),
   keepClearOf: vi.fn(),
   prefersReducedMotion: () => false,
@@ -877,6 +879,42 @@ describe("OnboardingTour's light", () => {
     });
     expect(useOnboardingStore.getState().index).toBe(1);
   });
+
+  it.each([false, true])(
+    "reveals the More group before the tour presses its route, phone: %s",
+    async (phone) => {
+      servePermissions(OWNER);
+      useSidebarStore.setState({ isOpen: false, isMoreOpen: false, moreGroup: null });
+      vi.mocked(onlyHiddenMatches).mockReturnValue(phone);
+      const link = document.createElement("a");
+      link.href = ROUTES.AGENTS;
+      const revealed: { open: boolean; group: string | null; drawer: boolean }[] = [];
+      vi.mocked(waitForElement).mockImplementation(async (selector) => {
+        if (selector !== `a[href$="${ROUTES.AGENTS}"]`) return null;
+        const state = useSidebarStore.getState();
+        revealed.push({ open: state.isMoreOpen, group: state.moreGroup, drawer: state.isOpen });
+        return link;
+      });
+      const index = visibleTourSteps(() => true).findIndex(
+        (candidate) => candidate.page === ROUTES.AGENTS,
+      );
+      expect(index).toBeGreaterThanOrEqual(0);
+      useOnboardingStore.setState({ isOpen: true, index, mode: "tour" });
+      try {
+        render(<OnboardingTour />, { wrapper });
+        await waitFor(() => expect(router.push).toHaveBeenCalledWith(ROUTES.AGENTS));
+        expect(revealed).toContainEqual({ open: true, group: "build", drawer: phone });
+        expect(pulse).toHaveBeenCalledWith(link, expect.any(AbortSignal), expect.any(Number));
+        expect(useSidebarStore.getState()).toMatchObject({
+          isOpen: false,
+          isMoreOpen: false,
+          moreGroup: null,
+        });
+      } finally {
+        vi.mocked(onlyHiddenMatches).mockReturnValue(false);
+      }
+    },
+  );
 
   it("presses the sidebar link that leads to another page, then goes there", async () => {
     // A page change shows what causes it: the light lands on the page's sidebar

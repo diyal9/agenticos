@@ -45,6 +45,7 @@ import { WorkshopMenu } from "@/components/layout/workshop-menu";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { stripLocale } from "@/lib/active-route";
+import { isMoreNavigationGroup } from "@/lib/sidebar-navigation";
 import {
   SIDEBAR_CHEVRON,
   SIDEBAR_DISCLOSURE,
@@ -112,7 +113,7 @@ function NavLink({
         SIDEBAR_NAV_LINK,
         // One row height in both states, so collapsing the column moves no icon
         // up or down - the rail is the same list with its words taken away.
-        collapsed ? "touch:min-w-10 w-9 justify-center" : "gap-2.5 px-2.5",
+        collapsed ? "touch:min-w-10 w-9 justify-center" : "gap-3 px-2.5",
       )}
     >
       <NavIcon icon={item.icon} />
@@ -153,9 +154,9 @@ function InboxCount({ collapsed }: { collapsed: boolean }) {
 function NavIcon({ icon: Icon }: { icon: NavItem["icon"] }) {
   const { pending } = useLinkStatus();
   return pending ? (
-    <Loader2 className="size-[18px] shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+    <Loader2 className="size-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
   ) : (
-    <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+    <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
   );
 }
 
@@ -203,7 +204,7 @@ function ProjectNavigation({
             "touch:pe-32 group-hover/sidebar-section:bg-foreground/5 pe-24",
           )}
         >
-          <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
           <span className="min-w-0 truncate">{t("projects")}</span>
           <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
         </button>
@@ -265,14 +266,18 @@ function ProjectNavigation({
 export function SidebarNav({
   onNavigate,
   collapsed = false,
+  drawer = false,
 }: {
   onNavigate?: () => void;
   collapsed?: boolean;
+  drawer?: boolean;
 }) {
   const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
   useEffect(() => {
-    const active = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const active = nav.current?.querySelector<HTMLElement>(
+      '[aria-current="page"], [data-active="true"]',
+    );
     if (active) scrollWithin(active, "nearest", "instant");
   }, [collapsed, pathname]);
   const { can } = usePermissions();
@@ -295,16 +300,22 @@ export function SidebarNav({
       ...group,
       items: group.items.filter((item) => !item.permission || can(item.permission)),
     }))
-    .filter((group) => !group.switcherOnly && !group.adminOnly && group.items.length > 0);
+    .filter(
+      (group) =>
+        !group.switcherOnly &&
+        !group.adminOnly &&
+        !isMoreNavigationGroup(group) &&
+        group.items.length > 0,
+    );
 
   return (
     <nav
       ref={nav}
       aria-label={t("primary")}
-      // On a touch screen a folded heading is already a 40px row; the gap on
-      // top of it spaced headings 54px apart against 42px links.
+      // Folded headings use a smaller gap than links, so secondary sections
+      // stay quiet beside the 44px primary navigation rhythm.
       className={cn(
-        "touch:gap-0 flex flex-col gap-3 py-3",
+        "touch:gap-1 flex flex-col gap-2 py-1",
         collapsed ? "items-center px-2" : "px-3",
       )}
     >
@@ -316,7 +327,7 @@ export function SidebarNav({
           collapsed={collapsed}
         />
       ))}
-      <SidebarMore onNavigate={onNavigate} collapsed={collapsed} />
+      <SidebarMore onNavigate={onNavigate} collapsed={collapsed} drawer={drawer} />
     </nav>
   );
 }
@@ -393,7 +404,7 @@ function NavGroupBlock({
             <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
           </button>
         ) : (
-          <div className="text-muted-foreground touch:min-h-10 flex h-8 items-center px-2.5 text-xs font-medium">
+          <div className="text-muted-foreground touch:min-h-10 flex h-8 items-center px-2.5 text-xs leading-5 font-normal">
             {t(group.labelKey)}
           </div>
         ))}
@@ -460,9 +471,9 @@ export function AppSidebar() {
       className="pressable-icon text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring touch-hit flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors outline-none focus-visible:ring-2"
     >
       {collapsed ? (
-        <PanelLeftOpen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+        <PanelLeftOpen className="size-5" strokeWidth={1.75} aria-hidden />
       ) : (
-        <PanelLeftClose className="size-[18px]" strokeWidth={1.75} aria-hidden />
+        <PanelLeftClose className="size-5" strokeWidth={1.75} aria-hidden />
       )}
     </button>
   );
