@@ -23,7 +23,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 - Projects share one durable task record between table, Kanban and list progress
   views and task conversations, with aligned table controls and one action menu.
-  Tasks open a full discussion workspace with a collapsible execution panel.
+  Tasks use the standard chat composer and message view, with a collapsible live
+  process graph and node properties, deliverables and actual execution events.
   Project stages sit beside
   their published workflows and frozen execution graphs; native outputs and
   approvals retain their original authority without replacing editor drafts.

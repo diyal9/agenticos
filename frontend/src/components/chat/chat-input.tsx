@@ -28,6 +28,7 @@ import { ReplyingTo } from "./reply-quote";
 import { browserSpeechFailure } from "./browser-speech-failure";
 import { useChatStore } from "@/stores";
 import { useMainChat, useMinimalComposer } from "./main-chat-context";
+import { useStandardChatPresentation } from "@/stores/chat-scope-context";
 import "./composer-action.css";
 import { ComposerSheet, type AttachSource, type ComposerCall } from "./composer-sheet";
 
@@ -324,7 +325,8 @@ export function ChatInput({
   workflowHint,
   onClearWorkflow,
 }: ChatInputProps) {
-  const mainChat = useMainChat();
+  const standardScope = useStandardChatPresentation();
+  const mainChat = useMainChat() || standardScope;
   const minimal = useMinimalComposer();
   const tErrors = useTranslations("errors");
   const t = useTranslations("chat.input");
@@ -1369,7 +1371,7 @@ export function ChatInput({
                 <Button
                   ref={sendButtonRef}
                   type="submit"
-                  size={workflowName || embedded ? "sm" : "icon"}
+                  size={workflowName || (embedded && !standardScope) ? "sm" : "icon"}
                   variant="ghost"
                   className="chat-input-primary group shrink-0 hover:bg-transparent active:bg-transparent"
                   disabled={sendDisabled}
@@ -1379,7 +1381,7 @@ export function ChatInput({
                       : sendLabel
                   }
                 >
-                  {workflowName || embedded ? (
+                  {workflowName || (embedded && !standardScope) ? (
                     sendLabel
                   ) : (
                     <>

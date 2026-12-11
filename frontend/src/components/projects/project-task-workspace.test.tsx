@@ -121,8 +121,21 @@ vi.mock("@/components/chat/chat-container", () => ({
     );
   },
 }));
+vi.mock("@/components/chat/chat-layout", () => ({
+  ChatLayout: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("./task-execution-details", () => ({
+  TaskExecutionDetails: ({ onOpenDelivery }: { onOpenDelivery: () => void }) => (
+    <div>
+      Delivered answer<button onClick={onOpenDelivery}>Review run details</button>
+    </div>
+  ),
+}));
 vi.mock("./task-workflow-launcher", () => ({ TaskWorkflowLauncher: () => null }));
 vi.mock("./project-native-run-view", () => ({
+  ProjectWorkflowGraph: ({ onNodeSelect }: { onNodeSelect: (id: string) => void }) => (
+    <button onClick={() => onNodeSelect("review")}>Select process review</button>
+  ),
   ProjectNativeRunView: ({
     runId,
     detailsOnly,
@@ -204,7 +217,11 @@ it("keeps the selected workflow node clear in the compact list across panel tabs
   expect(rows[1]).toHaveTextContent("2.Review evidence");
   const node = screen.getByRole("button", { name: /Review evidence/ });
   await userEvent.click(node);
-  expect(node).toHaveAttribute("aria-current", "step");
+  await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
+  expect(screen.getByRole("button", { name: /Review evidence/ })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
   expect(screen.getByRole("button", { name: /Collect evidence/ })).not.toHaveAttribute(
     "aria-current",
   );
@@ -278,6 +295,7 @@ it("keeps the same discussion draft while a graph selection replaces the left no
   await userEvent.type(draft, "Unsent review notes");
   await userEvent.click(screen.getByRole("button", { name: /Collect evidence/ }));
   expect(screen.getByText("Viewing node: Collect evidence")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
   await userEvent.click(screen.getByRole("button", { name: "View run graph" }));
   await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
   await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
@@ -411,4 +429,42 @@ it("renders an empty workflow state with no selected run or node", () => {
   );
   expect(screen.queryByText(/Viewing node:/)).not.toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Native run" })).not.toBeInTheDocument();
+});
+
+it("expands the live process and selects its actual node without replacing the discussion", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const draft = await screen.findByRole("textbox", { name: "Task draft" });
+  await waitFor(() => expect(draft).toBeEnabled());
+  await userEvent.type(draft, "Process exploration draft");
+  await userEvent.click(screen.getByRole("button", { name: "Show or hide workflow process" }));
+  expect(screen.getByRole("region", { name: "Workflow execution process" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Select process review" }));
+  expect(screen.getByRole("tab", { name: "Node properties" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Task draft" })).toBe(draft);
+  expect(draft).toHaveValue("Process exploration draft");
+  await userEvent.click(screen.getByRole("button", { name: "Show or hide workflow process" }));
+  expect(
+    screen.queryByRole("region", { name: "Workflow execution process" }),
+  ).not.toBeInTheDocument();
+  expect(draft).toHaveValue("Process exploration draft");
+});
+
+it("moves the compact inspector tabs with arrow keys and restores the first tab with Home", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const tab = screen.getByRole("tab", { name: "Workflow runs" });
+  tab.focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(screen.getByRole("tab", { name: "Node properties" })).toHaveFocus();
+  expect(screen.getByRole("tab", { name: "Node properties" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await userEvent.keyboard("{End}");
+  expect(screen.getByRole("tab", { name: "Execution tracking" })).toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  expect(tab).toHaveFocus();
 });

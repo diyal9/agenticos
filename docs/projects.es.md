@@ -2,7 +2,7 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "8b84bf06a72c"
+source_sha: "013a9f710b86"
 ---
 
 # Proyectos { #projects }
@@ -47,6 +47,8 @@ contexto; las demás áreas no se filtran en silencio por el último proyecto.
 
 **Task table** crea o abre directamente la tabla compartida de tareas del proyecto. El menú contiguo de opciones ofrece **Seguimiento automático del proyecto**: revisa el agente de origen y sus recursos y, después, publica expresamente un rastreador privado e inicia su rutina programada. El rastreador utiliza la misma tabla del proyecto; abrir el menú o la tabla no publica ningún agente ni inicia ninguna rutina.
 
+Las conversaciones de tareas usan la vista de mensajes y el editor habituales, conservando la identidad del proyecto y de la tarea. Despliega el proceso del workflow para ver su grafo guardado y los estados actuales de los nodos. El panel separa propiedades, entregables y seguimiento de ejecución. Los eventos de nodos y los registros describen el run real; no forman una traza completa del modelo o las herramientas. La entrada resuelta se indica como no disponible cuando la API no la proporciona.
+
 ## Planificar trabajo continuo con Architect { #planning-ongoing-work-with-architect }
 
 Pide a Architect que planifique investigación, escritura, programación o análisis
@@ -82,6 +84,7 @@ instalaciones existentes con herramientas de la plataforma. Otros agentes y
 clientes MCP externos mantienen su propio flujo. Actualizar no sobrescribe instrucciones propias
 ni skills de galería instalados; la plantilla y la guía Projects actualizadas
 se aplican a instalaciones nuevas.
+
 
 ## Empezar un chat en un proyecto { #starting-a-chat-in-a-project }
 

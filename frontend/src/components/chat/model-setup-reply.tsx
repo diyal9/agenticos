@@ -2,14 +2,14 @@
 
 import { useSmoothText } from "@/hooks/use-smooth-text";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { useInChatScope } from "@/stores/chat-scope-context";
+import { useCompactChatPresentation } from "@/stores/chat-scope-context";
 import { cn } from "@/lib/utils";
 import { MarkdownContent } from "./markdown-content";
 import { ModelSetupCard } from "./model-setup-card";
 
 /** A local setup response reveals like a normal answer, without pretending to run AI. */
 export function ModelSetupReply({ text, agentId }: { text: string; agentId?: string }) {
-  const compact = useInChatScope();
+  const compact = useCompactChatPresentation();
   const reduced = useReducedMotion();
   const visible = useSmoothText(text, false, true);
   const typing = !reduced && visible.length < text.length;

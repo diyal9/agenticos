@@ -42,6 +42,8 @@ opening another area does not silently filter it by the last project.
 
 **Task table** creates or opens the project's shared task table directly. The adjacent **Task table options** menu offers **Automatic project tracking**: review a source agent and its resources, then explicitly publish a private tracker and start its scheduled routine. The tracker uses the same project task table; opening the menu or the table does not publish an agent or start a routine.
 
+Task conversations use the standard message view and composer while keeping their own project and task identity. Expand the workflow process to read its frozen graph and live node states. The work panel separates node properties, deliverables and execution tracking. Node events and recorded logs describe the actual run; they are not a complete model or tool trace. Resolved node input is marked unavailable when the API does not provide it.
+
 ## Planning ongoing work with Architect
 
 Ask Architect to plan continuing research, writing, coding or analysis in a

@@ -2,7 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { ArrowLeft, MoreHorizontal, PanelRightClose, PanelRightOpen } from "lucide-react";
+import {
+  ArrowLeft,
+  MoreHorizontal,
+  PanelRightClose,
+  PanelRightOpen,
+  ChevronDown,
+  ChevronRight,
+  Workflow,
+} from "lucide-react";
 import {
   Button,
   DropdownMenu,
@@ -18,8 +26,8 @@ import {
   SheetTitle,
 } from "@/components/ui";
 import { ErrorState, LoadingState } from "@/components/states";
-import { RunAnswer } from "@/components/workflows/runs/run-answer";
 import { NodeRunStatusLabel, WorkflowRunStatusBadge } from "@/components/workflows/runs/run-status";
+import { ChatLayout } from "@/components/chat/chat-layout";
 import { ChatContainer } from "@/components/chat/chat-container";
 import { EmbeddedChatContext } from "@/components/chat/embedded-chat-context";
 import { ChatScope, useConversationStore } from "@/stores";
@@ -33,7 +41,8 @@ import type { Project } from "@/types/projects";
 import type { TaskStatus } from "@/lib/tasks-api";
 import type { TaskWorkflowRun } from "@/lib/project-task-api";
 import type { WorkflowNodeRunRead } from "@/lib/workflows/types";
-import { ProjectNativeRunView } from "./project-native-run-view";
+import { TaskExecutionDetails } from "./task-execution-details";
+import { ProjectNativeRunView, ProjectWorkflowGraph } from "./project-native-run-view";
 import { TaskWorkflowLauncher } from "./task-workflow-launcher";
 
 export function ProjectTaskWorkspace({
@@ -49,7 +58,10 @@ export function ProjectTaskWorkspace({
   const taskLabels = useTranslations("durableTasks");
   const errors = useTranslations("errors");
   const workspace = useProjectTaskWorkspace(taskId);
-  const [panelTab, setPanelTab] = useState<"workflow" | "deliverables">("workflow");
+  const [panelTab, setPanelTab] = useState<"workflow" | "properties" | "deliverables" | "trace">(
+    "workflow",
+  );
+  const [processOpen, setProcessOpen] = useState(false);
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [inspectorMode, setInspectorMode] = useState<"graph" | "delivery" | null>(null);
@@ -249,12 +261,28 @@ export function ProjectTaskWorkspace({
             aria-hidden={mobilePanelOpen || undefined}
             className="flex min-h-0 min-w-0 flex-1 flex-col"
           >
+            {run && (
+              <TaskProcess
+                key={run.id}
+                run={run}
+                open={processOpen}
+                onToggle={() => setProcessOpen((open) => !open)}
+                selectedNodeId={selectedNodeId}
+                onNodeSelect={(nodeId) => {
+                  setSelectedNode({ runId: run.id, nodeId });
+                  setPanelTab("properties");
+                  setDesktopPanelOpen(true);
+                  if (window.matchMedia("(max-width: 1279px)").matches) setMobilePanelOpen(true);
+                }}
+              />
+            )}
             {run && selectedNodeId && (
               <SelectedNodeContext runId={run.id} nodeId={selectedNodeId} />
             )}
             {conversation ? (
               <ChatScope
                 key={conversation.id}
+                presentation="standard"
                 agentId={data.task.assignee_agent_id ?? project.default_agent_id}
               >
                 <TaskDiscussion
@@ -294,11 +322,14 @@ export function ProjectTaskWorkspace({
                 canRun={data.can_run}
                 selectedNodeId={selectedNodeId}
                 onNodeSelect={(nodeId) => {
-                  if (run) setSelectedNode({ runId: run.id, nodeId });
+                  if (run) setSelectedNode(nodeId ? { runId: run.id, nodeId } : null);
                 }}
                 onRunChange={setSelectedRun}
                 panelTab={panelTab}
-                onPanelTabChange={setPanelTab}
+                onPanelTabChange={(tab) => {
+                  setPanelTab(tab);
+                  if (tab === "workflow") setProcessOpen(true);
+                }}
                 onOpenGraph={() => openInspector("graph")}
                 onOpenDelivery={() => openInspector("delivery")}
               />
@@ -324,11 +355,14 @@ export function ProjectTaskWorkspace({
             canRun={data.can_run}
             selectedNodeId={selectedNodeId}
             onNodeSelect={(nodeId) => {
-              if (run) setSelectedNode({ runId: run.id, nodeId });
+              if (run) setSelectedNode(nodeId ? { runId: run.id, nodeId } : null);
             }}
             onRunChange={setSelectedRun}
             panelTab={panelTab}
-            onPanelTabChange={setPanelTab}
+            onPanelTabChange={(tab) => {
+              setPanelTab(tab);
+              if (tab === "workflow") setProcessOpen(true);
+            }}
             onOpenGraph={() => openInspector("graph", true)}
             onOpenDelivery={() => openInspector("delivery", true)}
           />
@@ -416,31 +450,53 @@ function TaskWorkPanel({
   run: TaskWorkflowRun | undefined;
   canRun: boolean;
   selectedNodeId: string | null;
-  onNodeSelect: (nodeId: string) => void;
+  onNodeSelect: (nodeId: string | null) => void;
   onRunChange: (runId: string) => void;
-  panelTab: "workflow" | "deliverables";
-  onPanelTabChange: (tab: "workflow" | "deliverables") => void;
+  panelTab: "workflow" | "properties" | "deliverables" | "trace";
+  onPanelTabChange: (tab: "workflow" | "properties" | "deliverables" | "trace") => void;
   onOpenGraph: () => void;
   onOpenDelivery: () => void;
 }) {
   const t = useTranslations("projects.taskWorkspace");
   const format = useFormatter();
+  const tabs = ["workflow", "properties", "deliverables", "trace"] as const;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div
-        className="flex shrink-0 gap-4 border-b px-3"
+        className="flex shrink-0 gap-3 overflow-x-auto border-b px-3"
         role="tablist"
         aria-label={t("showWorkPanel")}
       >
-        {(["workflow", "deliverables"] as const).map((tab) => (
+        {tabs.map((tab, index) => (
           <Button
             key={tab}
             role="tab"
             aria-selected={panelTab === tab}
+            tabIndex={panelTab === tab ? 0 : -1}
+            onKeyDown={(event) => {
+              const nextIndex =
+                event.key === "ArrowRight"
+                  ? (index + 1) % tabs.length
+                  : event.key === "ArrowLeft"
+                    ? (index + tabs.length - 1) % tabs.length
+                    : event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? tabs.length - 1
+                        : null;
+              if (nextIndex === null) return;
+              const next = tabs[nextIndex];
+              if (!next) return;
+              event.preventDefault();
+              onPanelTabChange(next);
+              event.currentTarget.parentElement
+                ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+                [nextIndex]?.focus();
+            }}
             size="sm"
             variant="ghost"
             className={
-              "touch:min-h-11 h-10 min-w-0 rounded-none border-b-2 px-1 text-sm focus-visible:ring-2 " +
+              "touch:min-h-11 h-10 shrink-0 rounded-none border-b-2 px-0 text-xs focus-visible:ring-2 " +
               (panelTab === tab
                 ? "border-foreground text-foreground font-medium"
                 : "text-muted-foreground hover:text-foreground border-transparent")
@@ -490,7 +546,10 @@ function TaskWorkPanel({
             <TaskRunNodes
               runId={run.id}
               selectedNodeId={selectedNodeId}
-              onNodeSelect={onNodeSelect}
+              onNodeSelect={(nodeId) => {
+                onNodeSelect(nodeId);
+                onPanelTabChange("properties");
+              }}
             />
           ) : (
             <p className="text-muted-foreground p-2 text-sm">{t("noRuns")}</p>
@@ -499,7 +558,13 @@ function TaskWorkPanel({
       ) : (
         <div className="min-h-0 flex-1 overflow-auto p-3">
           {run ? (
-            <TaskDeliverySummary runId={run.id} onOpen={onOpenDelivery} />
+            <TaskExecutionDetails
+              runId={run.id}
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={onNodeSelect}
+              tab={panelTab}
+              onOpenDelivery={onOpenDelivery}
+            />
           ) : (
             <p className="text-muted-foreground p-2 text-sm">{t("noDelivery")}</p>
           )}
@@ -565,54 +630,79 @@ function lastNodeRun(rows: WorkflowNodeRunRead[], nodeId: string): WorkflowNodeR
   return rows.filter((row) => row.node_instance_id === nodeId).at(-1);
 }
 
+function TaskProcess({
+  run,
+  open,
+  onToggle,
+  selectedNodeId,
+  onNodeSelect,
+}: {
+  run: TaskWorkflowRun;
+  open: boolean;
+  onToggle: () => void;
+  selectedNodeId: string | null;
+  onNodeSelect: (nodeId: string) => void;
+}) {
+  const t = useTranslations("projects.taskWorkspace");
+  const errors = useTranslations("errors");
+  const state = useWorkflowRun(run.id);
+  return (
+    <div className="shrink-0 border-b" data-task-process>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="touch:min-h-11 h-9 w-full justify-start gap-2 rounded-none px-4 font-normal"
+        aria-label={t("toggleProcess")}
+      >
+        {open ? (
+          <ChevronDown className="size-3.5 shrink-0" aria-hidden />
+        ) : (
+          <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+        )}
+        <Workflow className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+        <span className="truncate text-xs">{run.workflow_name}</span>
+        <span className="ms-auto shrink-0">
+          <WorkflowRunStatusBadge status={state.run?.status ?? run.status} />
+        </span>
+      </Button>
+      {open && (
+        <div
+          className="relative h-52 min-h-0 border-t sm:h-60"
+          role="region"
+          aria-label={t("processGraph")}
+        >
+          {state.error ? (
+            <ErrorState
+              description={getErrorMessage(state.error, errors)}
+              cta={{ label: t("retry"), onClick: () => void state.refetch() }}
+            />
+          ) : !state.graph ? (
+            <LoadingState variant="skeleton-list" rows={2} />
+          ) : (
+            <ProjectWorkflowGraph
+              graph={state.graph}
+              nodeRuns={state.nodes}
+              selectedNodeId={selectedNodeId}
+              onNodeSelect={onNodeSelect}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SelectedNodeContext({ runId, nodeId }: { runId: string; nodeId: string }) {
   const t = useTranslations("projects.taskWorkspace");
   const { graph } = useWorkflowRun(runId);
   const node = graph?.nodes.find((item) => item.id === nodeId);
-  if (!node) return null;
-  return (
-    <p className="text-muted-foreground mb-2 rounded-lg border px-3 py-2 text-xs">
+  return node ? (
+    <p className="sr-only" role="status">
       {t("nodeContext", { name: node.label?.trim() || node.definition_id })}
     </p>
-  );
-}
-
-function TaskDeliverySummary({ runId, onOpen }: { runId: string; onOpen: () => void }) {
-  const t = useTranslations("projects.taskWorkspace");
-  const errors = useTranslations("errors");
-  const { run, files, isLoading, error, refetch } = useWorkflowRun(runId);
-  if (error)
-    return (
-      <ErrorState
-        description={getErrorMessage(error, errors)}
-        cta={{ label: t("retry"), onClick: () => void refetch() }}
-      />
-    );
-  if (isLoading || !run) return <LoadingState variant="skeleton-list" rows={2} />;
-  return (
-    <div className="space-y-3">
-      <WorkflowRunStatusBadge status={run.status} />
-      {run.output ? (
-        <div className="max-h-40 overflow-hidden text-sm">
-          <RunAnswer output={run.output} />
-        </div>
-      ) : (
-        <p className="text-muted-foreground text-sm">{t("noDelivery")}</p>
-      )}
-      {files.length > 0 && (
-        <ul className="space-y-1 border-t pt-2">
-          {files.slice(0, 3).map((file) => (
-            <li key={file.id} className="text-muted-foreground truncate text-xs">
-              {file.filename ?? file.id}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Button variant="outline" size="sm" className="touch:min-h-11 h-9 w-full" onClick={onOpen}>
-        {t("viewDelivery")}
-      </Button>
-    </div>
-  );
+  ) : null;
 }
 
 function TaskDiscussion({
@@ -655,13 +745,15 @@ function TaskDiscussion({
         </div>
       ) : (
         <EmbeddedChatContext.Provider value={context}>
-          <ChatContainer
-            requestedConversationId={conversationId}
-            holdSending={current !== conversationId}
-            emptyState={() => (
-              <p className="text-muted-foreground p-4 text-sm">{t("firstMessage")}</p>
-            )}
-          />
+          <ChatLayout>
+            <ChatContainer
+              requestedConversationId={conversationId}
+              holdSending={current !== conversationId}
+              emptyState={() => (
+                <p className="text-muted-foreground p-4 text-sm">{t("firstMessage")}</p>
+              )}
+            />
+          </ChatLayout>
         </EmbeddedChatContext.Provider>
       )}
     </div>

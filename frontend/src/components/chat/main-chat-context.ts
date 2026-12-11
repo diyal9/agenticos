@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { useInChatScope } from "@/stores/chat-scope-context";
+import { useInChatScope, useStandardChatPresentation } from "@/stores/chat-scope-context";
 
 export const MainChatContext = createContext(false);
 export const ArchitectChatContext = createContext(false);
@@ -16,5 +16,6 @@ export function useMainChat(): boolean {
 export function useMinimalComposer(): boolean {
   const main = useMainChat();
   const architect = useContext(ArchitectChatContext);
-  return main || architect;
+  const standardScope = useStandardChatPresentation();
+  return main || architect || standardScope;
 }

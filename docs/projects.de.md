@@ -2,7 +2,7 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "8b84bf06a72c"
+source_sha: "013a9f710b86"
 ---
 
 # Projekte { #projects }
@@ -47,6 +47,8 @@ Bereiche werden nicht stillschweigend nach dem letzten Projekt gefiltert.
 
 **Task table** erstellt oder öffnet direkt die gemeinsame Aufgabentabelle des Projekts. Das benachbarte Menü **Optionen der Aufgabentabelle** bietet **Automatische Projektverfolgung**: Prüfe den Quellagenten und seine Ressourcen und veröffentliche danach ausdrücklich einen privaten Tracker samt geplanter Routine. Der Tracker verwendet dieselbe Projekttabelle; das Öffnen des Menüs oder der Tabelle veröffentlicht keinen Agenten und startet keine Routine.
 
+Aufgabengespräche verwenden die normale Nachrichtenansicht und Eingabe und behalten ihre Projekt- und Aufgabenidentität. Klappe den Workflow-Ablauf auf, um den eingefrorenen Graphen und aktuelle Knotenzustände zu sehen. Der Arbeitsbereich trennt Knoteneigenschaften, Ergebnisse und Ausführungsverfolgung. Knotenereignisse und aufgezeichnete Logs beschreiben den tatsächlichen Run; sie sind keine vollständige Modell- oder Tool-Spur. Aufgelöste Knoteneingaben sind als nicht verfügbar gekennzeichnet, wenn die API sie nicht liefert.
+
 ## Fortlaufende Arbeit mit Architect planen { #planning-ongoing-work-with-architect }
 
 Bitte Architect, fortlaufende Recherche, Texte, Programmierung oder Analysen in
@@ -83,6 +85,7 @@ bestehenden Installationen mit Plattform-Werkzeugen. Andere Agenten und externe
 MCP-Clients behalten ihren eigenen Ablauf. Ein Upgrade überschreibt weder eigene Agentenanweisungen
 noch installierte Galerie-Skills; die aktualisierte Vorlage und der mitgelieferte
 Projects-Leitfaden gelten für neue Installationen.
+
 
 ## Einen Chat im Projekt beginnen { #starting-a-chat-in-a-project }
 

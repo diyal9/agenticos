@@ -1,5 +1,20 @@
 # 统一项目任务工作区 v3 / v4 / v5 / v6 / v7
 
+## Current iteration v8 · 2026-12-11
+
+User accepts the toolbar temporarily and requests standard conversation styling for task discussions, a clickable real workflow process, and expandable node properties, deliverables and execution tracking based on the supplied local orchestration prototype. Continue isolated13170 only; preserve all existing task/conversation/run identities and3000.
+
+| ID | Owner | Dependency | Criterion | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V8-1 | Console | scoped conversation | standard messages/composer while scope, draft, permission and workflow selection boundaries remain | implemented; visual acceptance pending | scoped/main composer and message tests passed; source contract independent review |
+| V8-2 | Lead | frozen run graph | expandable live workflow graph beside persistent discussion; selection drives actual node details | implemented; browser acceptance pending | task graph/draft/selection regressions; actual frozen run data retained |
+| V8-3 | Console/QA | existing events API | real node properties/output/files/events with explicit unavailable resolved input/full model trace; no invented steps | implemented; browser acceptance pending | events API/hook15 tests; details7 tests; real10-event API readback and identity mapping |
+| V8-4 | QA/Lead | V8-1–3 | focused regressions/build and IAB send/find, graph/selection/draft/events, narrow screens; no3000 change | build/review passed; IAB authentication blocked | final84 workspace/native/events tests; prior scope/input/message checks; final production TypeScript/build, lint/i18n and docs checks |
+
+Independent review found and closed twoP2 issues: All nodes now clears selection back to the whole run; long inspector translations scroll and keyboard arrows/Home/End remain usable. The supplied prototype is used as an information hierarchy only, not copied static execution evidence. Actual IAB remains at login, so v8 send/process/responsive acceptance is still NOT RUN. No business data write in this pass.
+
+Base51be6826c / runtime56fc. Bounded presentation refactor is needed because ChatScope currently couples execution isolation to compact window styling; decouple only that display choice. Retain native workflow admission, approval forms, polling and authority. No new execution engine/backend changes. Existing run-events GET will be consumed through typed client/query. Its node event stream is not a complete model/tool trace. No old Feishu article writes. Evidence:project-task-workspace-v8.
+
 ## Current iteration v7 · 2026-12-11
 
 User asks for one compact progress toolbar with consistent button sizes and an integrated search/filter/sort control, and equally restrained controls in the task conversation list. Desktop controls use32px height/13px copy and neutral actions; touch targets retain44px. No names, authority, task identity, table defaults or workflow execution changes. Continue13170 only fromff7602fd6/277. The user has returned from the browser login handoff with authenticated project screenshots; final IAB will cover the v6 title/right-panel work as well as this toolbar refinement.

@@ -296,6 +296,7 @@ export const qk = {
     logAlerts: (id: string) => ["workflows", id, "log-alerts"] as const,
     // The dashboard card: the newest lines across every workflow the caller may view.
     recentLogs: (limit: number) => ["workflows", "recent-logs", limit] as const,
+    runEvents: (runId: string) => ["workflows", "run", runId, "events"] as const,
     runLogs: (runId: string) => ["workflows", "run", runId, "logs"] as const,
     run: (runId: string) => ["workflows", "run", runId] as const,
     runQuestions: (runId: string) => ["workflows", "run", runId, "questions"] as const,

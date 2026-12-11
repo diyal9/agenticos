@@ -2,7 +2,7 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "8b84bf06a72c"
+source_sha: "013a9f710b86"
 ---
 
 # Projekty { #projects }
@@ -44,6 +44,8 @@ projektowego; inne obszary nie są po cichu filtrowane według ostatniego projek
 
 **Task table** bezpośrednio tworzy lub otwiera wspólną tabelę zadań projektu. Sąsiednie menu **Opcje tabeli zadań** zawiera **Automatyczne śledzenie projektu**: sprawdź agenta źródłowego i jego zasoby, a następnie jawnie opublikuj prywatnego trackera i uruchom jego cykliczną rutynę. Tracker używa tej samej tabeli projektu; samo otwarcie menu lub tabeli nie publikuje agenta ani nie uruchamia rutyny.
 
+Rozmowy o zadaniach korzystają ze standardowego widoku wiadomości i pola edycji, zachowując tożsamość projektu i zadania. Rozwiń przebieg workflow, aby zobaczyć zapisany graf i bieżące stany węzłów. Panel pracy rozdziela właściwości węzła, wyniki i śledzenie wykonania. Zdarzenia węzłów i zapisane logi opisują rzeczywisty run, ale nie stanowią pełnego śladu wywołań modelu ani narzędzi. Rozwiązane wejście węzła jest oznaczone jako niedostępne, gdy API go nie udostępnia.
+
 ## Planowanie pracy ciągłej z Architectem { #planning-ongoing-work-with-architect }
 
 Poproś Architecta o zaplanowanie badań, pisania, programowania lub analizy
@@ -79,6 +81,7 @@ i zewnętrzni klienci MCP zachowują własny sposób pracy.
 Aktualizacja nie nadpisuje własnych instrukcji agentów ani zainstalowanych
 skillów z galerii; nowy szablon i dołączony przewodnik Projects dotyczą nowych
 instalacji.
+
 
 ## Czat w projekcie { #starting-a-chat-in-a-project }
 
