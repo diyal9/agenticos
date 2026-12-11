@@ -39,7 +39,8 @@ function sidebar(page: Page) {
 
 /** Fail unless exactly one sidebar entry is marked, and it is `entry`. */
 async function expectMarked(page: Page, entry: string): Promise<void> {
-  const more = sidebar(page).getByRole("button", { name: "More", exact: true });
+  const more = sidebar(page).locator('[data-tour="nav-more"]');
+  await expect(more).toHaveCount(1);
   await expect(more).toHaveAttribute("data-active", "true");
   await expect(sidebar(page).locator('[aria-current="page"]')).toHaveCount(0);
   await more.click();
