@@ -86,7 +86,13 @@ beforeEach(() => {
     .forEach((node) => node.remove());
   nav.pathname = "/skills";
   flow.state = makeState();
-  useSidebarStore.setState({ isOpen: false, openGroups: [], closedGroups: [] });
+  useSidebarStore.setState({
+    isOpen: false,
+    isMoreOpen: false,
+    moreGroup: null,
+    openGroups: [],
+    closedGroups: [],
+  });
   useChatStore.setState({ messages: [] });
   useConversationStore.getState().reset();
   window.history.replaceState({}, "", "/");
@@ -371,8 +377,8 @@ describe("OnboardingCoach", () => {
           null,
         ),
       );
-      expect(useSidebarStore.getState().openGroups).toContain("build");
-      expect(useSidebarStore.getState().closedGroups).not.toContain("build");
+      expect(useSidebarStore.getState().isMoreOpen).toBe(true);
+      expect(useSidebarStore.getState().moreGroup).toBe("build");
       expect(useSidebarStore.getState().isOpen).toBe(mobile);
     },
   );

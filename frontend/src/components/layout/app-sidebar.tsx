@@ -45,6 +45,7 @@ import { WorkshopMenu } from "@/components/layout/workshop-menu";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { stripLocale } from "@/lib/active-route";
+import { isMoreNavigationGroup } from "@/lib/sidebar-navigation";
 import {
   SIDEBAR_CHEVRON,
   SIDEBAR_DISCLOSURE,
@@ -265,14 +266,18 @@ function ProjectNavigation({
 export function SidebarNav({
   onNavigate,
   collapsed = false,
+  drawer = false,
 }: {
   onNavigate?: () => void;
   collapsed?: boolean;
+  drawer?: boolean;
 }) {
   const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
   useEffect(() => {
-    const active = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const active = nav.current?.querySelector<HTMLElement>(
+      '[aria-current="page"], [data-active="true"]',
+    );
     if (active) scrollWithin(active, "nearest", "instant");
   }, [collapsed, pathname]);
   const { can } = usePermissions();
@@ -295,7 +300,13 @@ export function SidebarNav({
       ...group,
       items: group.items.filter((item) => !item.permission || can(item.permission)),
     }))
-    .filter((group) => !group.switcherOnly && !group.adminOnly && group.items.length > 0);
+    .filter(
+      (group) =>
+        !group.switcherOnly &&
+        !group.adminOnly &&
+        !isMoreNavigationGroup(group) &&
+        group.items.length > 0,
+    );
 
   return (
     <nav
@@ -316,7 +327,7 @@ export function SidebarNav({
           collapsed={collapsed}
         />
       ))}
-      <SidebarMore onNavigate={onNavigate} collapsed={collapsed} />
+      <SidebarMore onNavigate={onNavigate} collapsed={collapsed} drawer={drawer} />
     </nav>
   );
 }

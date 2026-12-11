@@ -136,8 +136,9 @@ Two things are versioned separately from this file and worth knowing about:
 ### Fixed
 
 - Sidebar typography, icon sizing and row spacing are consistent across navigation,
-  with quieter new-chat styling and stable selection weight. Menu structure and
-  navigation behaviour are unchanged.
+  with quieter new-chat styling and stable selection weight.
+- More groups the build, knowledge, monitoring and connection destinations in one
+  expandable panel, retaining their permissions, routes and guided entry points.
 
 - Sidebar disclosure arrows share a fixed right-hand column, with separate action
   targets, consistent row spacing and reduced-motion-aware feedback. Menu names,

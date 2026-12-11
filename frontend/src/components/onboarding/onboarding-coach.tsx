@@ -22,6 +22,7 @@ import { activateTab } from "@/lib/activate-tab";
 import { stripLocale } from "@/lib/active-route";
 import { ROUTES } from "@/lib/constants";
 import { NAV_GROUPS } from "@/lib/nav-sections";
+import { isMoreNavigationGroup } from "@/lib/sidebar-navigation";
 import { AGENT_BUILDER, pageKey } from "@/lib/onboarding/tour";
 import { setUrlParam } from "@/lib/utils";
 import { useChatStore } from "@/stores/chat-store";
@@ -390,7 +391,14 @@ export function OnboardingCoach() {
       if (group?.labelKey) {
         const key = group.labelKey;
         const sidebar = useSidebarStore.getState();
-        if (!sidebar.openGroups.includes(key)) {
+        if (isMoreNavigationGroup(group)) {
+          // The target is inside More, which has not mounted its links yet.
+          // Reveal the correct responsive trigger before opening its one panel.
+          if (onlyHiddenMatches('[data-tour="nav-more"]')) sidebar.open();
+          sidebar.setMoreOpen(true, key);
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          if (signal.aborted) return;
+        } else if (!sidebar.openGroups.includes(key)) {
           useSidebarStore.setState({
             openGroups: [...sidebar.openGroups, key],
             closedGroups: sidebar.closedGroups.filter((closed) => closed !== key),
