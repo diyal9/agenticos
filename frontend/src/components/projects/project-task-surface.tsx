@@ -80,7 +80,7 @@ function TaskList({
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-2" aria-label={tasks("tasks")}>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <div className="border-input bg-field flex min-w-0 flex-1 items-center overflow-hidden rounded-lg border sm:max-w-sm">
+        <div className="border-input bg-field touch:h-11 flex h-8 min-w-0 flex-1 items-center overflow-hidden rounded-lg border max-md:h-11 sm:max-w-sm">
           <div className="relative min-w-0 flex-1">
             <Search
               aria-hidden
