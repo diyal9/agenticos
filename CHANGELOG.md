@@ -19,6 +19,17 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Security
+
+- Replace vulnerable transitive orjson with the security-maintained meteorjson
+  distribution and its official compatibility hook. Exclude the original orjson
+  distribution from dependency resolution; retain Mirage and Chroma integrations.
+  Use uv 0.13.14 or newer when syncing the updated lock. Recreate the virtual
+  environment and restart processes to install the official compatibility hook.
+  Rebuild API and worker images from the updated lock, rather than overlaying
+  application source on an old environment. The fork is maintained through
+  2027-05-31; migrate to a supported long-term implementation before that date.
+
 ### Added
 
 - Workflow scripts offer line numbers, horizontal scrolling, optional wrapping,

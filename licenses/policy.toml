@@ -133,8 +133,19 @@ status = "accepted"
 obligations = "Attribution: name the work and its licence, link the source. Browser-support data read by the build tooling and compiled into the console's bundle."
 fulfilled_by = "Named with its source in THIRD_PARTY_NOTICES.md; its LICENSE is collected into the image under /app/licenses/node_modules/caniuse-lite/; source at https://github.com/browserslist/caniuse-lite (data from https://caniuse.com)."
 
-[review.python."orjson"]
+
+[review.python."meteorjson"]
 license = "MPL-2.0 AND (Apache-2.0 OR MIT)"
 status = "accepted"
-obligations = "Retain the Apache/MIT notices and the MPL text; make the MPL-covered source available. Reached through Mirage's production IMAP support, used unmodified as a separately installed wheel."
-fulfilled_by = "The orjson 3.13.0 wheel ships LICENSE-APACHE, LICENSE-MIT and LICENSE-MPL-2.0 under its dist-info/licenses directory, retained in the backend image. Unmodified source is available at https://github.com/ijl/orjson and in the pinned PyPI source distribution."
+obligations = "Retain the Apache/MIT notices and MPL text; make the MPL-covered source available. Security-maintained orjson fork, used unmodified as a separately installed wheel through the official import compatibility hook."
+fulfilled_by = "The meteorjson 3.13.0 wheel retains the Apache, MIT and MPL licence texts in dist-info/licenses, shipped in the backend image. Unmodified source and security changes are at https://github.com/trailofbits/meteorjson and in the pinned PyPI source distribution."
+
+[review.python."meteorjson-orjson"]
+license = "MPL-2.0"
+status = "accepted"
+obligations = "Retain MPL-2.0 and attribution; make the unmodified compatibility hook source available."
+fulfilled_by = "The backend image carries frontend/licenses/texts/MPL-2.0.txt under /app/licenses/texts and the generated third-party notice. Source for the separately installed unmodified hook is https://github.com/trailofbits/meteorjson/tree/main/orjson-compat and the pinned PyPI source distribution."
+
+[notices.python."meteorjson-orjson"]
+holder = "Trail of Bits and meteorjson contributors"
+evidence = "The official Trail of Bits meteorjson repository publishes orjson-compat; its pyproject.toml and _meteorjson_orjson/__init__.py identify MPL-2.0. See https://github.com/trailofbits/meteorjson/tree/main/orjson-compat ."

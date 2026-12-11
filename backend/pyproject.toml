@@ -12,6 +12,7 @@ dependencies = [
     # IMAP connected accounts reuse Mirage's email protocol and MIME parser.
     # Keep this pin aligned with the optional terminal backends below.
     "mirage-ai[email]==0.1.0",
+    "meteorjson[orjson]==3.13.0",
     # Uncapped on purpose. FastAPI, Pydantic AI, Logfire and genai-prices track
     # the newest release: this platform's whole subject matter moves at their
     # pace, and genai-prices in particular *is* the model price snapshot, so an
@@ -415,6 +416,7 @@ DEP002 = [
     "greenlet",         # SQLAlchemy's async bridge
     "itsdangerous",     # Starlette signs `SessionMiddleware` cookies with it
     "aiohttp",          # `slack_sdk.socket_mode.aiohttp` imports it; nothing here does
+    "meteorjson",       # its official orjson extra redirects Mirage and Chroma imports at startup
 ]
 
 [tool.ruff]
@@ -2798,6 +2800,9 @@ exclude_also = [
 ]
 
 [tool.uv]
+required-version = ">=0.13.14"
+# Remove the vulnerable upstream distribution; the official meteorjson extra preserves imports.
+exclude-dependencies = ["orjson"]
 # CVE-2026-126360: bound untrusted traceparent parsing in the tracing stack.
 constraint-dependencies = ["opentelemetry-api>=1.45.2"]
 

@@ -25,3 +25,29 @@ The target advanced to73ce1cf after the separately authorized sidebar-only updat
 
 
 The complete a331 run passed all four backend shards, all four frontend shards, all four E2E shards, production build, both lint jobs, docs, CodeQL and project-file acceptance. Aggregate coverage exposed one unexercised HTTP task-workflow route and incomplete project UI paths. A real PostgreSQL HTTP regression now exercises admission, repeated-request identity and stable task/project/conversation links; task status stays planned. Focused frontend batches passed62,42,28 and123 cases, respectively. Existing CI reports plus these focused reports predict all1988 modules at100% statements/functions/lines and97.52% branches; this is a report-only precheck, not a new-SHA CI pass. The only production closeout change removes an unreachable keyboard-tab guard after an index bounded by a fixed nonempty tuple; permission guards and hook implementations remain unchanged. The exact next commit must run the full gates again. The isolated IAB acceptance also confirmed a fresh ordinary chat has no project association. Daily database backup and image/config rollback preparation are complete; no project migration or service update has been applied to3000. A release-criteria question concerning only the four inherited orjson advisories is pending with the user; urgency is not an automatic exception.
+
+
+## Security remediation handoff · 2026-12-11
+
+The user explicitly authorized this editor/sidebar chat to fix the four orjson
+findings, run the complete final checks, merge PR23 into codex/workbench-daily and
+update daily3000 while preserving the accepted menu and workflow editor. The
+project chat froze all writes/deployment and handed over clean d4be7c34cf.
+There is no security exception. Preserve13210 and13170 until same-source rollout
+and acceptance complete.
+
+Current upstream orjson3.13.0 remains affected. Trail of Bits provides the official
+meteorjson3.13 compatibility fork, documented at
+https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/ .
+Use its orjson compatibility extra and exclude the original distribution, then
+verify fresh processes, actual Mirage/Chroma imports and deserialization/encoding
+regressions. No custom package shim or fake version is acceptable. Confirm the
+exported audit input and installed runtime both exclude the vulnerable package.
+The maintenance window ends2027-05-31; track a long-term migration before expiry.
+
+The final source needs a new complete CI/CodeQL run and new dependency-aware API
+and worker images. Old source-overlay images do not prove this fix. Revalidate
+the single0422 project migration on a fresh clone and take a fresh daily backup
+before upgrade. All pre-existing environment/Vault/proxy/configuration and other
+preview services must remain intact. Final acceptance must include menu, editor
+and project-task execution/outputs, with no rolling-hoop business approval.
