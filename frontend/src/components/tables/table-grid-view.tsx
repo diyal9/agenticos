@@ -154,8 +154,10 @@ export function TableGridView({
   sort,
   onSort,
   onOpenRecord,
+  onEditRecord,
   canEdit,
   onAddRecord,
+  emptyTitle,
   columnActions,
   onAddColumn,
   onEndReached,
@@ -173,6 +175,9 @@ export function TableGridView({
   sort: RecordSort;
   onSort: (sort: RecordSort) => void;
   onOpenRecord: (record: RecordRead) => void;
+  onEditRecord?: (record: RecordRead) => void;
+  /** Host-specific empty results; suppresses the generic records explanation. */
+  emptyTitle?: string;
   canEdit: boolean;
   /**
    * Offered from the empty state when records may be added, and from the
@@ -236,7 +241,7 @@ export function TableGridView({
       // Anything else but a conflict was already toasted by `useRecordMutation`.
       if (!isRevisionConflict(error)) return;
       setConflict({ recordId: record.id, pendingValues: { [columnId]: value }, fieldId: columnId });
-      onOpenRecord(record);
+      (onEditRecord ?? onOpenRecord)(record);
     });
   };
 
@@ -367,7 +372,7 @@ export function TableGridView({
             return;
           }
           if (column.type === "rich_text") {
-            onOpenRecord(record);
+            (onEditRecord ?? onOpenRecord)(record);
             return;
           }
           setEditing({ recordId: record.id, columnId: column.id });
@@ -545,8 +550,8 @@ export function TableGridView({
         onSort={(next: TableSort) => onSort({ by: next.by, direction: next.dir })}
         empty={
           <EmptyState
-            title={tEmpty("title")}
-            description={tEmpty("description")}
+            title={emptyTitle ?? tEmpty("title")}
+            description={emptyTitle === undefined ? tEmpty("description") : undefined}
             cta={onAddRecord ? { label: tEmpty("add"), onClick: () => onAddRecord() } : undefined}
           />
         }

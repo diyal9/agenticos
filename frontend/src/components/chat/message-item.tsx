@@ -33,7 +33,7 @@ import { RatingButtons } from "./rating-buttons";
 import { RunFailedNotice } from "./run-failed-notice";
 import { useChatStore, useFilePreviewStore, useWorkingStore } from "@/stores";
 import { useMcpToolServers } from "@/hooks";
-import { useInChatScope } from "@/stores/chat-scope-context";
+import { useCompactChatPresentation } from "@/stores/chat-scope-context";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
 import {
   Bot,
@@ -181,7 +181,7 @@ export const MessageItem = memo(function MessageItem({
   const isGrouped = groupPosition && groupPosition !== "single";
   // The Architect's window and the Builder's test panel: a narrow column beside
   // the page, where the full chat's spacing spent most of the width on air.
-  const compact = useInChatScope();
+  const compact = useCompactChatPresentation();
   const embedded = useEmbeddedChat();
 
   // The turn's cost, which a grouped turn recorded on the segment that parked

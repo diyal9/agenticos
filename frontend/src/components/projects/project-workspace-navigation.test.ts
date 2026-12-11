@@ -9,12 +9,14 @@ describe("project task-oriented navigation", () => {
   it.each([
     ["production", "progress"],
     ["tasks", "progress"],
+    ["taskTable", "progress"],
+    ["legacyChats", "chats"],
     ["runs", "workflow"],
     ["apps", "files"],
     ["resources", "settings"],
     ["access", "settings"],
   ] as const)("preserves the %s deep link under %s", (legacy, section) => {
-    expect(resolveProjectView(legacy, true)).toBe(legacy);
+    expect(resolveProjectView(legacy, true)).toBe(legacy === "tasks" ? "progress" : legacy);
     expect(projectSection(legacy)).toBe(section);
   });
   it("opens read-only execution history without a project use grant", () => {

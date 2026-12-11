@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui";
 import { UNSORTABLE_TYPES, type ColumnDef, type RecordSort } from "@/types/tables";
+import { cn } from "@/lib/utils";
 import { ColumnTypeIcon } from "./column-type-icon";
 
 /** Server-side ordering shared by the grid, list and every Kanban lane. */
@@ -22,10 +23,12 @@ export function RecordSortPopover({
   columns,
   sort,
   onChange,
+  compact = false,
 }: {
   columns: ColumnDef[];
   sort: RecordSort;
   onChange: (sort: RecordSort) => void;
+  compact?: boolean;
 }) {
   const t = useTranslations("tables.sorting");
   const metadata = useTranslations("tables.markdown");
@@ -46,13 +49,27 @@ export function RecordSortPopover({
   const current = offered.find((column) => key(column) === sort.by);
   const isDefault = sort.by === "created_at" && sort.direction === "asc";
   const Direction = sort.direction === "asc" ? ArrowUp : ArrowDown;
+  const triggerLabel =
+    !isDefault && current
+      ? t("active", {
+          column: label(current),
+          direction: t(sort.direction === "asc" ? "ascending" : "descending"),
+        })
+      : t("title");
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant={isDefault ? "outline" : "secondary"}
+          variant={compact ? "ghost" : isDefault ? "outline" : "secondary"}
           size="sm"
-          className="touch-hit gap-2 max-sm:size-9 max-sm:px-0"
+          className={cn(
+            "touch-hit",
+            compact
+              ? "touch:size-11 data-[active=true]:bg-muted relative size-8 shrink-0 rounded-none border-0 px-0 max-md:size-11"
+              : "gap-2 max-sm:size-9 max-sm:px-0",
+          )}
+          title={compact ? triggerLabel : undefined}
+          data-active={compact && !isDefault ? true : undefined}
           data-tour="table-sort"
           aria-label={
             !isDefault && current
@@ -63,10 +80,19 @@ export function RecordSortPopover({
               : t("title")
           }
         >
-          <ArrowDownUp className="size-4" />
-          <span className="max-sm:sr-only">{t("title")}</span>
+          <ArrowDownUp className="size-4" aria-hidden />
+          {compact && !isDefault && (
+            <span aria-hidden className="bg-foreground absolute end-1 top-1 size-1 rounded-full" />
+          )}
+          <span className={compact ? "sr-only" : "max-sm:sr-only"}>{t("title")}</span>
           {!isDefault && current && (
-            <span className="text-muted-foreground hidden min-w-0 items-center gap-1 text-xs sm:flex">
+            <span
+              className={
+                compact
+                  ? "sr-only"
+                  : "text-muted-foreground hidden min-w-0 items-center gap-1 text-xs sm:flex"
+              }
+            >
               <span className="max-w-28 truncate">{label(current)}</span>
               <Direction aria-hidden="true" className="size-3 shrink-0" />
             </span>

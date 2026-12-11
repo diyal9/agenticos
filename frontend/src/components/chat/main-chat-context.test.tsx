@@ -1,10 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ChatScope } from "@/stores/chat-scope";
-import { MainChatContext, useMainChat } from "./main-chat-context";
+import { MainChatContext, useMainChat, useMinimalComposer } from "./main-chat-context";
+import {
+  useCompactChatPresentation,
+  useInChatScope,
+  useStandardChatPresentation,
+} from "@/stores/chat-scope-context";
 
 function Probe({ name }: { name: string }) {
-  return <output aria-label={name}>{String(useMainChat())}</output>;
+  const main = useMainChat();
+  const minimal = useMinimalComposer();
+  const scoped = useInChatScope();
+  const compact = useCompactChatPresentation();
+  const standard = useStandardChatPresentation();
+  return <output aria-label={name}>{[main, minimal, scoped, compact, standard].join(" ")}</output>;
 }
 
 it("selects the main composer only inside the page and outside embedded chat scopes", () => {
@@ -19,7 +29,18 @@ it("selects the main composer only inside the page and outside embedded chat sco
       </MainChatContext.Provider>
     </>,
   );
-  expect(screen.getByLabelText("other page")).toHaveTextContent("false");
-  expect(screen.getByLabelText("main chat")).toHaveTextContent("true");
-  expect(screen.getByLabelText("embedded chat")).toHaveTextContent("false");
+  expect(screen.getByLabelText("other page")).toHaveTextContent("false false false false false");
+  expect(screen.getByLabelText("main chat")).toHaveTextContent("true true false false false");
+  expect(screen.getByLabelText("embedded chat")).toHaveTextContent("false false true true false");
+});
+
+it("gives a standard scoped task the main composer layout without main-chat authority", () => {
+  render(
+    <MainChatContext.Provider value={true}>
+      <ChatScope agentId="task-agent" presentation="standard">
+        <Probe name="task discussion" />
+      </ChatScope>
+    </MainChatContext.Provider>,
+  );
+  expect(screen.getByLabelText("task discussion")).toHaveTextContent("false true true false true");
 });

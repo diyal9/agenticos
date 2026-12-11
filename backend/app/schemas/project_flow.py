@@ -111,6 +111,9 @@ class MilestoneWorkflowRead(BaseSchema):
     id: UUID
     name: str
     run_ids: list[UUID]
+    can_start: bool = Field(
+        description="Live project-use and workflow-run authority for this published binding; start still validates input."
+    )
 
 
 class WorkflowProjectBinding(BaseSchema):

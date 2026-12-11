@@ -12,6 +12,7 @@ import type { SourcesPanelState } from "./sources-panel-store";
 
 /** The stores a conversation on screen keeps its state in. */
 export interface ChatScopeStores {
+  presentation?: "compact" | "standard";
   chat: StoreApi<ChatState>;
   conversation: StoreApi<ConversationState>;
   agentSelection: StoreApi<AgentSelectionState>;
@@ -34,6 +35,16 @@ export const ChatScopeContext = createContext<ChatScopeStores | null>(null);
  */
 export function useInChatScope(): boolean {
   return useContext(ChatScopeContext) !== null;
+}
+
+/** A scoped chat can use the full transcript without owning main-chat navigation. */
+export function useCompactChatPresentation(): boolean {
+  const scope = useContext(ChatScopeContext);
+  return scope !== null && scope.presentation !== "standard";
+}
+
+export function useStandardChatPresentation(): boolean {
+  return useContext(ChatScopeContext)?.presentation === "standard";
 }
 
 /**

@@ -13,7 +13,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useOrgStore } from "@/stores/org-store";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { toast } from "sonner";
-import { PAGE_SIZE } from "@/components/ui";
+import { DropdownMenuItem, PAGE_SIZE } from "@/components/ui";
 import type {
   RecordRead,
   RecordFilter,
@@ -53,6 +53,7 @@ vi.mock("@/components/tables/table-grid-view", () => ({
     sort,
     onSort,
     onOpenRecord,
+    onEditRecord,
     canEdit,
     onAddRecord,
     columnActions,
@@ -64,6 +65,7 @@ vi.mock("@/components/tables/table-grid-view", () => ({
     sort: { by: string; direction: string };
     onSort: (sort: { by: string; direction: string }) => void;
     onOpenRecord: (r: RecordRead) => void;
+    onEditRecord?: (r: RecordRead) => void;
     canEdit: boolean;
     onAddRecord?: (initial?: Record<string, unknown>) => void;
     columnActions?: Record<"onSort" | "onHide", (arg: unknown) => void> &
@@ -80,6 +82,8 @@ vi.mock("@/components/tables/table-grid-view", () => ({
       data-can-edit={String(canEdit)}
     >
       <button onClick={() => onOpenRecord({ ...RECORD })}>open-record-from-grid</button>
+      <button onClick={() => onEditRecord?.({ ...RECORD })}>edit-description-in-sheet</button>
+      <button onClick={() => onEditRecord?.({ ...RECORD })}>resolve-conflict-in-sheet</button>
       <button onClick={() => onSort({ by: "name", direction: "desc" })}>resort-by-name</button>
       {onAddRecord && <button onClick={() => onAddRecord()}>add-from-empty-grid</button>}
       {onAddRecord && (
@@ -128,8 +132,15 @@ vi.mock("@/components/tables/new-record-dialog", () => ({
     ) : null,
 }));
 vi.mock("@/components/tables/table-list-view", () => ({
-  TableListView: ({ onAddRecord }: { onAddRecord?: () => void }) => (
+  TableListView: ({
+    onAddRecord,
+    onOpenRecord,
+  }: {
+    onAddRecord?: () => void;
+    onOpenRecord: (record: RecordRead) => void;
+  }) => (
     <div data-testid="list-view">
+      <button onClick={() => onOpenRecord({ ...RECORD })}>open-record-from-list</button>
       {onAddRecord && <button onClick={onAddRecord}>add-from-list</button>}
     </div>
   ),
@@ -139,17 +150,21 @@ vi.mock("@/components/tables/table-kanban-view", () => ({
     groupByColumnId,
     baseFilters,
     search,
+    onOpenRecord,
   }: {
     groupByColumnId: string;
     baseFilters: unknown[];
     search: string | null;
+    onOpenRecord: (record: RecordRead) => void;
   }) => (
     <div
       data-testid="kanban-view"
       data-group-by={groupByColumnId}
       data-filters={JSON.stringify(baseFilters)}
       data-search={String(search)}
-    />
+    >
+      <button onClick={() => onOpenRecord({ ...RECORD })}>open-record-from-kanban</button>
+    </div>
   ),
 }));
 const COMPLETE: RecordFilter = { column_id: "c1", op: "contains", value: "ad" };
@@ -568,7 +583,9 @@ describe("the table detail page", () => {
   it("lets an editor add a record from the header or the empty grid", async () => {
     serve();
     const user = userEvent.setup();
-    renderPage();
+    await act(async () => {
+      renderPage();
+    });
     const grid = await screen.findByTestId("grid-view");
     expect(grid).toHaveAttribute("data-can-edit", "true");
 
@@ -702,6 +719,25 @@ describe("the table detail page", () => {
       await user.click(screen.getByRole("button", { name: "set-filters" }));
 
       expect(screen.queryByRole("button", { name: "Save view" })).not.toBeInTheDocument();
+    });
+
+    it("refuses a previously rendered save action after its view management permission is revoked", async () => {
+      const fixture = views();
+      const selected = fixture.items.find((view) => view.id === "v-table");
+      if (!selected) throw new Error("The managed view fixture is required");
+      serve({ viewsFixture: fixture });
+      arriveAt("viewId=v-table");
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByTestId("grid-view");
+      await user.click(screen.getByRole("button", { name: "set-filters" }));
+      const renderedSave = screen.getByRole("button", { name: "Save view" });
+      // Model a permission revocation on the cached view while an earlier action
+      // is still displayed. The handler must recheck permission before a write.
+      selected.can_manage = false;
+      await user.click(renderedSave);
+      expect(apiClient.patch).not.toHaveBeenCalled();
+      expect(toast.success).not.toHaveBeenCalled();
     });
 
     it("keeps what the screen is narrowed by in a new view", async () => {
@@ -2000,6 +2036,249 @@ describe("the table's own controls", () => {
       expect(screen.queryByRole("menuitem", { name: "Share" })).toBeNull();
     });
 
+    it.each(["table", "kanban", "list"])(
+      "opens the project task instead of a record sheet from %s",
+      async (view) => {
+        serve();
+        signIn([BOARD]);
+        arriveAt(view === "kanban" ? "view=kanban&viewId=v-kanban" : "view=" + view);
+        const openTask = vi.fn();
+        render(<TableDetail id="t1" embedded onOpenTask={openTask} />, { wrapper });
+        const name = "open-record-from-" + (view === "table" ? "grid" : view);
+        await userEvent.click(await screen.findByRole("button", { name }));
+        expect(openTask).toHaveBeenCalledExactlyOnceWith(RECORD.id, { created: false });
+        expect(screen.queryByRole("dialog", { name: "record-sheet" })).toBeNull();
+      },
+    );
+    it.each(["edit-description-in-sheet", "resolve-conflict-in-sheet"])(
+      "keeps %s in the record sheet instead of the task workspace",
+      async (action) => {
+        serve();
+        signIn([BOARD]);
+        const openTask = vi.fn();
+        render(<TableDetail id="t1" embedded projectTaskBoard={BOARD} onOpenTask={openTask} />, {
+          wrapper,
+        });
+        await userEvent.click(await screen.findByRole("button", { name: action }));
+        expect(await screen.findByRole("dialog", { name: "record-sheet" })).toHaveAttribute(
+          "data-record-id",
+          RECORD.id,
+        );
+        expect(openTask).not.toHaveBeenCalled();
+      },
+    );
+    it("keeps the empty project grid on the single authoritative new-task action", async () => {
+      serve();
+      signIn([BOARD]);
+      const post = vi.mocked(apiClient.post).getMockImplementation()!;
+      vi.mocked(apiClient.post).mockImplementation((path, data) =>
+        path === "/tables/t1/records/query"
+          ? Promise.resolve({ items: [], skip: 0, limit: 100, has_more: false })
+          : post(path, data),
+      );
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={BOARD}
+          onOpenTask={vi.fn()}
+        />,
+        { wrapper },
+      );
+      const create = await screen.findByRole("button", { name: "New task" });
+      expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(1);
+      await waitFor(() =>
+        expect(screen.getByTestId("grid-view")).toHaveAttribute("data-record-count", "0"),
+      );
+      expect(screen.queryByRole("button", { name: "add-from-empty-grid" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "add-from-new-line" })).toBeNull();
+      await userEvent.click(create);
+      expect(screen.getByRole("dialog", { name: "New task" })).toBeVisible();
+      expect(screen.queryByRole("dialog", { name: "new-record-dialog" })).toBeNull();
+      expect(
+        vi.mocked(apiClient.post).mock.calls.some((call) => call[0] === "/tables/t1/records"),
+      ).toBe(false);
+    });
+    it("does not offer generic record creation for a project list with no search matches", async () => {
+      serve();
+      signIn([BOARD]);
+      arriveAt("view=list");
+      const post = vi.mocked(apiClient.post).getMockImplementation()!;
+      vi.mocked(apiClient.post).mockImplementation((path, data) =>
+        path === "/tables/t1/records/query"
+          ? Promise.resolve({ items: [], skip: 0, limit: 50, has_more: false })
+          : post(path, data),
+      );
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={BOARD}
+          onOpenTask={vi.fn()}
+        />,
+        { wrapper },
+      );
+      await screen.findByTestId("list-view");
+      await userEvent.type(screen.getByPlaceholderText("Search records"), "no matching task");
+      await waitFor(() =>
+        expect(apiClient.post).toHaveBeenCalledWith(
+          "/tables/t1/records/query",
+          expect.objectContaining({ search: "no matching task" }),
+        ),
+      );
+      expect(screen.queryByRole("button", { name: "add-from-list" })).toBeNull();
+      expect(screen.getAllByRole("button", { name: "New task" })).toHaveLength(1);
+      expect(screen.queryByRole("dialog", { name: "new-record-dialog" })).toBeNull();
+      expect(
+        vi.mocked(apiClient.post).mock.calls.some((call) => call[0] === "/tables/t1/records"),
+      ).toBe(false);
+    });
+    it("presents project progress with one responsive toolbar and a combined search group", async () => {
+      serve();
+      signIn([BOARD]);
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={BOARD}
+          projectMenuItems={<DropdownMenuItem>Automate task updates</DropdownMenuItem>}
+        />,
+        { wrapper },
+      );
+      expect(await screen.findByRole("button", { name: "New task" })).toBeVisible();
+      expect(screen.getAllByRole("button", { name: "More actions" })).toHaveLength(1);
+      expect(screen.queryByRole("button", { name: "Columns" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "View settings" })).toBeNull();
+      const primary = screen.getByRole("button", { name: "New task" }).parentElement!;
+      expect(within(primary).getByRole("tab", { name: "Table" })).toBeVisible();
+      const search = screen.getByRole("textbox", { name: "Search records" });
+      expect(search.closest("[data-table-view-toolbar]")).toContainElement(
+        screen.getByTestId("filters"),
+      );
+      expect(screen.getAllByPlaceholderText("Search records")).toHaveLength(1);
+      const combined = search.closest("[data-project-search]");
+      expect(combined).toHaveAttribute("role", "group");
+      expect(within(combined as HTMLElement).getByRole("button", { name: /sort/i })).toBeVisible();
+      await userEvent.click(screen.getByRole("button", { name: "More actions" }));
+      expect(screen.getByRole("menuitem", { name: "Columns" })).toBeVisible();
+      expect(screen.getByRole("menuitem", { name: "Automate task updates" })).toBeVisible();
+      await userEvent.click(screen.getByRole("menuitem", { name: "View settings" }));
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(screen.getByRole("dialog", { name: "View settings" })).toBeVisible();
+    });
+    it("opens project column and trigger controls from the compact menu", async () => {
+      serve();
+      signIn([BOARD]);
+      const user = userEvent.setup();
+      render(<TableDetail id="t1" embedded presentation="project" projectTaskBoard={BOARD} />, {
+        wrapper,
+      });
+      await screen.findByTestId("grid-view");
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      await user.click(screen.getByRole("menuitem", { name: "Columns" }));
+      expect(screen.getByRole("dialog", { name: "schema-dialog" })).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "close-schema" }));
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      await user.click(screen.getByRole("menuitem", { name: "Triggers" }));
+      expect(screen.getByTestId("triggers-panel")).toHaveAttribute("data-table", "t1");
+      expect(screen.getByTestId("triggers-panel")).toHaveAttribute("data-can-edit", "true");
+      expect(apiClient.put).not.toHaveBeenCalled();
+    });
+
+    it("keeps project schema management absent for a read-only task board", async () => {
+      serve({ tableFixture: table({ can_edit: false, can_manage: false }) });
+      signIn([{ ...BOARD, can_edit: false }]);
+      const user = userEvent.setup();
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={{ ...BOARD, can_edit: false }}
+        />,
+        { wrapper },
+      );
+      await screen.findByTestId("grid-view");
+      expect(screen.queryByRole("button", { name: "New task" })).toBeNull();
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      expect(screen.queryByRole("menuitem", { name: "Columns" })).toBeNull();
+      await user.click(screen.getByRole("menuitem", { name: "Triggers" }));
+      expect(screen.getByTestId("triggers-panel")).toHaveAttribute("data-can-edit", "false");
+      expect(apiClient.post).not.toHaveBeenCalledWith("/tasks", expect.anything());
+    });
+
+    it("opens the newly created managed task through the host callback", async () => {
+      serve();
+      signIn([BOARD]);
+      const post = vi.mocked(apiClient.post).getMockImplementation()!;
+      vi.mocked(apiClient.post).mockImplementation((path, data) =>
+        path === "/tasks"
+          ? Promise.resolve({ id: "created-task", title: "Next project task" })
+          : post(path, data),
+      );
+      const openTask = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={BOARD}
+          onOpenTask={openTask}
+        />,
+        { wrapper },
+      );
+      await user.click(await screen.findByRole("button", { name: "New task" }));
+      const dialog = screen.getByRole("dialog", { name: "New task" });
+      await user.type(within(dialog).getByLabelText("Task", { exact: true }), "Next project task");
+      await user.click(within(dialog).getByRole("button", { name: "Create task" }));
+      await waitFor(() =>
+        expect(openTask).toHaveBeenCalledExactlyOnceWith("created-task", { created: true }),
+      );
+      expect(apiClient.post).toHaveBeenCalledWith(
+        "/tasks",
+        expect.objectContaining({
+          title: "Next project task",
+          scope: "project",
+          scope_id: BOARD.scope_id,
+          next_actor: "user",
+        }),
+      );
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull());
+      expect(screen.queryByRole("dialog", { name: "record-sheet" })).toBeNull();
+    });
+
+    it("uses a provided project task board without a global catalog request", async () => {
+      serve();
+      signIn([]);
+      const get = vi.mocked(apiClient.get).getMockImplementation()!;
+      vi.mocked(apiClient.get).mockImplementation((path, options) =>
+        path === "/tasks/boards"
+          ? Promise.reject(new ApiError(403, "Global catalog forbidden", null))
+          : get(path, options),
+      );
+      const openTask = vi.fn();
+      render(<TableDetail id="t1" embedded projectTaskBoard={BOARD} onOpenTask={openTask} />, {
+        wrapper,
+      });
+      await userEvent.click(await screen.findByRole("button", { name: "New task" }));
+      expect(screen.getByRole("dialog", { name: "New task" })).toBeVisible();
+      expect(vi.mocked(apiClient.get).mock.calls.some((call) => call[0] === "/tasks/boards")).toBe(
+        false,
+      );
+    });
+    it("keeps ordinary tables on the record sheet even when a host callback exists", async () => {
+      serve();
+      signIn([]);
+      const openTask = vi.fn();
+      render(<TableDetail id="t1" embedded onOpenTask={openTask} />, { wrapper });
+      await userEvent.click(await screen.findByRole("button", { name: "open-record-from-grid" }));
+      expect(await screen.findByRole("dialog", { name: "record-sheet" })).toBeVisible();
+      expect(openTask).not.toHaveBeenCalled();
+    });
     it("leaves renaming to the project's page when embedded in it", async () => {
       serve();
       signIn([BOARD]);

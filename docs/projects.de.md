@@ -2,10 +2,18 @@
 title: Projekte
 seo_title: Projekte - gemeinsame Dateien und Anweisungen
 description: Ein Projekt gibt laufender Arbeit einen Container mit Dateien und eine Reihe von Anweisungen, die jeder Chat darin teilt, egal welcher Agent antwortet.
-source_sha: "1d9f801f57e8"
+source_sha: "013a9f710b86"
 ---
 
 # Projekte { #projects }
+
+## Arbeitsbereich für Projektaufgaben { #project-task-workspace }
+
+Fortschritt und Aufgabengespräche verwenden dieselben gemeinsamen Aufgaben-Datensätze. Fortschritt erhält die verwaltete Tabelle, Kanban und Listenansicht einschließlich Filtern und Bearbeitungswerkzeugen. Eine geöffnete Aufgabe bleibt derselbe Datensatz innerhalb der Projektnavigation. Vorhandene Gespräche bleiben über **Frühere Projektgespräche** in den Projektoptionen zugänglich und werden nicht stillschweigend in Aufgaben umgewandelt.
+
+Eine geöffnete Aufgabe behält die kompakte Projektnavigation über einem Gespräch in voller Höhe. Ein einklappbares rechtes Panel enthält echte Workflow-Knoten und Ergebnisse. Das Aufklappen öffnet Ausgaben, Fragen und Genehmigungen. Panelwechsel erhalten dasselbe Gespräch und seinen Entwurf. Aktualisieren startet keine Arbeit. Eine Antwort oder erfolgreiche Ausführung schließt die Aufgabe nicht ab. Projekt-, Tabellen-, Gesprächs- und Workflow-Berechtigungen werden getrennt geprüft.
+
+Der Workflow-Arbeitsbereich zeigt rechts Projektphasen und links den Workflow der gewählten Phase. Der Graph füllt den Ausführungsbereich; Knotendetails öffnen sich bei Bedarf. Vor einer Ausführung zeigt er die veröffentlichte Definition; eine gewählte Ausführung verwendet ihren gespeicherten Graphen und tatsächlichen Status. Konfiguration und Bindungen sind von Laufzeiteingaben getrennt. Historische Ergebnisse werden gesondert gekennzeichnet.
 
 **Alle Projekte** listet standardmäßig aktive Projekte. Unter **Archiviert**
 findest du frühere Projekte. Wer ein Projekt bearbeiten darf, kann es auf der
@@ -38,6 +46,8 @@ Bereiche werden nicht stillschweigend nach dem letzten Projekt gefiltert.
 ## Aufgabentabelle und automatische Verfolgung { #task-table-and-automatic-tracking }
 
 **Task table** erstellt oder öffnet direkt die gemeinsame Aufgabentabelle des Projekts. Das benachbarte Menü **Optionen der Aufgabentabelle** bietet **Automatische Projektverfolgung**: Prüfe den Quellagenten und seine Ressourcen und veröffentliche danach ausdrücklich einen privaten Tracker samt geplanter Routine. Der Tracker verwendet dieselbe Projekttabelle; das Öffnen des Menüs oder der Tabelle veröffentlicht keinen Agenten und startet keine Routine.
+
+Aufgabengespräche verwenden die normale Nachrichtenansicht und Eingabe und behalten ihre Projekt- und Aufgabenidentität. Klappe den Workflow-Ablauf auf, um den eingefrorenen Graphen und aktuelle Knotenzustände zu sehen. Der Arbeitsbereich trennt Knoteneigenschaften, Ergebnisse und Ausführungsverfolgung. Knotenereignisse und aufgezeichnete Logs beschreiben den tatsächlichen Run; sie sind keine vollständige Modell- oder Tool-Spur. Aufgelöste Knoteneingaben sind als nicht verfügbar gekennzeichnet, wenn die API sie nicht liefert.
 
 ## Fortlaufende Arbeit mit Architect planen { #planning-ongoing-work-with-architect }
 
@@ -76,12 +86,12 @@ MCP-Clients behalten ihren eigenen Ablauf. Ein Upgrade überschreibt weder eigen
 noch installierte Galerie-Skills; die aktualisierte Vorlage und der mitgelieferte
 Projects-Leitfaden gelten für neue Installationen.
 
+
 ## Einen Chat im Projekt beginnen { #starting-a-chat-in-a-project }
 
 Zwei Wege hinein:
 
-- **Neuer Chat** auf der Seite des Projekts öffnet den Chat mit dem Projekt und
-  seinem Standard-Agent bereits gewählt.
+- **Neue Aufgabe** auf der Aufgabenseite des Projekts erstellt einen Aufgaben-Datensatz. Das Arbeitsgespräch bleibt innerhalb des Projekts mit sichtbarer Projektnavigation.
 - Das **+**-Menü des Eingabefelds bietet vor der ersten Nachricht **In einem
   Projekt arbeiten** an, und `@` ebenso: Ein dort gewähltes Projekt beginnt den
   Chat darin, statt seinen Namen in die Nachricht zu schreiben. Der Chip neben der Agent-Auswahl zeigt das Projekt; sein
@@ -264,7 +274,7 @@ Das Verzeichnis `.agenticos` und die eigenen Ordner der Plattform sind hier nich
 beschreibbar; ein Pfad außerhalb des Projekts wird abgelehnt, bevor etwas
 geschrieben wird.
 
-Ein Projekt öffnet sich mit **Fortschritt**. Die vier Hauptansichten sind **Fortschritt**, **Gespräche**, **Workflows** und **Materialien**. Fortschritt führt zur aktuellen Arbeit und zu Aufgaben. Gespräche enthält die Projektgespräche. Workflows vereint aktuelle Ausführungen und Verlauf; eine weitere Runde beginnt über ein ausdrücklich geöffnetes Formular. Materialien enthält Dateien und Apps. Projekteinstellungen enthält verknüpfte Ressourcen, Anweisungen und Zugriffssteuerung. Bestehende Tab-Links öffnen weiterhin die passende Ansicht.
+Ein Projekt öffnet sich mit **Fortschritt**. Die vier Hauptansichten sind **Fortschritt**, **Aufgabengespräche**, **Workflows** und **Materialien**. Fortschritt bearbeitet die verwaltete Tabelle; Aufgabengespräche führen dieselben Aufgaben fort. Workflows verbindet Phasen und Verlauf. Materialien enthält Dateien und Apps. Projektoptionen enthalten Ressourcen, Anweisungen und Zugriff. Bestehende Links behalten ihr Ziel.
 
 Lassen Sie externe Dateien auf einem Ordner fallen, um sie dort hochzuladen, oder anderswo im Reiter Dateien für das Projektstammverzeichnis. Ein kurzer Halt über einem geschlossenen Ordner öffnet ihn. Der Hinweis bleibt im Dateibereich, Zeilenaktionen behalten ihren Platz, und Ordner zeigen keine Anzahlen. Lange Upload-Warteschlangen zeigen die ersten drei Einträge und die Anzahl der übrigen. Dateitypsymbole unterscheiden Quellcode, JSON, Markup, Dokumente, Tabellen und Medien in Projekten, Chat-Anhängen, RAG und Skill-Dateien.
 
@@ -424,7 +434,7 @@ erreicht die Dateien des Projekts ab dem nächsten Zug nicht mehr.
 darf, liest jeden Chat darin, und wer darin arbeiten darf (`use`), setzt sie fort:
 Seine Nachrichten tragen seinen Namen und sein Gesicht, sodass ein Thread, an dem
 mehrere gearbeitet haben, sagt, wer was gefragt hat. Umbenennen, Archivieren und
-Löschen bleibt bei der Person, die den Chat begonnen hat. Auf dem Tab **Chats**
+Löschen bleibt bei der Person, die den Chat begonnen hat. In der Liste **Frühere Projektgespräche**
 sagt jede Zeile, wessen Chat es ist, welche Agents darin antworten, wann sich
 zuletzt etwas getan hat oder wer gerade darin arbeitet, und wer ihn geöffnet hat - die letzten Gesichter, alle Namen beim Darüberfahren; wer ihn gerade
 offen hat, steht vorn, mit einem grünen Punkt. Ein Chat
@@ -455,9 +465,8 @@ mit ihm.
 
 - **Projekte** zeigt die drei zuletzt verwendeten Projekte. Das Drei-Punkte-Menü
   öffnet **Alle Projekte**. Ein Symbol markiert Projekte mit ungelesener Antwort.
-- Der Name öffnet das Projekt. Der Pfeil zeigt seine vier neuesten Chats,
-  einschließlich lesbarer Chats von Teammitgliedern. **Mehr anzeigen** fügt
-  vier weitere hinzu. Der Browser merkt sich, welche Listen geöffnet sind.
+- Der Name öffnet das Projekt. Aufgabengespräche bleiben im Projekt.
+  Der Browser merkt sich eingeklappte Navigationsbereiche.
 - **Chats** zeigt Gespräche ohne Projekt, einschließlich geteilter Chats. Der
   vollständige Verlauf ist über das Drei-Punkte-Menü erreichbar.
 - Die Karte **Projekte** im Dashboard zeigt eine Reihe davon, mit den Chats in
@@ -494,7 +503,7 @@ Runs wird der Zugriff erneut geprüft. Prüfe in organisationsweit zugänglichen
 Projekten die vorgesehenen Beteiligten, wenn sie hinzukommen: Eine einzelne
 Prüfung garantiert keinen Zugriff für künftige Mitglieder.
 
-Ein Projekt öffnet standardmäßig **Chats**; ein Link mit einem bestimmten Tab öffnet weiterhin diesen Tab. Öffne ein Projekt und wähle in seiner Kopfzeile **Neuer Chat**. Schreibgeschützte Projekte bieten diese Aktion nicht an.
+Ein Projekt öffnet **Fortschritt**. Unter **Aufgabengespräche** erstellst du Aufgaben oder setzt sie innerhalb des Projekts fort. Explizite Links wählen weiterhin die Zielansicht; vor Inhalten und Aktionen wird der Zugriff geprüft.
 
 ## Gemeinsame Arbeitsmappe mit privatem Skill { #private-skill-workbook }
 

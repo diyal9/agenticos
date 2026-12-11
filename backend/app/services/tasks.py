@@ -30,6 +30,7 @@ from app.schemas.task import (
     TaskFields,
     TaskList,
     TaskRead,
+    TaskStatus,
     TaskUpdate,
 )
 from app.schemas.virtual_table import (
@@ -487,12 +488,36 @@ class TaskService:
         return options
 
     async def list_tasks(
-        self, ctx: AuthContext, table_id: UUID, *, skip: int = 0, limit: int = 50
+        self,
+        ctx: AuthContext,
+        table_id: UUID,
+        *,
+        skip: int = 0,
+        limit: int = 50,
+        search: str | None = None,
+        status: TaskStatus | None = None,
     ) -> TaskList:
         board = await task_repo.for_table(self.db, table_id, ctx.organization_id)
         if board is None:
             raise NotFoundError(message="Task board not found")
-        records = await self.tables.list_records(ctx, table_id, RecordQuery(skip=skip, limit=limit))
+        filters = (
+            [
+                RecordFilter(
+                    column_id=UUID(board.column_ids["status"]),
+                    op="eq",
+                    value=board.status_ids[status],
+                )
+            ]
+            if status is not None
+            else []
+        )
+        records = await self.tables.list_records(
+            ctx,
+            table_id,
+            RecordQuery(
+                skip=skip, limit=limit, search=(search or "").strip() or None, filters=filters
+            ),
+        )
         return TaskList(
             items=[await self.get(ctx, row.id) for row in records.items], has_more=records.has_more
         )

@@ -490,26 +490,55 @@ test("an agent goes from a stored key to a run with a cost", async ({ page, brow
   await expect(page).toHaveURL(/\/projects\/[^/?]+$/);
   const projectId = new URL(page.url()).pathname.split("/").pop();
   if (!projectId) throw new Error("Created project has no identity");
-  await page.getByRole("tab", { name: "Conversations", exact: true }).click();
-  await page.getByRole("main").getByRole("link", { name: "New chat", exact: true }).first().click();
+  await page.getByRole("tab", { name: "Task conversations", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "New task", exact: true }).click();
+  const projectTaskName = `Journey task ${stamp}`;
+  await page.getByLabel("Task", { exact: true }).fill(projectTaskName);
+  const taskCreated = page.waitForResponse(
+    (response) =>
+      response.url().endsWith(`/api/projects/${projectId}/task-board/tasks`) &&
+      response.request().method() === "POST" &&
+      response.status() !== 401,
+  );
+  await page.getByRole("button", { name: "Create task", exact: true }).click();
+  const taskResponse = await taskCreated;
+  expect(taskResponse.status()).toBe(201);
+  const createdTask = (await taskResponse.json()) as { id: string };
+  expect(createdTask.id).toBeTruthy();
+  await expect.poll(() => new URL(page.url()).searchParams.get("task")).toBe(createdTask.id);
   await expect(page.getByRole("button", { name: /^Agent:/ })).toContainText(agentName);
   await expect(page.getByText("Live", { exact: true })).toBeVisible();
   const projectQuestion = `Project question ${stamp}`;
-  await composer.fill(projectQuestion);
-  await page.getByRole("button", { name: "Send message" }).click();
+  const taskComposer = page.getByRole("textbox", { name: "Discuss and work on this task…" });
+  await taskComposer.fill(projectQuestion);
+  await page.getByRole("button", { name: "Send to task conversation", exact: true }).click();
   await expect(page.getByRole("main").getByText(answerToken, { exact: true })).toBeVisible();
+  const workspaceResponse = await page.request.get(`/api/tasks/${createdTask.id}/workspace`);
+  expect(workspaceResponse.ok()).toBe(true);
+  const taskWorkspace = (await workspaceResponse.json()) as {
+    project_id: string;
+    working_conversation: { id: string };
+  };
+  expect(taskWorkspace.project_id).toBe(projectId);
+  expect(taskWorkspace.working_conversation.id).toBeTruthy();
   await page.reload();
   await expect(page.getByRole("main").getByText(answerToken, { exact: true })).toBeVisible();
-  await page.goto(`/projects/${projectId}?tab=chats`);
+  const restoredWorkspaceResponse = await page.request.get(
+    `/api/tasks/${createdTask.id}/workspace`,
+  );
+  expect(restoredWorkspaceResponse.ok()).toBe(true);
+  const restoredWorkspace = (await restoredWorkspaceResponse.json()) as typeof taskWorkspace;
+  expect(restoredWorkspace.working_conversation.id).toBe(taskWorkspace.working_conversation.id);
+  await page.getByRole("button", { name: "Back to tasks", exact: true }).click();
   await nowMatching(
     page.request,
-    `/api/projects/${projectId}/chats`,
-    (chat) => String(chat["title"]).includes(projectQuestion),
-    "the conversation saved in its project",
+    `/api/projects/${projectId}/task-board`,
+    (task) => task["id"] === createdTask.id,
+    "the task saved in its project",
   );
-  const projectChat = page.getByRole("row").filter({ hasText: projectQuestion });
-  await expect(projectChat).toBeVisible();
-  await projectChat.click();
+  const projectTask = page.getByRole("button").filter({ hasText: projectTaskName });
+  await expect(projectTask).toBeVisible();
+  await projectTask.click();
   await expect(page.getByRole("main").getByText(answerToken, { exact: true })).toBeVisible();
 
   // 10. cleaning up

@@ -15,6 +15,7 @@ import {
   useProjects,
 } from "./use-projects";
 import * as api from "@/lib/projects-api";
+import { useOrgStore } from "@/stores";
 import { qk } from "@/lib/query-keys";
 import type { ProjectChatList } from "@/lib/projects-api";
 import type { Project } from "@/types/projects";
@@ -46,6 +47,7 @@ const LISTING = { scope: "project", items: [], total: 0 };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useOrgStore.setState({ activeOrgId: "org" });
   vi.mocked(api.listProjects).mockResolvedValue({ items: [PROJECT], total: 1 });
   vi.mocked(api.getProject).mockResolvedValue(PROJECT);
   vi.mocked(api.createProject).mockResolvedValue(PROJECT);
@@ -362,4 +364,24 @@ it("reports a refused archive without leaving the project or invalidating succes
   expect(toast.success).not.toHaveBeenCalled();
   unmount();
   client.clear();
+});
+it("waits for organization bootstrap on a cold project deep link, then loads once", async () => {
+  useOrgStore.setState({ activeOrgId: null });
+  const { result } = renderHook(() => useProject("p-1"), { wrapper });
+  expect(result.current.isLoading).toBe(true);
+  expect(result.current.error).toBeNull();
+  expect(api.getProject).not.toHaveBeenCalled();
+  act(() => useOrgStore.setState({ activeOrgId: "org" }));
+  await waitFor(() => expect(result.current.project).toEqual(PROJECT));
+  expect(api.getProject).toHaveBeenCalledExactlyOnceWith("p-1");
+});
+it("preserves a real project load error and retries only when explicitly asked", async () => {
+  vi.mocked(api.getProject).mockRejectedValueOnce(new Error("Network unavailable"));
+  const { result } = renderHook(() => useProject("p-1"), { wrapper });
+  await waitFor(() => expect(result.current.error?.message).toBe("Network unavailable"));
+  expect(result.current.isLoading).toBe(false);
+  expect(api.getProject).toHaveBeenCalledOnce();
+  await act(() => result.current.refetch());
+  await waitFor(() => expect(result.current.project).toEqual(PROJECT));
+  expect(api.getProject).toHaveBeenCalledTimes(2);
 });

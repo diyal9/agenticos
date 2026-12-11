@@ -121,7 +121,7 @@ export const projectFlowApi = {
   workflowBindings: () =>
     apiClient.get<WorkflowProjectBinding[]>("/projects/flow/workflow-bindings"),
   milestoneWorkflow: (projectId: string, node: string) =>
-    apiClient.get<{ id: string; name: string; run_ids: string[] } | null>(
+    apiClient.get<{ id: string; name: string; run_ids: string[]; can_start: boolean } | null>(
       `${path(projectId)}/nodes/${node}/workflow`,
     ),
   startMilestoneWorkflow: (projectId: string, node: string, brief: string, reference: string) =>

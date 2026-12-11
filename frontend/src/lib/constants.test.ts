@@ -14,6 +14,8 @@ describe("ROUTES", () => {
   it("builds every parameterised route from its id", () => {
     expect(ROUTES.AGENT_DETAIL("a1")).toBe("/agents/a1");
     expect(ROUTES.RAG_DETAIL("kb1")).toBe("/rag/kb1");
+    expect(ROUTES.PROJECT_DETAIL("project-1")).toBe("/projects/project-1");
+    expect(ROUTES.PROJECT_CHAT("project-1")).toBe("/chat?project=project-1");
     expect(ROUTES.ORG_MEMBERS("o1")).toBe("/orgs/o1/members");
     expect(ROUTES.ORG_ROLES("o1")).toBe("/orgs/o1/roles");
     expect(ROUTES.ORG_SETTINGS("o1")).toBe("/orgs/o1/settings");

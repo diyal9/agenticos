@@ -130,11 +130,13 @@ async def test_milestone_api_binds_the_project_and_reports_unavailable_workflows
     assert response.status_code == 200 and response.json() == [binding]
     service.workflow_project_bindings.assert_awaited_once_with(owner)
 
-    milestone = {"id": str(workflow), "name": "Build", "run_ids": []}
+    milestone = {"id": str(workflow), "name": "Build", "run_ids": [], "can_start": False}
     service.milestone_workflow.return_value = milestone
     response = await flow_http.get(f"{path}/workflow")
     assert response.status_code == 200 and response.json() == milestone
+    assert response.json()["can_start"] is False
     service.milestone_workflow.assert_awaited_once_with(owner, project, "production")
+    service.start_milestone_workflow.assert_not_awaited()
 
     service.start_milestone_workflow.side_effect = NotFoundError(
         message="Workflow is unavailable", details={"workflow_id": str(workflow)}

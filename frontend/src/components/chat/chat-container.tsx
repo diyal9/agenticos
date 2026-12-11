@@ -116,7 +116,10 @@ import {
   useOrgStore,
 } from "@/stores";
 import { useLiveCallStore } from "@/stores/live-call-store";
-import { useInChatScope } from "@/stores/chat-scope-context";
+import {
+  useCompactChatPresentation,
+  useStandardChatPresentation,
+} from "@/stores/chat-scope-context";
 import { useComposerIntentStore } from "@/stores/composer-intent-store";
 import { cn, setUrlParam } from "@/lib/utils";
 import { useConversations } from "@/hooks";
@@ -1314,10 +1317,12 @@ function ChatUIContent({
       message.content.trim().length > 0,
   );
   const mainChat = useMainChat();
+  const standardScope = useStandardChatPresentation();
+  const mainChatVisual = mainChat || standardScope;
   const minimalComposer = useMinimalComposer();
   const isEmbedded = useEmbeddedChat() !== null;
   // The AI Architect's window: its composer carries the chat's shield and ⋯.
-  const architect = minimalComposer && !mainChat;
+  const architect = minimalComposer && !mainChatVisual;
   const tDictation = useTranslations("chat.dictation");
   const activeOrgId = useOrgStore((state) => state.activeOrgId);
   const selectedAgentId = useAgentSelectionStore((state) => state.selectedAgentId);
@@ -1404,7 +1409,7 @@ function ChatUIContent({
   );
   // The Architect's window and the Builder's test panel: a narrow column beside
   // a page, with no room for the rail and no use for the full chat's spacing.
-  const compact = useInChatScope();
+  const compact = useCompactChatPresentation();
 
   // A voice call (#54): offered in Send's place when the selected agent can take
   // one, crossed out with the reason when it cannot - in the narrow windows too.
@@ -1567,7 +1572,7 @@ function ChatUIContent({
   // On a phone the ⋯ sits in the bar over the transcript, and the workspace is a
   // row in it: the folder button stays mounted, hidden, as the one that opens it.
   const barSlot = usePhoneChatBarSlot();
-  const menuInBar = mainChat && phoneLayout && barSlot !== null;
+  const menuInBar = mainChatVisual && phoneLayout && barSlot !== null;
   const hasWorkspace = conversationId !== null && messages.length > 0;
   const openWorkspace = () =>
     filesSlot?.querySelector<HTMLButtonElement>('button[data-tour="chat-workspace-open"]')?.click();
@@ -1623,7 +1628,7 @@ function ChatUIContent({
   // Nobody else is shown a call they cannot make.
   const callLabel = t("input.callAgent", { agent: callAgent?.name ?? t("rail.agent") });
   const menuCall: ComposerCall | undefined =
-    !mainChat || onCall
+    !mainChatVisual || onCall
       ? undefined
       : callReady
         ? { label: callLabel, run: startCall, disabled: isProcessing || readOnly }
@@ -1657,7 +1662,7 @@ function ChatUIContent({
   const composeSuggestion = (text: string) => setIncoming({ id: Date.now(), files: [], text });
   const contentRail = cn(
     "mx-auto w-full",
-    compact ? "px-3" : mainChat ? "chat-content-rail" : "max-w-5xl px-2 sm:px-4",
+    compact ? "px-3" : mainChatVisual ? "chat-content-rail" : "max-w-5xl px-2 sm:px-4",
   );
   return (
     <div className="chat-surface @container/sources-layout relative flex h-full min-h-0 w-full overflow-hidden">
@@ -1681,7 +1686,7 @@ function ChatUIContent({
             showDailyBriefing && "chat-home-timeline",
           )}
         >
-          {mainChat && !viewOnly && !accessState && (
+          {mainChatVisual && !viewOnly && !accessState && (
             <div
               className="chat-floating-controls"
               data-chat-floating-controls
@@ -1723,7 +1728,7 @@ function ChatUIContent({
             <div
               ref={transcriptRef}
               data-transcript
-              data-main-transcript={mainChat || undefined}
+              data-main-transcript={mainChatVisual || undefined}
               className={cn(contentRail, compact ? "py-3 text-sm" : "py-4 sm:py-6")}
             >
               {/* Who else has this chat open, held at the top while the transcript scrolls:
@@ -2035,14 +2040,14 @@ function ChatUIContent({
                   and its attachments are still there when the call ends. */}
                     <div className="relative">
                       <FloatingPill
-                        embedded={mainChat}
+                        embedded={mainChatVisual}
                         pill={
                           onCall
                             ? {
                                 key: "call",
                                 node: (
                                   <VoiceCallBar
-                                    subtle={mainChat}
+                                    subtle={mainChatVisual}
                                     pill
                                     session={voice}
                                     agentName={callAgent?.name ?? t("rail.agent")}
@@ -2267,7 +2272,7 @@ function ChatUIContent({
                               }
                               actionsSlot={
                                 !workflowName &&
-                                (mainChat ? (
+                                (mainChatVisual ? (
                                   <>
                                     {/* Always in sight, a phone's row included: how much
                                     the agent asks before it acts is the one setting a
@@ -2338,13 +2343,13 @@ function ChatUIContent({
                                 ))
                               }
                               primaryRing={
-                                mainChat ? <UsageRing readings={usageReadings} /> : undefined
+                                mainChatVisual ? <UsageRing readings={usageReadings} /> : undefined
                               }
                               // Not during a call: the box is closed then, Send with it.
                               // Nor while readiness loads, when the button draws
                               // nothing and the slot would leave no Send at all.
                               idleSlot={
-                                !onCall && (mainChat ? callReady : callShown)
+                                !onCall && (mainChatVisual ? callReady : callShown)
                                   ? callButton
                                   : undefined
                               }
@@ -2374,7 +2379,7 @@ function ChatUIContent({
           onResume={() => sendMessage(t("browserResumePrompt"))}
         />
         <WorkspaceFiles
-          beforeFirstMessage={mainChat && (conversationId === null || messages.length === 0)}
+          beforeFirstMessage={mainChatVisual && (conversationId === null || messages.length === 0)}
           overlay={compact}
           conversationId={conversationId}
           revision={turns}

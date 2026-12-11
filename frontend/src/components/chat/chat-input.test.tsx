@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 
 import { messageOf } from "./composer-editor";
+import { EmbeddedChatContext } from "./embedded-chat-context";
 import { MainChatContext } from "./main-chat-context";
+import { ChatScope } from "@/stores/chat-scope";
 import { ChatInput, type ComposerDictation } from "./chat-input";
 import type { DictationState } from "@/hooks/use-dictation";
 import { useChatStore } from "@/stores";
@@ -90,6 +92,33 @@ it.each([true, false])(
     );
   },
 );
+
+it("draws the main composer in a standard scoped task while keeping its task draft and send copy", async () => {
+  const onSend = vi.fn();
+  const write = vi.fn();
+  render(
+    <ChatScope agentId="task-agent" presentation="standard">
+      <EmbeddedChatContext.Provider
+        value={{
+          draft: { read: () => "", write },
+          canWrite: true,
+          composerCopy: { placeholder: "Discuss this task", sendLabel: "Send to task" },
+          messageActions: () => null,
+        }}
+      >
+        <ChatInput onSend={onSend} />
+      </EmbeddedChatContext.Provider>
+    </ChatScope>,
+  );
+  const editor = screen.getByRole("textbox", { name: "Discuss this task" });
+  expect(editor.closest("form")).toHaveAttribute("data-main-composer", "true");
+  await userEvent.type(editor, "Task note");
+  const send = screen.getByRole("button", { name: "Send to task" });
+  expect(send.querySelector("svg")).not.toBeNull();
+  await userEvent.click(send);
+  expect(onSend).toHaveBeenCalledWith("Task note", undefined, undefined, undefined);
+  expect(write).toHaveBeenCalled();
+});
 
 describe("ChatInput replying", () => {
   it("says what the next turn answers, and lets it be taken back", async () => {
@@ -1277,3 +1306,36 @@ describe("the empty box", () => {
     expect(screen.getByRole("textbox", { name: "Message your agent" })).toBeInTheDocument();
   });
 });
+it.each([false, true])(
+  "uses optional host composer copy and preserves milestone defaults (%s)",
+  async (custom) => {
+    const onSend = vi.fn();
+    render(
+      <EmbeddedChatContext.Provider
+        value={{
+          canWrite: true,
+          draft: { read: () => "", write: () => {} },
+          messageActions: () => null,
+          ...(custom
+            ? { composerCopy: { placeholder: "Work on this task", sendLabel: "Send task message" } }
+            : {}),
+        }}
+      >
+        <ChatInput onSend={onSend} />
+      </EmbeddedChatContext.Provider>,
+    );
+    const editor = screen.getByRole("textbox", {
+      name: custom ? "Work on this task" : "Discuss this project milestone…",
+    });
+    await userEvent.type(editor, "Exact task message");
+    await userEvent.click(
+      screen.getByRole("button", { name: custom ? "Send task message" : "Send to discussion" }),
+    );
+    expect(onSend).toHaveBeenCalledExactlyOnceWith(
+      "Exact task message",
+      undefined,
+      undefined,
+      undefined,
+    );
+  },
+);

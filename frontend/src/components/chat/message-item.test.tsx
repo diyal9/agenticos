@@ -383,6 +383,16 @@ describe("a turn in the narrow chat beside a page (the Architect, the test panel
     expect(screen.getByText("You").className).toContain("text-xs");
   });
 
+  it("uses ordinary message spacing inside a standard scoped task chat", () => {
+    render(
+      <ChatScope agentId="a-1" presentation="standard">
+        <MessageItem message={message({ role: "user", content: "Task discussion" })} />
+      </ChatScope>,
+    );
+    expect(screen.getByText("You")).toHaveClass("text-sm");
+    expect(screen.getByText("Task discussion")).toBeInTheDocument();
+  });
+
   it("replays a stored question with nothing recorded as asked or answered", () => {
     compact({ parts: [{ id: "p-1", type: "ask_user" }] });
 

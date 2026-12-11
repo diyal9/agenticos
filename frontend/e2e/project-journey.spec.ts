@@ -115,7 +115,7 @@ for (const viewport of [
     await expect(instructions).toHaveValue(draft);
 
     await instructions.fill("This change is deliberately discarded.");
-    await page.getByRole("tab", { name: "Conversations", exact: true }).click();
+    await page.getByRole("tab", { name: "Task conversations", exact: true }).click();
     await guard.getByRole("button", { name: "Discard", exact: true }).click();
     await page.getByRole("button", { name: "Project options", exact: true }).click();
     await page.getByRole("menuitem", { name: "Settings", exact: true }).click();

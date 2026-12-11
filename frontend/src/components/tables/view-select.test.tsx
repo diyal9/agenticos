@@ -1,3 +1,4 @@
+import { DropdownMenuItem } from "@/components/ui";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
@@ -402,3 +403,42 @@ it.each(["Save as a new view", "Rename", "Delete"])(
     }
   },
 );
+
+it("combines compact view actions and host management in one menu without desktop action buttons", async () => {
+  const props = renderSelect({
+    compact: true,
+    activeViewId: "v1",
+    menuLabel: "Task table actions",
+    extraMenuItems: <DropdownMenuItem>Manage columns</DropdownMenuItem>,
+  });
+  expect(screen.getAllByRole("button", { name: "Task table actions" })).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Rename view" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "New view" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Task table actions" }));
+  expect(screen.getByRole("menuitem", { name: "Manage columns" })).toBeVisible();
+  expect(screen.getByRole("menuitem", { name: /share/i })).toBeVisible();
+  await userEvent.click(screen.getByRole("menuitem", { name: /rename/i }));
+  expect(screen.queryByRole("menu")).toBeNull();
+  const dialog = screen.getByRole("dialog");
+  const name = within(dialog).getByRole("textbox");
+  await userEvent.clear(name);
+  await userEvent.type(name, "Focused view");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(props.onRename).toHaveBeenCalledWith("v1", "Focused view"));
+});
+it("allows the first compact view to be created without an active view", async () => {
+  renderSelect({ compact: true, activeViewId: null });
+  await userEvent.click(screen.getByRole("button", { name: "Views" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: /new view/i }));
+  expect(screen.getByRole("dialog")).toBeVisible();
+});
+it("retains compact view deletion confirmation and respects a reader's management authority", async () => {
+  const props = renderSelect({ compact: true, activeViewId: "v1" });
+  await userEvent.click(screen.getByRole("button", { name: "Views" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: /delete/i }));
+  expect(props.onDelete).not.toHaveBeenCalled();
+  await userEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: /delete/i }),
+  );
+  expect(props.onDelete).toHaveBeenCalledWith("v1");
+});
