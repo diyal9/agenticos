@@ -296,4 +296,100 @@ it("keeps request refusal localization separate from stored node failure data", 
   mount({ tab: "trace" });
   expect(screen.getByRole("alert")).toHaveTextContent("backendUnavailable");
   expect(screen.queryByText("Do not display raw refusal")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "retry" }));
+  expect(state.refetch).toHaveBeenCalledOnce();
+});
+
+it("distinguishes pending data from a genuinely missing run", () => {
+  state.isLoading = true;
+  const { props, rerender } = mount();
+  expect(screen.getByRole("status")).toBeVisible();
+  state.isLoading = false;
+  state.run = null;
+  rerender(<TaskExecutionDetails {...props} />);
+  expect(screen.getByText("noRun")).toBeVisible();
+  expect(screen.queryByRole("combobox")).toBeNull();
+});
+
+it("shows real logs only for the selected node and tolerates an unfinished execution timestamp", () => {
+  state.nodes = [nodeRow("row-a", { started_at: null, ended_at: null, last_attempt_status: null })];
+  state.logs = [
+    {
+      id: "matching",
+      workflow_id: "workflow",
+      run_id: "run",
+      node_instance_id: "node-a",
+      step_label: "Frozen prompt",
+      status: "succeeded",
+      is_test: false,
+      is_pinned: false,
+      created_at: at,
+      outcome: "out",
+      message: "Selected node log",
+    },
+    {
+      id: "other",
+      workflow_id: "workflow",
+      run_id: "run",
+      node_instance_id: "node-b",
+      step_label: "Frozen output",
+      status: "failed",
+      is_test: false,
+      is_pinned: false,
+      created_at: at,
+      outcome: "error",
+      message: "Other node log",
+    },
+  ];
+  mount({ tab: "trace" });
+  expect(screen.getByText("Selected node log")).toBeVisible();
+  expect(screen.queryByText("Other node log")).toBeNull();
+  expect(screen.getAllByText("—")).toHaveLength(2);
+});
+
+it.each([0, -1, 1.5, Number.NaN, "1"])(
+  "does not present an invalid attempt counter as execution evidence: %s",
+  (attempt) => {
+    state.events = [event("event-1", "row-a", { attempt_no: attempt })];
+    mount({ tab: "trace" });
+    const eventItem = screen.getByText("event-kind-event-1").closest("li");
+    expect(eventItem).not.toHaveTextContent("attempts");
+  },
+);
+
+it("includes run-level events and other-node logs only when the whole run is selected", () => {
+  state.events = [
+    { ...event("event-1", null), kind: "run_started" },
+    { ...event("event-2", "row-a", { attempt_no: 1 }), kind: "node_completed" },
+  ];
+  state.logs = [
+    {
+      id: "other-log",
+      workflow_id: "workflow",
+      run_id: "run",
+      node_instance_id: "node-b",
+      step_label: "Frozen output",
+      status: "succeeded",
+      is_test: false,
+      is_pinned: false,
+      created_at: at,
+      outcome: "out",
+      message: "Other step in whole-run view",
+    },
+  ];
+  const { props, rerender } = mount({ tab: "trace" });
+  expect(screen.getByText("eventKinds.node_completed")).toBeVisible();
+  expect(screen.queryByText("eventKinds.run_started")).toBeNull();
+  expect(screen.queryByText("Other step in whole-run view")).toBeNull();
+  rerender(<TaskExecutionDetails {...props} selectedNodeId={null} />);
+  expect(screen.getByText("eventKinds.run_started")).toBeVisible();
+  expect(screen.getByText("Other step in whole-run view")).toBeVisible();
+});
+
+it("waits for event reads instead of presenting a successful empty execution trace", () => {
+  state.nodes = [];
+  state.eventsLoading = true;
+  mount({ tab: "trace", selectedNodeId: null });
+  expect(screen.getByRole("status")).toBeVisible();
+  expect(screen.queryByText("noTrace")).toBeNull();
 });

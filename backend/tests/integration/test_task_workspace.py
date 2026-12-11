@@ -4,7 +4,7 @@ import asyncio
 import json
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -472,6 +472,7 @@ async def test_http_project_task_routes_return_the_declared_workspace_shape(
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     async with sessions() as setup:
         ctx, project, user = await _world(setup)
+        workflow = await _workflow(setup, ctx, project)
         await setup.commit()
 
     async def session():
@@ -534,6 +535,48 @@ async def test_http_project_task_routes_return_the_declared_workspace_shape(
             assert started.status_code == 200, started.text
             repeated = await client.post(f"{base}/tasks/{task_id}/working-conversation", json={})
             assert repeated.json()["id"] == started.json()["id"]
+
+            request = {
+                "workflow_id": str(workflow.id),
+                "input": {},
+                "expected_revision": created.json()["revision"],
+                "client_request_id": "http-workflow-round",
+            }
+            launched = await client.post(f"{base}/tasks/{task_id}/workflow-runs", json=request)
+            assert launched.status_code == 201, launched.text
+            admitted = launched.json()
+            assert admitted["task_id"] == task_id
+            assert admitted["workflow_id"] == str(workflow.id)
+            assert admitted["workflow_version_id"] == str(workflow.current_version_id)
+            assert admitted["status"] == "running"
+            duplicate = await client.post(f"{base}/tasks/{task_id}/workflow-runs", json=request)
+            assert duplicate.status_code == 201, duplicate.text
+            assert duplicate.json()["id"] == admitted["id"]
+            after = await client.get(f"{base}/tasks/{task_id}/workspace")
+            assert after.status_code == 200, after.text
+            assert after.json()["project_id"] == str(project.id)
+            assert after.json()["task"]["id"] == task_id
+            assert after.json()["task"]["status"] == "planned"
+            assert after.json()["working_conversation"]["id"] == started.json()["id"]
+            assert [run["id"] for run in after.json()["runs"]] == [admitted["id"]]
+
+            async with sessions() as persisted:
+                run = await persisted.get(WorkflowRun, UUID(admitted["id"]))
+                assert run is not None and run.project_id == project.id
+                link = await persisted.get(TaskLink, UUID(task_id))
+                assert link is not None
+                assert link.workspace_conversation_id == UUID(started.json()["id"])
+                assert link.conversation_id is None
+                linked = list(
+                    await persisted.scalars(
+                        select(TaskWorkflowRunLink).where(
+                            TaskWorkflowRunLink.organization_id == ctx.organization_id,
+                            TaskWorkflowRunLink.task_record_id == UUID(task_id),
+                        )
+                    )
+                )
+                assert len(linked) == 1 and linked[0].workflow_run_id == run.id
+                assert linked[0].created_by == user.id
     finally:
         app.dependency_overrides.clear()
 

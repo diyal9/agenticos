@@ -13,6 +13,25 @@ const state = vi.hoisted(() => ({
   writable: true,
   assignedAgent: null as string | null,
   noRuns: false,
+  loading: false,
+  error: null as Error | null,
+  missingData: false,
+  projectId: "project",
+  noConversation: false,
+  noSource: false,
+  noDescription: false,
+  updatePending: false,
+  ensurePending: false,
+  updateError: null as Error | null,
+  ensureError: null as Error | null,
+  refetch: vi.fn(),
+  canRun: false,
+  nodeError: null as Error | null,
+  noGraph: false,
+  emptyGraph: false,
+  blankLabel: false,
+  nodeRefetch: vi.fn(),
+  chatError: null as string | null,
 }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -20,104 +39,128 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 vi.mock("@/hooks/use-project-tasks", () => ({
   useProjectTaskWorkspace: () => ({
-    data: {
-      project_id: "project",
-      can_edit: state.writable,
-      can_run: false,
-      task: {
-        id: "task",
-        title: "Original task",
-        description: "Task requirement",
-        status: "planned",
-        assignee_agent_id: state.assignedAgent,
-        conversation_id: "routine",
-      },
-      working_conversation: { id: "working", title: "Task work" },
-      source_conversation: { id: "source", title: "Source discussion" },
-      runs: state.noRuns
-        ? []
-        : [
-            {
-              id: "task-run",
-              workflow_id: "flow",
-              workflow_name: "Feedback review",
-              status: "succeeded",
-              workflow_version_id: "v1",
-              created_at: "2026-12-10",
-            },
-            {
-              id: "old-run",
-              workflow_id: "flow",
-              workflow_name: "Previous review",
-              status: "succeeded",
-              workflow_version_id: "v0",
-              created_at: "2026-12-09",
-            },
-          ],
+    data: state.missingData
+      ? undefined
+      : {
+          project_id: state.projectId,
+          can_edit: state.writable,
+          can_run: state.canRun,
+          task: {
+            id: "task",
+            title: "Original task",
+            description: state.noDescription ? null : "Task requirement",
+            status: "planned",
+            assignee_agent_id: state.assignedAgent,
+            conversation_id: "routine",
+          },
+          working_conversation: state.noConversation ? null : { id: "working", title: "Task work" },
+          source_conversation: state.noSource ? null : { id: "source", title: "Source discussion" },
+          runs: state.noRuns
+            ? []
+            : [
+                {
+                  id: "task-run",
+                  workflow_id: "flow",
+                  workflow_name: "Feedback review",
+                  status: "succeeded",
+                  workflow_version_id: "v1",
+                  created_at: "2026-12-10",
+                },
+                {
+                  id: "old-run",
+                  workflow_id: "flow",
+                  workflow_name: "Previous review",
+                  status: "succeeded",
+                  workflow_version_id: "v0",
+                  created_at: "2026-12-09",
+                },
+              ],
+        },
+    isLoading: state.loading,
+    error: state.error,
+    refetch: state.refetch,
+    update: { mutate: state.update, isPending: state.updatePending, error: state.updateError },
+    ensureConversation: {
+      mutate: state.ensure,
+      isPending: state.ensurePending,
+      error: state.ensureError,
     },
-    isLoading: false,
-    error: null,
-    refetch: vi.fn(),
-    update: { mutate: state.update, isPending: false, error: null },
-    ensureConversation: { mutate: state.ensure, isPending: false, error: null },
   }),
 }));
 vi.mock("@/hooks/use-conversations", () => ({
   useConversations: () => {
     const select = useConversationStore((value) => value.setCurrentConversationId);
+    const setError = useConversationStore((value) => value.setError);
     return {
       selectConversation: useCallback(
         async (id: string) => {
           state.selected(id);
           select(id);
+          setError(state.chatError);
         },
-        [select],
+        [select, setError],
       ),
     };
   },
 }));
 vi.mock("@/hooks/use-workflow-runs", () => ({
   useWorkflowRun: (runId: string) => ({
-    run: { id: runId, status: "succeeded", output: { text: "Delivered answer" } },
-    graph: {
-      nodes: [
-        { id: "collect", label: "Collect evidence", definition_id: "start" },
-        { id: "review", label: "Review evidence", definition_id: "output" },
-      ],
-      edges: [],
-    },
+    run: state.noGraph
+      ? null
+      : { id: runId, status: "succeeded", output: { text: "Delivered answer" } },
+    graph: state.noGraph
+      ? null
+      : {
+          nodes: state.emptyGraph
+            ? []
+            : [
+                { id: "collect", label: "Collect evidence", definition_id: "start" },
+                {
+                  id: "review",
+                  label: state.blankLabel ? "  " : "Review evidence",
+                  definition_id: "output",
+                },
+              ],
+          edges: [],
+        },
     nodes: [{ id: "node-run", node_instance_id: "collect", status: "succeeded" }],
     files: [],
     isLoading: false,
-    error: null,
-    refetch: vi.fn(),
+    error: state.nodeError,
+    refetch: state.nodeRefetch,
   }),
 }));
 vi.mock("@/components/chat/chat-container", () => ({
   ChatContainer: ({
     requestedConversationId,
     holdSending,
+    emptyState,
   }: {
     requestedConversationId: string;
     holdSending: boolean;
+    emptyState: () => React.ReactNode;
   }) => {
     const context = useEmbeddedChat();
     const agent = useAgentSelectionStore((s) => s.selectedAgentId);
     const [text, setText] = useState(() => context?.draft.read() ?? "");
     return (
-      <textarea
-        aria-label="Task draft"
-        placeholder={context?.composerCopy?.placeholder}
-        data-send-label={context?.composerCopy?.sendLabel}
-        data-conversation={requestedConversationId}
-        data-agent={agent}
-        disabled={holdSending || !context?.canWrite}
-        value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-          context?.draft.write(event.target.value);
-        }}
-      />
+      <>
+        {emptyState()}
+        {context?.messageActions("message")}
+        <textarea
+          aria-label="Task draft"
+          placeholder={context?.composerCopy?.placeholder}
+          data-send-label={context?.composerCopy?.sendLabel}
+          data-conversation={requestedConversationId}
+          data-agent={agent}
+          disabled={holdSending || !context?.canWrite}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            context?.draft.write(event.target.value);
+          }}
+        />
+      </>
     );
   },
 }));
@@ -125,9 +168,17 @@ vi.mock("@/components/chat/chat-layout", () => ({
   ChatLayout: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("./task-execution-details", () => ({
-  TaskExecutionDetails: ({ onOpenDelivery }: { onOpenDelivery: () => void }) => (
+  TaskExecutionDetails: ({
+    onOpenDelivery,
+    onNodeSelect,
+  }: {
+    onOpenDelivery: () => void;
+    onNodeSelect: (id: string | null) => void;
+  }) => (
     <div>
       Delivered answer<button onClick={onOpenDelivery}>Review run details</button>
+      <button onClick={() => onNodeSelect(null)}>Clear node selection</button>
+      <button onClick={() => onNodeSelect("unknown")}>Unknown node selection</button>
     </div>
   ),
 }));
@@ -175,6 +226,25 @@ beforeEach(() => {
   state.writable = true;
   state.assignedAgent = null;
   state.noRuns = false;
+  Object.assign(state, {
+    loading: false,
+    error: null,
+    missingData: false,
+    projectId: "project",
+    noConversation: false,
+    noSource: false,
+    noDescription: false,
+    updatePending: false,
+    ensurePending: false,
+    updateError: null,
+    ensureError: null,
+    canRun: false,
+    nodeError: null,
+    noGraph: false,
+    emptyGraph: false,
+    blankLabel: false,
+    chatError: null,
+  });
   useConversationStore.getState().reset();
   useConversationStore.getState().setCurrentConversationId("global-chat");
 });
@@ -467,4 +537,164 @@ it("moves the compact inspector tabs with arrow keys and restores the first tab 
   expect(screen.getByRole("tab", { name: "Execution tracking" })).toHaveFocus();
   await userEvent.keyboard("{Home}");
   expect(tab).toHaveFocus();
+});
+
+it("keeps loading and authorization refusals separate from an empty task and retries failed reads", async () => {
+  state.loading = true;
+  const view = render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+  expect(screen.queryByText("Original task")).not.toBeInTheDocument();
+  state.loading = false;
+  state.error = new Error("Workspace unavailable");
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.getByText("Workspace unavailable")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(state.refetch).toHaveBeenCalledOnce();
+  state.error = null;
+  state.missingData = true;
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.queryByRole("textbox", { name: "Task draft" })).not.toBeInTheDocument();
+  state.missingData = false;
+  state.projectId = "foreign";
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.queryByText("Original task")).not.toBeInTheDocument();
+  expect(state.ensure).not.toHaveBeenCalled();
+});
+it("requires explicit authority to begin a missing discussion and exposes admission and update failures", async () => {
+  state.noConversation = true;
+  state.ensureError = new Error("Conversation creation unavailable");
+  state.updateError = new Error("Status update unavailable");
+  const back = vi.fn();
+  const view = render(<ProjectTaskWorkspace project={project} taskId="task" onBack={back} />);
+  expect(screen.getByText("Conversation creation unavailable")).toBeInTheDocument();
+  expect(screen.getByText("Status update unavailable")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Start working" }));
+  expect(state.ensure).toHaveBeenCalledOnce();
+  state.ensurePending = true;
+  state.updatePending = true;
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={back} />);
+  expect(screen.getByRole("button", { name: "Start working" })).toBeDisabled();
+  expect(screen.getByRole("combobox", { name: "Task status" })).toBeDisabled();
+  state.writable = false;
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={back} />);
+  expect(screen.queryByRole("button", { name: "Start working" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Back to tasks" }));
+  expect(back).toHaveBeenCalledOnce();
+});
+it("keeps task discussion and task edits read-only without project use permission", async () => {
+  const view = render(
+    <ProjectTaskWorkspace
+      project={{ ...project, can_use: false }}
+      taskId="task"
+      onBack={vi.fn()}
+    />,
+  );
+  expect(await screen.findByRole("textbox", { name: "Task draft" })).toBeDisabled();
+  state.noConversation = true;
+  view.rerender(
+    <ProjectTaskWorkspace
+      project={{ ...project, can_use: false }}
+      taskId="task"
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: "Start working" })).not.toBeInTheDocument();
+  expect(state.ensure).not.toHaveBeenCalled();
+});
+it("recovers a failed isolated conversation selection without changing the global conversation", async () => {
+  state.chatError = "Task discussion unavailable";
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(await screen.findByText("Task discussion unavailable")).toBeInTheDocument();
+  state.chatError = null;
+  await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByRole("textbox", { name: "Task draft" })).toBeEnabled();
+  expect(
+    screen.getByText("Discuss this task here. The conversation stays in this project."),
+  ).toBeInTheDocument();
+  expect(useConversationStore.getState().currentConversationId).toBe("global-chat");
+});
+it("retries process and node reads, distinguishes pending and empty graphs, and restores live nodes", async () => {
+  state.nodeError = new Error("Node history unavailable");
+  const view = render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: "Show or hide workflow process" }));
+  for (const retry of screen.getAllByRole("button", { name: "Retry" }))
+    await userEvent.click(retry);
+  expect(state.nodeRefetch).toHaveBeenCalledTimes(2);
+  state.nodeError = null;
+  state.noGraph = true;
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.queryByRole("list", { name: "Workflow nodes" })).not.toBeInTheDocument();
+  state.noGraph = false;
+  state.emptyGraph = true;
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  expect(screen.getByText("Select a node to inspect")).toBeInTheDocument();
+  state.emptyGraph = false;
+  state.blankLabel = true;
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: /^2.output/ }));
+  expect(screen.getByText("Viewing node: output")).toBeInTheDocument();
+});
+it("clears selected context through detail controls and returns from a mobile delivery inspector", async () => {
+  state.canRun = true;
+  state.noSource = true;
+  state.noDescription = true;
+  const view = render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: /Review evidence/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Clear node selection" }));
+  expect(screen.queryByText(/Viewing node:/)).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Unknown node selection" }));
+  expect(screen.queryByText(/Viewing node:/)).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Show work panel" }));
+  await userEvent.click(screen.getByRole("button", { name: "Clear node selection" }));
+  await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
+  await userEvent.click(screen.getByRole("button", { name: /Review evidence/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Review run details" }));
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
+    "data-details-only",
+    "true",
+  );
+  await userEvent.click(screen.getByRole("tab", { name: "View run graph" }));
+  await userEvent.keyboard("x");
+  expect(screen.getByRole("region", { name: "Native run" })).toHaveAttribute(
+    "data-details-only",
+    "false",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
+  view.rerender(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: "More task actions" }));
+  expect(
+    screen.queryByRole("menuitem", { name: "View source discussion" }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText("Task requirement")).not.toBeInTheDocument();
+});
+it("wraps inspector keyboard tabs to the left and leaves unrelated keys untouched", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const first = screen.getByRole("tab", { name: "Workflow runs" });
+  first.focus();
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(screen.getByRole("tab", { name: "Execution tracking" })).toHaveFocus();
+  await userEvent.keyboard("a");
+  expect(screen.getByRole("tab", { name: "Execution tracking" })).toHaveFocus();
+});
+
+it("opens the narrow work sheet when a process node is selected and drops stale context on run change", async () => {
+  const mediaBase = window.matchMedia("(max-width: 1279px)");
+  const media = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+    ...mediaBase,
+    media: query,
+    matches: query === "(max-width: 1279px)",
+  }));
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  await userEvent.click(screen.getByRole("button", { name: "Show or hide workflow process" }));
+  await userEvent.click(screen.getByRole("button", { name: "Select process review" }));
+  expect(screen.getByRole("dialog", { name: "Node properties" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
+  await userEvent.selectOptions(
+    screen.getByRole("combobox", { name: "Task workflow run" }),
+    "old-run",
+  );
+  expect(screen.queryByText(/Viewing node:/)).not.toBeInTheDocument();
+  media.mockRestore();
 });

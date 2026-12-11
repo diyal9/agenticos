@@ -9,9 +9,16 @@ import { ProjectTasks } from "./project-tasks";
 vi.mock("./project-tracking-control", () => ({
   ProjectTrackingControl: ({
     children,
+    onCreated,
   }: {
     children: (item: import("react").ReactNode) => import("react").ReactNode;
-  }) => children(null),
+    onCreated: () => void;
+  }) => (
+    <>
+      {children(null)}
+      {state.showTracker && <button onClick={onCreated}>Create tracker fixture</button>}
+    </>
+  ),
 }));
 const state = vi.hoisted(() => ({
   boards: [] as TaskBoard[],
@@ -22,6 +29,7 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
   begin: vi.fn(),
   beginFails: false,
+  showTracker: false,
 }));
 vi.mock("@/hooks/use-project-tasks", () => ({
   useBeginTaskWork: () => ({ mutate: state.begin }),
@@ -89,6 +97,7 @@ beforeEach(() => {
   state.error = null;
   state.allowed = true;
   state.beginFails = false;
+  state.showTracker = false;
   state.begin.mockReset().mockImplementation((_id, callbacks) => {
     if (state.beginFails) callbacks.onError(new Error("Conversation refused"));
     else callbacks.onSuccess();
@@ -111,6 +120,25 @@ it("starts the project's board for someone who may create tables", async () => {
     { kind: "project", id: project.id },
     expect.any(Object),
   );
+  state.ensure.mock.calls[0]?.[1].onSuccess();
+  expect(state.refetch).toHaveBeenCalledOnce();
+});
+
+it("does not require tracker write controls when a reader opens an existing board", () => {
+  state.boards = [board(project.id, "t-mine")];
+  render(<ProjectTasks project={{ ...project, can_use: false }} />);
+  expect(screen.getByText("table t-mine embedded")).toBeVisible();
+  expect(state.ensure).not.toHaveBeenCalled();
+  expect(state.begin).not.toHaveBeenCalled();
+});
+
+it("refreshes the visible task board after its tracker is created explicitly", async () => {
+  state.boards = [board(project.id, "t-mine")];
+  state.showTracker = true;
+  render(<ProjectTasks project={{ ...project, can_use: true }} />);
+  expect(state.refetch).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Create tracker fixture" }));
+  expect(state.refetch).toHaveBeenCalledOnce();
 });
 
 it("offers no start to a reader who cannot create tables", () => {

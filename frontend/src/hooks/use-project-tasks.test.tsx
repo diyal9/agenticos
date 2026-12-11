@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { useOrgStore } from "@/stores";
 import { refreshRunLists } from "@/hooks/use-workflow-runs";
 import { useAuthStore } from "@/stores/auth-store";
-import { useProjectTasks, useProjectTaskWorkspace } from "./use-project-tasks";
+import { useBeginTaskWork, useProjectTasks, useProjectTaskWorkspace } from "./use-project-tasks";
 import * as api from "@/lib/project-task-api";
 import { updateDurableTask, type DurableTask } from "@/lib/tasks-api";
 vi.mock("@/lib/project-task-api", () => ({
@@ -40,6 +40,32 @@ const task: DurableTask = {
   due_at: null,
   next_actor: "user",
 };
+const workflowRun = {
+  id: "new-run",
+  workflow_id: "workflow",
+  workflow_version_id: "version",
+  workflow_name: "Review",
+  status: "queued" as const,
+  created_at: "2026-12-10",
+  task_id: "task",
+  mode: "real" as const,
+  triggered_by: "manual",
+  budget_limit: null,
+  spent_cost: 0,
+  cost_is_partial: false,
+  deadline_at: null,
+  paused_reason: null,
+  error: null,
+  output: null,
+  root_run_id: "new-run",
+  causation_run_id: null,
+  retry_of_run_id: null,
+  depth: 0,
+  can_cancel: true,
+  started_at: null,
+  ended_at: null,
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   client = new QueryClient({
@@ -117,31 +143,7 @@ it("does not refresh a new organization when an old create response arrives", as
 it("refreshes this task's actual run list after starting without completing the task", async () => {
   const { result } = renderHook(() => useProjectTaskWorkspace("task"), { wrapper });
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  const run = {
-    id: "new-run",
-    workflow_id: "workflow",
-    workflow_version_id: "version",
-    workflow_name: "Review",
-    status: "queued" as const,
-    created_at: "2026-12-10",
-    task_id: "task",
-    mode: "real" as const,
-    triggered_by: "manual",
-    budget_limit: null,
-    spent_cost: 0,
-    cost_is_partial: false,
-    deadline_at: null,
-    paused_reason: null,
-    error: null,
-    output: null,
-    root_run_id: "new-run",
-    causation_run_id: null,
-    retry_of_run_id: null,
-    depth: 0,
-    can_cancel: true,
-    started_at: null,
-    ended_at: null,
-  };
+  const run = workflowRun;
   vi.mocked(api.startTaskWorkflow).mockResolvedValue(run);
   vi.mocked(api.getProjectTaskWorkspace).mockResolvedValue({
     ...result.current.data!,
@@ -207,4 +209,220 @@ it("scopes each normalized server filter without changing the unfiltered cache p
   expect(
     client.getQueryData(["projects", "task-board", "person:org", "project", 50]),
   ).toBeDefined();
+});
+
+it("updates the workspace task through its revision and refreshes only its own project", async () => {
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const { result } = renderHook(() => useProjectTaskWorkspace("task"), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  const original = result.current.data;
+  if (!original) throw new Error("The workspace fixture must be loaded");
+  const completed = { ...task, status: "done" as const };
+  vi.mocked(updateDurableTask).mockResolvedValue(completed);
+  vi.mocked(api.getProjectTaskWorkspace).mockResolvedValue({ ...original, task: completed });
+  await act(() => result.current.update.mutateAsync("done"));
+  expect(updateDurableTask).toHaveBeenCalledWith(task, "done");
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["tasks", "workspace", "person:org", "task"],
+  });
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["projects", "task-board", "person:org", "project"],
+  });
+  await waitFor(() => expect(result.current.data?.task.status).toBe("done"));
+  expect(api.ensureTaskWorkingConversation).not.toHaveBeenCalled();
+  expect(api.startTaskWorkflow).not.toHaveBeenCalled();
+});
+
+it("refuses a workspace status write until the authoritative task has loaded", async () => {
+  vi.mocked(api.getProjectTaskWorkspace).mockReturnValue(new Promise(() => {}));
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const { result } = renderHook(() => useProjectTaskWorkspace("task"), { wrapper });
+  await act(async () => {
+    await expect(result.current.update.mutateAsync("done")).rejects.toThrow(
+      "Task workspace is not loaded",
+    );
+  });
+  expect(updateDurableTask).not.toHaveBeenCalled();
+  expect(invalidate).not.toHaveBeenCalled();
+});
+
+it.each(["organization", "person"])(
+  "does not invalidate a new %s when an old workspace status response settles",
+  async (change) => {
+    let finish: ((value: DurableTask) => void) | undefined;
+    vi.mocked(updateDurableTask).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    const { result } = renderHook(() => useProjectTaskWorkspace("task"), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    let pending: Promise<DurableTask> | undefined;
+    act(() => {
+      pending = result.current.update.mutateAsync("done");
+    });
+    await waitFor(() => expect(updateDurableTask).toHaveBeenCalledOnce());
+    act(() => {
+      if (change === "organization") useOrgStore.setState({ activeOrgId: "other" });
+      else
+        useAuthStore.setState({
+          user: {
+            id: "other-person",
+            email: "other@example.test",
+            is_active: true,
+            created_at: "2026-12-10",
+          },
+        });
+    });
+    await act(async () => {
+      finish?.({ ...task, status: "done" });
+      await pending;
+    });
+    expect(invalidate).not.toHaveBeenCalled();
+  },
+);
+
+it("starts work only on explicit request and refreshes successful project mutations", async () => {
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const conversation = { id: "working", title: "Task discussion" };
+  vi.mocked(api.ensureTaskWorkingConversation).mockResolvedValue(conversation);
+  vi.mocked(api.createProjectTask).mockResolvedValue(task);
+  vi.mocked(updateDurableTask).mockResolvedValue({ ...task, status: "in_progress" });
+  const { result } = renderHook(
+    () => ({
+      board: useProjectTasks("project"),
+      begin: useBeginTaskWork(),
+    }),
+    { wrapper },
+  );
+  await waitFor(() => expect(result.current.board.isSuccess).toBe(true));
+  expect(api.ensureTaskWorkingConversation).not.toHaveBeenCalled();
+  const draft = { title: "A new commitment", description: "Exact project instructions" };
+  await act(async () => {
+    expect(await result.current.board.create.mutateAsync(draft)).toEqual(task);
+    expect(await result.current.board.update.mutateAsync({ task, status: "in_progress" })).toEqual({
+      ...task,
+      status: "in_progress",
+    });
+    expect(await result.current.begin.mutateAsync(task.id)).toEqual(conversation);
+    expect(await result.current.board.begin.mutateAsync(task.id)).toEqual(conversation);
+  });
+  expect(api.createProjectTask).toHaveBeenCalledWith("project", draft);
+  expect(updateDurableTask).toHaveBeenCalledWith(task, "in_progress");
+  expect(api.ensureTaskWorkingConversation).toHaveBeenCalledTimes(2);
+  expect(api.ensureTaskWorkingConversation).toHaveBeenLastCalledWith(task.id);
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["projects", "task-board", "person:org", "project"],
+  });
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ["durable-tasks", "person:org"] });
+});
+
+it.each([{ q: "needle" }, { status: "planned" as const }])(
+  "sends a single active project filter to its own page: %j",
+  async (filters) => {
+    const { result } = renderHook(() => useProjectTasks("project", 0, filters), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(api.getProjectTaskBoard).toHaveBeenCalledWith(
+      "project",
+      0,
+      expect.any(AbortSignal),
+      filters,
+    );
+  },
+);
+
+it("does not fetch a task board before a user and organization are selected", async () => {
+  useOrgStore.setState({ activeOrgId: null });
+  useAuthStore.setState({ user: null });
+  const { result } = renderHook(() => useProjectTasks("project"), { wrapper });
+  expect(result.current.fetchStatus).toBe("idle");
+  expect(api.getProjectTaskBoard).not.toHaveBeenCalled();
+});
+
+it("preserves a refused task creation and permits a subsequent explicit retry", async () => {
+  const failure = new Error("Project task creation refused");
+  vi.mocked(api.createProjectTask).mockRejectedValueOnce(failure).mockResolvedValueOnce(task);
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const { result } = renderHook(() => useProjectTasks("project"), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  const draft = { title: "A new commitment", description: "Original instructions" };
+  await act(async () => {
+    await expect(result.current.create.mutateAsync(draft)).rejects.toBe(failure);
+  });
+  expect(invalidate).not.toHaveBeenCalled();
+  expect(api.ensureTaskWorkingConversation).not.toHaveBeenCalled();
+  await act(async () => {
+    await expect(result.current.create.mutateAsync(draft)).resolves.toEqual(task);
+  });
+  expect(api.createProjectTask).toHaveBeenNthCalledWith(1, "project", draft);
+  expect(api.createProjectTask).toHaveBeenNthCalledWith(2, "project", draft);
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["projects", "task-board", "person:org", "project"],
+  });
+});
+
+it("preserves workflow admission refusal without changing the task or refreshing a run", async () => {
+  const failure = new Error("Workflow admission refused");
+  vi.mocked(api.startTaskWorkflow).mockRejectedValueOnce(failure);
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const { result } = renderHook(() => useProjectTaskWorkspace("task"), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  const input = {
+    workflow_id: "workflow",
+    input: {},
+    expected_revision: task.revision,
+    client_request_id: "refused-admission",
+  };
+  await act(async () => {
+    await expect(result.current.startWorkflow.mutateAsync(input)).rejects.toBe(failure);
+  });
+  expect(api.startTaskWorkflow).toHaveBeenCalledExactlyOnceWith("task", input);
+  expect(invalidate).not.toHaveBeenCalled();
+  expect(refreshRunLists).not.toHaveBeenCalled();
+  expect(updateDurableTask).not.toHaveBeenCalled();
+  expect(result.current.data?.task.status).toBe("planned");
+});
+
+it("does not let an earlier board refresh invalidate a newly selected organization", async () => {
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const { result } = renderHook(() => useProjectTasks("project"), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  const oldRefresh = result.current.refresh;
+  act(() => useOrgStore.setState({ activeOrgId: "other" }));
+  act(() => oldRefresh());
+  expect(invalidate).not.toHaveBeenCalled();
+});
+
+it("does not refresh another organization when an earlier workflow admission settles", async () => {
+  let finish: ((value: typeof workflowRun) => void) | undefined;
+  vi.mocked(api.startTaskWorkflow).mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const { result } = renderHook(() => useProjectTaskWorkspace("task"), { wrapper });
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  const input = {
+    workflow_id: "workflow",
+    input: {},
+    expected_revision: task.revision,
+    client_request_id: "old-organization",
+  };
+  let pending: ReturnType<typeof api.startTaskWorkflow> | undefined;
+  act(() => {
+    pending = result.current.startWorkflow.mutateAsync(input);
+  });
+  await waitFor(() => expect(api.startTaskWorkflow).toHaveBeenCalledExactlyOnceWith("task", input));
+  act(() => useOrgStore.setState({ activeOrgId: "other" }));
+  await act(async () => {
+    finish?.(workflowRun);
+    await pending;
+  });
+  expect(invalidate).not.toHaveBeenCalled();
+  expect(refreshRunLists).not.toHaveBeenCalled();
+  expect(updateDurableTask).not.toHaveBeenCalled();
 });

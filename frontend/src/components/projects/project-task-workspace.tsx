@@ -485,8 +485,8 @@ function TaskWorkPanel({
                         ? tabs.length - 1
                         : null;
               if (nextIndex === null) return;
-              const next = tabs[nextIndex];
-              if (!next) return;
+              // Every handled key above produces an index within this nonempty tuple.
+              const next = tabs[nextIndex]!;
               event.preventDefault();
               onPanelTabChange(next);
               event.currentTarget.parentElement

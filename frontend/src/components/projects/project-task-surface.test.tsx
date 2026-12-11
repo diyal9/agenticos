@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { ProjectTaskSurface } from "./project-task-surface";
 import type { Project } from "@/types/projects";
 import type { DurableTask } from "@/lib/tasks-api";
+import { ApiError } from "@/lib/api-error";
 const state = vi.hoisted(() => ({
   params: new URLSearchParams(),
   canCreate: true,
@@ -11,6 +12,7 @@ const state = vi.hoisted(() => ({
   filteredPending: false,
   failure: false,
   beginFails: false,
+  createError: null as Error | null,
   create: vi.fn(),
   begin: vi.fn(),
   refetch: vi.fn(),
@@ -77,7 +79,7 @@ vi.mock("@/hooks/use-project-tasks", () => ({
         ? undefined
         : { board: null, can_create: state.canCreate, ...state.list(projectId, skip, filters) },
     refetch: state.refetch,
-    create: { mutate: state.create, isPending: false, error: null },
+    create: { mutate: state.create, isPending: false, error: state.createError },
     begin: { mutate: state.begin, isPending: false },
   }),
 }));
@@ -90,6 +92,7 @@ beforeEach(() => {
   state.filteredPending = false;
   state.failure = false;
   state.beginFails = false;
+  state.createError = null;
   vi.clearAllMocks();
   state.list.mockReturnValue({ items: [task], has_more: false });
   state.create.mockImplementation((_input, options) => options.onSuccess(task));
@@ -263,4 +266,79 @@ it("does not infer create authority while the initial list or creation request i
   render(<ProjectTaskSurface project={project} />);
   expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
   expect(screen.queryByRole("textbox", { name: "Task" })).toBeNull();
+});
+
+it("refuses a task creation deep link when its project read fails or grants no create authority", () => {
+  state.params.set("task", "new");
+  state.failure = true;
+  const view = render(<ProjectTaskSurface project={project} />);
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(state.refetch).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("textbox", { name: "Task" })).toBeNull();
+  state.failure = false;
+  state.canCreate = false;
+  view.rerender(<ProjectTaskSurface project={project} />);
+  expect(screen.getByRole("alert")).toBeVisible();
+  expect(screen.queryByRole("textbox", { name: "Task" })).toBeNull();
+  expect(state.create).not.toHaveBeenCalled();
+});
+
+it("returns to the preceding task page and lets either create cancel control return without a write", () => {
+  state.list.mockImplementation((_projectId, skip) => ({ items: [task], has_more: skip === 0 }));
+  const view = render(<ProjectTaskSurface project={project} />);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(state.list).toHaveBeenLastCalledWith("project", 50, expect.any(Object));
+  fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+  expect(state.list).toHaveBeenLastCalledWith("project", 0, expect.any(Object));
+  fireEvent.click(screen.getByRole("button", { name: "New task" }));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(state.params.has("task")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "New task" }));
+  fireEvent.click(screen.getByRole("button", { name: "Back to tasks" }));
+  expect(state.params.has("task")).toBe(false);
+  expect(state.create).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it("distinguishes a genuinely empty project from search-only and status-only misses", () => {
+  state.list.mockReturnValue({ items: [], has_more: false });
+  render(<ProjectTaskSurface project={project} />);
+  expect(screen.getByText("No tasks here yet")).toBeVisible();
+  fireEvent.change(screen.getByRole("textbox", { name: "Search tasks" }), {
+    target: { value: "missing" },
+  });
+  expect(screen.getByText("No tasks match these filters.")).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox", { name: "Task status filter" }), {
+    target: { value: "done" },
+  });
+  fireEvent.change(screen.getByRole("textbox", { name: "Search tasks" }), {
+    target: { value: "" },
+  });
+  expect(screen.getByText("No tasks match these filters.")).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox", { name: "Task status filter" }), {
+    target: { value: "all" },
+  });
+  expect(screen.getByText("No tasks here yet")).toBeVisible();
+});
+
+it("preserves entered requirements and the request identity when task creation is retried", () => {
+  state.params.set("task", "new");
+  state.create.mockImplementationOnce(() => {});
+  const view = render(<ProjectTaskSurface project={project} />);
+  const title = screen.getByRole("textbox", { name: "Task" });
+  const description = screen.getByRole("textbox", { name: "Instructions or context" });
+  fireEvent.change(title, { target: { value: "Keep this title" } });
+  fireEvent.change(description, { target: { value: "Keep these requirements" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create task" }));
+  state.createError = new ApiError(503, "Raw backend refusal", { code: "BACKEND_UNAVAILABLE" });
+  view.rerender(<ProjectTaskSurface project={project} />);
+  expect(title).toHaveValue("Keep this title");
+  expect(description).toHaveValue("Keep these requirements");
+  expect(screen.queryByText("Raw backend refusal")).toBeNull();
+  expect(state.begin).not.toHaveBeenCalled();
+  state.createError = null;
+  view.rerender(<ProjectTaskSurface project={project} />);
+  fireEvent.click(screen.getByRole("button", { name: "Create task" }));
+  expect(state.create.mock.calls[1]?.[0]).toEqual(state.create.mock.calls[0]?.[0]);
+  expect(state.params.get("task")).toBe(task.id);
 });

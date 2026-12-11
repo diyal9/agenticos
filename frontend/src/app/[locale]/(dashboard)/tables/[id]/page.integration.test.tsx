@@ -721,6 +721,25 @@ describe("the table detail page", () => {
       expect(screen.queryByRole("button", { name: "Save view" })).not.toBeInTheDocument();
     });
 
+    it("refuses a previously rendered save action after its view management permission is revoked", async () => {
+      const fixture = views();
+      const selected = fixture.items.find((view) => view.id === "v-table");
+      if (!selected) throw new Error("The managed view fixture is required");
+      serve({ viewsFixture: fixture });
+      arriveAt("viewId=v-table");
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByTestId("grid-view");
+      await user.click(screen.getByRole("button", { name: "set-filters" }));
+      const renderedSave = screen.getByRole("button", { name: "Save view" });
+      // Model a permission revocation on the cached view while an earlier action
+      // is still displayed. The handler must recheck permission before a write.
+      selected.can_manage = false;
+      await user.click(renderedSave);
+      expect(apiClient.patch).not.toHaveBeenCalled();
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
     it("keeps what the screen is narrowed by in a new view", async () => {
       serve();
       vi.mocked(apiClient.post).mockImplementation((path: string) => {
@@ -2150,6 +2169,88 @@ describe("the table's own controls", () => {
       expect(screen.queryByRole("menu")).toBeNull();
       expect(screen.getByRole("dialog", { name: "View settings" })).toBeVisible();
     });
+    it("opens project column and trigger controls from the compact menu", async () => {
+      serve();
+      signIn([BOARD]);
+      const user = userEvent.setup();
+      render(<TableDetail id="t1" embedded presentation="project" projectTaskBoard={BOARD} />, {
+        wrapper,
+      });
+      await screen.findByTestId("grid-view");
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      await user.click(screen.getByRole("menuitem", { name: "Columns" }));
+      expect(screen.getByRole("dialog", { name: "schema-dialog" })).toBeVisible();
+      await user.click(screen.getByRole("button", { name: "close-schema" }));
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      await user.click(screen.getByRole("menuitem", { name: "Triggers" }));
+      expect(screen.getByTestId("triggers-panel")).toHaveAttribute("data-table", "t1");
+      expect(screen.getByTestId("triggers-panel")).toHaveAttribute("data-can-edit", "true");
+      expect(apiClient.put).not.toHaveBeenCalled();
+    });
+
+    it("keeps project schema management absent for a read-only task board", async () => {
+      serve({ tableFixture: table({ can_edit: false, can_manage: false }) });
+      signIn([{ ...BOARD, can_edit: false }]);
+      const user = userEvent.setup();
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={{ ...BOARD, can_edit: false }}
+        />,
+        { wrapper },
+      );
+      await screen.findByTestId("grid-view");
+      expect(screen.queryByRole("button", { name: "New task" })).toBeNull();
+      await user.click(screen.getByRole("button", { name: "More actions" }));
+      expect(screen.queryByRole("menuitem", { name: "Columns" })).toBeNull();
+      await user.click(screen.getByRole("menuitem", { name: "Triggers" }));
+      expect(screen.getByTestId("triggers-panel")).toHaveAttribute("data-can-edit", "false");
+      expect(apiClient.post).not.toHaveBeenCalledWith("/tasks", expect.anything());
+    });
+
+    it("opens the newly created managed task through the host callback", async () => {
+      serve();
+      signIn([BOARD]);
+      const post = vi.mocked(apiClient.post).getMockImplementation()!;
+      vi.mocked(apiClient.post).mockImplementation((path, data) =>
+        path === "/tasks"
+          ? Promise.resolve({ id: "created-task", title: "Next project task" })
+          : post(path, data),
+      );
+      const openTask = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <TableDetail
+          id="t1"
+          embedded
+          presentation="project"
+          projectTaskBoard={BOARD}
+          onOpenTask={openTask}
+        />,
+        { wrapper },
+      );
+      await user.click(await screen.findByRole("button", { name: "New task" }));
+      const dialog = screen.getByRole("dialog", { name: "New task" });
+      await user.type(within(dialog).getByLabelText("Task", { exact: true }), "Next project task");
+      await user.click(within(dialog).getByRole("button", { name: "Create task", exact: true }));
+      await waitFor(() =>
+        expect(openTask).toHaveBeenCalledExactlyOnceWith("created-task", { created: true }),
+      );
+      expect(apiClient.post).toHaveBeenCalledWith(
+        "/tasks",
+        expect.objectContaining({
+          title: "Next project task",
+          scope: "project",
+          scope_id: BOARD.scope_id,
+          next_actor: "user",
+        }),
+      );
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull());
+      expect(screen.queryByRole("dialog", { name: "record-sheet" })).toBeNull();
+    });
+
     it("uses a provided project task board without a global catalog request", async () => {
       serve();
       signIn([]);

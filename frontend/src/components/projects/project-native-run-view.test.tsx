@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api-error";
+import { listRunApprovals } from "@/lib/workflows/approvals-api";
 
 import { ProjectNativeRunView, ProjectWorkflowGraph } from "./project-native-run-view";
 
@@ -19,6 +20,10 @@ const state = vi.hoisted(() => ({
   files: [] as Record<string, unknown>[],
   approvalQuery: vi.fn(),
   decide: vi.fn(),
+  approvalAllowed: true,
+  approvalLoading: false,
+  approvalError: null as Error | null,
+  approvalRefetch: vi.fn(),
 }));
 
 vi.mock("next-intl", () => ({
@@ -35,7 +40,9 @@ vi.mock("@/hooks/use-workflow-runs", () => ({
     refetch: state.refetch,
   }),
 }));
-vi.mock("@/hooks/use-permissions", () => ({ usePermissions: () => ({ can: () => true }) }));
+vi.mock("@/hooks/use-permissions", () => ({
+  usePermissions: () => ({ can: () => state.approvalAllowed }),
+}));
 vi.mock("@/hooks/use-workflow-approvals", () => ({
   useDecideWorkflowApproval: () => ({ isPending: false, mutate: state.decide }),
 }));
@@ -43,7 +50,12 @@ vi.mock("@/lib/workflows/approvals-api", () => ({ listRunApprovals: vi.fn() }));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: (options: unknown) => {
     state.approvalQuery(options);
-    return { data: { items: state.approvals }, isLoading: false, error: null, refetch: vi.fn() };
+    return {
+      data: { items: state.approvals },
+      isLoading: state.approvalLoading,
+      error: state.approvalError,
+      refetch: state.approvalRefetch,
+    };
   },
 }));
 vi.mock("@/components/runs/workflow-approvals-card", () => ({
@@ -200,6 +212,9 @@ beforeEach(() => {
   state.error = null;
   state.approvals = [];
   state.files = [];
+  state.approvalAllowed = true;
+  state.approvalLoading = false;
+  state.approvalError = null;
 });
 
 it("draws the native run graph and inspects the selected node without editor actions", () => {
@@ -394,4 +409,62 @@ it("still localizes a refused run request instead of displaying its raw BFF mess
   render(<ProjectNativeRunView runId="run-1" />);
   expect(screen.getByRole("alert")).toHaveTextContent("backendUnavailable");
   expect(screen.queryByText("Do not display raw refusal")).not.toBeInTheDocument();
+});
+
+it("keeps approval lookup scoped to this run and distinguishes loading, retry and permission refusal", async () => {
+  state.approvalLoading = true;
+  const view = render(<ProjectNativeRunView runId="run-1" detailsOnly />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading");
+  const options = state.approvalQuery.mock.lastCall?.[0] as {
+    queryFn: () => Promise<unknown>;
+    enabled: boolean;
+  };
+  await options.queryFn();
+  expect(listRunApprovals).toHaveBeenCalledWith("run-1");
+  expect(options.enabled).toBe(true);
+  state.approvalLoading = false;
+  state.approvalError = new Error("Approval read refused");
+  view.rerender(<ProjectNativeRunView runId="run-1" detailsOnly />);
+  fireEvent.click(screen.getByRole("button", { name: "retry" }));
+  expect(state.approvalRefetch).toHaveBeenCalledOnce();
+  state.approvalAllowed = false;
+  view.rerender(<ProjectNativeRunView runId="run-1" detailsOnly />);
+  expect(screen.queryByRole("button", { name: "retry" })).toBeNull();
+  expect(state.approvalQuery.mock.lastCall?.[0].enabled).toBe(false);
+  expect(state.decide).not.toHaveBeenCalled();
+});
+
+it("ignores unrelated or consumed keys while native inspector input is open", () => {
+  render(<ProjectNativeRunView runId="run-1" />);
+  const toggle = screen.getByRole("button", { name: "details" });
+  fireEvent.click(toggle);
+  const input = screen.getByRole("textbox", { name: "question-answer" });
+  input.focus();
+  fireEvent.keyDown(input, { key: "Enter" });
+  const prevented = new KeyboardEvent("keydown", {
+    key: "Escape",
+    bubbles: true,
+    cancelable: true,
+  });
+  prevented.preventDefault();
+  fireEvent(input, prevented);
+  toggle.focus();
+  fireEvent.keyDown(toggle, { key: "Escape" });
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByRole("textbox", { name: "question-answer" })).toBeVisible();
+});
+
+it("uses a definition's safe labels and edges even before any run has reached its nodes", () => {
+  const definition = {
+    ...graph,
+    nodes: [
+      { ...graph.nodes[0]!, label: " ", layout: { x: 0, y: 0, width: 210, height: 80 } },
+      graph.nodes[1]!,
+    ],
+    edges: [{ ...graph.edges[0]!, id: "" }],
+  };
+  render(<ProjectWorkflowGraph graph={definition} />);
+  expect(screen.getByRole("button", { name: "agent" })).toBeVisible();
+  expect(state.canvas.mock.lastCall?.[1][0].id).toBe("edge-0");
+  fireEvent.click(screen.getByRole("button", { name: "agent" }));
 });
