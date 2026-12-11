@@ -31,7 +31,8 @@ export async function listTaskRunEvents(
   const cursors = new Set<string>();
   const ids = new Set<string>();
   let after: string | null = null;
-  let lastSeq = 0;
+  // The persisted stream starts at seq=0 (the run_started event).
+  let lastSeq = -1;
   for (let page = 0; page < MAX_PAGES; page += 1) {
     const params: Record<string, string> = { limit: String(PAGE_SIZE) };
     if (after !== null) params.after = after;

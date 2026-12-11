@@ -89,3 +89,17 @@ it("preserves a later page's permission or transport refusal", async () => {
     .mockRejectedValueOnce(refusal);
   await expect(listTaskRunEvents("r")).rejects.toBe(refusal);
 });
+
+it("accepts the real zero-based run_started event and continues from cursor zero", async () => {
+  const first = { ...event(0), kind: "run_started", node_run_id: null, payload: {} };
+  const next = event(1);
+  vi.mocked(apiClient.get)
+    .mockResolvedValueOnce({ items: [first], next_cursor: "0" })
+    .mockResolvedValueOnce({ items: [next], next_cursor: "1" })
+    .mockResolvedValueOnce({ items: [], next_cursor: "1" });
+  expect(await listTaskRunEvents("real-zero-based")).toEqual([first, next]);
+  expect(apiClient.get).toHaveBeenNthCalledWith(2, "/workflow-runs/real-zero-based/events", {
+    params: { limit: "500", after: "0" },
+    signal: undefined,
+  });
+});
