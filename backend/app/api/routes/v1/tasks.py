@@ -5,10 +5,28 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import Auth, DurableTaskSvc, key_needs, require
+from app.api.deps import (
+    Auth,
+    DurableTaskSvc,
+    TaskWorkspaceSvc,
+    key_needs,
+    limit_workflow_run,
+    require,
+)
 from app.api.public_api import PUBLIC
 from app.core.permissions import Perm
-from app.schemas.task import BoardEnsure, TaskBoardRead, TaskCreate, TaskList, TaskRead, TaskUpdate
+from app.schemas.task import (
+    BoardEnsure,
+    TaskBoardRead,
+    TaskConversationRead,
+    TaskCreate,
+    TaskList,
+    TaskRead,
+    TaskUpdate,
+    TaskWorkflowStart,
+    TaskWorkflowStarted,
+    TaskWorkspaceRead,
+)
 
 router = APIRouter(dependencies=[PUBLIC, Depends(key_needs(Perm.TABLES_VIEW))])
 
@@ -43,6 +61,33 @@ async def list_tasks(
 async def create_task(data: TaskCreate, ctx: Auth, service: DurableTaskSvc) -> Any:
     """Persist a commitment; an assigned agent runs once at Start at or immediately."""
     return await service.create(ctx, data)
+
+
+@router.get("/{task_id}/workspace", response_model=TaskWorkspaceRead)
+async def get_task_workspace(task_id: UUID, ctx: Auth, service: TaskWorkspaceSvc) -> Any:
+    """Read a project task and only the conversations and runs this caller can open."""
+    return await service.workspace(ctx, task_id)
+
+
+@router.post("/{task_id}/working-conversation", response_model=TaskConversationRead)
+async def ensure_task_working_conversation(
+    task_id: UUID, ctx: Auth, service: TaskWorkspaceSvc
+) -> Any:
+    """Create this task's one stable project conversation, or return the existing one."""
+    return await service.ensure_conversation(ctx, task_id)
+
+
+@router.post(
+    "/{task_id}/workflow-runs",
+    response_model=TaskWorkflowStarted,
+    status_code=201,
+    dependencies=[Depends(limit_workflow_run)],
+)
+async def start_task_workflow(
+    task_id: UUID, data: TaskWorkflowStart, ctx: Auth, service: TaskWorkspaceSvc
+) -> Any:
+    """Start a linked published workflow once per task/client request and revision."""
+    return await service.start_workflow(ctx, task_id, data)
 
 
 @router.get("/{task_id}", response_model=TaskRead)

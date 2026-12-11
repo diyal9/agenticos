@@ -18,7 +18,11 @@ import {
 } from "@/lib/tasks-api";
 import { useAuthStore } from "@/stores/auth-store";
 
-export function useDurableTasks(tableId?: string, skip = 0) {
+export function useDurableTasks(
+  tableId?: string,
+  skip = 0,
+  { loadBoards = true }: { loadBoards?: boolean } = {},
+) {
   const tenant = useTenantId();
   const guard = useTenantGuard();
   const user = useAuthStore((state) => state.user?.id);
@@ -28,7 +32,7 @@ export function useDurableTasks(tableId?: string, skip = 0) {
   const boards = useQuery({
     queryKey: qk.durableTasks.boards(scope),
     queryFn: ({ signal }) => listTaskBoards(signal),
-    enabled: !!tenant && !!user,
+    enabled: loadBoards && !!tenant && !!user,
   });
   const records = useQuery({
     queryKey: qk.durableTasks.records(scope, tableId, skip),

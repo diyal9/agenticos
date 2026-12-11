@@ -65,6 +65,7 @@ PLATFORM_MODULES = (
     "app/services/api_runs.py",
     "app/db/vector_tables.py",
     "app/services/access.py",
+    "app/services/task_workspace.py",
     "app/services/agent_chat.py",
     "app/services/agent_environment.py",
     "app/services/solution.py",

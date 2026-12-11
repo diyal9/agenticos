@@ -2,7 +2,7 @@
 
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -48,6 +48,12 @@ class TaskLink(Base, TimestampMixin):
     conversation_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("conversations.id", ondelete="SET NULL")
     )
+    workspace_conversation_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("conversations.id", ondelete="SET NULL"), unique=True
+    )
+    source_conversation_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("conversations.id", ondelete="SET NULL")
+    )
     outcome_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("outcomes.id", ondelete="SET NULL"), unique=True
     )
@@ -55,3 +61,32 @@ class TaskLink(Base, TimestampMixin):
     trigger_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("agent_triggers.id", ondelete="SET NULL"), unique=True
     )
+
+
+class TaskWorkflowRunLink(Base, TimestampMixin):
+    """A task can launch several workflow rounds; one client request admits one round."""
+
+    __tablename__ = "task_workflow_run_links"
+    __table_args__ = (
+        UniqueConstraint(
+            "organization_id",
+            "task_record_id",
+            "client_request_id",
+            name="uq_task_workflow_run_request",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    task_record_id: Mapped[UUID] = mapped_column(
+        ForeignKey("virtual_table_records.id", ondelete="CASCADE"), index=True
+    )
+    workflow_run_id: Mapped[UUID] = mapped_column(
+        ForeignKey("workflow_runs.id", ondelete="CASCADE"), unique=True
+    )
+    client_request_id: Mapped[str] = mapped_column(String(128))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    task_revision: Mapped[int] = mapped_column(Integer)
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

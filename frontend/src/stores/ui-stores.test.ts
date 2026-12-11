@@ -46,6 +46,20 @@ describe("the two sidebars", () => {
     expect(useSidebarStore.getState().isOpen).toBe(false);
   });
 
+  it.each(["close", "toggle"] as const)(
+    "clears the transient More panel when the drawer uses %s",
+    (action) => {
+      useSidebarStore.setState({ isOpen: true });
+      useSidebarStore.getState().setMoreOpen(true, "build");
+      useSidebarStore.getState()[action]();
+      expect(useSidebarStore.getState()).toMatchObject({
+        isOpen: false,
+        isMoreOpen: false,
+        moreGroup: null,
+      });
+    },
+  );
+
   it("collapses the desktop column without touching the phone's drawer", () => {
     // Two different questions about one sidebar: whether a slide-over is open
     // on a phone, and whether the column is a rail on a desktop. They are
@@ -67,6 +81,7 @@ describe("the two sidebars", () => {
     useSidebarStore.setState({ isOpen: true, isCollapsed: true, openGroups: [], closedGroups: [] });
     useSidebarStore.getState().toggleGroup("connections");
 
+    useSidebarStore.getState().setMoreOpen(true, "build");
     const persisted = JSON.parse(window.localStorage.getItem("agenticos.sidebar") ?? "{}");
 
     expect(persisted.state).toEqual({

@@ -2,10 +2,18 @@
 title: Proyectos
 seo_title: Proyectos - archivos e instrucciones compartidos
 description: Un proyecto da al trabajo en curso un contenedor de archivos y unas instrucciones que comparte cada chat iniciado en él, responda el agent que responda.
-source_sha: "1d9f801f57e8"
+source_sha: "013a9f710b86"
 ---
 
 # Proyectos { #projects }
+
+## Espacio de tareas del proyecto { #project-task-workspace }
+
+Progreso y Conversaciones de tareas usan los mismos registros compartidos. Progreso conserva la tabla administrada, Kanban y lista, con filtros y herramientas de edición. Abrir una tarea permite continuar el mismo registro dentro de la navegación del proyecto. Las conversaciones existentes siguen disponibles desde **Conversaciones anteriores del proyecto** en las opciones, sin convertirse silenciosamente en tareas.
+
+Una tarea abierta conserva la navegación compacta del proyecto sobre una conversación a toda altura. Un panel derecho plegable contiene los nodos reales del workflow y los entregables. Expandir un entregable abre sus resultados, preguntas y aprobaciones. Cambiar de panel conserva la misma conversación y su borrador. Actualizar no inicia trabajo. Una respuesta o ejecución correcta no completa la tarea. Los permisos de proyecto, tabla, conversación y workflow se comprueban por separado.
+
+El espacio de workflow coloca las etapas del proyecto a la derecha y el workflow elegido a la izquierda. El grafo ocupa el área de ejecución y los detalles de los nodos se abren cuando se necesitan. Antes de ejecutar muestra la definición publicada; una ejecución seleccionada usa su grafo guardado y estado real. La configuración y los vínculos se distinguen de las entradas reales. Los resultados históricos se identifican por separado.
 
 **Todos los proyectos** muestra por defecto el trabajo activo. Abre
 **Archivados** para consultar proyectos anteriores. Quien pueda editar un
@@ -38,6 +46,8 @@ contexto; las demás áreas no se filtran en silencio por el último proyecto.
 ## Tabla de tareas y seguimiento automático { #task-table-and-automatic-tracking }
 
 **Task table** crea o abre directamente la tabla compartida de tareas del proyecto. El menú contiguo de opciones ofrece **Seguimiento automático del proyecto**: revisa el agente de origen y sus recursos y, después, publica expresamente un rastreador privado e inicia su rutina programada. El rastreador utiliza la misma tabla del proyecto; abrir el menú o la tabla no publica ningún agente ni inicia ninguna rutina.
+
+Las conversaciones de tareas usan la vista de mensajes y el editor habituales, conservando la identidad del proyecto y de la tarea. Despliega el proceso del workflow para ver su grafo guardado y los estados actuales de los nodos. El panel separa propiedades, entregables y seguimiento de ejecución. Los eventos de nodos y los registros describen el run real; no forman una traza completa del modelo o las herramientas. La entrada resuelta se indica como no disponible cuando la API no la proporciona.
 
 ## Planificar trabajo continuo con Architect { #planning-ongoing-work-with-architect }
 
@@ -75,12 +85,12 @@ clientes MCP externos mantienen su propio flujo. Actualizar no sobrescribe instr
 ni skills de galería instalados; la plantilla y la guía Projects actualizadas
 se aplican a instalaciones nuevas.
 
+
 ## Empezar un chat en un proyecto { #starting-a-chat-in-a-project }
 
 Dos formas de entrar:
 
-- **Nuevo chat** en la página del proyecto abre el chat con el proyecto y su agent
-  predeterminado ya elegidos.
+- **Nueva tarea** en la página de tareas del proyecto crea un registro de tarea. Su conversación de trabajo permanece dentro del proyecto con la navegación visible.
 - El menú **+** del campo de mensaje ofrece **Trabajar en un proyecto** antes del
   primer mensaje, y también `@`: un proyecto elegido ahí empieza el chat en él en
   lugar de escribir su nombre en el mensaje. La etiqueta junto al selector de agent muestra el proyecto; su
@@ -263,7 +273,7 @@ El directorio `.agenticos` y las carpetas propias de la plataforma no se pueden
 escribir desde aquí; una ruta fuera del proyecto se rechaza antes de escribir
 nada.
 
-Un proyecto se abre en **Progreso**. Las cuatro vistas principales son **Progreso**, **Conversaciones**, **Flujos de trabajo** y **Materiales**. Progreso enlaza al trabajo actual y las tareas. Conversaciones reúne las conversaciones del proyecto. Flujos de trabajo une la ejecución actual y el historial; iniciar otra ronda abre un formulario explícito. Materiales contiene archivos y aplicaciones. La configuración del proyecto contiene los recursos vinculados, las instrucciones y los controles de acceso. Los enlaces anteriores a pestañas siguen abriendo la vista correspondiente.
+Un proyecto se abre en **Progreso**. Las cuatro vistas principales son **Progreso**, **Conversaciones de tareas**, **Flujos de trabajo** y **Materiales**. Progreso edita la tabla administrada; las conversaciones continúan las mismas tareas. Workflow reúne etapas e historial. Materiales contiene archivos y aplicaciones. Las opciones incluyen recursos, instrucciones y acceso. Los enlaces existentes conservan su destino.
 
 Suelta archivos externos sobre una carpeta para cargarlos allí, o en otro lugar de la pestaña Archivos para añadirlos a la raíz del proyecto. Una pausa sobre una carpeta cerrada la abre. La indicación permanece en el área de archivos, las acciones mantienen su espacio y las carpetas no muestran contadores. Las colas largas muestran las tres primeras entradas y el número pendiente. Los iconos distinguen código, JSON, marcado, documentos, hojas de cálculo y multimedia en proyectos, adjuntos del chat, RAG y archivos de skills.
 
@@ -420,7 +430,7 @@ del proyecto en su siguiente turno.
 todos sus chats, y quien puede trabajar en él (`use`) los continúa: sus mensajes
 llevan su nombre y su cara, así que un hilo en el que trabajaron varias personas
 dice quién preguntó qué. Renombrar, archivar o borrar un chat sigue siendo cosa de
-quien lo empezó. En la pestaña **Chats** cada fila dice de quién es el chat, qué
+quien lo empezó. En la lista **Conversaciones anteriores del proyecto** cada fila dice de quién es el chat, qué
 agents responden en él, cuándo se movió por última vez o quién está trabajando en
 él ahora, y quién lo ha abierto - las últimas caras, con todos
 los nombres al pasar el ratón; quien lo tiene abierto ahora mismo va primero, con
@@ -450,9 +460,8 @@ borró su cuenta: solo el proyecto llegaba a él, así que se va con el proyecto
 
 - **Proyectos** muestra los tres proyectos más recientes. El menú de tres
   puntos abre **Todos los proyectos**. Un icono indica una respuesta sin leer.
-- El nombre abre el proyecto. La flecha muestra sus cuatro chats más recientes,
-  incluidos los de compañeros que puedes leer. **Mostrar más** añade otros
-  cuatro. El navegador recuerda qué listas están abiertas.
+- El nombre abre el proyecto. Las conversaciones de tareas permanecen en él.
+  El navegador recuerda las secciones de navegación contraídas.
 - **Chats** muestra conversaciones sin proyecto, incluidas las compartidas.
   El menú de tres puntos mantiene disponible el historial completo.
 - La tarjeta **Proyectos** del dashboard muestra una fila de ellos, con los chats
@@ -488,7 +497,7 @@ acceso al iniciar un chat o ejecutar un workflow. En proyectos abiertos a toda
 la organización, comprueba a los participantes previstos cuando se incorporen:
 una comprobación no garantiza acceso a futuros miembros.
 
-Un proyecto abre **Chats** por defecto; un enlace a una pestaña concreta sigue abriendo esa pestaña. Abre el proyecto y elige **Nuevo chat** en su encabezado. Los proyectos de solo lectura no ofrecen esta acción.
+Un proyecto abre **Progreso**. En **Conversaciones de tareas** puedes crear o continuar tareas dentro del proyecto. Los enlaces explícitos siguen eligiendo su vista de destino; se comprueba el acceso antes de mostrar contenido o acciones.
 
 ## Libro compartido con una habilidad privada { #private-skill-workbook }
 

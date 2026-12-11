@@ -2,10 +2,18 @@
 title: Projekty
 seo_title: Projekty - wspólne pliki i instrukcje czatów
 description: Projekt daje bieżącej pracy jeden kontener plików i jeden zestaw instrukcji, wspólne dla każdego czatu w nim, niezależnie od tego, który agent odpowiada.
-source_sha: "1d9f801f57e8"
+source_sha: "013a9f710b86"
 ---
 
 # Projekty { #projects }
+
+## Obszar pracy zadania projektu { #project-task-workspace }
+
+Postęp i Rozmowy o zadaniach korzystają z tych samych współdzielonych rekordów zadań. Postęp zachowuje tabelę zarządzaną, Kanban i listę oraz filtry i narzędzia edycji. Otwarcie zadania pozwala kontynuować ten sam rekord w nawigacji projektu. Dotychczasowe rozmowy pozostają dostępne przez **Historyczne rozmowy projektu** w opcjach projektu i nie są po cichu zamieniane w zadania.
+
+Otwarcie zadania zachowuje zwartą nawigację projektu nad rozmową na pełną wysokość. Zwijany prawy panel zawiera rzeczywiste węzły workflow i rezultaty. Rozwinięcie rezultatu otwiera wyniki, pytania i zatwierdzenia. Zmiana panelu zachowuje tę samą rozmowę i szkic. Odświeżenie nie rozpoczyna pracy. Odpowiedź ani udany przebieg nie kończą zadania. Uprawnienia projektu, tabeli, rozmowy i workflow są sprawdzane osobno.
+
+Obszar workflow pokazuje etapy projektu po prawej i workflow wybranego etapu po lewej. Graf wypełnia obszar wykonania, a szczegóły węzłów otwierają się na żądanie. Przed uruchomieniem wyświetla opublikowaną definicję; wybrane wykonanie używa utrwalonego grafu i rzeczywistego stanu. Konfiguracja i wiązania są odróżniane od rzeczywistych danych wejściowych wykonania. Wyniki historyczne są oznaczone oddzielnie od bieżącego wykonania.
 
 **Wszystkie projekty** domyślnie pokazują aktywną pracę. W widoku
 **Zarchiwizowane** znajdziesz wcześniejsze projekty. Osoba z prawem edycji może
@@ -35,6 +43,8 @@ projektowego; inne obszary nie są po cichu filtrowane według ostatniego projek
 ## Tabela zadań i automatyczne śledzenie { #task-table-and-automatic-tracking }
 
 **Task table** bezpośrednio tworzy lub otwiera wspólną tabelę zadań projektu. Sąsiednie menu **Opcje tabeli zadań** zawiera **Automatyczne śledzenie projektu**: sprawdź agenta źródłowego i jego zasoby, a następnie jawnie opublikuj prywatnego trackera i uruchom jego cykliczną rutynę. Tracker używa tej samej tabeli projektu; samo otwarcie menu lub tabeli nie publikuje agenta ani nie uruchamia rutyny.
+
+Rozmowy o zadaniach korzystają ze standardowego widoku wiadomości i pola edycji, zachowując tożsamość projektu i zadania. Rozwiń przebieg workflow, aby zobaczyć zapisany graf i bieżące stany węzłów. Panel pracy rozdziela właściwości węzła, wyniki i śledzenie wykonania. Zdarzenia węzłów i zapisane logi opisują rzeczywisty run, ale nie stanowią pełnego śladu wywołań modelu ani narzędzi. Rozwiązane wejście węzła jest oznaczone jako niedostępne, gdy API go nie udostępnia.
 
 ## Planowanie pracy ciągłej z Architectem { #planning-ongoing-work-with-architect }
 
@@ -72,12 +82,12 @@ Aktualizacja nie nadpisuje własnych instrukcji agentów ani zainstalowanych
 skillów z galerii; nowy szablon i dołączony przewodnik Projects dotyczą nowych
 instalacji.
 
+
 ## Czat w projekcie { #starting-a-chat-in-a-project }
 
 Dwie drogi:
 
-- **Nowy czat** na stronie projektu otwiera czat z wybranym już projektem i jego
-  domyślnym agentem.
+- **Nowe zadanie** na stronie zadań projektu tworzy rekord zadania. Rozmowa robocza pozostaje w projekcie z widoczną nawigacją projektu.
 - Menu **+** w polu wiadomości oferuje **Pracuj w projekcie** przed pierwszą
   wiadomością, podobnie jak `@`: wybrany tam projekt zaczyna w nim czat, zamiast
   wpisywać jego nazwę do wiadomości. Chip obok wyboru agenta pokazuje projekt; jego **×** zaczyna czat
@@ -249,7 +259,7 @@ który otwiera Markdown, PDF-y, obrazy, arkusze i kod na miejscu.
 Katalog `.agenticos` i własne foldery platformy nie są stąd zapisywalne; ścieżka
 poza projektem jest odrzucana, zanim cokolwiek zostanie zapisane.
 
-Projekt otwiera się w widoku **Postęp**. Cztery główne widoki to **Postęp**, **Rozmowy**, **Przepływy pracy** i **Materiały**. Postęp prowadzi do bieżącej pracy i zadań. Rozmowy zawierają dyskusje projektu. Przepływy pracy łączą bieżące wykonanie z historią; rozpoczęcie kolejnej rundy otwiera osobny formularz. Materiały zawierają pliki i aplikacje. Ustawienia projektu zawierają powiązane zasoby, instrukcje i kontrolę dostępu. Dotychczasowe odnośniki do kart otwierają odpowiedni widok.
+Projekt otwiera się w widoku **Postęp**. Cztery główne widoki to **Postęp**, **Rozmowy o zadaniach**, **Przepływy pracy** i **Materiały**. Postęp udostępnia zarządzaną tabelę; rozmowy kontynuują te same zadania. Workflow łączy etapy i historię. Materiały zawierają pliki i aplikacje. Opcje projektu zawierają zasoby, instrukcje i dostęp. Istniejące odnośniki zachowują swoje cele.
 
 Upuść pliki z komputera na folder, aby przesłać je do niego, albo w innym miejscu zakładki Pliki, aby dodać je do głównego katalogu projektu. Zatrzymanie przeciąganego elementu nad zwiniętym folderem rozwija go po krótkiej chwili. Podpowiedź pozostaje w obszarze plików, akcje wiersza mają stałe miejsce, a foldery nie pokazują liczników. Długa kolejka przesyłania pokazuje pierwsze trzy pozycje i liczbę oczekujących. Ikony rozróżniają kod, JSON, markup, dokumenty, arkusze i multimedia w projektach, załącznikach czatu, RAG oraz plikach skilli.
 
@@ -399,7 +409,7 @@ kolejnej turze.
 w nim, a kto może w nim pracować (`use`), kontynuuje je: jego wiadomości niosą
 jego imię i twarz, więc wątek, nad którym pracowało kilka osób, mówi, kto o co
 pytał. Zmiana nazwy, archiwizacja i usunięcie czatu zostają przy osobie, która go
-zaczęła. Na zakładce **Czaty** każdy wiersz mówi, czyj jest czat, którzy agenci w
+zaczęła. Na liście **Historyczne rozmowy projektu** każdy wiersz mówi, czyj jest czat, którzy agenci w
 nim odpowiadają, kiedy ostatnio coś się w nim działo albo kto teraz w nim pracuje,
 i kto go otwierał - ostatnie twarze, a wszystkie imiona po najechaniu;
 kto ma go otwartego w tej chwili, jest pierwszy, z zieloną kropką.
@@ -428,9 +438,8 @@ sięgał do niego już tylko projekt, więc znika razem z nim.
 
 - **Projekty** pokazują trzy ostatnie projekty. Menu z trzema kropkami otwiera
   **Wszystkie projekty**. Ikona oznacza nieprzeczytaną odpowiedź.
-- Nazwa otwiera projekt. Strzałka pokazuje cztery najnowsze rozmowy projektu,
-  także dostępne rozmowy współpracowników. **Pokaż więcej** dodaje kolejne
-  cztery. Przeglądarka zapamiętuje, które listy są otwarte.
+- Nazwa otwiera projekt. Rozmowy o zadaniach pozostają wewnątrz projektu.
+  Przeglądarka pamięta zwinięte sekcje nawigacji.
 - **Czaty** pokazują rozmowy poza projektami, także udostępnione. Pełna historia
   jest dostępna z menu z trzema kropkami.
 - Karta **Projekty** na dashboardzie pokazuje ich rząd, z czatami w każdym.
@@ -464,7 +473,7 @@ sprawdzany ponownie przy rozpoczęciu chatu lub uruchomieniu workflow. W
 projekcie dostępnym całej organizacji sprawdzaj uczestników w miarę dołączania;
 jedno sprawdzenie nie gwarantuje dostępu przyszłym członkom.
 
-Projekt domyślnie otwiera kartę **Chaty**; link wskazujący konkretną kartę nadal ją otwiera. Otwórz projekt i wybierz **Nowy czat** w jego nagłówku. Projekty tylko do odczytu nie oferują tej akcji.
+Projekt otwiera się w widoku **Postęp**. Wybierz **Rozmowy o zadaniach**, aby utworzyć lub kontynuować zadanie w obszarze projektu. Jawne łącza nadal wybierają właściwy widok; dostęp jest sprawdzany przed pokazaniem treści i działań.
 
 ## Wspólny skoroszyt z prywatną umiejętnością { #private-skill-workbook }
 

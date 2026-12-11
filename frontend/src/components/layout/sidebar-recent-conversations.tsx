@@ -179,7 +179,7 @@ function RecentHistory({
             "group-hover/sidebar-section:bg-foreground/5 touch:pe-20 pe-16",
           )}
         >
-          <MessageSquare className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <MessageSquare className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
           <span className="min-w-0 truncate">{nav("chat")}</span>
           <ChevronRight className={cn(SIDEBAR_CHEVRON, open && "rotate-90")} aria-hidden />
         </button>

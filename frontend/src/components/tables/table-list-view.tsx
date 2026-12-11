@@ -22,12 +22,15 @@ export function TableListView({
   isLoading,
   onOpenRecord,
   onAddRecord,
+  emptyTitle,
 }: {
   columns: ColumnDef[];
   records: RecordRead[];
   isLoading: boolean;
   onOpenRecord: (record: RecordRead) => void;
   onAddRecord?: () => void;
+  /** Host-specific empty results; suppresses the generic records explanation. */
+  emptyTitle?: string;
 }) {
   const t = useTranslations("tables.cells");
   const locale = useLocale();
@@ -69,8 +72,8 @@ export function TableListView({
     return (
       <div className="text-muted-foreground px-4 py-12 text-center text-sm [&>*]:border-0 [&>*]:bg-transparent">
         <EmptyState
-          title={tEmpty("title")}
-          description={tEmpty("description")}
+          title={emptyTitle ?? tEmpty("title")}
+          description={emptyTitle === undefined ? tEmpty("description") : undefined}
           cta={onAddRecord ? { label: tEmpty("add"), onClick: onAddRecord } : undefined}
         />
       </div>

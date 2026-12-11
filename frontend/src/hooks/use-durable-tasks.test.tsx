@@ -83,3 +83,28 @@ it("updates a record using its current revision and shows a refused update", asy
   });
   expect(toast.error).toHaveBeenCalled();
 });
+
+it("can skip the global board catalog while retaining explicit task mutations", async () => {
+  vi.mocked(tasks.listTaskBoards).mockRejectedValue(new Error("Global catalog forbidden"));
+  vi.mocked(tasks.createDurableTask).mockResolvedValue({ id: "task" } as tasks.DurableTask);
+  const { result } = renderHook(() => useDurableTasks(undefined, 0, { loadBoards: false }), {
+    wrapper,
+  });
+  expect(tasks.listTaskBoards).not.toHaveBeenCalled();
+  await act(() =>
+    result.current.create.mutateAsync({
+      title: "Task",
+      description: "",
+      status: "planned",
+      next_actor: "user",
+      scope: "project",
+      scope_id: "project",
+      assignee_agent_id: null,
+      assignee_user_id: "person",
+      start_at: null,
+      due_at: null,
+    }),
+  );
+  expect(tasks.createDurableTask).toHaveBeenCalledOnce();
+  expect(tasks.listTaskBoards).not.toHaveBeenCalled();
+});

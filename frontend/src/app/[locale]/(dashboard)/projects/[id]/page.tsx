@@ -1,23 +1,18 @@
 "use client";
 
-import { ProjectAvatar } from "@/components/projects/project-avatar";
-
-import { use, useId } from "react";
+import { use } from "react";
 import Link from "next/link";
-import { useConversationStore } from "@/stores";
-import { Plus, Network, MoreHorizontal } from "lucide-react";
-import { DocumentIcon as Files, ChatIcon as MessageSquare } from "@/components/icons/product-icons";
+import { ChevronRight, Compass, ListTodo, Network, MoreHorizontal } from "lucide-react";
+import { DocumentIcon as Files } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
-import { PageHeader } from "@/components/dashboard/page-header";
-import { ProjectTrackingControl } from "@/components/projects/project-tracking-control";
 import { ProjectResources } from "@/components/projects/project-resources";
 import { ProjectInviteButton } from "@/components/projects/project-invite-button";
 import { ProjectApps } from "@/components/projects/project-apps";
 import { ProjectChats } from "@/components/projects/project-chats";
+import { ProjectTaskSurface } from "@/components/projects/project-task-surface";
 import { ProductionWorkbench } from "@/components/projects/production-workbench";
 import { ProjectWorkflowPanel } from "@/components/projects/project-workflow-panel";
-import { ProjectProgressOverview } from "@/components/projects/project-progress-overview";
 import {
   projectSection,
   resolveProjectView,
@@ -42,11 +37,15 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
 } from "@/components/ui";
 import { useUrlState } from "@/hooks";
-import { useProject, useProjectChatCount } from "@/hooks/use-projects";
+import { useProject } from "@/hooks/use-projects";
 
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
+import { useOnboardingStore } from "@/stores/onboarding-store";
+import { pageHasSteps } from "@/lib/onboarding/tour";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 
@@ -57,14 +56,25 @@ import { ROUTES } from "@/lib/constants";
  */
 export default function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const chatCountId = useId();
   const t = useTranslations("projects");
   const tErrors = useTranslations("errors");
+  const taskLabels = useTranslations("durableTasks");
+  const taskWorkspace = useTranslations("projects.taskWorkspace");
   const tNav = useTranslations("nav");
+  const dashboard = useTranslations("dashboard");
+  const onboarding = useTranslations("onboarding");
+  const start = useTranslations("start");
+  const openPage = useOnboardingStore((state) => state.openPage);
   const tw = useTranslations("projects.workspaceV2");
-  const { project, isLoading, error } = useProject(id);
-  const chatCount = useProjectChatCount(id) ?? project?.chat_count;
+  const { project, isLoading, error, refetch } = useProject(id);
   const [tabParam, setTabParam] = useUrlState("tab");
+  const [, setTask] = useUrlState("task");
+  const [, setTaskRun] = useUrlState("taskRun");
+  const openTask = (taskId: string) => {
+    setTaskRun(null);
+    setTask(taskId);
+    setTabParam("chats");
+  };
   const canUseProjectWorkflow = project?.can_use === true;
   const tab = resolveProjectView(tabParam, project?.can_use === true);
   const section = projectSection(tab);
@@ -78,104 +88,113 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
     return <ResourceUnavailable back={ROUTES.PROJECTS} label={tNav("allProjects")} />;
   }
   if (error || (project === null && !isLoading)) {
-    return <ErrorState description={getErrorMessage(error, tErrors)} />;
+    return (
+      <ErrorState
+        description={getErrorMessage(error, tErrors)}
+        cta={{ label: taskLabels("retry"), onClick: () => void refetch() }}
+      />
+    );
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pb-4 sm:gap-4">
-      <PageHeader
-        className="mb-0 shrink-0 md:mb-0"
-        breadcrumbs={[
-          { label: t("title"), href: ROUTES.PROJECTS },
-          // Not the list's name again while the project loads: "Projects >
-          // Projects" read as a page about the list.
-          { label: project?.name ?? "" },
-        ]}
-        title={
-          <span className="flex items-center gap-3">
-            {project ? (
-              <ProjectAvatar name={project.name} size="lg" />
-            ) : (
-              <Skeleton className="size-10 rounded-xl" />
-            )}
-            {project?.name ?? (
-              <span
-                aria-hidden
-                className="bg-muted inline-block h-7 w-48 animate-pulse rounded-md"
-              />
-            )}
-          </span>
-        }
-        description={project?.description ?? undefined}
-        badges={
-          project ? (
-            <AudienceChip visibility={project.visibility} groups={project.shared_groups} />
-          ) : (
-            <Skeleton className="h-5 w-20" />
-          )
-        }
-        actions={
-          project ? (
-            <>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="max-md:size-11"
-                    aria-label={tw("projectMenu")}
-                    data-tour="project-options"
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => navigate("access")}>
-                    {tw("members")}
+    <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden pb-4">
+      <h1 className="sr-only">{project?.name ?? t("title")}</h1>
+      <header className="flex min-h-9 shrink-0 items-center justify-between gap-3">
+        <nav aria-label={dashboard("breadcrumb")} className="min-w-0">
+          <ol className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
+            <li className="shrink-0">
+              <Link
+                href={ROUTES.PROJECTS}
+                className="hover:text-foreground touch:min-h-11 focus-visible:outline-ring inline-flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t("title")}
+              </Link>
+            </li>
+            <li className="flex min-w-0 items-center gap-1.5">
+              <ChevronRight className="size-3 shrink-0" aria-hidden />
+              {project ? (
+                <span
+                  aria-current="page"
+                  className="text-foreground truncate font-medium"
+                  title={project.name}
+                >
+                  {project.name}
+                </span>
+              ) : (
+                <Skeleton className="h-4 w-32" />
+              )}
+            </li>
+          </ol>
+        </nav>
+        <div className="shrink-0">
+          {project ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="max-md:size-11"
+                  aria-label={tw("projectMenu")}
+                  data-tour="project-options"
+                >
+                  <MoreHorizontal className="size-4" aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="max-w-72 space-y-2 font-normal">
+                  <AudienceChip visibility={project.visibility} groups={project.shared_groups} />
+                  {project.description && (
+                    <p className="text-muted-foreground text-xs whitespace-pre-wrap">
+                      {project.description}
+                    </p>
+                  )}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => navigate("access")}>
+                  {tw("members")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => navigate("resources")}
+                  data-tour="project-tab-resources"
+                >
+                  {t("resources.title")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("legacyChats")}>
+                  {t("taskWorkspace.legacyChats")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("taskTable")}>
+                  {taskLabels("openTable")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("production")}>
+                  {tw("milestones")}
+                </DropdownMenuItem>{" "}
+                <DropdownMenuItem onSelect={() => navigate("settings")}>
+                  {tNav("settings")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {pageHasSteps(`${ROUTES.PROJECTS}/${id}`) && (
+                  <DropdownMenuItem onSelect={() => requestAnimationFrame(openPage)}>
+                    <Compass className="size-4" aria-hidden />
+                    {onboarding("pageHelp")}
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={() => navigate("resources")}
-                    data-tour="project-tab-resources"
-                  >
-                    {t("resources.title")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => navigate("settings")}>
-                    {tNav("settings")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {tab === "chats" &&
-                project.can_use &&
-                !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
-                  <Button asChild>
-                    <Link
-                      href={ROUTES.PROJECT_CHAT(project.id)}
-                      onNavigate={() =>
-                        useConversationStore
-                          .getState()
-                          .beginChatNavigation(ROUTES.PROJECT_CHAT(project.id))
-                      }
-                      title={t("newChatIn", { name: project.name })}
-                      data-tour="project-new-chat"
-                    >
-                      <Plus className="h-4 w-4" />
-                      {t("newChat")}
-                    </Link>
-                  </Button>
                 )}
-            </>
+                <DropdownMenuItem asChild>
+                  <Link href="/onboarding">{start("openStart")}</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
-            <Skeleton className="h-9 w-28" />
-          )
-        }
-      />
+            <Skeleton className="size-9 rounded-lg" />
+          )}
+        </div>
+      </header>
 
       <Tabs value={section} onValueChange={navigate} className="flex min-h-0 flex-1 flex-col">
         <TabsList data-tour="project-tabs" className="shrink-0" aria-label={tw("navigation")}>
           {(
             [
               ["progress", Network, tw("progress")],
-              ["chats", MessageSquare, tw("conversations")],
+              ["chats", ListTodo, taskWorkspace("conversations")],
               ["workflow", Network, tw("workflows")],
               ["files", Files, tw("materials")],
             ] as const
@@ -186,37 +205,12 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
               value={value}
               data-tour={value === "files" ? "project-materials" : undefined}
               aria-label={label}
-              aria-describedby={value === "chats" && project ? chatCountId : undefined}
             >
               <Icon className="size-4 shrink-0" aria-hidden />
               {label}
-              {value === "chats" && project && (
-                <>
-                  <span aria-hidden className="text-muted-foreground text-xs">
-                    {chatCount ?? 0}
-                  </span>
-                  <span id={chatCountId} className="sr-only">
-                    {t("chatCount", { count: chatCount ?? 0 })}
-                  </span>
-                </>
-              )}
             </TabsTrigger>
           ))}
         </TabsList>
-        {project && section === "progress" && (
-          <nav aria-label={tw("progressNavigation")} className="flex shrink-0 gap-2 py-3">
-            {(["progress", "production", "tasks"] as const).map((view) => (
-              <Button
-                key={view}
-                variant={tab === view ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => navigate(view)}
-              >
-                {tw(view === "production" ? "milestones" : view === "tasks" ? "tasks" : "overview")}
-              </Button>
-            ))}
-          </nav>
-        )}
         {project && section === "files" && (
           <nav aria-label={tw("materials")} className="flex shrink-0 gap-2 py-3">
             {(["files", "apps"] as const).map((view) => (
@@ -252,7 +246,7 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
         {tab === "progress" && (
           <TabsContent value="progress" className="min-h-0 flex-1 overflow-auto">
             {project ? (
-              <ProjectProgressOverview project={project} />
+              <ProjectTasks project={project} onOpenTask={openTask} />
             ) : (
               <LoadingState variant="skeleton-list" rows={3} />
             )}
@@ -290,18 +284,10 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             <ProjectWorkflowPanel project={project} initialView="current" />
           </TabsContent>
         )}
-        {tab === "tasks" && (
+        {tab === "taskTable" && (
           <TabsContent value="progress" className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {project ? (
-              <>
-                <div className="flex justify-end pb-3">
-                  {project.can_use &&
-                    !["queued", "running"].includes(project.workspace_move?.status ?? "") && (
-                      <ProjectTrackingControl project={project} />
-                    )}
-                </div>
-                <ProjectTasks project={project} />
-              </>
+              <ProjectTasks project={project} onOpenTask={openTask} />
             ) : (
               <LoadingState variant="skeleton-list" rows={4} />
             )}
@@ -321,10 +307,15 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
             )}
           </TabsContent>
         )}
+        {tab === "legacyChats" && project && (
+          <TabsContent value="chats" className="min-h-0 flex-1 overflow-auto">
+            <ProjectChats project={project} />
+          </TabsContent>
+        )}
         {tab === "chats" && (
           <TabsContent value="chats" className="flex min-h-0 flex-1 flex-col overflow-auto">
             {project ? (
-              <ProjectChats project={project} />
+              <ProjectTaskSurface project={project} />
             ) : (
               <LoadingState variant="skeleton-list" rows={3} />
             )}

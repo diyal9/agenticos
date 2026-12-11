@@ -1,5 +1,5 @@
 ---
-source_sha: "3e1570e997f7"
+source_sha: "6399a36d5e5b"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -10,7 +10,9 @@ Tabela subskrypcji pokazuje dwa pierwsze zgłoszone limity w skróconym podgląd
 
 Biblioteka modeli czatu domyślnie chowa wyszukiwanie pod lupą obok kart Models oraz Account lub Key. Escape czyści i zamyka wyszukiwanie przed zamknięciem selektora. Odświeżanie i kompaktowy licznik modeli są w wierszu kart; źródło katalogu jest dostępne przy liczniku, a dane konta pozostają w Account. Zapisany model subskrypcji przywraca konkretną usługę, konto i model zamiast zbiorczego wyboru subskrypcji.
 
-Tytuły stron, kontrolki list i nagłówki tabel mają wspólną, zwartą hierarchię. Tabela osadzona w liście ma jedną zewnętrzną ramkę i zachowuje wysokość wierszy podczas ładowania. Karta agenta otwiera Build również wtedy, gdy Evals wymaga uwagi; znacznik pozostaje widoczny. Historia uruchomień jest w Aktywności, zamiast nad Builderem. Podgląd uruchomienia pokazuje zapisany powód błędu, a pełne surowe zdarzenia pozostają w rozwijanych sekcjach. Czat pokazuje nazwę modelu nad dostawcą lub osobistym kontem. Projekty poprzedzają Build w nawigacji; Wiedza zaczyna zwinięta i otwiera się dla aktywnej strony lub po Twoim wyborze.
+Tytuły stron, kontrolki list i nagłówki tabel mają wspólną, zwartą hierarchię. Tabela osadzona w liście ma jedną zewnętrzną ramkę i zachowuje wysokość wierszy podczas ładowania. Karta agenta otwiera Build również wtedy, gdy Evals wymaga uwagi; znacznik pozostaje widoczny. Historia uruchomień jest w Aktywności, zamiast nad Builderem. Podgląd uruchomienia pokazuje zapisany powód błędu, a pełne surowe zdarzenia pozostają w rozwijanych sekcjach. Czat pokazuje nazwę modelu nad dostawcą lub osobistym kontem. Projekty i zwykłe rozmowy pozostają w głównej nawigacji.
+
+**Więcej** zawiera grupy tworzenia i zarządzania, wiedzy, monitorowania oraz połączeń. Wybierz grupę, aby rozwinąć jej odnośniki w tym samym panelu na komputerze i telefonie. Bieżąca grupa i strona są oznaczone; uprawnienia nadal określają widoczne odnośniki.
 
 # Konsola { #the-console }
 
@@ -28,7 +30,7 @@ Nowe generowane propozycje Inbox zawierają gotową prośbę o konkretne działa
 
 Operator może sprawdzić plan odświeżenia przez `agenticos cmd refresh-inbox --organization-id UUID`, a następnie dodać `--queue`, aby je zakolejkować. Nadal obowiązują skonfigurowany model i dotychczasowe budżety. Tylko otwarte, generowane propozycje są zastępowane po poprawnym odczycie; błąd lub odmowa pozostawia je bez zmian. Zaakceptowane i odrzucone decyzje, findings, powiązane sprawy oraz approval pozostają nietknięte. Decyzja podjęta podczas generowania anuluje zastąpienie propozycji danej osoby.
 
-Domyślne motywy rozróżniają tło strony, sidebar, karty i panele pływające. Niebieski oznacza linki i fokus klawiatury, a włączone przełączniki są zielone. Nawigacja ma zwykłą grubość tekstu i mocniejszą etykietę aktywnej strony. Podsumowania sekcji Buildera pokazują bieżący model, zmienne, stan głosu i pierwsze wiadomości przed otwarciem edytorów. Logowanie i odzyskiwanie konta korzystają ze wspólnego, krótkiego nagłówka i statycznego panelu marki.
+Domyślne motywy rozróżniają tło strony, sidebar, karty i panele pływające. Niebieski oznacza linki i fokus klawiatury, a włączone przełączniki są zielone. Nawigacja zachowuje zwykłą grubość tekstu także dla aktywnej strony; delikatne tło oznacza bieżące miejsce. Podsumowania sekcji Buildera pokazują bieżący model, zmienne, stan głosu i pierwsze wiadomości przed otwarciem edytorów. Logowanie i odzyskiwanie konta korzystają ze wspólnego, krótkiego nagłówka i statycznego panelu marki.
 
 Agregaty użycia i wydatków dashboardu korzystają z tej samej odpowiedzi w pamięci dla tego samego okresu przez maksymalnie 30 minut. Nie są licznikami na żywo: zdarzenia wykonań nie odświeżają agregatów po każdym wykonaniu. Pełne przeładowanie przeglądarki zaczyna od pustego cache i ponownie pyta API. Zapisane presety układu są pobierane wyłącznie w widoku organizacji, gdzie dostępne są kontrolki układu.
 
@@ -48,7 +50,7 @@ Inbox zachowuje tę samą ramę listy, odstępy wierszy, oznaczenia źródeł, t
 
 Browser, Desktop i Files mają wspólną szerokość workspace: początkowo 55%, z regulacją od 35% do 65%. Zmiana zakładki zachowuje szerokość oraz ręczny wybór zwinięcia listy rozmów. Na wąskim desktopie panele mieszczą się w czacie; na telefonie zajmują cały ekran. Źródła pozostają osobnym zwartym panelem, a kliknięcie cytatu przewija tylko ich listę, zachowując pozycję konwersacji. Gdy przewiniesz o ponad pół ekranu w górę od najnowszej wiadomości, okrągła strzałka nad polem wiadomości wraca do niej i znów śledzi rozmowę.
 
-Zwinięta do paska ikon nawigacja zostawia na dole dzwonek, ustawienia i twój awatar, a wersję konsoli pokazuje tylko w pełnej kolumnie; dostępna aktualizacja nadal widać jako zieloną strzałkę. Zwinięta grupa to jedno ⋯, które ją rozwija, a rozwinięta - zwykła linia.
+Zwinięta do paska ikon nawigacja zostawia na dole dzwonek, ustawienia i twój awatar, a wersję konsoli pokazuje tylko w pełnej kolumnie; dostępna aktualizacja nadal widać jako zieloną strzałkę. **Więcej** otwiera ten sam panel grup z paska ikon.
 
 Strona czatu korzysta z tego samego panelu aplikacji dla historii czatów
 projektowych i zwykłych. Nie otwiera drugiej kolumny historii obok rozmowy.

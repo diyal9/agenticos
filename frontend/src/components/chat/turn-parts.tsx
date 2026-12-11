@@ -18,7 +18,7 @@ export type { PartRun } from "@/lib/turn-timeline";
 import { draftOf } from "@/lib/drafts";
 import { isVisualTool } from "@/lib/visuals";
 import { cn } from "@/lib/utils";
-import { useInChatScope } from "@/stores/chat-scope-context";
+import { useCompactChatPresentation } from "@/stores/chat-scope-context";
 import type { DelegateRef } from "@/lib/delegations";
 import { toolStep, type McpServerRef } from "@/lib/tool-steps";
 import type { MessagePart, MessageReply, ToolCall } from "@/types";
@@ -381,7 +381,7 @@ export const ThinkingBlock = memo(function ThinkingBlock({
  */
 export function SteerBlock({ text }: { text: string }) {
   const t = useTranslations("chat");
-  const compact = useInChatScope();
+  const compact = useCompactChatPresentation();
   return (
     <div className="flex flex-col items-end gap-2 py-2">
       <div className="flex flex-row-reverse items-center gap-2">
@@ -447,7 +447,7 @@ export function TextBubble({
 }) {
   const visible = useSmoothText(text, showCursor && !isUser);
   // The narrow chat beside a page reads at the size of the page around it.
-  const compact = useInChatScope();
+  const compact = useCompactChatPresentation();
   // Words keep their fade-in spans until the last one has finished fading: a fast
   // model ends its turn while its final words are still surfacing.
   const flowing = useLinger(showCursor || visible.length < text.length, WORD_FADE_MS);

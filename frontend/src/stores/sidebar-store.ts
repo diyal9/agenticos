@@ -6,6 +6,10 @@ import { persist } from "zustand/middleware";
 interface SidebarState {
   /** The mobile slide-over. Ephemeral: nothing about it is worth remembering. */
   isOpen: boolean;
+  /** Transient panel and accordion state, also used to reveal guided navigation targets. */
+  isMoreOpen: boolean;
+  moreGroup: string | null;
+  setMoreOpen: (open: boolean, group?: string | null) => void;
   open: () => void;
   close: () => void;
   toggle: () => void;
@@ -36,9 +40,12 @@ export const useSidebarStore = create<SidebarState>()(
   persist(
     (set) => ({
       isOpen: false,
+      isMoreOpen: false,
+      moreGroup: null,
+      setMoreOpen: (open, group = null) => set({ isMoreOpen: open, moreGroup: group }),
       open: () => set({ isOpen: true }),
-      close: () => set({ isOpen: false }),
-      toggle: () => set((state) => ({ isOpen: !state.isOpen })),
+      close: () => set({ isOpen: false, isMoreOpen: false, moreGroup: null }),
+      toggle: () => set((state) => ({ isOpen: !state.isOpen, isMoreOpen: false, moreGroup: null })),
       isCollapsed: false,
       toggleCollapsed: () => set((state) => ({ isCollapsed: !state.isCollapsed })),
       openGroups: [],

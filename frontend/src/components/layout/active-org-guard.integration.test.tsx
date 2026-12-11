@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,6 +8,7 @@ import { SidebarNav } from "./app-sidebar";
 import { apiClient } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
 import { useOrgStore } from "@/stores";
+import { useSidebarStore } from "@/stores/sidebar-store";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
@@ -53,7 +54,7 @@ function wrapper({ children }: { children: ReactNode }) {
  * holding at the moment of the call, so a recovery that switched to something
  * still refused would not pass.
  */
-function backendRefusing(refusedOrgId: string) {
+function backendRefusing(refusedOrgId: string, permissionsReady: Promise<void>) {
   vi.mocked(apiClient.get).mockImplementation((endpoint: string) => {
     if (endpoint === "/orgs") {
       return Promise.resolve({
@@ -74,12 +75,12 @@ function backendRefusing(refusedOrgId: string) {
           }),
         );
       }
-      return Promise.resolve({
+      return permissionsReady.then(() => ({
         organization_id: holding,
         role: "owner",
         is_app_admin: false,
         permissions: GRANTED,
-      });
+      }));
     }
     throw new Error(`unexpected request to ${endpoint}`);
   });
@@ -89,6 +90,7 @@ describe("ActiveOrgGuard settles the active organization", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useOrgStore.setState({ activeOrgId: null, refusedOrgIds: [] });
+    useSidebarStore.setState({ isOpen: false, isMoreOpen: false, moreGroup: null });
   });
 
   it("chooses one when nothing is chosen, without anybody opening a menu", async () => {
@@ -115,6 +117,7 @@ describe("a stale organization does not permanently empty the navigation", () =>
   beforeEach(() => {
     vi.clearAllMocks();
     useOrgStore.setState({ activeOrgId: null, refusedOrgIds: [] });
+    useSidebarStore.setState({ isOpen: false, isMoreOpen: false, moreGroup: null });
   });
 
   it("puts back every entry a refused organization stripped", async () => {
@@ -124,7 +127,8 @@ describe("a stale organization does not permanently empty the navigation", () =>
     // ungated entries. No error, no route back except knowing that the
     // organization switcher exists.
     useOrgStore.setState({ activeOrgId: STALE });
-    backendRefusing(STALE);
+    const grants = Promise.withResolvers<void>();
+    backendRefusing(STALE, grants.promise);
 
     render(
       <>
@@ -137,13 +141,27 @@ describe("a stale organization does not permanently empty the navigation", () =>
     await waitFor(() => expect(screen.getByText("dashboard")).toBeInTheDocument());
     expect(screen.queryByText("agents")).not.toBeInTheDocument();
 
-    // What the fix adds: the refusal is recognised, the selection moves to an
-    // organization the caller belongs to, and the nav comes back on its own.
-    await waitFor(() => expect(screen.getByText("agents")).toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: "monitoring" }));
-    for (const entry of ["skills", "activity", "knowledgeBases"]) {
-      expect(screen.getByText(entry)).toBeInTheDocument();
+    // The refusal chooses a real organization, but its permission response is
+    // held so absence is tested inside the actual More panel, not merely while
+    // that panel has not mounted its links.
+    await waitFor(() => expect(useOrgStore.getState().activeOrgId).toBe(PERSONAL));
+    fireEvent.click(screen.getByRole("button", { name: "more" }));
+    const panel = within(await screen.findByRole("dialog", { name: "more" }));
+    expect(panel.queryByRole("button", { name: "build" })).not.toBeInTheDocument();
+    expect(panel.queryByRole("link", { name: "agents", hidden: true })).not.toBeInTheDocument();
+
+    // Permissions healing refills the already open panel; each destination is
+    // reached through its new group without a navigation or reload.
+    await act(async () => grants.resolve());
+    fireEvent.click(await panel.findByRole("button", { name: "build" }));
+    expect(panel.getByRole("link", { name: "agents" })).toHaveAttribute("href", "/agents");
+    fireEvent.click(panel.getByRole("button", { name: "knowledge" }));
+    for (const entry of ["skills", "knowledgeBases"]) {
+      expect(panel.getByRole("link", { name: entry })).toBeInTheDocument();
     }
+    fireEvent.click(panel.getByRole("button", { name: "monitoring" }));
+    expect(panel.getByRole("link", { name: "activity" })).toBeInTheDocument();
+    expect(panel.queryByRole("link", { name: "vault", hidden: true })).not.toBeInTheDocument();
     expect(useOrgStore.getState().activeOrgId).toBe(PERSONAL);
   });
 
@@ -176,7 +194,11 @@ describe("a stale organization does not permanently empty the navigation", () =>
     );
 
     await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith("/orgs"));
-    expect(screen.queryByText("agents")).not.toBeInTheDocument();
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith("/me/permissions"));
+    fireEvent.click(screen.getByRole("button", { name: "more" }));
+    const panel = within(await screen.findByRole("dialog", { name: "more" }));
+    expect(panel.queryByRole("button", { name: "build" })).not.toBeInTheDocument();
+    expect(panel.queryByRole("link", { name: "agents", hidden: true })).not.toBeInTheDocument();
     expect(useOrgStore.getState().activeOrgId).toBe(STALE);
   });
 });

@@ -12,6 +12,7 @@ export const EmbeddedChatContext = createContext<{
   draft: EmbeddedDraft;
   canWrite: boolean;
   milestoneKey?: string;
+  composerCopy?: { placeholder: string; sendLabel: string };
   messageActions: (messageId: string) => ReactNode;
 } | null>(null);
 

@@ -506,6 +506,7 @@ describe("useWorkflowRun", () => {
     });
     expect(api.getWorkflowRun).toHaveBeenCalledTimes(detailReads + 1);
     expect(api.getWorkflowRunGraph).toHaveBeenCalledTimes(2);
+    expect(logsApi.listRunLogs).toHaveBeenCalledTimes(2);
     await act(() => result.current.cancel.mutateAsync());
     await waitFor(() => expect(result.current.run?.status).toBe("cancelled"));
     expect(toast.success).toHaveBeenCalledWith("Run cancelled", routine);

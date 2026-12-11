@@ -84,12 +84,12 @@ function ProjectRow({
       }
       className={cn(
         SIDEBAR_NAV_LINK,
-        "h-9 min-w-0",
-        collapsed ? "touch:min-w-10 w-9 justify-center" : "w-full gap-2.5 px-2.5",
+        "text-foreground/75 h-10 min-w-0 text-sm",
+        collapsed ? "touch:min-w-10 w-9 justify-center" : "w-full gap-3 px-2.5",
       )}
     >
       <span className="relative shrink-0">
-        <ProjectAvatar name={project.name} />
+        <ProjectAvatar name={project.name} className="size-5" />
         {collapsed && project.has_unread_chats && (
           <span
             role="img"

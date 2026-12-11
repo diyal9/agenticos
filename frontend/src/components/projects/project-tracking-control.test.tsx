@@ -1,3 +1,4 @@
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, Button } from "@/components/ui";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -127,3 +128,69 @@ it.each(["error", "stale tracker"])(
     expect(screen.getByRole("button", { name: "Confirm setup" })).toBeInTheDocument();
   },
 );
+
+function menuHost(item: import("react").ReactNode) {
+  return (
+    <div>
+      <p>Task table remains</p>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button>Task actions</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>{item}</DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+it("keeps the setup dialog open after its menu closes and retains the table host", async () => {
+  render(<ProjectTrackingControl project={project}>{menuHost}</ProjectTrackingControl>);
+  await userEvent.click(screen.getByRole("button", { name: "Task actions" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Automate task updates" }));
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(screen.getByRole("button", { name: "Confirm setup" })).toBeVisible();
+  expect(screen.getByText("Task table remains")).toBeVisible();
+  expect(state.save).not.toHaveBeenCalled();
+});
+it("keeps a reader's table visible when the tracker has no available menu action", () => {
+  state.allowed = false;
+  render(
+    <ProjectTrackingControl project={project}>
+      {(item) => <div>Read task rows{item}</div>}
+    </ProjectTrackingControl>,
+  );
+  expect(screen.getByText("Read task rows")).toBeVisible();
+  expect(screen.queryByText("Automate task updates")).toBeNull();
+});
+it("retains tracker load retry and the existing tracker link in menu presentation", async () => {
+  state.error = new Error("Offline");
+  const view = render(
+    <ProjectTrackingControl project={project}>{menuHost}</ProjectTrackingControl>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Task actions" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Retry project tracker" }));
+  expect(state.retry).toHaveBeenCalledOnce();
+  state.error = null;
+  state.data = tracker;
+  state.allowed = false;
+  view.rerender(<ProjectTrackingControl project={project}>{menuHost}</ProjectTrackingControl>);
+  await userEvent.click(screen.getByRole("button", { name: "Task actions" }));
+  expect(screen.getByRole("menuitem", { name: "Tracking agent" })).toHaveAttribute(
+    "href",
+    "/agents/agent",
+  );
+});
+
+it("refreshes its task-board host only after tracker creation actually succeeds", async () => {
+  const refresh = vi.fn();
+  render(
+    <ProjectTrackingControl project={project} onCreated={refresh}>
+      {menuHost}
+    </ProjectTrackingControl>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Task actions" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Automate task updates" }));
+  await userEvent.click(screen.getByRole("button", { name: "Confirm setup" }));
+  expect(refresh).not.toHaveBeenCalled();
+  state.save.mock.calls[0]?.[1].onSuccess();
+  expect(refresh).toHaveBeenCalledOnce();
+});

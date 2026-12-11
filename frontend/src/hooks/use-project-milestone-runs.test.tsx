@@ -80,6 +80,7 @@ it("keeps readable project runs when another run is denied and excludes mismatch
   vi.mocked(projectFlowApi.milestoneWorkflow).mockResolvedValue({
     id: "wf",
     name: "Review",
+    can_start: false,
     run_ids: ["ok", "denied", "other", "ok"],
   });
   vi.mocked(getWorkflowRun).mockImplementation(async (id) => {
@@ -115,6 +116,7 @@ it.each(["run", "binding"])(
     vi.mocked(projectFlowApi.milestoneWorkflow).mockResolvedValue({
       id: "wf",
       name: "Review",
+      can_start: false,
       run_ids: ["ok"],
     });
     vi.mocked(getWorkflowRun).mockResolvedValue(milestoneRun({ id: "ok" }));
@@ -144,6 +146,7 @@ it("orders authorized milestone history newest first and keeps only unfinished r
   vi.mocked(projectFlowApi.milestoneWorkflow).mockResolvedValue({
     id: "wf",
     name: "Review",
+    can_start: false,
     run_ids: ["older", "newer", "active"],
   });
   vi.mocked(getWorkflowRun).mockImplementation(async (id) =>

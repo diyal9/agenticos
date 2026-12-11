@@ -17,7 +17,7 @@ import { ConsoleVersion } from "@/components/layout/console-version";
 
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { SidebarUser } from "@/components/layout/sidebar-user";
-import { buttonVariants } from "@/components/ui/button";
+import { SIDEBAR_NAV_LINK } from "@/components/ui/control-styles";
 import { SCROLL_FADE_Y, useScrollFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
 import { ConsoleNavigationDialog } from "@/components/settings/console-navigation-dialog";
@@ -56,7 +56,7 @@ export function SidebarShell({
   const promotions = useSidebarPromotions();
   return (
     <>
-      <div className={cn("flex shrink-0 py-3", collapsed ? "justify-center px-1" : "px-3")}>
+      <div className={cn("flex shrink-0 pt-1 pb-2", collapsed ? "justify-center px-1" : "px-3")}>
         <Link
           href="/chat?new=workspace"
           onNavigate={() =>
@@ -66,12 +66,12 @@ export function SidebarShell({
           aria-label={collapsed ? t("newChat") : undefined}
           title={collapsed ? t("newChat") : undefined}
           className={cn(
-            buttonVariants({ variant: "secondary" }),
-            collapsed ? "size-10 p-0" : "w-full justify-start gap-2.5 px-3",
+            SIDEBAR_NAV_LINK,
+            collapsed ? "w-9 justify-center p-0" : "w-full justify-start gap-3 px-2.5",
           )}
           data-tour="chat-start"
         >
-          <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+          <SquarePen className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
           {!collapsed && t("newChat")}
         </Link>
       </div>

@@ -160,3 +160,18 @@ it("offers record creation in the same unframed empty state as the grid", async 
     "[&>*]:border-0",
   );
 });
+
+it("shows a host's task search empty state without an add-record action", () => {
+  render(
+    <TableListView
+      columns={columns}
+      records={[]}
+      isLoading={false}
+      onOpenRecord={vi.fn()}
+      emptyTitle="No tasks match these filters."
+    />,
+  );
+  expect(screen.getByText("No tasks match these filters.")).toBeVisible();
+  expect(screen.queryByText("No records yet")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add record" })).toBeNull();
+});

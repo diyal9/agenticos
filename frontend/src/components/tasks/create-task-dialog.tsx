@@ -1,5 +1,6 @@
 "use client";
 
+import { clientUuid } from "@/lib/ids";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { MarkdownCellEditor } from "@/components/tables/markdown-cell-editor";
@@ -25,31 +26,35 @@ import {
 import { useAgents } from "@/hooks/use-agents";
 import { useDurableTasks } from "@/hooks/use-durable-tasks";
 import { getErrorMessage } from "@/lib/api-error";
-import type { TaskBoard } from "@/lib/tasks-api";
+import type { DurableTask, TaskBoard } from "@/lib/tasks-api";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function CreateTaskDialog({
   open,
   onOpenChange,
   board,
+  onCreated,
 }: {
   open: boolean;
   onOpenChange: (value: boolean) => void;
   board?: TaskBoard;
+  onCreated?: (task: DurableTask) => void;
 }) {
   const t = useTranslations("durableTasks");
   const errors = useTranslations("errors");
   const [title, setTitle] = useState("");
+  const [externalId] = useState(clientUuid);
   const [description, setDescription] = useState("");
   const [agent, setAgent] = useState("me");
   const [start, setStart] = useState("");
   const [due, setDue] = useState("");
   const user = useAuthStore((state) => state.user?.id);
-  const { create } = useDurableTasks();
+  const { create } = useDurableTasks(undefined, 0, { loadBoards: !board });
   const { agents, error: agentError } = useAgents();
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    await create.mutateAsync({
+    const task = await create.mutateAsync({
+      external_id: externalId,
       title,
       description,
       status: "planned",
@@ -61,6 +66,7 @@ export function CreateTaskDialog({
       start_at: start ? new Date(start).toISOString() : null,
       due_at: due ? new Date(due).toISOString() : null,
     });
+    onCreated?.(task);
     onOpenChange(false);
   }
   return (

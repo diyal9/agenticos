@@ -292,6 +292,7 @@ export const qk = {
     logAlerts: (id: string) => ["workflows", id, "log-alerts"] as const,
     // The dashboard card: the newest lines across every workflow the caller may view.
     recentLogs: (limit: number) => ["workflows", "recent-logs", limit] as const,
+    runEvents: (runId: string) => ["workflows", "run", runId, "events"] as const,
     runLogs: (runId: string) => ["workflows", "run", runId, "logs"] as const,
     run: (runId: string) => ["workflows", "run", runId] as const,
     runQuestions: (runId: string) => ["workflows", "run", runId, "questions"] as const,
@@ -1016,6 +1017,17 @@ export const qk = {
     bytes: (taskId: string, path: string) => ["app-tasks", taskId, "bytes", path] as const,
   },
   projects: {
+    projectTasks: (scope: string, id: string) => ["projects", "task-board", scope, id] as const,
+    projectTaskPage: (
+      scope: string,
+      id: string,
+      skip: number,
+      filters?: { q?: string; status?: string },
+    ) =>
+      filters
+        ? (["projects", "task-board", scope, id, skip, filters] as const)
+        : (["projects", "task-board", scope, id, skip] as const),
+    taskWorkspace: (scope: string, id: string) => ["tasks", "workspace", scope, id] as const,
     flow: (id: string) => ["projects", id, "flow"] as const,
     executions: (id: string, node: string) => ["projects", id, "flow", node, "executions"] as const,
     milestoneWorkflow: (id: string, node: string) =>

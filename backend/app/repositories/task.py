@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.agent_trigger import AgentTrigger
 from app.db.models.outcome import Outcome
 from app.db.models.suggestion import Suggestion
-from app.db.models.task_board import TaskBoard, TaskLink
+from app.db.models.task_board import TaskBoard, TaskLink, TaskWorkflowRunLink
 from app.db.models.virtual_table import VirtualTable, VirtualTableRecord
 
 
@@ -52,6 +52,41 @@ async def link(db: AsyncSession, record_id: UUID) -> TaskLink | None:
 
 
 async def add_link(db: AsyncSession, value: TaskLink) -> TaskLink:
+    db.add(value)
+    await db.flush()
+    return value
+
+
+async def workflow_run_links(
+    db: AsyncSession, organization_id: UUID, task_record_id: UUID
+) -> list[TaskWorkflowRunLink]:
+    return list(
+        await db.scalars(
+            select(TaskWorkflowRunLink)
+            .where(
+                TaskWorkflowRunLink.organization_id == organization_id,
+                TaskWorkflowRunLink.task_record_id == task_record_id,
+            )
+            .order_by(TaskWorkflowRunLink.created_at.desc(), TaskWorkflowRunLink.id.desc())
+        )
+    )
+
+
+async def workflow_run_request(
+    db: AsyncSession, organization_id: UUID, task_record_id: UUID, client_request_id: str
+) -> TaskWorkflowRunLink | None:
+    return await db.scalar(
+        select(TaskWorkflowRunLink).where(
+            TaskWorkflowRunLink.organization_id == organization_id,
+            TaskWorkflowRunLink.task_record_id == task_record_id,
+            TaskWorkflowRunLink.client_request_id == client_request_id,
+        )
+    )
+
+
+async def add_workflow_run_link(
+    db: AsyncSession, value: TaskWorkflowRunLink
+) -> TaskWorkflowRunLink:
     db.add(value)
     await db.flush()
     return value

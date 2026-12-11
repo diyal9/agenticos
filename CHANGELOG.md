@@ -25,6 +25,14 @@ Two things are versioned separately from this file and worth knowing about:
   copying and focused editing of the same draft. The node inspector and editor
   actions use consistent control sizing and tighter typography.
 
+- Projects share one durable task record between table, Kanban and list progress
+  views and task conversations, with aligned table controls and one action menu.
+  Tasks use the standard chat composer and message view, with a collapsible live
+  process graph and node properties, deliverables and actual execution events.
+  Project stages sit beside their published workflows and frozen execution graphs;
+  native outputs and approvals retain their original authority without replacing
+  editor drafts.
+
 - Workflow node editing shares one configuration and debugging workspace across
   compact and expanded views. Field inputs, selected full-run samples and debug
   result references survive refresh within the current account and organization;
@@ -135,6 +143,11 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Sidebar typography, icon sizing and row spacing are consistent across navigation,
+  with quieter new-chat styling and stable selection weight.
+- More groups the build, knowledge, monitoring and connection destinations in one
+  expandable panel, retaining their permissions, routes and guided entry points.
+
 - Sidebar disclosure arrows share a fixed right-hand column, with separate action
   targets, consistent row spacing and reduced-motion-aware feedback. Menu names,
   destinations and remembered collapse states are unchanged.
@@ -176,6 +189,14 @@ Two things are versioned separately from this file and worth knowing about:
   and deployment checks correctly, and uses consistent integration names.
 - The Simplified Chinese console keeps the Eval and Evals names in tabs,
   actions and help text, and uses Token for model pricing.
+
+### Upgrading
+
+- Apply `0422_project_task_workspaces.py` after
+  `0421_project_archive.py` before serving the project task workspace.
+  It adds nullable conversation links and workflow-run associations to existing
+  task records; it does not infer or rewrite historical task/chat relationships.
+
 ## [1.113.0] - 2026-12-08
 
 ### Changed
@@ -996,6 +1017,7 @@ Two things are versioned separately from this file and worth knowing about:
 - Copy webhook URLs from the live listener when a local HTTP preview does not provide the Clipboard API.
 - Open and edit workflows over plain HTTP when the browser does not expose its native UUID generator.
 
+
 ### Upgrading
 
 - Apply migration `0390_event_delivery_history_idx.py` to index recent Event source deliveries by organization, source and receipt order; retained delivery metadata and payloads are unchanged.
@@ -1261,6 +1283,7 @@ Two things are versioned separately from this file and worth knowing about:
 - Retrying a failed document no longer removes another upload of the same file; it replaces only what its own failed attempt left.
 
 - An app-scoped knowledge base is checked as itself when it is created or edited: its parser connection and OCR server must be deployment-wide and it cannot use a LlamaParse key, because its syncs resolve them with no organization. Before, a connection only the creator's organization could see was accepted and every sync then failed to find it.
+
 
 ### Upgrading
 
@@ -1835,6 +1858,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 - A skill check's agent whose runs graded every answer on fewer held-out questions than a result needs is unknown for `too_few_questions` rather than `inconclusive`, and its row says how many came out better and worse and that they are too few to be sure (#3178).
 
+
 ### Upgrading
 
 - Apply `backend/alembic/versions/0353_skill_check_verdict_version.py` to record which rule judged a skill-check agent. Existing rows are eligible for one rejudgement; its downgrade removes the marker.
@@ -2118,6 +2142,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 - Wait for a successful credential read before applying a model in chat settings, and let users retry a failed read.
 
+
 ### Upgrading
 
 - Apply `0347_console_experience.py` and `0348_architect_generated_avatar.py` after the existing merge revisions. Nullable console overrides preserve existing presentation defaults. The avatar backfill clears only the recorded shipped Architect picture, retains uploaded replacements and does not delete picture files.
@@ -2209,6 +2234,7 @@ Two things are versioned separately from this file and worth knowing about:
 - Choose in an MCP server's settings in the Builder whether the agent takes tools the server gains later. **Add tools the server gains later** stores `allowed_tools: null`; switched off, the binding lists today's tools. Ticking every tool back after narrowing now keeps today's list instead of returning to null.
 - Let a routine's creator consent in **Action consent** to AgenticOS's own tools, grouped as the Builder groups them. Only changes the agent already runs without asking appear. Before this, every platform change a routine made asked each time, even when the agent let it run freely. Tool search no longer asks in a routine either.
 - Read a routine's **Action consent** in sections - capabilities, AgenticOS and each MCP account - with only the actions that can be consented to, and **Use the agent's settings** to select exactly what the agent runs without asking. **Reviewed sources** now names each skill, knowledge base, table and account, grouped by kind, instead of listing their ids.
+
 
 ### Upgrading
 
@@ -2385,6 +2411,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 - Redirect authenticated visitors from sign-in to their validated local destination, including when another tab signs in. Requested fragment redirects replace the browser-history entry.
 
+
 ### Upgrading
 
 - Apply `0340_record_batch_receipt_table.py` after `0339_organization_text_to_speech.py`, followed by `0341_workflow_run_tested_step.py`. The latter adds a nullable tested-step reference without rewriting existing runs; older runs retain their draft-test classification.
@@ -2512,6 +2539,7 @@ Two things are versioned separately from this file and worth knowing about:
 `POST /api/v1/memory/claims/mine/{claim_id}/improve-case` now adds the reviewed decision episode to a dataset instead of returning a JSONL record to download. Send the target `dataset_id` with `confirmed`, `input` and `reference_answer`; the caller needs `datasets:edit` on that dataset, and the response is `201` with the created dataset case. A script that saved the old response to a file and imported it should call the endpoint with the dataset instead. The migrations make one foreign key on `agent_runs` deferrable and add a nullable `agent_runs.memory_snapshot` column without rewriting the table; every row is kept.
 
 ## [1.79.0] - 2026-11-16
+
 
 ### Upgrading
 
