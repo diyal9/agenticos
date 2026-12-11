@@ -1,5 +1,5 @@
 ---
-source_sha: "4b5f13c6ad90"
+source_sha: "ebcc6c3bcaac"
 ---
 
 # Workflows { #workflows }
@@ -9,6 +9,10 @@ Otwórz **Tworzenie i zarządzanie → Workflow**, aby tworzyć i edytować defi
 Edytor łączy konfigurację, podgląd wejść i wyjść, debugowanie węzłów, testy wersji roboczych i publikowanie. Testy węzłów i wersji roboczych służą sprawdzeniu technicznemu; **Sposoby uruchamiania i linki** prowadzą do istniejących metod uruchamiania opublikowanej wersji.
 
 W debugerze węzła nieudany run pokazuje bezpośrednio zapisaną przyczynę błędu. **Ponów z tym samym wejściem** uruchamia jeden jawny natywny test węzła z rzeczywistym zapisanym wejściem i bieżącą zapisaną konfiguracją; **Edytuj wejście** otwiera edytor próbki. Po zmianie konfiguracji wyniki historyczne pozostają oznaczone. Odświeżenie tej samej karty przeglądarki przywraca ostatni otwarty węzeł, kartę edytora i stan rozwinięcia bez uruchamiania runu. Pozycja widoku jest oddzielona według konta, organizacji i workflow; brakujący węzeł powoduje powrót do płótna.
+
+Widoki wejść/wyjść i debugowania pokazują pochodzenie próbki oddzielnie od zapisanych wejść i wyjść runu. Podgląd powiązania może łączyć historyczne wyjścia, stałe wartości i przypięte wyjścia testowe; nie dowodzi, jakie dane otrzymał wykonawca. Wybór źródła nie zastępuje edytowanego wejścia. Zastosuj próbkę jawnie; zapisane wejście pozostaje dostępne przy ponawianiu.
+
+Poszczególne powiązania wejściowe można sprawdzać i edytować obok ich źródła, typu schematu, próbki i stanu walidacji. Brak danych, JSON null i znana niezgodność typu mają osobne stany; niezadeklarowany schemat pozostaje nieznany. Rozwinięty edytor Pythona pokazuje kod i debugowanie węzła razem, jeśli jest dość miejsca; wąskie ekrany używają kart. Podgląd danych poprzednich kroków można zwinąć. Kontrole zachowują natywne sprawdzanie zapisu, uprawnień i uruchamiania pojedynczego węzła; wcześniejsze ani późniejsze kroki nie uruchamiają się automatycznie.
 
 Pracę projektową uruchamiaj w istniejącym widoku workflow projektu. Zwykłe rozmowy zachowują obecny tryb workflow. Workflow ręczne i formularzowe zachowują osobne strony uruchamiania oraz linki do opublikowanej wersji w menu dodatkowym definicji.
 

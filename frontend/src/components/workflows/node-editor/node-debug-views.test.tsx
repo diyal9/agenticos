@@ -141,6 +141,7 @@ function result() {
 type DebugSamples = ReturnType<typeof useNodeDebugSamples>;
 function samples(): DebugSamples {
   return {
+    stepInput: null,
     runs: [],
     run: null,
     selectedRunId: null,

@@ -23,6 +23,7 @@ const requests = vi.hoisted(() => ({
   sampleRefused: false,
   sampleRuns: [] as WorkflowRunRead[],
   selectedSampleId: null as string | null,
+  stepInput: null as Record<string, unknown> | null,
 }));
 vi.mock("@/hooks/use-workflow-runs", () => ({
   useWorkflowRuns: () => ({ start: { mutateAsync: requests.start } }),
@@ -38,10 +39,11 @@ vi.mock("@/hooks/use-node-debug-session", async (original) => {
   const actual = await original<typeof import("@/hooks/use-node-debug-session")>();
   return {
     ...actual,
-    useNodeDebugSamples: () => ({
+    useNodeDebugSamples: (_workflow: string, sourceRunId?: string) => ({
+      stepInput: requests.stepInput,
       runs: requests.sampleRuns,
       run: null,
-      selectedRunId: requests.selectedSampleId,
+      selectedRunId: sourceRunId ?? requests.selectedSampleId,
       data: useWorkflowEditorStore((state) => state.stepData),
       isLoading: false,
       error: requests.sampleRefused ? new ApiError(403, "denied", null) : null,
@@ -124,6 +126,7 @@ beforeEach(() => {
   requests.sampleRefused = false;
   requests.sampleRuns = [];
   requests.selectedSampleId = null;
+  requests.stepInput = null;
 });
 afterEach(() => {
   vi.clearAllMocks();
@@ -695,6 +698,8 @@ describe("isolated node debugger", () => {
     );
     expect(screen.getByText("args.value")).toBeVisible();
     expect(screen.getByText("Play notes → out → value")).toBeVisible();
+    for (const summary of document.querySelectorAll("[data-mapping-field] details > summary"))
+      fireEvent.click(summary);
     expect(screen.getByText("null")).toBeVisible();
     expect(screen.getByText("result")).toBeVisible();
   });
@@ -765,13 +770,15 @@ describe("isolated node debugger", () => {
         }}
       />,
     );
+    for (const summary of document.querySelectorAll("[data-mapping-field] details > summary"))
+      fireEvent.click(summary);
     expect(screen.getByText('"→OK0"')).toBeVisible();
     expect(screen.getByText("args.raw/path")).toBeVisible();
     expect(screen.getByText("File reference")).toBeVisible();
     expect(screen.getByText("Table reference")).toBeVisible();
     expect(screen.getByText("Fixed value")).toBeVisible();
     expect(screen.getByText('"FAIL"')).toBeVisible();
-    expect(screen.getByText("Last observed output")).toBeVisible();
+    expect(screen.getByText("Recorded output")).toBeVisible();
   });
   it("refuses ineligible steps and dynamic configuration without starting a run", () => {
     const view = render(<NodeDebugPanel {...base} node={{ ...script, disabled: true }} />);
@@ -820,6 +827,7 @@ describe("isolated node debugger", () => {
     fireEvent.click(button());
     expect(screen.getByRole("alert")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Use mapped samples" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replace test input" }));
     expect(screen.getByRole("textbox")).toHaveValue(
       JSON.stringify({ args: { value: "" } }, null, 2),
     );
@@ -952,7 +960,7 @@ describe("isolated node debugger", () => {
     const declared = screen.getAllByRole("listitem");
     expect(declared.find((row) => within(row).queryByText("result"))).toHaveTextContent("any");
     expect(declared.find((row) => within(row).queryByText("details"))).toHaveTextContent("object");
-    expect(screen.getByText("Last observed output")).toBeVisible();
+    expect(screen.getByText("Recorded output")).toBeVisible();
   });
 });
 
@@ -1037,5 +1045,51 @@ it("returns a restored run's input to the form when the current schema rejects r
   expect(session.fieldDrafts).toEqual({});
   expect(session.result).toBeUndefined();
   expect(useWorkflowEditorStore.getState().directTests.python).toBeUndefined();
+  expect(requests.start).not.toHaveBeenCalled();
+});
+
+it("requires explicit replacement for a recorded empty input and preserves edits when the source changes", () => {
+  requests.stepInput = {};
+  requests.selectedSampleId = "empty-node-sample";
+  render(<NodeDebugPanel {...base} />);
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: '{"args":{"value":"manual"}}' },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Choose recorded source" }));
+  expect(screen.getByRole("textbox")).toHaveValue('{"args":{"value":"manual"}}');
+  fireEvent.click(screen.getByRole("button", { name: "Use mapped samples" }));
+  expect(screen.getByRole("textbox")).toHaveValue('{"args":{"value":"manual"}}');
+  fireEvent.click(screen.getByRole("button", { name: "Keep current input" }));
+  fireEvent.click(screen.getByRole("button", { name: "Use mapped samples" }));
+  fireEvent.click(screen.getByRole("button", { name: "Replace test input" }));
+  expect(screen.getByRole("textbox")).toHaveValue("{}");
+  expect(requests.start).not.toHaveBeenCalled();
+});
+
+it("unlocks preview application after choosing an authorized source from the input/output pane", () => {
+  requests.sampleRefused = true;
+  requests.selectedSampleId = "denied";
+  const surfaces = () => (
+    <>
+      <div data-testid="debug">
+        <NodeDebugPanel {...base} />
+      </div>
+      <div data-testid="contract">
+        <NodeDataContract {...base} names={new Map()} />
+      </div>
+    </>
+  );
+  const view = render(surfaces());
+  requests.sampleRefused = false;
+  useWorkflowEditorStore.setState({
+    stepData: { source: { runId: "chosen-source", output: { value: "allowed" }, error: null } },
+  });
+  fireEvent.click(
+    within(screen.getByTestId("contract")).getByRole("button", { name: "Choose recorded source" }),
+  );
+  view.rerender(surfaces());
+  expect(
+    within(screen.getByTestId("debug")).getByRole("button", { name: "Use mapped samples" }),
+  ).toBeEnabled();
   expect(requests.start).not.toHaveBeenCalled();
 });

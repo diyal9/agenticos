@@ -24,6 +24,7 @@ export function NodeObservedOutput({
 }) {
   const t = useTranslations("workflows.nodeDebug");
   const locale = useLocale();
+  const page = useTranslations("pages.workflows");
   const {
     run,
     nodes,
@@ -57,6 +58,10 @@ export function NodeObservedOutput({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <WorkflowRunStatusBadge status={run.status} />
+        <span className="text-xs">
+          {t(run.tested_step ? "singleStepSample" : "wholeRunSample")} ·{" "}
+          {page(run.mode === "real" ? "runModeReal" : "runModeTest")}
+        </span>
         {changed && (
           <span className="rounded border border-amber-400/50 px-2 py-0.5 text-xs">
             {t("historicalResult")}
@@ -70,7 +75,7 @@ export function NodeObservedOutput({
         })}
       </p>
       <p className="text-muted-foreground text-xs">
-        {t(changed ? "previousDraft" : "inputOnlyVerified")}
+        {t(changed ? "previousDraft" : "recordedOutputHint")}
       </p>
       {row?.output != null ? (
         <NodeOutputPreview value={row.output} />

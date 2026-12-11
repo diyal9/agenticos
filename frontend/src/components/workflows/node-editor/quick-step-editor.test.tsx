@@ -175,6 +175,7 @@ it("resizes by keyboard and expands the complete form with source bindings", () 
   expect(handle).toHaveAttribute("aria-valuenow", String(before));
   act(() => useWorkflowEditorStore.getState().editNode(saved.id));
   expect(screen.getByTestId("full-node-form")).toHaveAttribute("data-compact", "false");
+  fireEvent.click(screen.getByText("Upstream preview"));
   expect(screen.getByRole("heading", { name: "Input" })).toBeVisible();
 });
 

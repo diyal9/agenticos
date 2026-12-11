@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, Circle, Maximize2, Minimize2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ import { outputRefs, parseBindingFieldPath } from "@/lib/workflows/types";
 import type { NodeDefinition, NodeInstance, WorkflowGraph } from "@/lib/workflows/types";
 import { useWorkflowEditorStore } from "@/stores/workflow-editor-store";
 import { StepName } from "./step-details";
+import type { CodeEditorView } from "../property-panel/code-editor-field";
 import { CodeEditor } from "../property-panel/code-editor";
 import { NodeDataContract } from "./node-data-contract";
 import { NodeDebugPanel } from "./node-debug-panel";
@@ -51,6 +52,22 @@ export function QuickStepEditor({
   const common = useTranslations("common");
   const [localTab, setLocalTab] = useState("config");
   const tab = activeTab ?? localTab;
+  const workspaceRef = useRef<HTMLElement>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const target = workspaceRef.current;
+    if (!target) return;
+    const measure = () => setWide(target.getBoundingClientRect().width >= 860);
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+  const codeView = useRef<CodeEditorView | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [debugOpened, setDebugOpened] = useState(tab === "debug");
   const workflowId = useWorkflowEditorStore((state) => state.workflowId);
@@ -91,10 +108,11 @@ export function QuickStepEditor({
 
   return (
     <aside
+      ref={workspaceRef}
       data-quick-editor
       data-expanded={expanded}
       aria-label={t("quickStepEditor")}
-      style={{ width: expanded ? "min(68rem, 72%)" : `min(${sizing.width}px, 100%)` }}
+      style={{ width: expanded ? "min(76rem, 100%)" : `min(${sizing.width}px, 100%)` }}
       className={cn(
         styles.workspace,
         "bg-card absolute inset-y-0 right-0 z-20 flex min-h-0 flex-col border-l shadow-xl max-md:fixed max-md:inset-2 max-md:z-40 max-md:!w-auto max-md:rounded-xl max-md:border",
@@ -192,8 +210,32 @@ export function QuickStepEditor({
             <TabsTrigger value="settings">{t("stepTabSettings")}</TabsTrigger>
           </TabsList>
         )}
-        <div className="min-h-0 flex-1 overflow-hidden pt-3 pb-2" data-workflow-fields>
-          <TabsContent value="config" className="h-full space-y-3 overflow-y-auto">
+        <div
+          className={cn(
+            "min-h-0 flex-1 overflow-hidden pt-3 pb-2",
+            expanded && wide && code !== null && tab === "debug" && styles.scriptSplit,
+          )}
+          data-workflow-fields
+        >
+          {expanded && wide && code !== null && tab === "debug" && (
+            <section className={styles.splitCode} aria-label={t("nodeDebug.scriptWorkspace")}>
+              <h3 className="mb-3 text-sm font-semibold">{t("nodeDebug.config")}</h3>
+              <CodeEditor
+                id={`split-code-${node.id}`}
+                viewState={codeView}
+                language="python"
+                label={definition?.name ?? name}
+                value={code}
+                argKeys={argKeys}
+                onChange={(value) => updateNodeConfig(node.id, { ...node.config, code: value })}
+              />
+            </section>
+          )}
+          <TabsContent
+            forceMount
+            value="config"
+            className="h-full space-y-3 overflow-y-auto data-[state=inactive]:hidden"
+          >
             {(sources.size > 0 || consumers.size > 0) && (
               <dl className="bg-muted/20 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md px-2.5 py-2 text-xs [&>dd]:min-w-0 [&>dd]:break-words">
                 {sources.size > 0 && (
@@ -216,9 +258,12 @@ export function QuickStepEditor({
               }
             >
               {expanded && definition && (
-                <div className="min-w-0 rounded-lg border p-3">
+                <details className="min-w-0 rounded-lg border p-3">
+                  <summary className="cursor-pointer text-xs font-medium">
+                    {t("nodeDebug.upstreamPreview")}
+                  </summary>
                   <InputPane graph={graph} catalog={catalog} node={node} names={names} />
-                </div>
+                </details>
               )}
               <div className="min-w-0 space-y-3">
                 {node.definition_id === "mcp.call" && <WorkspaceConnection config={node.config} />}
@@ -233,6 +278,8 @@ export function QuickStepEditor({
                   <div className="space-y-2">
                     <CodeEditor
                       id={`quick-code-${node.id}`}
+                      viewState={codeView}
+                      active={tab === "config"}
                       language="python"
                       label={definition?.name ?? name}
                       value={code}
@@ -245,6 +292,8 @@ export function QuickStepEditor({
                   </div>
                 ) : definition ? (
                   <NodeForm
+                    codeView={codeView}
+                    codeActive={tab === "config"}
                     compact={!expanded}
                     definition={definition}
                     node={node}
@@ -275,7 +324,14 @@ export function QuickStepEditor({
           </TabsContent>
           {definition && (
             <TabsContent value="io" className="h-full overflow-y-auto">
-              <NodeDataContract node={node} definition={definition} graph={graph} names={names} />
+              <NodeDataContract
+                node={node}
+                definition={definition}
+                graph={graph}
+                names={names}
+                catalog={catalog}
+                canEdit
+              />
             </TabsContent>
           )}
           {(debugOpened || tab === "debug") && workflowId && definition && (

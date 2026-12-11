@@ -1,5 +1,5 @@
 ---
-source_sha: "4b5f13c6ad90"
+source_sha: "ebcc6c3bcaac"
 ---
 
 # Workflows { #workflows }
@@ -9,6 +9,10 @@ Abre **Construir y gestionar → Workflows** para crear y editar definiciones de
 El editor reúne configuración, inspección de entradas y salidas, depuración de nodos, pruebas de borradores y publicación. Las pruebas de nodos y borradores siguen siendo comprobaciones técnicas; **Métodos de inicio y enlaces** lleva a los métodos existentes de inicio de versiones publicadas.
 
 En el depurador de nodos, un run fallido muestra directamente el motivo de error registrado. **Reintentar con la misma entrada** inicia una única prueba nativa del nodo mediante una acción explícita, con la entrada real registrada y la configuración guardada actual; **Editar entrada** abre el editor de muestras. Los resultados históricos siguen identificados después de cambiar la configuración. Recargar la misma pestaña del navegador restaura el último nodo abierto, la pestaña del editor y el estado ampliado sin iniciar un run. Esta posición se separa por cuenta, organización y workflow; si el nodo ya no existe, se vuelve al lienzo.
+
+Las vistas de entradas/salidas y depuración identifican el origen de la muestra por separado de la entrada y salida registradas de un run. Una vista previa de vinculaciones puede combinar salidas históricas, valores literales y salidas de prueba fijadas; no demuestra qué recibió el ejecutor. Seleccionar un origen no reemplaza la entrada editada. Aplica una muestra explícitamente; la entrada registrada sigue disponible al reintentar.
+
+Inspecciona y edita vinculaciones individuales junto a su origen, tipo de esquema, muestra y estado de validación. Los datos ausentes, JSON null y una incompatibilidad de tipo conocida tienen estados distintos; un esquema no declarado sigue siendo desconocido. La edición ampliada de Python reúne código y depuración del nodo cuando hay espacio, con pestañas en pantallas estrechas. La vista previa de datos anteriores se puede contraer. Estos controles conservan las comprobaciones nativas de guardado, permisos y ejecución de un único nodo; los pasos anteriores y posteriores no se ejecutan automáticamente.
 
 Inicia el trabajo del proyecto desde su vista de workflows existente. Las conversaciones normales conservan su modo de workflow actual. Los workflows manuales y de formulario conservan sus páginas de inicio independientes y los enlaces a la versión publicada en el menú secundario de cada definición.
 

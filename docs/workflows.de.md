@@ -1,5 +1,5 @@
 ---
-source_sha: "4b5f13c6ad90"
+source_sha: "ebcc6c3bcaac"
 ---
 
 # Workflows { #workflows }
@@ -9,6 +9,10 @@ source_sha: "4b5f13c6ad90"
 Der Editor vereint Konfiguration, Ein- und Ausgabeansicht, Knoten-Debugging, Entwurfstests und Veröffentlichung. Knoten- und Entwurfstests bleiben technische Prüfungen; **Startmethoden und Links** führt zu den vorhandenen Startmethoden veröffentlichter Versionen.
 
 Im Knoten-Debugger zeigt ein fehlgeschlagener Run seinen aufgezeichneten Fehlergrund direkt an. **Mit gleicher Eingabe erneut testen** startet einen ausdrücklich ausgelösten nativen Knotentest mit der tatsächlich aufgezeichneten Eingabe und der aktuell gespeicherten Konfiguration; **Eingabe bearbeiten** öffnet stattdessen den Beispieleditor. Nach Konfigurationsänderungen bleiben historische Ergebnisse gekennzeichnet. Das Neuladen desselben Browser-Tabs stellt den zuletzt geöffneten Knoten, den Editor-Tab und den aufgeklappten Zustand wieder her, ohne einen Run zu starten. Diese Ansichtsposition ist nach Konto, Organisation und Workflow getrennt; fehlende Knoten führen zurück zur Zeichenfläche.
+
+Die Ein-/Ausgabe- und Debugging-Ansichten kennzeichnen die Herkunft eines Beispiels getrennt von der aufgezeichneten Ein- und Ausgabe eines Runs. Eine Bindungsvorschau kann historische Ausgaben, feste Werte und angeheftete Testausgaben kombinieren; sie belegt nicht die tatsächlich empfangene Eingabe. Die Auswahl einer Quelle ersetzt keine bearbeitete Eingabe. Übernehmen Sie ein Beispiel ausdrücklich; die aufgezeichnete Eingabe bleibt für erneute Tests verfügbar.
+
+Einzelne Eingabebindungen lassen sich neben Quelle, Schematyp, Beispiel und Prüfstatus ansehen und bearbeiten. Fehlende Daten, JSON null und bekannte Typfehler haben unterschiedliche Zustände; ein nicht angegebenes Schema bleibt unbekannt. Die erweiterte Python-Bearbeitung zeigt Code und Knoten-Debugging bei ausreichend Platz gemeinsam, auf schmalen Bildschirmen über Tabs. Die Vorschau vorgelagerter Daten lässt sich einklappen. Speichern, Berechtigungen und native Einzelknotentests behalten ihre Prüfungen; vor- und nachgelagerte Schritte starten nicht automatisch.
 
 Starten Sie Projektarbeit in der vorhandenen Workflow-Ansicht des Projekts. Normale Gespräche behalten ihren bisherigen Workflow-Modus. Manuelle und formularbasierte Workflows behalten ihre eigenen Startseiten sowie Links zur veröffentlichten Version im Zusatzmenü der Definition.
 
