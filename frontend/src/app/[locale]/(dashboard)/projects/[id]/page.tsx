@@ -1,13 +1,11 @@
 "use client";
 
-import { ProjectAvatar } from "@/components/projects/project-avatar";
-
 import { use } from "react";
-import { ListTodo, Network, MoreHorizontal } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Compass, ListTodo, Network, MoreHorizontal } from "lucide-react";
 import { DocumentIcon as Files } from "@/components/icons/product-icons";
 import { useTranslations } from "next-intl";
 
-import { PageHeader } from "@/components/dashboard/page-header";
 import { ProjectResources } from "@/components/projects/project-resources";
 import { ProjectInviteButton } from "@/components/projects/project-invite-button";
 import { ProjectApps } from "@/components/projects/project-apps";
@@ -39,11 +37,15 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
 } from "@/components/ui";
 import { useUrlState } from "@/hooks";
 import { useProject } from "@/hooks/use-projects";
 
 import { useUnsavedChangesStore } from "@/stores/unsaved-changes-store";
+import { useOnboardingStore } from "@/stores/onboarding-store";
+import { pageHasSteps } from "@/lib/onboarding/tour";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { ROUTES } from "@/lib/constants";
 
@@ -59,10 +61,14 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   const taskLabels = useTranslations("durableTasks");
   const taskWorkspace = useTranslations("projects.taskWorkspace");
   const tNav = useTranslations("nav");
+  const dashboard = useTranslations("dashboard");
+  const onboarding = useTranslations("onboarding");
+  const start = useTranslations("start");
+  const openPage = useOnboardingStore((state) => state.openPage);
   const tw = useTranslations("projects.workspaceV2");
   const { project, isLoading, error, refetch } = useProject(id);
   const [tabParam, setTabParam] = useUrlState("tab");
-  const [taskId, setTask] = useUrlState("task");
+  const [, setTask] = useUrlState("task");
   const [, setTaskRun] = useUrlState("taskRun");
   const openTask = (taskId: string) => {
     setTaskRun(null);
@@ -71,7 +77,6 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   };
   const canUseProjectWorkflow = project?.can_use === true;
   const tab = resolveProjectView(tabParam, project?.can_use === true);
-  const taskOpen = tab === "chats" && Boolean(taskId && taskId !== "new");
   const section = projectSection(tab);
   const navigate = (value: string) => {
     useUnsavedChangesStore.getState().leave(() => setTabParam(value), [`project-settings:${id}`]);
@@ -92,87 +97,97 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden pb-4 sm:gap-4">
-      <PageHeader
-        className="mb-0 shrink-0 md:mb-0"
-        breadcrumbs={[
-          { label: t("title"), href: ROUTES.PROJECTS },
-          // Not the list's name again while the project loads: "Projects >
-          // Projects" read as a page about the list.
-          { label: project?.name ?? "" },
-        ]}
-        title={
-          taskOpen ? (
-            (project?.name ?? <Skeleton className="h-6 w-32" />)
-          ) : (
-            <span className="flex items-center gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden pb-4">
+      <h1 className="sr-only">{project?.name ?? t("title")}</h1>
+      <header className="flex min-h-9 shrink-0 items-center justify-between gap-3">
+        <nav aria-label={dashboard("breadcrumb")} className="min-w-0">
+          <ol className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
+            <li className="shrink-0">
+              <Link
+                href={ROUTES.PROJECTS}
+                className="hover:text-foreground touch:min-h-11 focus-visible:outline-ring inline-flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t("title")}
+              </Link>
+            </li>
+            <li className="flex min-w-0 items-center gap-1.5">
+              <ChevronRight className="size-3 shrink-0" aria-hidden />
               {project ? (
-                <ProjectAvatar name={project.name} size="lg" />
-              ) : (
-                <Skeleton className="size-10 rounded-xl" />
-              )}
-              {project?.name ?? (
                 <span
-                  aria-hidden
-                  className="bg-muted inline-block h-7 w-48 animate-pulse rounded-md"
-                />
+                  aria-current="page"
+                  className="text-foreground truncate font-medium"
+                  title={project.name}
+                >
+                  {project.name}
+                </span>
+              ) : (
+                <Skeleton className="h-4 w-32" />
               )}
-            </span>
-          )
-        }
-        description={taskOpen ? undefined : (project?.description ?? undefined)}
-        badges={
-          taskOpen ? null : project ? (
-            <AudienceChip visibility={project.visibility} groups={project.shared_groups} />
+            </li>
+          </ol>
+        </nav>
+        <div className="shrink-0">
+          {project ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="max-md:size-11"
+                  aria-label={tw("projectMenu")}
+                  data-tour="project-options"
+                >
+                  <MoreHorizontal className="size-4" aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="max-w-72 space-y-2 font-normal">
+                  <AudienceChip visibility={project.visibility} groups={project.shared_groups} />
+                  {project.description && (
+                    <p className="text-muted-foreground text-xs whitespace-pre-wrap">
+                      {project.description}
+                    </p>
+                  )}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => navigate("access")}>
+                  {tw("members")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => navigate("resources")}
+                  data-tour="project-tab-resources"
+                >
+                  {t("resources.title")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("legacyChats")}>
+                  {t("taskWorkspace.legacyChats")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("taskTable")}>
+                  {taskLabels("openTable")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate("production")}>
+                  {tw("milestones")}
+                </DropdownMenuItem>{" "}
+                <DropdownMenuItem onSelect={() => navigate("settings")}>
+                  {tNav("settings")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {pageHasSteps(`${ROUTES.PROJECTS}/${id}`) && (
+                  <DropdownMenuItem onSelect={() => requestAnimationFrame(openPage)}>
+                    <Compass className="size-4" aria-hidden />
+                    {onboarding("pageHelp")}
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link href="/onboarding">{start("openStart")}</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
-            <Skeleton className="h-5 w-20" />
-          )
-        }
-        actions={
-          project ? (
-            <>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="max-md:size-11"
-                    aria-label={tw("projectMenu")}
-                    data-tour="project-options"
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => navigate("access")}>
-                    {tw("members")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={() => navigate("resources")}
-                    data-tour="project-tab-resources"
-                  >
-                    {t("resources.title")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => navigate("legacyChats")}>
-                    {t("taskWorkspace.legacyChats")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => navigate("taskTable")}>
-                    {taskLabels("openTable")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => navigate("production")}>
-                    {tw("milestones")}
-                  </DropdownMenuItem>{" "}
-                  <DropdownMenuItem onSelect={() => navigate("settings")}>
-                    {tNav("settings")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          ) : (
-            <Skeleton className="h-9 w-28" />
-          )
-        }
-      />
+            <Skeleton className="size-9 rounded-lg" />
+          )}
+        </div>
+      </header>
 
       <Tabs value={section} onValueChange={navigate} className="flex min-h-0 flex-1 flex-col">
         <TabsList data-tour="project-tabs" className="shrink-0" aria-label={tw("navigation")}>

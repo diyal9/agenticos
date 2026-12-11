@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ArrowLeft, MoreHorizontal, PanelRightClose, PanelRightOpen } from "lucide-react";
 import {
   Button,
@@ -424,17 +424,27 @@ function TaskWorkPanel({
   onOpenDelivery: () => void;
 }) {
   const t = useTranslations("projects.taskWorkspace");
+  const format = useFormatter();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 border-b p-2" role="tablist" aria-label={t("showWorkPanel")}>
+      <div
+        className="flex shrink-0 gap-4 border-b px-3"
+        role="tablist"
+        aria-label={t("showWorkPanel")}
+      >
         {(["workflow", "deliverables"] as const).map((tab) => (
           <Button
             key={tab}
             role="tab"
             aria-selected={panelTab === tab}
             size="sm"
-            variant={panelTab === tab ? "secondary" : "ghost"}
-            className="touch:min-h-11 h-9 min-w-0 flex-1"
+            variant="ghost"
+            className={
+              "touch:min-h-11 h-10 min-w-0 rounded-none border-b-2 px-1 text-sm focus-visible:ring-2 " +
+              (panelTab === tab
+                ? "border-foreground text-foreground font-medium"
+                : "text-muted-foreground hover:text-foreground border-transparent")
+            }
             onClick={() => onPanelTabChange(tab)}
           >
             {t(tab)}
@@ -452,18 +462,22 @@ function TaskWorkPanel({
           >
             {!runs.length && <option value="">{t("noRuns")}</option>}
             {runs.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.workflow_name} · {item.id.slice(0, 8)}
+              <option key={item.id} value={item.id} title={item.id}>
+                {item.workflow_name} ·{" "}
+                {format.dateTime(new Date(item.created_at), {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })}
               </option>
             ))}
           </select>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {canRun && (
               <TaskWorkflowLauncher taskId={taskId} revision={revision} onStarted={onRunChange} />
             )}
             {run && (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={onOpenGraph}
                 className="touch:min-h-11 h-9"
@@ -483,7 +497,7 @@ function TaskWorkPanel({
           )}
         </div>
       ) : (
-        <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3">
+        <div className="min-h-0 flex-1 overflow-auto p-3">
           {run ? (
             <TaskDeliverySummary runId={run.id} onOpen={onOpenDelivery} />
           ) : (
@@ -517,8 +531,8 @@ function TaskRunNodes({
   if (!graph.nodes.length)
     return <p className="text-muted-foreground p-2 text-sm">{t("nodeSelect")}</p>;
   return (
-    <ol className="space-y-1" aria-label={t("nodes")}>
-      {graph.nodes.map((node) => {
+    <ol className="divide-border divide-y border-y" aria-label={t("nodes")}>
+      {graph.nodes.map((node, index) => {
         const name = node.label?.trim() || node.definition_id;
         const row = lastNodeRun(nodes, node.id);
         return (
@@ -526,10 +540,18 @@ function TaskRunNodes({
             <button
               type="button"
               aria-current={selectedNodeId === node.id ? "step" : undefined}
-              className="hover:bg-muted focus-visible:ring-ring w-full rounded-lg border px-2 py-2 text-left text-sm focus-visible:ring-2"
+              className={
+                "hover:bg-muted/60 focus-visible:ring-ring touch:min-h-11 flex min-h-10 w-full items-start gap-2 border-l-2 px-2 py-2 text-left text-sm focus-visible:relative focus-visible:z-10 focus-visible:ring-2 " +
+                (selectedNodeId === node.id
+                  ? "bg-muted/50 border-foreground"
+                  : "border-transparent")
+              }
               onClick={() => onNodeSelect(node.id)}
             >
-              <span className="block font-medium break-words">{name}</span>
+              <span className="text-muted-foreground w-5 shrink-0 text-xs tabular-nums">
+                {index + 1}.
+              </span>
+              <span className="min-w-0 flex-1 font-medium break-words">{name}</span>
               {row && <NodeRunStatusLabel status={row.status} />}
             </button>
           </li>
@@ -578,7 +600,7 @@ function TaskDeliverySummary({ runId, onOpen }: { runId: string; onOpen: () => v
         <p className="text-muted-foreground text-sm">{t("noDelivery")}</p>
       )}
       {files.length > 0 && (
-        <ul className="space-y-1">
+        <ul className="space-y-1 border-t pt-2">
           {files.slice(0, 3).map((file) => (
             <li key={file.id} className="text-muted-foreground truncate text-xs">
               {file.filename ?? file.id}
@@ -586,7 +608,7 @@ function TaskDeliverySummary({ runId, onOpen }: { runId: string; onOpen: () => v
           ))}
         </ul>
       )}
-      <Button variant="outline" size="sm" className="w-full" onClick={onOpen}>
+      <Button variant="outline" size="sm" className="touch:min-h-11 h-9 w-full" onClick={onOpen}>
         {t("viewDelivery")}
       </Button>
     </div>

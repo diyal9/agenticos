@@ -191,6 +191,30 @@ it("uses the working conversation in an isolated scope and never resumes the rou
     "Delivered answer",
   );
 });
+it("keeps the selected workflow node clear in the compact list across panel tabs", async () => {
+  render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
+  const runs = screen.getByRole("combobox", { name: "Task workflow run" });
+  expect(runs).toHaveTextContent("Feedback review");
+  expect(runs).not.toHaveTextContent("task-run");
+  expect(runs.querySelector('option[value="task-run"]')).toHaveAttribute("title", "task-run");
+  const list = screen.getByRole("list", { name: "Workflow nodes" });
+  const rows = list.querySelectorAll("li");
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent("1.Collect evidence");
+  expect(rows[1]).toHaveTextContent("2.Review evidence");
+  const node = screen.getByRole("button", { name: /Review evidence/ });
+  await userEvent.click(node);
+  expect(node).toHaveAttribute("aria-current", "step");
+  expect(screen.getByRole("button", { name: /Collect evidence/ })).not.toHaveAttribute(
+    "aria-current",
+  );
+  await userEvent.click(screen.getByRole("tab", { name: "Delivery" }));
+  await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
+  expect(screen.getByRole("button", { name: /Review evidence/ })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+});
 it("preserves the mounted chat and draft while inspecting the run graph and returning", async () => {
   render(<ProjectTaskWorkspace project={project} taskId="task" onBack={vi.fn()} />);
   const draft = await screen.findByRole("textbox", { name: "Task draft" });
@@ -258,7 +282,7 @@ it("keeps the same discussion draft while a graph selection replaces the left no
   await userEvent.click(screen.getByRole("button", { name: "Select graph review" }));
   await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
   expect(screen.getByText("Viewing node: Review evidence")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
+  expect(screen.getByRole("button", { name: /Review evidence/ })).toHaveAttribute(
     "aria-current",
     "step",
   );
@@ -277,7 +301,7 @@ it("opens one native detail surface in the persistent inspector and keeps select
   );
   await userEvent.click(screen.getByRole("button", { name: "Working conversation" }));
   await userEvent.click(screen.getByRole("tab", { name: "Workflow runs" }));
-  expect(screen.getByRole("button", { name: "Review evidence" })).toHaveAttribute(
+  expect(screen.getByRole("button", { name: /Review evidence/ })).toHaveAttribute(
     "aria-current",
     "step",
   );

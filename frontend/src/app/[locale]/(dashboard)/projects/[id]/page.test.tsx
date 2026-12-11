@@ -32,7 +32,7 @@ vi.mock("@/components/projects/project-task-surface", () => ({
 }));
 import { Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project } from "@/types/projects";
@@ -40,6 +40,7 @@ import { trackingProject } from "@/test-utils/project-tracking";
 import { ApiError } from "@/lib/api-error";
 import ProjectPage from "./page";
 import { useConversationStore } from "@/stores";
+import { useOnboardingStore } from "@/stores/onboarding-store";
 
 let project: Project | null = null;
 let projectError: Error | null = null;
@@ -104,6 +105,7 @@ async function mount(page: ReactNode): Promise<MountedPage> {
 
 beforeEach(() => {
   useConversationStore.getState().reset();
+  useOnboardingStore.getState().close();
   clientNavigations.clear();
   project = null;
   projectError = null;
@@ -113,7 +115,7 @@ beforeEach(() => {
   setTask.mockClear();
 });
 
-it("keeps a compact project identity and options above an opened task", async () => {
+it("keeps project identity in the breadcrumb without a visible title above an opened task", async () => {
   tab = "chats";
   task = "task-1";
   project = {
@@ -123,12 +125,27 @@ it("keeps a compact project identity and options above an opened task", async ()
     description: "Full project description",
   };
   await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
-  expect(screen.getByRole("heading", { level: 1, name: "Launch" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: "Launch" })).toHaveClass("sr-only");
+  expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent("Launch");
   expect(screen.queryByText("Full project description")).not.toBeInTheDocument();
   expect(screen.queryByText("L")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Project options" })).toBeInTheDocument();
   expect(screen.getByRole("tablist")).toBeInTheDocument();
   expect(screen.getByText("Project task records")).toBeInTheDocument();
+});
+
+it("keeps project information and page guidance in the compact project menu", async () => {
+  project = { ...trackingProject, id: "p-1", description: "Project context remains accessible" };
+  await mount(<ProjectPage params={Promise.resolve({ id: "p-1" })} />);
+  await userEvent.click(screen.getByRole("button", { name: "Project options" }));
+  expect(screen.getByText("Project context remains accessible")).toBeVisible();
+  expect(screen.getByRole("menuitem", { name: "Get started" })).toHaveAttribute(
+    "href",
+    "/onboarding",
+  );
+  await userEvent.click(screen.getByRole("menuitem", { name: "Show tips for this page" }));
+  await waitFor(() => expect(useOnboardingStore.getState().isOpen).toBe(true));
+  expect(useOnboardingStore.getState().mode).toBe("page");
 });
 
 describe("project loading layout", () => {
@@ -172,7 +189,7 @@ describe("project loading layout", () => {
     };
     rerender(<ProjectPage params={params} />);
     expect(await screen.findByRole("heading", { name: "Launch" })).toBe(header);
-    expect(screen.getByText("L")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByText("L")).not.toBeInTheDocument();
     expect(screen.getByRole("tablist")).toBe(tabs);
     expect(screen.getByRole("tabpanel", { name: "Materials" })).toBe(files);
     expect(Array.from(files.querySelectorAll(".grid")).map((node) => node.className)).toEqual(
@@ -255,7 +272,7 @@ it.each([0, 12])(
     ).not.toHaveAccessibleDescription();
     expect(screen.queryByRole("link", { name: "New chat" })).toBeNull();
     expect(useConversationStore.getState().chatNavigationPending).toBe(false);
-    expect(screen.getByRole("heading", { name: "Launch" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Launch" })).toHaveClass("sr-only");
   },
 );
 describe("a project that is gone or private", () => {

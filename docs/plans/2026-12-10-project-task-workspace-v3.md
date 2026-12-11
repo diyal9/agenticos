@@ -1,4 +1,18 @@
-# 统一项目任务工作区 v3 / v4 / v5
+# 统一项目任务工作区 v3 / v4 / v5 / v6
+
+## Current iteration v6 · 2026-12-11
+
+User feedback narrows this pass to removing the repeated project title block and moving the four project tabs immediately below the compact breadcrumb, plus polishing the task conversation's right work panel. Continue the existing system style, navigation names, task/conversation identity and native execution. Scope is only13170; no3000 deployment or merge authorization.
+
+| ID | Owner | Dependency | Criterion | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V6-1 | Lead |344d5212e preview | no visible repeated title/avatar/badge block; breadcrumb and original options remain; four tabs move up | implemented/reviewed | initial15 page tests passed; final help-menu regression awaiting environment; targeted lint/format passed |
+| V6-2 | Console | existing persistent task inspector | compact run selection, aligned quiet actions, continuous node list and clear selection; no chat/native form reset | implemented/reviewed | prior31 focused passed; final date-format change awaiting runtime; targeted lint/format passed |
+| V6-3 | QA/Lead | V6-1–2 | independent review, build and IAB project/task paths at desktop/tablet/phone; daily protection unchanged | blocked before build | independent four-file review PASS; Docker unexpectedly exited, WSL disk sharing violation; global restart approval pending |
+
+Base:344d5212edf7afbd3bf131b3bd38dba0ac52e099, runtimea323eff43. Reuse13170 clone/cache/media. Refresh protected environment identities because the separately authorized editor chat has since updated daily frontend to a769/b5a8. Do not restore the old18172 frontend or merge withdrawn749 history. No backend/API/migration changes planned, no new product behavior or permissions. Evidence is project-task-workspace-v6 in this chat's delivery directory.
+
+Before any v6 build, Docker Desktop/backend processes disappeared and com.docker.service was stopped. Starting the existing service/Desktop reached a failed WSL attach with ERROR_SHARING_VIOLATION on the existing data VHDX. Read-only HTTP probes found3000/13170/18170 unreachable. Automatic approval rejected Docker Desktop stop/restart because it affects all local containers beyond the isolated preview scope. That rejected command did not execute; no alternate termination, disk reset, volume deletion or data migration was attempted. A specific user approval question is pending; final build and IAB remain NOT RUN. The source is reviewable, not accepted or deployed.
 
 ## Current iteration v5 · 2026-12-11
 
