@@ -6,11 +6,13 @@ User asks for one compact progress toolbar with consistent button sizes and an i
 
 | ID | Owner | Dependency | Criterion | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| V7-1 | Console | project-mode table | one desktop row; search/filter/sort form one control; compact neutral new task; ordinary tables unchanged | implementing | pending |
-| V7-2 | Lead | task list | bounded grouped search/status and same compact neutral action; original filtering/create callbacks intact | implementing | pending |
-| V7-3 | QA/Lead | V7-1–2 | independent review, targeted checks/build, IAB desktop/tablet/mobile including v6 title/menu/right panel; no3000 update | pending | pending |
+| V7-1 | Console | project-mode table | one desktop row; search/filter/sort form one control; compact neutral new task; ordinary tables unchanged | built/deployed | 149 table/toolbar tests; targeted lint/format/i18n; final TypeScript and production build |
+| V7-2 | Lead | task list | bounded grouped search/status and same compact neutral action; original filtering/create callbacks intact | built/deployed | seven task-list regressions; targeted lint/format; final production build |
+| V7-3 | QA/Lead | V7-1–2 | independent review, targeted checks/build, IAB desktop/tablet/mobile including v6 title/menu/right panel; no3000 update | browser acceptance pending authentication | independent static review passed; exact56fc image/source checks and health passed; IAB now at login |
 
 Evidence:project-task-workspace-v7. Reuse guarded13170 DB/cache/media and record fresh protected identities. Do not merge into the independently updated daily editor line. Desktop one-row layout is required at1440/1024; narrow screens may use a deliberate second row instead of clipping or squeezing controls.
+
+V7 runtime: `56fc676b5fe5b8475fc56b45004079483e83d211`. All three isolated application images carry that revision; production Next/TypeScript passed and36 frontend source hashes matched. Deployment/readback returned200 and all eight protected service identities were unchanged. Existing five tasks, task339b/conversation9b44 and successful dad0/f2df runs remain unchanged. No new task, message, workflow run, business approval or milestone was written in v7. Final IAB returned to login after deployment, so final four-width visual/filter/sort acceptance remains NOT RUN. Full CI/CodeQL are not claimed; PR19 remains draft. Evidence: project-task-workspace-v7/acceptance.md.
 
 ## Current iteration v6 · 2026-12-11
 
@@ -27,6 +29,8 @@ Base:344d5212edf7afbd3bf131b3bd38dba0ac52e099, runtimea323eff43. Reuse13170 clon
 Before any v6 build, Docker Desktop/backend processes disappeared and com.docker.service was stopped. Starting the existing service/Desktop reached a failed WSL attach with ERROR_SHARING_VIOLATION on the existing data VHDX. Read-only HTTP probes found3000/13170/18170 unreachable. Automatic approval rejected Docker Desktop stop/restart because it affects all local containers beyond the isolated preview scope. That rejected command did not execute; no alternate termination, disk reset, volume deletion or data migration was attempted.
 
 The user subsequently authorized restart. On resume Docker was already running, so no unnecessary additional restart was made. All eight protected containers and images matched their pre-incident identities;3000/13170/18170 returned200. Their post-recovery start times became the new deployment protection baseline. The final source277337f58f4a587c112cf7781407d43cecc9af03 passed42 focused tests, lint/format and production Next/TypeScript;31 frontend file hashes matched. Only13170/18170 isolated application images were updated to277, with health200 and protected identities unchanged. Existing task339b/conversation9b44 and successful dad0/f2df runs were read back unchanged. Actual IAB currently redirects to login; manual authentication handoff requested, visual/interaction criteria remain NOT RUN until control returns. Do not count API readback or old v5 screenshots as this iteration's browser acceptance.
+
+V6 follow-up before the v7 rebuild: authenticated IAB on277 confirmed the repeated heading visually removed, the four project tabs raised, original menu actions and the restored four-step page guide. The existing task339b showed readable dated runs and continuous numbered nodes; node/delivery tab changes preserved an unsent draft, which was cleared before leaving. No message or run was submitted. This is scoped277 evidence, not final56fc responsive acceptance.
 
 ## Current iteration v5 · 2026-12-11
 
