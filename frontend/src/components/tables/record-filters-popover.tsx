@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { ListFilter, Plus, X } from "lucide-react";
 
@@ -24,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import type { CellValue, ColumnDef, RecordFilter } from "@/types/tables";
 
 const DATED = new Set(["date", "datetime"]);
@@ -102,15 +104,18 @@ export function RecordFiltersPopover({
   columns,
   filters,
   onChange,
+  compact = false,
 }: {
   /** The table's live columns - the ones a condition may name. */
   columns: ColumnDef[];
   filters: RecordFilter[];
   onChange: (filters: RecordFilter[]) => void;
+  compact?: boolean;
 }) {
   const t = useTranslations("tables.filters");
   const byId = new Map(columns.map((column) => [column.id, column]));
   const active = filters.filter(isComplete).length;
+  const countId = useId();
   const first = columns[0];
 
   const replace = (index: number, next: RecordFilter) =>
@@ -123,11 +128,30 @@ export function RecordFiltersPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="touch-hit max-sm:size-9 max-sm:px-0">
+        <Button
+          variant={compact ? "ghost" : "outline"}
+          size="sm"
+          aria-label={compact ? t("button") : undefined}
+          aria-describedby={compact && active > 0 ? countId : undefined}
+          title={compact ? t("button") : undefined}
+          data-active={compact && active > 0 ? true : undefined}
+          className={cn(
+            "touch-hit",
+            compact
+              ? "touch:size-11 data-[active=true]:bg-muted relative size-8 shrink-0 rounded-none border-0 px-0 max-md:size-11"
+              : "max-sm:size-9 max-sm:px-0",
+          )}
+        >
           <ListFilter className="h-4 w-4" aria-hidden />
-          <span className="max-sm:sr-only">{t("button")}</span>
+          <span className={compact ? "sr-only" : "max-sm:sr-only"}>{t("button")}</span>
           {active > 0 && (
-            <span className="bg-foreground text-background rounded-full px-1.5 text-[11px] font-medium tabular-nums">
+            <span
+              id={countId}
+              className={cn(
+                "bg-foreground text-background rounded-full px-1.5 text-[11px] font-medium tabular-nums",
+                compact && "absolute end-0 top-0 min-w-3 px-0.5 text-[9px]",
+              )}
+            >
               {active}
             </span>
           )}

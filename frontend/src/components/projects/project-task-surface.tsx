@@ -78,36 +78,53 @@ function TaskList({
     );
   }
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-3" aria-label={tasks("tasks")}>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Search aria-hidden className="text-muted-foreground absolute start-2.5 top-3 size-4" />
-          <Input
-            className="ps-9"
-            aria-label={t("search")}
-            placeholder={t("search")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+    <section className="flex min-h-0 flex-1 flex-col gap-2" aria-label={tasks("tasks")}>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="border-input bg-field flex min-w-0 flex-1 items-center overflow-hidden rounded-lg border sm:max-w-sm">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              aria-hidden
+              className="text-muted-foreground absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2"
+            />
+            <Input
+              className="touch:min-h-11 h-8 min-h-8 rounded-none border-0 bg-transparent py-1 ps-8 max-md:min-h-11 md:text-[13px]"
+              aria-label={t("search")}
+              placeholder={t("search")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="border-input focus-visible:outline-ring touch:min-h-11 h-8 min-h-8 w-28 shrink-0 border-0 border-l bg-transparent px-2 text-[13px] focus-visible:outline-2 focus-visible:-outline-offset-2 max-md:min-h-11 max-md:text-base"
+            aria-label={t("filterStatus")}
+            value={status}
+            onChange={(e) => setStatus(e.target.value as TaskStatus | "all")}
+          >
+            <option value="all">{t("allStatuses")}</option>
+            {(
+              [
+                "planned",
+                "in_progress",
+                "waiting_for_user",
+                "blocked",
+                "done",
+                "cancelled",
+              ] as const
+            ).map((value) => (
+              <option key={value} value={value}>
+                {tasks("status." + value)}
+              </option>
+            ))}
+          </select>
         </div>
-        <select
-          className="border-input bg-background min-h-10 rounded-lg border px-3 text-sm"
-          aria-label={t("filterStatus")}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as TaskStatus | "all")}
-        >
-          <option value="all">{t("allStatuses")}</option>
-          {(
-            ["planned", "in_progress", "waiting_for_user", "blocked", "done", "cancelled"] as const
-          ).map((value) => (
-            <option key={value} value={value}>
-              {tasks("status." + value)}
-            </option>
-          ))}
-        </select>
         {query.data?.can_create && (
-          <Button onClick={() => onSelect("new")}>
-            <Plus className="size-4" aria-hidden />
+          <Button
+            variant="outline"
+            size="sm"
+            className="touch:min-h-11 h-8 shrink-0 rounded-lg max-md:min-h-11 sm:ms-auto"
+            onClick={() => onSelect("new")}
+          >
+            <Plus className="size-3.5" aria-hidden />
             {tasks("newTask")}
           </Button>
         )}

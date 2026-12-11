@@ -197,7 +197,7 @@ export function ViewSelect({
         <div
           className={cn(
             "border-input bg-field touch:min-h-10 flex h-10 min-w-0 flex-1 items-stretch rounded-lg sm:h-9 sm:flex-none",
-            compact && "touch:h-11 touch:min-h-11 h-9",
+            compact && "touch:h-11 touch:min-h-11 h-8 max-md:min-h-11 sm:h-8",
           )}
         >
           <Select
@@ -208,7 +208,8 @@ export function ViewSelect({
               className={cn(
                 "h-full min-w-0 flex-1 bg-transparent text-[13px] shadow-none sm:w-48 sm:flex-none",
                 (canCreate || active?.can_manage || active?.can_delete) && "max-sm:rounded-r-none",
-                compact && "touch:h-11 h-9 rounded-r-none sm:w-40",
+                compact &&
+                  "touch:h-11 touch:min-h-11 h-8 min-h-8 rounded-r-none max-md:h-11 max-md:min-h-11 sm:w-28",
                 canCreate && "sm:rounded-r-none",
               )}
               aria-label={t("selectViewFor", { kind })}
@@ -240,7 +241,8 @@ export function ViewSelect({
                   title={menuLabel ?? t("label")}
                   className={cn(
                     "border-input text-muted-foreground hover:bg-accent focus-visible:outline-foreground/60 touch-hit flex min-h-10 min-w-9 shrink-0 touch-manipulation items-center justify-center rounded-r-lg border border-l-0 focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden",
-                    compact && "touch:h-11 touch:min-h-11 touch:min-w-11 h-9 min-h-9 sm:flex",
+                    compact &&
+                      "touch:h-11 touch:min-h-11 touch:min-w-11 h-8 min-h-8 min-w-8 max-md:min-h-11 max-md:min-w-11 sm:flex",
                   )}
                 >
                   <MoreHorizontal className="size-4" aria-hidden />

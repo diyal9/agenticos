@@ -2116,7 +2116,7 @@ describe("the table's own controls", () => {
         vi.mocked(apiClient.post).mock.calls.some((call) => call[0] === "/tables/t1/records"),
       ).toBe(false);
     });
-    it("presents project progress as two compact tool rows with one action menu", async () => {
+    it("presents project progress with one responsive toolbar and a combined search group", async () => {
       serve();
       signIn([BOARD]);
       render(
@@ -2139,6 +2139,10 @@ describe("the table's own controls", () => {
       expect(search.closest("[data-table-view-toolbar]")).toContainElement(
         screen.getByTestId("filters"),
       );
+      expect(screen.getAllByPlaceholderText("Search records")).toHaveLength(1);
+      const combined = search.closest("[data-project-search]");
+      expect(combined).toHaveAttribute("role", "group");
+      expect(within(combined as HTMLElement).getByRole("button", { name: /sort/i })).toBeVisible();
       await userEvent.click(screen.getByRole("button", { name: "More actions" }));
       expect(screen.getByRole("menuitem", { name: "Columns" })).toBeVisible();
       expect(screen.getByRole("menuitem", { name: "Automate task updates" })).toBeVisible();

@@ -1,4 +1,16 @@
-# 统一项目任务工作区 v3 / v4 / v5 / v6
+# 统一项目任务工作区 v3 / v4 / v5 / v6 / v7
+
+## Current iteration v7 · 2026-12-11
+
+User asks for one compact progress toolbar with consistent button sizes and an integrated search/filter/sort control, and equally restrained controls in the task conversation list. Desktop controls use32px height/13px copy and neutral actions; touch targets retain44px. No names, authority, task identity, table defaults or workflow execution changes. Continue13170 only fromff7602fd6/277. The user has returned from the browser login handoff with authenticated project screenshots; final IAB will cover the v6 title/right-panel work as well as this toolbar refinement.
+
+| ID | Owner | Dependency | Criterion | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| V7-1 | Console | project-mode table | one desktop row; search/filter/sort form one control; compact neutral new task; ordinary tables unchanged | implementing | pending |
+| V7-2 | Lead | task list | bounded grouped search/status and same compact neutral action; original filtering/create callbacks intact | implementing | pending |
+| V7-3 | QA/Lead | V7-1–2 | independent review, targeted checks/build, IAB desktop/tablet/mobile including v6 title/menu/right panel; no3000 update | pending | pending |
+
+Evidence:project-task-workspace-v7. Reuse guarded13170 DB/cache/media and record fresh protected identities. Do not merge into the independently updated daily editor line. Desktop one-row layout is required at1440/1024; narrow screens may use a deliberate second row instead of clipping or squeezing controls.
 
 ## Current iteration v6 · 2026-12-11
 

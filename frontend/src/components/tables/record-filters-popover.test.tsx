@@ -157,3 +157,22 @@ describe("RecordFiltersPopover", () => {
     expect(within(dialog).queryByRole("combobox")).not.toBeInTheDocument();
   });
 });
+
+it("keeps compact filtering named, counted and editable inside the search group", async () => {
+  const change = vi.fn();
+  render(
+    <RecordFiltersPopover
+      compact
+      columns={columns}
+      filters={[{ column_id: "name", op: "contains", value: "Ada" }]}
+      onChange={change}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Filter" });
+  expect(trigger).toHaveAttribute("title", "Filter");
+  expect(trigger).toHaveAccessibleDescription("1");
+  expect(trigger).toHaveAttribute("data-active", "true");
+  fireEvent.click(trigger);
+  fireEvent.click(await screen.findByRole("button", { name: "Clear all" }));
+  expect(change).toHaveBeenCalledWith([]);
+});

@@ -723,10 +723,20 @@ export function TableDetail({
   const primaryAction = canEdit && (!projectPresentation || Boolean(taskBoard)) && (
     <Button
       size="sm"
-      className={projectPresentation ? "touch:h-11 touch:min-h-11 h-9 min-h-9 px-3" : undefined}
+      variant={projectPresentation ? "outline" : "default"}
+      aria-label={projectPresentation ? tTasks("newTask") : undefined}
+      title={projectPresentation ? tTasks("newTask") : undefined}
+      className={
+        projectPresentation
+          ? "touch:h-11 touch:min-h-11 h-8 min-h-8 shrink-0 rounded-lg px-2.5 text-[13px] max-md:min-h-11 max-sm:size-11 max-sm:px-0"
+          : undefined
+      }
       onClick={() => (taskBoard ? setCreatingTask(true) : addRecord())}
     >
-      <Plus className="h-4 w-4" /> {taskBoard ? tTasks("newTask") : t("addRecord")}
+      <Plus className="h-4 w-4" aria-hidden />{" "}
+      <span className={projectPresentation ? "max-sm:sr-only" : undefined}>
+        {taskBoard ? tTasks("newTask") : t("addRecord")}
+      </span>
     </Button>
   );
 
@@ -841,7 +851,12 @@ export function TableDetail({
           )}
         >
           {/* What the records are laid out as, and which saved view of them - one group. */}
-          <div className="flex w-full min-w-0 items-center gap-2 sm:justify-between sm:gap-3">
+          <div
+            className={cn(
+              "flex w-full min-w-0 items-center gap-2 sm:justify-between sm:gap-3",
+              projectPresentation && "flex-wrap sm:justify-start sm:gap-2 lg:flex-nowrap",
+            )}
+          >
             <div className="flex flex-col gap-1" data-tour="table-view-tabs">
               <span id="table-format-label" className="sr-only">
                 {t("formatLabel")}
@@ -850,7 +865,10 @@ export function TableDetail({
                 <Select value={tab} onValueChange={(next) => changeFormat(parseTab(next))}>
                   <SelectTrigger
                     aria-label={t("formatLabel")}
-                    className={cn("w-24 text-[13px]", projectPresentation && "touch:min-h-11 h-9")}
+                    className={cn(
+                      "w-24 text-[13px]",
+                      projectPresentation && "touch:min-h-11 h-8 min-h-8 w-20 max-md:min-h-11",
+                    )}
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -875,26 +893,53 @@ export function TableDetail({
                   aria-labelledby="table-format-label"
                   className={cn(
                     "bg-foreground/[0.04] gap-1 rounded-lg p-1 shadow-none",
-                    projectPresentation && "touch:h-11 h-9 bg-transparent p-0",
+                    projectPresentation && "touch:h-11 h-8 bg-transparent p-0 max-md:h-11",
                   )}
                 >
                   {VIEW_TABS.map(({ kind, icon: Icon }) => (
                     <TabsTrigger
                       key={kind}
                       value={kind}
+                      aria-label={projectPresentation ? t(`tabs.${kind}`) : undefined}
+                      title={projectPresentation ? t(`tabs.${kind}`) : undefined}
                       className={cn(
                         "data-[state=active]:bg-card gap-1.5 rounded-md border-0 px-3 py-2 text-xs data-[state=active]:border-transparent data-[state=active]:shadow-sm",
                         projectPresentation &&
-                          "touch:h-11 data-[state=active]:bg-muted h-9 py-0 text-sm data-[state=active]:shadow-none",
+                          "touch:h-11 touch:min-h-11 touch:min-w-11 data-[state=active]:bg-muted h-8 min-h-8 w-8 min-w-8 px-0 py-0 text-[13px] data-[state=active]:shadow-none max-md:h-11 max-md:min-h-11 lg:w-auto lg:px-2",
                       )}
                     >
                       <Icon aria-hidden="true" className="size-3.5" />
-                      {t(`tabs.${kind}`)}
+                      <span className={projectPresentation ? "sr-only lg:not-sr-only" : undefined}>
+                        {t(`tabs.${kind}`)}
+                      </span>
                     </TabsTrigger>
                   ))}
                 </TabsList>
               </Tabs>
             </div>
+            {projectPresentation && (
+              <div
+                role="group"
+                aria-label={t("search")}
+                data-table-view-toolbar
+                data-project-search
+                className="border-input bg-field focus-within:ring-ring touch:min-h-11 order-last flex h-8 min-w-0 basis-full items-center overflow-hidden rounded-lg border focus-within:ring-2 max-md:h-11 lg:order-none lg:w-52 lg:basis-auto xl:w-64"
+              >
+                <SearchInput
+                  value={searchDraft}
+                  onChange={setSearchDraft}
+                  placeholder={t("search")}
+                  className="touch:[&>input]:h-11 touch:[&>input]:min-h-11 min-w-0 flex-1 sm:w-auto [&>input]:h-8 [&>input]:min-h-8 [&>input]:rounded-none [&>input]:border-0 [&>input]:bg-transparent [&>input]:shadow-none [&>input]:focus-visible:ring-0 max-md:[&>input]:h-11 max-md:[&>input]:min-h-11"
+                />
+                <RecordFiltersPopover
+                  compact
+                  columns={liveColumns.filter(filterable)}
+                  filters={filters}
+                  onChange={setFilters}
+                />
+                <RecordSortPopover compact columns={allColumns} sort={sort} onChange={setSort} />
+              </div>
+            )}
             <ViewSelect
               compact={projectPresentation}
               extraMenuItems={projectPresentation ? projectActions : undefined}
@@ -914,7 +959,7 @@ export function TableDetail({
                 setTab(next);
               }}
               canCreate={canEdit}
-              matching={matching}
+              matching={projectPresentation ? undefined : matching}
               onCreate={async (name, visibility) => {
                 const created = await createView.mutateAsync({
                   name,
@@ -952,75 +997,77 @@ export function TableDetail({
             />
             {projectPresentation && primaryAction}
           </div>
-          <div
-            data-table-view-toolbar
-            className={cn(
-              "flex w-full flex-wrap items-center gap-2 [&>button]:min-h-9",
-              projectPresentation &&
-                "touch:[&>button]:min-h-11 touch:[&>button]:min-w-11 flex-nowrap",
-            )}
-          >
-            <SearchInput
-              value={searchDraft}
-              onChange={setSearchDraft}
-              placeholder={t("search")}
-              className={
-                projectPresentation
-                  ? "touch:[&>input]:min-h-11 min-w-0 flex-1 sm:max-w-md [&>input]:h-9"
-                  : "min-w-0 max-sm:basis-full sm:w-56 sm:flex-none max-sm:[&>input]:h-11"
-              }
-            />
-            <RecordFiltersPopover
-              columns={liveColumns.filter(filterable)}
-              filters={filters}
-              onChange={setFilters}
-            />
-            <RecordSortPopover columns={allColumns} sort={sort} onChange={setSort} />
-            {!projectPresentation && viewSettings}
-            {!projectPresentation &&
-              tab === "kanban" &&
-              groupBy !== null &&
-              groupable.length > 1 && (
-                <div className="text-muted-foreground hidden items-center gap-2 text-xs sm:flex">
-                  {t("kanbanGroupBy")}
-                  <Select
-                    value={groupBy ?? ""}
-                    disabled={groupingPending}
-                    onValueChange={(value) => void chooseGrouping(value)}
-                  >
-                    <SelectTrigger className="h-9 w-36" aria-label={t("kanbanGroupBy")}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {groupable.map((column) => (
-                        <SelectItem key={column.id} value={column.id}>
-                          {column.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+          {!projectPresentation && (
+            <div
+              data-table-view-toolbar
+              className={cn(
+                "flex w-full flex-wrap items-center gap-2 [&>button]:min-h-9",
+                projectPresentation &&
+                  "touch:[&>button]:min-h-11 touch:[&>button]:min-w-11 flex-nowrap",
+              )}
+            >
+              <SearchInput
+                value={searchDraft}
+                onChange={setSearchDraft}
+                placeholder={t("search")}
+                className={
+                  projectPresentation
+                    ? "touch:[&>input]:min-h-11 min-w-0 flex-1 sm:max-w-md [&>input]:h-9"
+                    : "min-w-0 max-sm:basis-full sm:w-56 sm:flex-none max-sm:[&>input]:h-11"
+                }
+              />
+              <RecordFiltersPopover
+                columns={liveColumns.filter(filterable)}
+                filters={filters}
+                onChange={setFilters}
+              />
+              <RecordSortPopover columns={allColumns} sort={sort} onChange={setSort} />
+              {!projectPresentation && viewSettings}
+              {!projectPresentation &&
+                tab === "kanban" &&
+                groupBy !== null &&
+                groupable.length > 1 && (
+                  <div className="text-muted-foreground hidden items-center gap-2 text-xs sm:flex">
+                    {t("kanbanGroupBy")}
+                    <Select
+                      value={groupBy ?? ""}
+                      disabled={groupingPending}
+                      onValueChange={(value) => void chooseGrouping(value)}
+                    >
+                      <SelectTrigger className="h-9 w-36" aria-label={t("kanbanGroupBy")}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {groupable.map((column) => (
+                          <SelectItem key={column.id} value={column.id}>
+                            {column.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              {!projectPresentation && hidden.length > 0 && (
+                <div className="col-span-full sm:col-auto">
+                  <HiddenColumnsPopover
+                    hidden={hidden}
+                    onShow={(column) => setShown(column.id, true)}
+                    onShowAll={() => setVisible(null)}
+                  />
                 </div>
               )}
-            {!projectPresentation && hidden.length > 0 && (
-              <div className="col-span-full sm:col-auto">
-                <HiddenColumnsPopover
-                  hidden={hidden}
-                  onShow={(column) => setShown(column.id, true)}
-                  onShowAll={() => setVisible(null)}
-                />
-              </div>
-            )}
-            {unsaved && !projectPresentation && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="col-span-full sm:col-auto"
-                onClick={saveCurrentView}
-              >
-                <Save className="h-4 w-4" /> {t("saveView")}
-              </Button>
-            )}
-          </div>
+              {unsaved && !projectPresentation && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="col-span-full sm:col-auto"
+                  onClick={saveCurrentView}
+                >
+                  <Save className="h-4 w-4" /> {t("saveView")}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
 
         <div data-table-view-content className="bg-card flex min-h-0 flex-1 flex-col gap-3">

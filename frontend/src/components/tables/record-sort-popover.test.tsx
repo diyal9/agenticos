@@ -65,3 +65,22 @@ describe("record sorting", () => {
     expect(change).toHaveBeenLastCalledWith({ by: "updated_at", direction: "asc" });
   });
 });
+
+it("keeps compact sorting's column and direction accessible and changeable", async () => {
+  const change = vi.fn();
+  render(
+    <RecordSortPopover
+      compact
+      columns={columns}
+      sort={{ by: "name", direction: "desc" }}
+      onChange={change}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Sort: Name, Descending" });
+  expect(trigger).toHaveAttribute("title", "Sort: Name, Descending");
+  expect(trigger).toHaveAttribute("data-active", "true");
+  await userEvent.click(trigger);
+  await userEvent.click(screen.getByRole("combobox", { name: "Direction" }));
+  await userEvent.click(screen.getByRole("option", { name: "Ascending" }));
+  expect(change).toHaveBeenCalledWith({ by: "name", direction: "asc" });
+});
