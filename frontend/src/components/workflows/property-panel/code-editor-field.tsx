@@ -12,7 +12,16 @@ import type { CodeLanguage, Edit } from "@/lib/workflows/code-editing";
 import { CodeEditorInput } from "./code-editor-input";
 import { useCodeEditorField, type OfferedArgument } from "./use-code-editor-field";
 
+export interface CodeEditorView {
+  start: number;
+  end: number;
+  top: number;
+  left: number;
+}
+
 export type CodeEditorProps = {
+  viewState?: RefObject<CodeEditorView | null>;
+  active?: boolean;
   id: string;
   language: CodeLanguage;
   value: string;

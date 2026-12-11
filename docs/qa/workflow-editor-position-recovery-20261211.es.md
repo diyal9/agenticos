@@ -1,8 +1,14 @@
 ---
-source_sha: "4acfa33d0586"
+source_sha: "332a55522f67"
 ---
 
 # Regresión del estado inicial al restaurar la posición del editor — 2026-12-11 { #editor-position-recovery-initial-state-regression-2026-12-11 }
+
+## Verificación del indicador del espacio de trabajo — 2026-12-12 { #workspace-indicator-verification }
+
+La primera captura de la aceptación aislada de data-loop v4 mostró el subrayado entre Entrada/salida y Depuración cuando ya se veía el espacio dividido de código y depuración. Era un fotograma de transición, no prueba de una selección incorrecta persistente. Se leyeron `aria-selected`, la transformación y anchura calculadas del indicador y los límites de la pestaña activa en cada fotograma: Entrada/salida y Depuración se alinearon después de unos 233 y 243 ms, respectivamente. La captura final se tomó tras tres fotogramas consecutivos alineados. Esta comprobación de solo lectura no inició ningún run. La captura transitoria y el registro de fotogramas se conservaron separados de la imagen estable.
+
+La invariante exige que el indicador converja a la pestaña seleccionada y que la selección coincida con el panel visible. Ni la duración configurada ni una captura inmediata demuestran corrección visual. Un diálogo de novedades existente bloqueó el primer intento; cerrarlo con su botón real corrigió la preparación de la prueba sin cambiar el producto. No hizo falta refactorizar entre módulos ni modificar la ejecución.
 
 ## Regresión observada { #observed-regression }
 

@@ -9,6 +9,7 @@ export interface NodeDebugResultSnapshot {
 
 export interface NodeDebugSession {
   inputText?: string;
+  inputOrigin?: { kind: "manual" } | { kind: "run" | "preview"; runId: string };
   inputMode?: "fields" | "json";
   fieldDrafts?: Record<string, string>;
   sourceRunId?: string;
@@ -66,6 +67,15 @@ export function parseNodeDebugSession(value: unknown): NodeDebugSession {
   if (!record(value)) return {};
   const result: NodeDebugSession = {};
   if (typeof value.inputText === "string") result.inputText = value.inputText;
+  if (record(value.inputOrigin)) {
+    if (value.inputOrigin.kind === "manual") result.inputOrigin = { kind: "manual" };
+    if (
+      (value.inputOrigin.kind === "run" || value.inputOrigin.kind === "preview") &&
+      typeof value.inputOrigin.runId === "string" &&
+      value.inputOrigin.runId.length > 0
+    )
+      result.inputOrigin = { kind: value.inputOrigin.kind, runId: value.inputOrigin.runId };
+  }
   if (value.inputMode === "fields" || value.inputMode === "json")
     result.inputMode = value.inputMode;
   if (typeof value.sourceRunId === "string" && value.sourceRunId.length > 0)

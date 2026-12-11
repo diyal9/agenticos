@@ -1,5 +1,11 @@
 # Editor position recovery initial-state regression — 2026-12-11
 
+## Workspace indicator verification — 2026-12-12 { #workspace-indicator-verification }
+
+The isolated data-loop v4 acceptance screenshot initially captured the tab underline between Input/output and Debug while the split script/debug workspace was already visible. This was a transition frame, not evidence of persistent selection mismatch. Read `aria-selected`, the indicator's computed transform and width, and the active trigger's bounds on animation frames: Input/output and Debug aligned after approximately 233 ms and 243 ms, respectively, with three consecutive aligned frames before the final screenshot. No run was started during this read-only check. The transition image and frame trace were retained separately from the steady-state image.
+
+The invariant is that the indicator converges to the selected tab and selection state agrees with the visible pane. Do not infer visual correctness from the configured transition duration or accept an immediate screenshot as settled evidence. A pre-existing What's New dialog blocked the first attempt; dismissing it through its real button repaired test preparation without a product change. No cross-module refactor or execution change was needed.
+
 ## Observed regression
 
 The first full CI for editor recovery found ten failures across the existing workflow-node, canvas-note, canvas-toolbar and workflow-canvas tests. Mounting the canvas cleared an already selected node or edge group, a loop scope, and the associated resize controls. Focused editor-only tests had passed and did not cover a canvas opened with explicit navigation state.

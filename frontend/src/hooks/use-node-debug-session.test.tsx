@@ -17,6 +17,7 @@ import { useNodeDebugSamples, useNodeDebugSession } from "./use-node-debug-sessi
 vi.mock("@/lib/workflows/runs-api", () => ({
   listRunHistory: vi.fn(),
   getWorkflowRun: vi.fn(),
+  getWorkflowRunGraph: vi.fn(),
   listWorkflowRunNodes: vi.fn(),
 }));
 
@@ -312,4 +313,68 @@ describe("authorized complete-run samples", () => {
     });
     expect(api.getWorkflowRun).not.toHaveBeenCalled();
   });
+});
+
+it("offers matching node tests as actual-input samples without presenting their output as upstream data", async () => {
+  const step = run("step", {
+    tested_step: { node_id: "script", label: null, definition_id: "code.python.simple" },
+  });
+  vi.mocked(api.listRunHistory).mockResolvedValue({
+    items: [
+      step,
+      run("other-step", {
+        tested_step: { node_id: "other", label: null, definition_id: "code.python.simple" },
+      }),
+    ],
+    total: 2,
+  });
+  vi.mocked(api.getWorkflowRun).mockResolvedValue(step);
+  vi.mocked(api.getWorkflowRunGraph).mockResolvedValue({
+    entry_node_id: "script",
+    nodes: [
+      {
+        id: "script",
+        definition_id: "code.python.simple",
+        definition_version: 1,
+        layout: { x: 0, y: 0 },
+        config: {},
+      },
+    ],
+    bindings: [],
+    edges: [],
+    scopes: [],
+  });
+  const hook = renderHook(() => useNodeDebugSamples("wf", "step", "script"), {
+    wrapper: wrapper(),
+  });
+  await waitFor(() => expect(hook.result.current.stepInput).toEqual({}));
+  expect(hook.result.current.data).toEqual({});
+  expect(hook.result.current.runs.map((value) => value.id)).toEqual(["step"]);
+  expect(api.listRunHistory).toHaveBeenCalledWith({ workflowId: "wf", limit: 25, page: 0 });
+  expect(api.listWorkflowRunNodes).not.toHaveBeenCalled();
+  await act(async () => {
+    await hook.result.current.refetch();
+  });
+  expect(api.getWorkflowRunGraph).toHaveBeenCalledTimes(2);
+});
+
+it("refuses a node sample whose authorized metadata points to another node or malformed snapshot", async () => {
+  const step = run("step", {
+    tested_step: { node_id: "script", label: null, definition_id: "code.python.simple" },
+  });
+  vi.mocked(api.listRunHistory).mockResolvedValue({ items: [step], total: 1 });
+  vi.mocked(api.getWorkflowRun).mockResolvedValue(step);
+  vi.mocked(api.getWorkflowRunGraph).mockResolvedValue({
+    entry_node_id: "other",
+    nodes: [],
+    edges: [],
+    bindings: [],
+    scopes: [],
+  });
+  const hook = renderHook(() => useNodeDebugSamples("wf", "step", "script"), {
+    wrapper: wrapper(),
+  });
+  await waitFor(() => expect(hook.result.current.refused).toBe(true));
+  expect(hook.result.current.stepInput).toBeNull();
+  expect(hook.result.current.data).toEqual({});
 });

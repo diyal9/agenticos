@@ -8,7 +8,7 @@ import { useMoney } from "@/components/providers/currency-provider";
 import { SourceSelector } from "@/components/event-sources/source-selector";
 import { NativeDisclosure } from "@/components/ui/native-disclosure";
 
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LoadingState } from "@/components/states";
@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui";
 import { AnswerFormatForm } from "@/components/agents/answer-format-form";
+import type { CodeEditorView } from "./code-editor-field";
 import { CodeEditor } from "@/components/workflows/property-panel/code-editor";
 import { argKeysOf } from "@/components/workflows/property-panel/code-keys";
 import {
@@ -218,6 +219,8 @@ const PRIMARY_INPUT: Readonly<Record<string, readonly string[]>> = {
 
 /** Everything a recursive field needs beyond its own schema, value and path. */
 interface FieldCtx {
+  codeView?: RefObject<CodeEditorView | null>;
+  codeActive?: boolean;
   compact?: boolean;
   /** Static configuration for one function called by Python, never a graph binding. */
   actionAlias?: string;
@@ -793,6 +796,8 @@ function ConfigCode({
         />
       )}
       <CodeEditor
+        viewState={ctx.codeView}
+        active={ctx.codeActive}
         id={id}
         language={language}
         label={label}
@@ -1386,6 +1391,8 @@ function InputNode({ schema, name, required, path, defs, ctx }: FieldProps) {
 }
 
 export interface NodeFormProps {
+  codeView?: RefObject<CodeEditorView | null>;
+  codeActive?: boolean;
   compact?: boolean;
   /** Allows a problem link to open the named Python action. */
   editingAction?: ActionEditorSelection;
@@ -1439,6 +1446,8 @@ function NodeFields({
   compact = false,
   editingAction,
   actionAlias,
+  codeView,
+  codeActive,
 }: NodeFormProps & {
   actionAlias?: string;
   /** An MCP tool's argument schema, drawn as one field per argument; null elsewhere. */
@@ -1450,6 +1459,8 @@ function NodeFields({
   const [revealed, setRevealed] = useState<ReadonlySet<string> | null>(null);
   const allShown = revealed !== null;
   const ctx: FieldCtx = {
+    codeView,
+    codeActive,
     compact,
     actionAlias,
     node,

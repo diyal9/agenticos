@@ -1,4 +1,11 @@
-import { act, fireEvent, render as renderView, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render as renderView,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps, ReactElement } from "react";
 import type { NodeForm } from "../property-panel/node-form";
@@ -175,6 +182,7 @@ it("resizes by keyboard and expands the complete form with source bindings", () 
   expect(handle).toHaveAttribute("aria-valuenow", String(before));
   act(() => useWorkflowEditorStore.getState().editNode(saved.id));
   expect(screen.getByTestId("full-node-form")).toHaveAttribute("data-compact", "false");
+  fireEvent.click(screen.getByText("Upstream preview"));
   expect(screen.getByRole("heading", { name: "Input" })).toBeVisible();
 });
 
@@ -278,3 +286,67 @@ it("keeps configuration problems scoped to the selected node in the editor foote
   expect(screen.getByText("1 problem")).toBeVisible();
   expect(screen.queryByText("2 problems")).toBeNull();
 });
+
+it.each([true, false])(
+  "keeps expanded script editing responsive with catalog=%s",
+  async (known) => {
+    let width = 1000;
+    let notify: (() => void) | undefined;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(() => ({
+        width,
+        height: 600,
+        x: 0,
+        y: 0,
+        top: 0,
+        left: 0,
+        right: width,
+        bottom: 600,
+        toJSON: () => ({}),
+      }));
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe = observe;
+        disconnect = disconnect;
+      },
+    );
+    const script = node("split-script", "code.python.simple", { code: "2" });
+    const draft = graph({ entry: script.id, nodes: [script] });
+    useWorkflowEditorStore.getState().seedGraph(draft);
+    act(() => useWorkflowEditorStore.getState().editNode(script.id));
+    const view = render(
+      <QuickStepEditor
+        activeTab="debug"
+        node={script}
+        graph={draft}
+        catalog={known ? [{ ...DEBUG_ECHO, id: script.definition_id, name: "Python" }] : []}
+        problems={[]}
+        onClose={vi.fn()}
+        onExpand={vi.fn()}
+      />,
+    );
+    try {
+      const pane = await screen.findByRole("region", { name: "Script and debugger" });
+      fireEvent.change(within(pane).getByLabelText("Python"), { target: { value: "3" } });
+      expect(useWorkflowEditorStore.getState().graph?.nodes[0]?.config.code).toBe("3");
+      width = 500;
+      act(() => {
+        notify?.();
+      });
+      expect(screen.queryByRole("region", { name: "Script and debugger" })).toBeNull();
+      expect(observe).toHaveBeenCalled();
+    } finally {
+      view.unmount();
+      bounds.mockRestore();
+      vi.unstubAllGlobals();
+    }
+    expect(disconnect).toHaveBeenCalled();
+  },
+);

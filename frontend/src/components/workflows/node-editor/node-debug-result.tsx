@@ -128,6 +128,9 @@ export function NodeDebugResult({
       <header className="bg-muted/30 shrink-0 space-y-2 rounded-lg border px-3 py-3">
         <div className="flex flex-wrap items-center gap-2" role="status">
           <WorkflowRunStatusBadge status={run.status} />
+          <span className="text-muted-foreground text-xs">
+            {tp(run.mode === "real" ? "runModeReal" : "runModeTest")}
+          </span>
           {changed && (
             <span className="rounded border border-amber-400/50 bg-amber-50/50 px-2 py-0.5 text-xs dark:bg-amber-950/20">
               {t("nodeDebug.historicalResult")}

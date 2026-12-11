@@ -5,9 +5,17 @@ import {
   type NodeInstance,
   type NodeOutputRef,
   type WorkflowGraph,
+  type JsonSchema,
 } from "@/lib/workflows/types";
 import { type StepData } from "@/lib/workflows/step-data";
-import { defsOf, isRecord, objectFields } from "../property-panel/schema-model";
+import {
+  defsOf,
+  isRecord,
+  objectFields,
+  resolveRef,
+  unwrapOptional,
+  type Defs,
+} from "../property-panel/schema-model";
 
 function referenceSample(
   ref: NodeOutputRef,
@@ -57,6 +65,94 @@ function bindingSample(
   }
 }
 
+export type MappingSampleKind = "literal" | "pinned" | "history" | "mixed" | "unavailable";
+function sampleKind(
+  source: BindingSource,
+  graph: WorkflowGraph,
+  sample: unknown,
+): MappingSampleKind {
+  if (source.kind === "file" || source.kind === "table" || sample === undefined)
+    return "unavailable";
+  if (source.kind === "literal") return "literal";
+  if (source.kind === "template") return "mixed";
+  return source.port !== "error" &&
+    graph.nodes.find((node) => node.id === source.node_id)?.pinned_output != null
+    ? "pinned"
+    : "history";
+}
+
+/** Build JSON-Pointer leaves without flattening nested keys or guessing array contracts. */
+export function assembleMappedSample(
+  sources: readonly { path: string[]; sample: unknown }[],
+  schema: JsonSchema,
+  definitions: Defs = defsOf(schema),
+): { value: unknown; issue: "mappingConflict" | "mappingPathUnsupported" | undefined } {
+  const known = sources.filter((source) => source.sample !== undefined);
+  for (let index = 0; index < sources.length; index++)
+    for (let other = index + 1; other < sources.length; other++) {
+      const a = sources[index]!.path,
+        b = sources[other]!.path;
+      if (
+        a.every((part, offset) => part === b[offset]) ||
+        b.every((part, offset) => part === a[offset])
+      )
+        return { value: undefined, issue: "mappingConflict" };
+    }
+  let failed = false;
+  const place = (base: unknown, path: string[], value: unknown, contract: JsonSchema): unknown => {
+    if (path.length === 0) return value;
+    contract = resolveRef(unwrapOptional(resolveRef(contract, definitions)), definitions);
+    const [part, ...tail] = path;
+    if (part === undefined || ["__proto__", "constructor", "prototype"].includes(part)) {
+      failed = true;
+      return undefined;
+    }
+    if (contract.type === "array") {
+      if (!/^(0|[1-9]\d*)$/.test(part) || Number(part) > 1000) {
+        failed = true;
+        return undefined;
+      }
+      const result = Array.isArray(base) ? [...base] : [];
+      const items = isRecord(contract.items) ? contract.items : {};
+      result[Number(part)] = place(result[Number(part)], tail, value, items);
+      return result;
+    }
+    if (/^\d+$/.test(part) && contract.type !== "object") {
+      failed = true;
+      return undefined;
+    }
+    const result = isRecord(base) ? { ...base } : {};
+    const properties = isRecord(contract.properties) ? contract.properties : {};
+    const child = properties[part];
+    Object.defineProperty(result, part, {
+      value: place(
+        Object.hasOwn(result, part) ? result[part] : undefined,
+        tail,
+        value,
+        isRecord(child) ? child : {},
+      ),
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+    return result;
+  };
+  let value: unknown;
+  for (const source of known) value = place(value, source.path, source.sample, schema);
+  const hasHole = (item: unknown): boolean => {
+    if (Array.isArray(item)) {
+      for (let index = 0; index < item.length; index++)
+        if (!Object.hasOwn(item, index) || hasHole(item[index])) return true;
+    } else if (isRecord(item)) return Object.values(item).some(hasHole);
+    return false;
+  };
+  if (hasHole(value)) failed = true;
+  return {
+    value: failed ? undefined : value,
+    issue: failed ? "mappingPathUnsupported" : undefined,
+  };
+}
+
 export function nodeInputFields(
   definition: NodeDefinition,
   node: NodeInstance,
@@ -82,18 +178,19 @@ export function nodeInputFields(
   return fields.map((field) => {
     const sources = bindings.flatMap((binding) => {
       const [root, ...path] = parseBindingFieldPath(binding.target_field);
-      return root === field.name
-        ? [{ path, source: binding.source, sample: bindingSample(binding.source, graph, data) }]
-        : [];
+      if (root !== field.name) return [];
+      const sample = bindingSample(binding.source, graph, data);
+      return [
+        {
+          path,
+          source: binding.source,
+          sample,
+          sampleKind: sampleKind(binding.source, graph, sample),
+        },
+      ];
     });
-    const direct = sources.find((item) => item.path.length === 0);
-    const mappedKeys = sources.filter((item) => item.path.length && item.sample !== undefined);
-    const mapped =
-      mappedKeys.length > 0
-        ? Object.fromEntries(mappedKeys.map((item) => [item.path.join("/"), item.sample]))
-        : undefined;
-    const sample = direct ? direct.sample : mapped;
-    return { ...field, sources, sample };
+    const assembled = assembleMappedSample(sources, field.schema, defsOf(schema));
+    return { ...field, sources, sample: assembled.value, mappingIssue: assembled.issue };
   });
 }
 

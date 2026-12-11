@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CodeLanguage } from "@/lib/workflows/code-editing";
@@ -287,4 +287,68 @@ it("does not summon the software keyboard before a touch reader enters the focus
   expect(screen.getByRole("dialog", { name: "Code" })).toHaveFocus();
   expect(editor()).not.toHaveFocus();
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
+});
+
+it("keeps one active cursor and scroll writer across compact, split and focus surfaces", async () => {
+  const value = Array.from({ length: 50 }, (_, index) => `line_${index} = ${index}`).join("\n");
+  const position = createRef<import("./code-editor-field").CodeEditorView>();
+  const surfaces = (split: boolean) => (
+    <>
+      <div hidden={split}>
+        <CodeEditor
+          id="compact-script"
+          active={!split}
+          viewState={position}
+          language="python"
+          label="Compact script"
+          value={value}
+          argKeys={[]}
+          onChange={vi.fn()}
+        />
+      </div>
+      <div hidden={!split}>
+        <CodeEditor
+          id="split-script"
+          active={split}
+          viewState={position}
+          language="python"
+          label="Split script"
+          value={value}
+          argKeys={[]}
+          onChange={vi.fn()}
+        />
+      </div>
+    </>
+  );
+  const view = render(surfaces(false));
+  const compact = screen.getByRole("textbox", { name: "Compact script" }) as HTMLTextAreaElement;
+  compact.setSelectionRange(12, 20);
+  compact.scrollTop = 160;
+  compact.scrollLeft = 30;
+  fireEvent.select(compact);
+  fireEvent.scroll(compact);
+  view.rerender(surfaces(true));
+  const split = screen.getByRole("textbox", { name: "Split script" }) as HTMLTextAreaElement;
+  expect([split.selectionStart, split.selectionEnd, split.scrollTop, split.scrollLeft]).toEqual([
+    12, 20, 160, 30,
+  ]);
+  split.setSelectionRange(35, 40);
+  split.scrollTop = 240;
+  fireEvent.select(split);
+  fireEvent.scroll(split);
+  // Hidden compact events must not overwrite the visible pane's retained coordinates.
+  compact.setSelectionRange(0, 0);
+  fireEvent.select(compact);
+  fireEvent.scroll(compact);
+  view.rerender(surfaces(false));
+  expect([compact.selectionStart, compact.selectionEnd, compact.scrollTop]).toEqual([35, 40, 240]);
+  await userEvent.click(screen.getByRole("button", { name: "Focus editor" }));
+  const focused = screen.getByRole("dialog").querySelector("textarea")!;
+  expect(focused.selectionStart).toBe(35);
+  focused.setSelectionRange(50, 56);
+  focused.scrollTop = 320;
+  fireEvent.select(focused);
+  fireEvent.scroll(focused);
+  await userEvent.keyboard("{Escape}");
+  expect([compact.selectionStart, compact.selectionEnd, compact.scrollTop]).toEqual([50, 56, 320]);
 });

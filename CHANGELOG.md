@@ -21,6 +21,8 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Clarify node sample provenance and field binding checks, and keep Python editing
+  beside native node debugging in the expanded editor.
 - Show node debug failure reasons directly, retry recorded inputs in one action,
   and restore the last node editor position after reloading a browser tab.
 

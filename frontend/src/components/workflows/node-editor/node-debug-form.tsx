@@ -32,7 +32,7 @@ export function NodeDebugForm({
   const tw = useTranslations("workflows");
   const errors = useTranslations("errors");
   const debug = useNodeDebugSession(workflowId, node.id);
-  const samples = useNodeDebugSamples(workflowId, debug.session.sourceRunId);
+  const samples = useNodeDebugSamples(workflowId, debug.session.sourceRunId, node.id);
   const saving = useWorkflowEditorStore((state) => state.isDirty);
   const storedCurrent = useWorkflowEditorStore((state) => state.directTests[node.id]);
   const owner = useAuthStore((state) =>
@@ -46,24 +46,33 @@ export function NodeDebugForm({
   const [attempted, setAttempted] = useState(false);
   const [focusField, setFocusField] = useState<string>();
   const [historyUnavailable, setHistoryUnavailable] = useState(false);
-  const [refusedSource, setRefusedSource] = useState(false);
-  if (samples.refused && !refusedSource) {
-    setRefusedSource(true);
+  const [refusedSource, setRefusedSource] = useState<string | null>(null);
+  const sourceRefused =
+    samples.refused ||
+    (refusedSource !== null &&
+      (!debug.session.sourceRunId || refusedSource === samples.selectedRunId));
+  const [replaceRequested, setReplaceRequested] = useState(false);
+  if (samples.refused && (refusedSource !== (samples.selectedRunId ?? "") || !historyUnavailable)) {
+    setRefusedSource(samples.selectedRunId ?? "");
     setHistoryUnavailable(true);
   }
   const fields = nodeInputFields(definition, node, graph, samples.data);
-  const incomplete = fields.some(
-    (field) =>
-      (field.required && field.sample === undefined) ||
-      field.sources.some((item) => item.sample === undefined),
-  );
-  const sample = mappedNodeInput(fields);
+  const incomplete =
+    !samples.stepInput &&
+    fields.some(
+      (field) =>
+        field.mappingIssue !== undefined ||
+        (field.required && field.sample === undefined) ||
+        field.sources.some((item) => item.sample === undefined),
+    );
+  const sample = samples.stepInput ?? mappedNodeInput(fields);
   const canPrefill =
-    !refusedSource &&
+    !sourceRefused &&
     !samples.isLoading &&
     !samples.error &&
     !incomplete &&
-    Object.keys(sample).length > 0;
+    ((samples.stepInput !== null && samples.stepInput !== undefined) ||
+      Object.keys(sample).length > 0);
   const text = samples.refused
     ? "{}"
     : (debug.session.inputText ?? JSON.stringify(canPrefill ? sample : {}, null, 2));
@@ -117,20 +126,27 @@ export function NodeDebugForm({
   useEffect(() => {
     if (
       debug.hydrated &&
-      !refusedSource &&
+      !sourceRefused &&
       debug.session.sourceRunId === undefined &&
       samples.selectedRunId !== null &&
       !samples.isLoading &&
       !samples.error
     )
       debug.setSourceRunId(samples.selectedRunId);
-  }, [debug, samples.selectedRunId, samples.isLoading, samples.error, refusedSource]);
+  }, [debug, samples.selectedRunId, samples.isLoading, samples.error, sourceRefused]);
   useEffect(() => {
-    if (debug.hydrated && debug.session.inputText === undefined && canPrefill)
+    if (debug.hydrated && debug.session.inputText === undefined && canPrefill) {
       debug.setInputText(text);
-  }, [debug, canPrefill, text]);
+      if (samples.selectedRunId)
+        debug.setInputOrigin({
+          kind: samples.run?.tested_step ? "run" : "preview",
+          runId: samples.selectedRunId,
+        });
+    }
+  }, [debug, canPrefill, text, samples.selectedRunId, samples.run?.tested_step]);
   const edit = (value: string) => {
     debug.setInputText(value);
+    debug.setInputOrigin({ kind: "manual" });
     setAttempted(false);
     setHistoryUnavailable(false);
     if (current?.status.kind === "error") record(undefined);
@@ -139,9 +155,16 @@ export function NodeDebugForm({
     const value = missingOnly && input ? fillMissingDebugInput(input, sample) : sample;
     debug.setFieldDrafts({});
     edit(JSON.stringify(value, null, 2));
+    if (!missingOnly && samples.selectedRunId)
+      debug.setInputOrigin({
+        kind: samples.run?.tested_step ? "run" : "preview",
+        runId: samples.selectedRunId,
+      });
+    setReplaceRequested(false);
   };
   const submit = async (retryInput?: Record<string, unknown>) => {
     const submittedInput = retryInput ?? input;
+    if (retryInput && result) debug.setInputOrigin({ kind: "run", runId: result.runId });
     setAttempted(true);
     if (!submittedInput || (!retryInput && Object.keys(fieldDrafts).length > 0)) return;
     const invalid = debugInputProblems(definition, submittedInput);
@@ -211,37 +234,56 @@ export function NodeDebugForm({
       }
     }
   };
+  const sourceBar = (
+    <NodeDebugSources
+      samples={samples}
+      onSource={(id) => {
+        setRefusedSource(null);
+        debug.setSourceRunId(id);
+        setReplaceRequested(false);
+      }}
+      disabled={Boolean(pending)}
+      view="input"
+      inputOrigin={debug.session.inputOrigin}
+      resultRunId={result?.runId}
+    />
+  );
   if (result)
     return (
-      <NodeDebugResult
-        {...result}
-        workflowId={workflowId}
-        node={node}
-        graph={graph}
-        definition={definition}
-        mappedSample={canPrefill ? sample : undefined}
-        onEditConfig={onEditConfig}
-        retryDisabled={saving || Boolean(pending) || uncertain || !debug.hydrated}
-        onRetry={(value) => void submit(value)}
-        onUnavailable={() => {
-          debug.clear();
-          record(undefined);
-          setHistoryUnavailable(true);
-        }}
-        onAgain={(next, focus) => {
-          debug.setInputText(JSON.stringify(next ?? result.input, null, 2));
-          debug.setFieldDrafts({});
-          debug.clearResult();
-          debug.setInputMode("fields");
-          record(undefined);
-          setAttempted(false);
-          setFocusField(focus);
-        }}
-      />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="shrink-0">{sourceBar}</div>
+        <NodeDebugResult
+          {...result}
+          workflowId={workflowId}
+          node={node}
+          graph={graph}
+          definition={definition}
+          mappedSample={canPrefill ? sample : undefined}
+          onEditConfig={onEditConfig}
+          retryDisabled={saving || Boolean(pending) || uncertain || !debug.hydrated}
+          onRetry={(value) => void submit(value)}
+          onUnavailable={() => {
+            debug.clear();
+            record(undefined);
+            setHistoryUnavailable(true);
+          }}
+          onAgain={(next, focus) => {
+            debug.setInputText(JSON.stringify(next ?? result.input, null, 2));
+            debug.setFieldDrafts({});
+            debug.setInputOrigin({ kind: "run", runId: result.runId });
+            debug.clearResult();
+            debug.setInputMode("fields");
+            record(undefined);
+            setAttempted(false);
+            setFocusField(focus);
+          }}
+        />
+      </div>
     );
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-1 py-3" data-debug-scroll>
+        {sourceBar}
         <div className="space-y-1">
           <h3 className="text-sm font-semibold">{tw("stepInput")}</h3>
           <p className="text-muted-foreground text-xs leading-relaxed">{t("isolated")}</p>
@@ -278,23 +320,23 @@ export function NodeDebugForm({
           focusField={focusField}
           onInputText={edit}
           onMode={debug.setInputMode}
-          onFieldDrafts={debug.setFieldDrafts}
+          onFieldDrafts={(drafts) => {
+            debug.setFieldDrafts(drafts);
+            if (Object.keys(drafts).length > 0) debug.setInputOrigin({ kind: "manual" });
+          }}
         />
         <div className="space-y-3 border-t pt-4">
-          <NodeDebugSources
-            samples={samples}
-            onSource={(id) => {
-              setRefusedSource(false);
-              debug.setSourceRunId(id);
-            }}
-            disabled={Boolean(pending)}
-          />
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="outline"
               disabled={pending || !canPrefill}
-              onClick={() => applySample(false)}
+              onClick={() =>
+                debug.session.inputText !== undefined &&
+                debug.session.inputText !== JSON.stringify(sample, null, 2)
+                  ? setReplaceRequested(true)
+                  : applySample(false)
+              }
             >
               {t("useMapped")}
             </Button>
@@ -307,6 +349,17 @@ export function NodeDebugForm({
               {t("fillMissing")}
             </Button>
           </div>
+          {replaceRequested && (
+            <div role="alert" className="space-y-2 rounded-md border p-3 text-xs">
+              <p>{t("replaceSampleConfirm")}</p>
+              <Button size="sm" onClick={() => applySample(false)}>
+                {t("replaceInput")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setReplaceRequested(false)}>
+                {t("keepInput")}
+              </Button>
+            </div>
+          )}
         </div>
         {attempted && !input && (
           <p role="alert" className="text-destructive text-xs">

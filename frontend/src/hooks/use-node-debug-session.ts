@@ -6,10 +6,16 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useOrgStore } from "@/stores/org-store";
 import { qk } from "@/lib/query-keys";
 import { ApiError } from "@/lib/api-error";
-import { getWorkflowRun, listRunHistory, listWorkflowRunNodes } from "@/lib/workflows/runs-api";
+import {
+  getWorkflowRun,
+  getWorkflowRunGraph,
+  listRunHistory,
+  listWorkflowRunNodes,
+} from "@/lib/workflows/runs-api";
 import { isRunTerminal } from "@/lib/workflows/types";
 import { stepDataOf } from "@/lib/workflows/step-data";
 import {
+  directInputFromGraph,
   clearNodeDebugSession,
   forgetNodeDebugSessions,
   nodeDebugSessionKey,
@@ -71,6 +77,10 @@ export function useNodeDebugSession(workflowId: string, nodeId: string) {
   );
   return {
     ...envelope,
+    setInputOrigin: useCallback(
+      (inputOrigin: NodeDebugSession["inputOrigin"]) => update({ inputOrigin }),
+      [update],
+    ),
     setInputText: useCallback((inputText: string) => update({ inputText }), [update]),
     setInputMode: useCallback((inputMode: "fields" | "json") => update({ inputMode }), [update]),
     setFieldDrafts: useCallback(
@@ -97,7 +107,7 @@ export function useNodeDebugSession(workflowId: string, nodeId: string) {
 }
 
 /** One explicitly selected full run supplies the entire input sample, never a silent mixture. */
-export function useNodeDebugSamples(workflowId: string, sourceRunId?: string) {
+export function useNodeDebugSamples(workflowId: string, sourceRunId?: string, nodeId?: string) {
   const instance = useId();
   const userId = useAuthStore((state) =>
     state.isAuthenticated ? (state.sessionOwnerId ?? state.user?.id) : null,
@@ -105,7 +115,10 @@ export function useNodeDebugSamples(workflowId: string, sourceRunId?: string) {
   const orgId = useOrgStore((state) => state.activeOrgId);
   const generation = useAuthStore((state) => state.sessionGeneration);
   const authority = Boolean(userId && orgId);
-  const query = useMemo(() => ({ workflowId, stepTest: false, limit: 25, page: 0 }), [workflowId]);
+  const query = useMemo(
+    () => ({ workflowId, ...(nodeId ? {} : { stepTest: false }), limit: 25, page: 0 }),
+    [workflowId, nodeId],
+  );
   const history = useInfiniteQuery({
     queryKey: [...qk.workflows.runHistory(query), "node-samples", orgId, userId, generation],
     queryFn: ({ pageParam }) => listRunHistory({ ...query, page: pageParam }),
@@ -121,11 +134,14 @@ export function useNodeDebugSamples(workflowId: string, sourceRunId?: string) {
   const available = useMemo(
     () =>
       (history.data?.pages.flatMap((page) => page.items) ?? []).filter(
-        (run) => run.workflow_id === workflowId && !run.tested_step && isRunTerminal(run.status),
+        (run) =>
+          run.workflow_id === workflowId &&
+          (!run.tested_step || (nodeId !== undefined && run.tested_step.node_id === nodeId)) &&
+          isRunTerminal(run.status),
       ),
-    [history.data, workflowId],
+    [history.data, workflowId, nodeId],
   );
-  const scope = JSON.stringify([userId, orgId, workflowId, generation]);
+  const scope = JSON.stringify([userId, orgId, workflowId, generation, nodeId]);
   const [defaultRun, setDefaultRun] = useState<{ scope: string; runId: string } | null>(null);
   const first = available.find((run) => run.status === "succeeded")?.id ?? available[0]?.id;
   // Seed this authority scope once; loading another history page must not silently switch samples.
@@ -148,7 +164,8 @@ export function useNodeDebugSamples(workflowId: string, sourceRunId?: string) {
   });
   const run =
     selected.data?.workflow_id === workflowId &&
-    !selected.data.tested_step &&
+    (!selected.data.tested_step ||
+      (nodeId !== undefined && selected.data.tested_step.node_id === nodeId)) &&
     isRunTerminal(selected.data.status) &&
     !refusedSampleRead(selected.error) &&
     !refusedSampleRead(history.error)
@@ -164,13 +181,32 @@ export function useNodeDebugSamples(workflowId: string, sourceRunId?: string) {
       instance,
     ],
     queryFn: () => listWorkflowRunNodes(selectedRunId as string),
-    enabled: authority && run !== null,
+    enabled: authority && run !== null && !run.tested_step,
     retry: false,
     gcTime: 0,
   });
+  const stepGraph = useQuery({
+    queryKey: [
+      ...qk.workflows.runGraph(selectedRunId ?? ""),
+      "node-sample",
+      orgId,
+      userId,
+      generation,
+      instance,
+      nodeId,
+    ],
+    queryFn: () => getWorkflowRunGraph(selectedRunId as string),
+    enabled: authority && run !== null && Boolean(run.tested_step),
+    retry: false,
+    gcTime: 0,
+  });
+  const stepInput =
+    run?.tested_step && nodeId && stepGraph.data && !stepGraph.error
+      ? directInputFromGraph(stepGraph.data, nodeId)
+      : null;
   const data = useMemo(
     () =>
-      run && nodes.data && !refusedSampleRead(nodes.error)
+      run && !run.tested_step && nodes.data && !refusedSampleRead(nodes.error)
         ? stepDataOf(run.id, nodes.data.items)
         : {},
     [run, nodes.data, nodes.error],
@@ -182,26 +218,30 @@ export function useNodeDebugSamples(workflowId: string, sourceRunId?: string) {
     run,
     selectedRunId,
     data,
+    stepInput,
     isLoading:
       history.isLoading ||
       (selectedRunId !== null && selected.isLoading) ||
-      (run !== null && nodes.isLoading),
-    error: history.error ?? selected.error ?? nodes.error,
+      (run !== null && !run.tested_step && nodes.isLoading) ||
+      (Boolean(run?.tested_step) && stepGraph.isLoading),
+    error: history.error ?? selected.error ?? nodes.error ?? stepGraph.error,
     hasMore: history.hasNextPage,
     loadingMore: history.isFetchingNextPage,
     loadMore: () => history.fetchNextPage(),
     refused:
       selectedRunId !== null &&
       !selected.isLoading &&
-      ([selected.error, nodes.error].some(
+      ([selected.error, nodes.error, stepGraph.error].some(
         (error) => error instanceof ApiError && [401, 403, 404].includes(error.status),
       ) ||
-        (selected.data !== undefined && run === null)),
+        (selected.data !== undefined && run === null) ||
+        (Boolean(run?.tested_step) && stepGraph.data !== undefined && stepInput === null)),
     refetch: () => {
       if (!authority) return Promise.resolve([]);
       const reads: Promise<unknown>[] = [history.refetch()];
       if (selectedRunId !== null) reads.push(selected.refetch());
-      if (run !== null) reads.push(nodes.refetch());
+      if (run !== null && !run.tested_step) reads.push(nodes.refetch());
+      if (run?.tested_step) reads.push(stepGraph.refetch());
       return Promise.all(reads);
     },
   };
