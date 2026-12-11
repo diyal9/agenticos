@@ -55,14 +55,10 @@ export function QuickStepEditor({
   const workspaceRef = useRef<HTMLElement>(null);
   const [wide, setWide] = useState(false);
   useEffect(() => {
-    const target = workspaceRef.current;
-    if (!target) return;
+    // The workspace always mounts this ref before its layout observer is installed.
+    const target = workspaceRef.current!;
     const measure = () => setWide(target.getBoundingClientRect().width >= 860);
     measure();
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", measure);
-      return () => window.removeEventListener("resize", measure);
-    }
     const observer = new ResizeObserver(measure);
     observer.observe(target);
     return () => observer.disconnect();
