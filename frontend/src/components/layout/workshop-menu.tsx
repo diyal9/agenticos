@@ -29,7 +29,7 @@ export function WorkshopMenu({
   const label = t("workshop");
   const [open, setOpen] = useState(false);
   const submenuId = useId();
-  const row = collapsed ? "touch:min-w-10 w-9 justify-center" : "w-full gap-2.5 px-2.5";
+  const row = collapsed ? "touch:min-w-10 w-9 justify-center" : "w-full gap-3 px-2.5";
 
   return (
     <div className="min-w-0">
@@ -45,7 +45,7 @@ export function WorkshopMenu({
           "text-start",
         )}
       >
-        <Flame className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+        <Flame className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
         {!collapsed && (
           <>
             <span className="truncate">{label}</span>
@@ -63,9 +63,9 @@ export function WorkshopMenu({
             onClick={onNavigate}
             title={collapsed ? t(key) : undefined}
             aria-label={collapsed ? t(key) : undefined}
-            className={cn(SIDEBAR_NAV_LINK, row, "h-9")}
+            className={cn(SIDEBAR_NAV_LINK, row, "text-foreground/75 h-10 text-sm")}
           >
-            <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+            <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
             {!collapsed && <span className="truncate">{t(key)}</span>}
           </a>
         ))}

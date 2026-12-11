@@ -64,10 +64,10 @@ export function SidebarMore({
           aria-label={collapsed ? label : undefined}
           className={cn(
             SIDEBAR_NAV_LINK,
-            collapsed ? "touch:min-w-10 w-9 justify-center" : "gap-2.5 px-2.5 text-left",
+            collapsed ? "touch:min-w-10 w-9 justify-center" : "gap-3 px-2.5 text-left",
           )}
         >
-          <Ellipsis className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <Ellipsis className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
           {collapsed ? null : <span className="truncate">{label}</span>}
         </button>
       </DropdownMenuTrigger>
